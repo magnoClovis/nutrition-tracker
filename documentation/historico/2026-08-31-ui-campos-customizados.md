@@ -1769,29 +1769,29 @@ Durante essa prova foi percebida uma demora entre o toque no obturador e a fotog
 
 ### [I6-B] - Timeline diária e água
 
-- **Status:** não iniciado.
-- **Data de início:** não iniciado.
+- **Status:** em andamento.
+- **Data de início:** 16/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Minutos de CI:** 0 min; validação local proporcional concluída; CI não iniciado.
 - **Propósito:** representar refeições e hidratação como sequência temporal legível.
 - **O que se planeja fazer:** implementar água rápida/favorita/personalizada com Undo, timeline, Agora, estado vazio e slot da próxima refeição.
 - **Recursos/arquivos principais envolvidos:** `diary-screen.js`, controller, água/entradas diárias, médias existentes, i18n, CSS e testes.
-- **O que foi feito:** os estados de hoje, dia passado, água, timeline, doses e notas foram conferidos nos PNGs/READMEs em 11/10/2026. A fatia permanece separada do histórico, dos nutrientes e da edição; nenhuma implementação iniciada.
+- **O que foi feito:** os estados de hoje, dia passado, água, timeline, doses e notas foram conferidos nos PNGs/READMEs em 11/10/2026. Em 16/12/2026, a aplicação visual começou sem alterar modelos, persistência ou rotinas de água: o cartão passou a comunicar a quantidade restante e a expor os chips já existentes para medida favorita, 150/200/250/330/500 ml e personalização; o painel expandido preserva meta, entrada personalizada e remoção. Os cartões de refeição receberam uma coluna/linha de sequência e ícone tonal determinístico para café da manhã, almoço, lanche e jantar, mantendo os itens, menus e avaliações existentes. `node --test tests/unit/diary-screen.test.js tests/unit/desktop-diary-layout.test.js` passou 55/55 e o build Vite confirmou 852 módulos e allowlist de 15 arquivos. Undo, slot planejado, marcador Agora e a composição completa de eventos continuam pendentes.
 - **Alinhamento:** pendente até aprovação visual, implementação e merge.
 - **PRs/commits relacionados:** nenhum. — **Chat-Origin:** Trofia-UIUX.
 
 ### [I6-C] - Histórico semanal, mensal e salto de período
 
-- **Status:** não iniciado.
-- **Data de início:** não iniciado.
+- **Status:** em andamento.
+- **Data de início:** 16/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Minutos de CI:** 0 min; validação local proporcional concluída; CI não iniciado.
 - **Propósito:** navegar no histórico sem busca linear por datas.
 - **O que se planeja fazer:** implementar faixa semanal, calendário mensal e mês/ano com datas civis, limites reais e agregações cacheadas.
 - **Recursos/arquivos principais envolvidos:** `history-loaders.js`, `calendar-model.js`, date-utils, sheet, i18n e testes.
-- **O que foi feito:** calendário mensal, salto de mês/ano, limites e navegação direta foram conferidos no pacote em 11/10/2026 e mantidos separados do shell/timeline para não misturar layout e agregação histórica. Nenhuma implementação iniciada.
+- **O que foi feito:** calendário mensal, salto de mês/ano, limites e navegação direta foram conferidos no pacote em 11/10/2026 e mantidos separados do shell/timeline para não misturar layout e agregação histórica. Em 16/12/2026, a faixa semanal do `DiaryTimeline` foi implementada sobre `viewDate`/`changeViewDate`: sete dias civis, seleção acessível, anel do hoje quando não selecionado, futuros desabilitados, seta de semana anterior/próxima e rótulo de intervalo. Os pontos usam apenas o marcador de `calendarData` já carregado e o dia selecionado, sem inventar uma nova classificação persistida. A folha mensal e o seletor mês/ano ainda não foram redesenhados.
 - **Alinhamento:** pendente até aprovação visual, implementação e merge.
 - **PRs/commits relacionados:** nenhum. — **Chat-Origin:** Trofia-UIUX.
 

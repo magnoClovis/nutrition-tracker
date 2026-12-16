@@ -107,6 +107,41 @@
     function DiaryScreen(props) {
       const { section, tab, lang, isMobileView, darkMode, text, uiText, tickerPhase, tickerDirection, safeTickerIndex, activeTickerSlide, tickerTimerReset, handleTickerPointerDown, handleTickerPointerMove, finishTickerPointer, tickerToneColor, tickerDragOffset, tickerSlides, setTickerTimerReset, moveTicker, greetingText, greetingLine, tot, goals, remainProtein, remainKcal, allEntries, dayProteinPct, dayKcalPct, openMealSuggestions, gaRunning, suggestLoading, showGA, setShowGA, gaTolerance, setGATolerance, gaTargetMeal, setGATargetMeal, MEALS, mealLabel, gaUseAll, setGAUseAll, runGASafely, gaProgress, gaResults, gaHasSearched, expandMicros, setExpandMicros, dailyMicros, hasMicros, getAutomaticMealSuggestionLimits, gaKcalMin, setGAKcalMin, gaProtMin, setGAProtMin, gaKcalMax, setGAKcalMax, gaProtMax, setGAProtMax, gaFoodSearch, setGAFoodSearch, pantry, gaSelIds, setGASelIds, gaAdvancedOpen, setGAAdvancedOpen, gaGlobalMax, setGAGlobalMax, gaUseProtTol, setGAUseProtTol, gaProtTolerance, setGAProtTolerance, activeLog, evaluateMealItems, mealScoreBrief, mealScoreEvaluationText, mealScoreLabel, addGAResultToDiary, TODAY, diaryStatus, dateLabel, viewDate, calendarOpen, setCalendarOpen, changeViewDate, setCalendarMonth, calendarMonth, calendarData, calendarLoading, isToday, viewWeight, isTraining, totalWater, waterExpanded, setWaterExpanded, editWaterGoal, setEditWaterGoal, waterGoalInput, setWaterGoalInput, setWaterGoal, addWater, waterCustomPreset, configureWaterCustomPreset, waterInput, setWaterInput, waterIntake, removeWater, suppLog, removeSuppLog, entryMenuId, editEntryId, editEntryQty, editEntryMeal, setEditEntryQty, setEditEntryMeal, saveEntryEdit, cancelEntryEdit, openAddForMeal, createMenuOpen, onOpenCreateMenu, onCloseCreateMenu, onSelectCreateMode, setEntryMenuId, detailFood, setDetailFood, diaryMealEvaluationDetail, setDiaryMealEvaluationDetail, startEditEntry, duplicateEntry, removeEntry, notesOpen, setNotesOpen, todayNote, historyNote, setTodayNote, setHistoryNote, suppPantry, showSuppAdd, setShowSuppAdd, suppAddId, setSuppAddId, suppAddDose, setSuppAddDose, logSupp, feedbackLoading, feedbackPeriod, generateFeedback, feedbackText, feedbackSaved, saveFeedbackAsNote, setTab, opaqueTrailingNode, hasNavigationAdd = false } = props;
       const visibleMealCategories = getVisibleMealCategories(MEALS, activeLog);
+      const selectedDate = new Date(viewDate + "T12:00:00");
+      const selectedWeekStart = addDays(viewDate, -selectedDate.getDay());
+      const selectedWeekDays = Array.from({ length: 7 }, (_, index) => addDays(selectedWeekStart, index));
+      const weekDayLabel = date => new Date(date + "T12:00:00").toLocaleDateString(
+        localeForLang(lang),
+        { weekday: "short" }
+      ).replace(/\.$/, "").slice(0, 1).toUpperCase();
+      const weekRangeLabel = (() => {
+        const start = new Date(selectedWeekDays[0] + "T12:00:00");
+        const end = new Date(selectedWeekDays[6] + "T12:00:00");
+        const locale = localeForLang(lang);
+        const startLabel = start.toLocaleDateString(locale, { month: "short", day: "numeric" });
+        const endLabel = end.toLocaleDateString(locale, {
+          month: start.getMonth() === end.getMonth() ? undefined : "short",
+          day: "numeric",
+          year: start.getFullYear() === new Date(TODAY + "T12:00:00").getFullYear() ? undefined : "numeric"
+        });
+        return `${startLabel} – ${endLabel}`;
+      })();
+      const weekDayStatus = date => {
+        const marker = calendarData?.[date.slice(0, 7)]?.[date];
+        if (date === viewDate && allEntries.length) {
+          return dayProteinPct >= 100 && dayKcalPct <= 105 ? "met" : "partial";
+        }
+        if (!marker?.hasData) return "none";
+        return marker.proteinMet && marker.kcalGood ? "met" : "partial";
+      };
+      const mealVisualKind = meal => {
+        const normalized = String(meal || "").toLocaleLowerCase();
+        if (/(café da manhã|breakfast)/.test(normalized)) return "breakfast";
+        if (/(almoço|lunch)/.test(normalized)) return "lunch";
+        if (/(jantar|dinner|ceia|supper)/.test(normalized)) return "dinner";
+        if (/(café da tarde|snack)/.test(normalized)) return "snack";
+        return "other";
+      };
       const scoreBand = score => score >= 4
         ? uiText("Bem alinhada", "Well aligned", "Bien alineada")
         : score >= 3
@@ -1209,6 +1244,46 @@
       padding: "8px 12px"
     }
   }, /*#__PURE__*/React.createElement("div", {
+    "data-diary-week-strip": "true",
+    "aria-label": uiText("Semana selecionada", "Selected week", "Semana seleccionada")
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-diary-week-shift": "previous",
+    "aria-label": uiText("Semana anterior", "Previous week", "Semana anterior"),
+    onClick: () => changeViewDate(addDays(viewDate, -7))
+  }, "‹"), /*#__PURE__*/React.createElement("div", {
+    "data-diary-week-days": "true"
+  }, selectedWeekDays.map(date => {
+    const isSelectedDay = date === viewDate;
+    const isTodayDay = date === TODAY;
+    const isFutureDay = date > TODAY;
+    const status = weekDayStatus(date);
+    return /*#__PURE__*/React.createElement("button", {
+      key: date,
+      type: "button",
+      disabled: isFutureDay,
+      "data-diary-week-day": isSelectedDay ? "selected" : isTodayDay ? "today" : "default",
+      "data-diary-week-status": status,
+      "aria-current": isSelectedDay ? "date" : undefined,
+      "aria-label": dateLabel(date, lang),
+      onClick: () => changeViewDate(date)
+    }, /*#__PURE__*/React.createElement("span", {
+      "data-diary-weekday-label": "true"
+    }, weekDayLabel(date)), /*#__PURE__*/React.createElement("strong", null, Number(date.slice(-2))), /*#__PURE__*/React.createElement("i", {
+      "aria-hidden": "true"
+    }));
+  })), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-diary-week-shift": "next",
+    "aria-label": uiText("Próxima semana", "Next week", "Semana siguiente"),
+    disabled: selectedWeekDays[6] >= TODAY,
+    onClick: () => {
+      const next = addDays(viewDate, 7);
+      if (next <= TODAY) changeViewDate(next);
+    }
+  }, "›"), /*#__PURE__*/React.createElement("div", {
+    "data-diary-week-range": "true"
+  }, weekRangeLabel)), /*#__PURE__*/React.createElement("div", {
     "data-diary-date-primary": "true",
     style: {
       display: "grid",
@@ -1488,7 +1563,7 @@
       color: darkMode ? "#3ab88a" : "#1a8a6a",
       textTransform: "uppercase"
     }
-  }, text('water')), /*#__PURE__*/React.createElement("span", {
+  }, uiText("Adicionar água", "Add water", "Añadir agua")), /*#__PURE__*/React.createElement("span", {
     style: {
       display: "flex",
       alignItems: "center",
@@ -1497,7 +1572,7 @@
       fontSize: 14,
       fontWeight: 650
     }
-  }, totalWater, " / ", goals.water, " ml", /*#__PURE__*/React.createElement("span", {
+  }, totalWater >= goals.water ? uiText("Meta atingida", "Goal reached", "Meta alcanzada") : `${Math.max(0, Math.round((goals.water - totalWater) / 10) / 100)} L ${uiText("restante", "to go", "restantes")}`, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true",
     style: {
       color: "var(--muted)",
@@ -1524,7 +1599,18 @@
       background: totalWater >= goals.water ? "#6ec8a9" : caloriesColor,
       transition: "width 420ms cubic-bezier(0.2,0.8,0.2,1), background-color 220ms ease"
     }
-  })), waterExpanded && /*#__PURE__*/React.createElement("div", {
+  })), !waterExpanded && /*#__PURE__*/React.createElement("div", {
+    "data-water-quick-row": "true"
+  }, (waterCustomPreset ? [waterCustomPreset] : []).concat([150, 200, 250, 330, 500]).map((ml, index) => /*#__PURE__*/React.createElement("button", {
+    key: `${ml}-${index}`,
+    type: "button",
+    "data-water-quick-visible": ml,
+    onClick: () => addWater(ml)
+  }, index === 0 && waterCustomPreset ? "★ " : "", ml, " ml")), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-water-custom-open": "true",
+    onClick: configureWaterCustomPreset
+  }, uiText("Personalizar…", "Custom…", "Personalizar…"))), waterExpanded && /*#__PURE__*/React.createElement("div", {
     "data-water-details": "true",
     style: {
       animation: "softIn 180ms ease-out both"
@@ -1894,7 +1980,12 @@
         paddingBottom: 9,
         borderBottom: "1px solid var(--border3)"
       }
-    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement("div", {
+      "data-diary-meal-title": "true"
+    }, /*#__PURE__*/React.createElement("span", {
+      "data-diary-meal-icon": mealVisualKind(meal),
+      "aria-hidden": "true"
+    }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
       style: {
         fontSize: 13,
         letterSpacing: 1,
@@ -1907,7 +1998,7 @@
         fontSize: 12,
         color: "var(--muted)"
       }
-    }, entries.length + " item" + (entries.length !== 1 ? "s" : ""))), /*#__PURE__*/React.createElement("div", {
+    }, entries.length + " item" + (entries.length !== 1 ? "s" : "")))), /*#__PURE__*/React.createElement("div", {
       style: {
         display: "flex",
         alignItems: "center",

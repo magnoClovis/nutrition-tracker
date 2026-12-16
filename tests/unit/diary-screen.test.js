@@ -298,13 +298,13 @@ contractTest("renders meals, water, supplements, notes, and the opaque legacy ta
   const content = textContent(view);
 
   assert.match(content, /Rice/);
-  assert.match(content, /500 \/ 2500 ml/);
+  assert.match(content, /Add water2 L to go/);
   assert.match(content, /Creatine/);
   assert.equal(findNodes(view, node => node.type === "textarea")[0].props.value, "Remember vegetables");
   assert.equal(findNodes(view, node => node.props && node.props["data-opaque-tail"]).length, 1);
 });
 
-contractTest("keeps water compact by default with only summary and thin progress visible", DiaryScreen => {
+contractTest("keeps water compact by default while exposing the reference quick amounts", DiaryScreen => {
   let toggle = null;
   const view = DiaryScreen(baseProps({
     waterExpanded: false,
@@ -320,11 +320,13 @@ contractTest("keeps water compact by default with only summary and thin progress
   )[0];
 
   assert.equal(summary.props["aria-expanded"], false);
-  assert.match(textContent(summary), /Water500 \/ 2500 ml/);
+  assert.match(textContent(summary), /Add water2 L to go/);
   assert.equal(progress.props.style.height, 4);
   assert.equal(progress.props.style.marginBottom, 0);
   assert.equal(findNodes(view, node => node.props?.["data-water-details"] === "true").length, 0);
-  assert.doesNotMatch(textContent(view), /150ml|other value in ml|500ml 09:00/);
+  assert.ok(findNodes(view, node => node.props?.["data-water-quick-visible"] === 150)[0]);
+  assert.ok(findNodes(view, node => node.props?.["data-water-custom-open"] === "true")[0]);
+  assert.doesNotMatch(textContent(view), /other value in ml|500ml 09:00/);
   summary.props.onClick();
   assert.equal(typeof toggle, "function");
   assert.equal(toggle(false), true);
@@ -818,9 +820,9 @@ contractTest("historical navigation remains callback-driven and keeps current su
     changeViewDate: value => dates.push(value)
   }));
 
-  const previous = findNodes(view, node => node.type === "button" && textContent(node) === "‹")[0];
-  const next = findNodes(view, node => node.type === "button" && textContent(node) === "›")[0];
   const primaryRow = findNodes(view, node => node.props?.["data-diary-date-primary"] === "true")[0];
+  const previous = findNodes(primaryRow, node => node.type === "button" && textContent(node) === "‹")[0];
+  const next = findNodes(primaryRow, node => node.type === "button" && textContent(node) === "›")[0];
   const todayRow = findNodes(view, node => node.props?.["data-diary-today-row"] === "true")[0];
   const todayButton = findNodes(todayRow, node => node.type === "button" && textContent(node) === "Today")[0];
 
@@ -838,6 +840,28 @@ contractTest("historical navigation remains callback-driven and keeps current su
 
   const todayView = DiaryScreen(baseProps());
   assert.equal(findNodes(todayView, node => node.props?.["data-diary-today-row"] === "true").length, 0);
+});
+
+contractTest("renders the seven-day timeline strip with status, selection, and week navigation", DiaryScreen => {
+  const dates = [];
+  const view = DiaryScreen(baseProps({
+    isToday: false,
+    viewDate: "2026-07-20",
+    allEntries: [{ id: "logged" }],
+    dayProteinPct: 100,
+    dayKcalPct: 100,
+    changeViewDate: value => dates.push(value)
+  }));
+
+  const days = findNodes(view, node => node.props?.["data-diary-week-day"]);
+  const selected = days.find(node => node.props["data-diary-week-day"] === "selected");
+  const previousWeek = findNodes(view, node => node.props?.["data-diary-week-shift"] === "previous")[0];
+
+  assert.equal(days.length, 7);
+  assert.equal(selected.props["data-diary-week-status"], "met");
+  assert.equal(selected.props["aria-current"], "date");
+  previousWeek.props.onClick();
+  assert.deepEqual(dates, ["2026-07-13"]);
 });
 
 contractTest("active GA result delegates execution, evaluation, and diary insertion callbacks", DiaryScreen => {

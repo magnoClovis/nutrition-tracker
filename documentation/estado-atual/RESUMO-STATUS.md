@@ -1437,23 +1437,23 @@
 
 ### [I6-B] - Timeline diária e água
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 16/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Propósito:** representar o dia como sequência temporal legível de refeições e hidratação.
 - **O que se planeja fazer:** implementar água rápida/favorita/personalizada com Undo, timeline, Agora, estado vazio e slot da próxima refeição, cobrindo listas longas e estados vazio/parcial/preenchido.
 - **Recursos/arquivos principais envolvidos:** `diary-screen.js`, controller, água/entradas diárias, médias existentes, i18n, `one-ui.css` e testes.
-- **O que foi feito:** os estados de hoje, dia passado, água, timeline, doses e notas foram conferidos nos PNGs/READMEs em 11/10/2026; a fatia integra o núcleo prioritário do Diário, sem implementação iniciada.
+- **O que foi feito:** os estados de hoje, dia passado, água, timeline, doses e notas foram conferidos nos PNGs/READMEs em 11/10/2026. Em 16/12/2026, a hierarquia visual começou a ser aplicada sem alterar persistência: o cartão de água passou a expor a meta restante e as medidas rápidas/favorita existentes, e os cartões de refeição receberam marcador de sequência e ícone tonal por categoria. Undo, slot planejado, Agora e a composição integral de eventos permanecem pendentes.
 
 ### [I6-C] - Histórico semanal, mensal e salto de período
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 16/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Propósito:** navegar no histórico sem depender de busca linear por datas.
 - **O que se planeja fazer:** implementar faixa semanal, calendário mensal e seleção mês/ano com datas civis, limites de hoje/primeiro registro e loaders agregados/cacheados.
 - **Recursos/arquivos principais envolvidos:** `history-loaders.js`, `calendar-model.js`, date-utils, sheet, i18n e testes de navegação/agregação.
-- **O que foi feito:** calendário mensal, salto de mês/ano, limites e navegação direta foram conferidos no pacote e mantidos separados do shell/timeline em 11/10/2026; nenhuma implementação iniciada.
+- **O que foi feito:** calendário mensal, salto de mês/ano, limites e navegação direta foram conferidos no pacote e mantidos separados do shell/timeline em 11/10/2026. Em 16/12/2026, foi implementada a faixa de sete dias com seleção, hoje, dias futuros desabilitados, pontos de estado derivados dos dados de calendário já carregados e navegação semanal pelos callbacks existentes. A folha mensal e o salto de mês/ano ainda não foram redesenhados.
 
 ### [I6-D] - Leitura nutricional e atalhos de IA
 
