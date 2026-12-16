@@ -3683,22 +3683,37 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 }
 
 /* Diary summary cards and live progress bars. */
+[data-diary-greeting="true"] {
+  display: block !important;
+  margin: 14px 20px 0 !important;
+  padding: 16px 16px 10px !important;
+  background: var(--surface-block) !important;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent) !important;
+  border-bottom: 0 !important;
+  border-radius: calc(var(--radius-block) + 4px) calc(var(--radius-block) + 4px) 0 0 !important;
+}
+
 [data-diary-metrics] {
-  flex-wrap: wrap;
-  gap: 12px !important;
-  margin-top: 18px !important;
-  padding: 0 20px 14px !important;
-  background: transparent !important;
-  border: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px !important;
+  margin: 0 20px 16px !important;
+  padding: 10px !important;
+  background: var(--surface-block) !important;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent) !important;
+  border-top: 0 !important;
+  border-radius: 0 0 calc(var(--radius-block) + 4px) calc(var(--radius-block) + 4px) !important;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--text-primary) 8%, transparent) !important;
 }
 
 [data-diary-metrics] > [data-metric-category] {
   min-width: 0;
   align-items: flex-start !important;
   justify-content: space-between;
-  padding: 18px !important;
+  min-height: 132px;
+  padding: 14px 12px !important;
   border: 0 !important;
-  border-radius: var(--radius-block) !important;
+  border-radius: calc(var(--radius-control) + 2px) !important;
   text-align: left !important;
 }
 
@@ -3767,8 +3782,8 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 }
 
 [data-metric-ring] span:first-child {
-  font-size: 26px !important;
-  font-weight: 600 !important;
+  font-size: clamp(20px, 6vw, 26px) !important;
+  font-weight: 700 !important;
   line-height: 1 !important;
 }
 
@@ -3783,8 +3798,8 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 
 [data-metric-category] > div:nth-child(2) > div:first-child {
   color: var(--text-primary) !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
 }
@@ -3793,7 +3808,7 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
   flex: 0 0 auto;
 }
 
-[data-metric-progress] { margin-top: auto; }
+[data-metric-progress] { margin-top: auto; height: 6px !important; }
 
 [data-day-progress-summary] {
   border: 0 !important;
@@ -4082,6 +4097,8 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 @media (min-width: 1024px) {
   :root { --radius-block: 16px; --radius-control: 10px; }
 
+  [data-diary-greeting="true"] { display: none !important; }
+
   [data-one-ui-root] {
     padding-bottom: 40px !important;
   }
@@ -4287,7 +4304,7 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
       24px
       calc(20px + var(--app-safe-left)) !important;
   }
-  [data-diary-metrics] { padding-left: 20px !important; padding-right: 20px !important; }
+  [data-diary-metrics] { padding: 10px !important; }
   [data-diary-metrics] > [data-metric-category] { padding: 16px !important; }
   [data-screen="diario"] { display: flex !important; flex-direction: column; gap: 0; }
   [data-progress-grid="true"] { grid-template-columns: repeat(2, minmax(120px, 1fr)) !important; }
