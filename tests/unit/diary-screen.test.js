@@ -467,9 +467,9 @@ contractTest("renders all four creation paths and delegates the selected mode", 
     "image", "describe", "manual", "saved"
   ]);
   assert.match(textContent(dialog), /Take a photo/);
-  assert.match(textContent(dialog), /Describe the meal/);
-  assert.match(textContent(dialog), /Build manually/);
-  assert.match(textContent(dialog), /Use saved meal/);
+  assert.match(textContent(dialog), /Describe/);
+  assert.match(textContent(dialog), /Search/);
+  assert.match(textContent(dialog), /Saved/);
   assert.deepEqual(
     icons.filter(icon => ["image", "manual", "saved"].includes(icon.props["data-create-menu-icon"]))
       .map(icon => icon.props.children.type),

@@ -2995,6 +2995,7 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 
 [data-create-menu-options="true"] {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -3016,7 +3017,24 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 }
 
 [data-create-menu-option="image"] {
-  background: color-mix(in srgb, var(--accent-action-bg) 62%, transparent);
+  grid-column: 1 / -1;
+  min-height: 76px;
+  grid-template-columns: 46px minmax(0, 1fr);
+  padding: 14px 16px;
+  color: #fff;
+  background: var(--accent-action-fill);
+  border-color: transparent;
+}
+
+[data-create-menu-option]:not([data-create-menu-option="image"]) {
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface-block-alt);
 }
 
 [data-create-menu-option]:hover,
@@ -3025,6 +3043,13 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
   background: var(--surface-block-alt);
   border-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
   outline: 0;
+}
+
+[data-create-menu-option="image"]:hover,
+[data-create-menu-option="image"]:focus-visible {
+  color: #fff;
+  background: var(--accent-action-fill);
+  border-color: transparent;
 }
 
 [data-create-menu-option] > span:nth-child(2) {
@@ -3042,6 +3067,23 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
   color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.35;
+}
+
+[data-create-menu-option="image"] small {
+  color: color-mix(in srgb, #fff 84%, transparent);
+}
+
+[data-create-menu-option]:not([data-create-menu-option="image"]) small,
+[data-create-menu-option]:not([data-create-menu-option="image"]) i {
+  display: none;
+}
+
+[data-create-menu-option]:not([data-create-menu-option="image"]) > span:nth-child(2) {
+  display: block;
+}
+
+[data-create-menu-option]:not([data-create-menu-option="image"]) strong {
+  font-size: 13px;
 }
 
 [data-create-menu-option] i {
@@ -3071,8 +3113,13 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 [data-create-menu-icon="manual"] { color: var(--accent-water-text); background: var(--accent-water-bg); }
 [data-create-menu-icon="saved"] { color: var(--accent-protein-text); background: var(--accent-protein-bg); }
 
+[data-create-menu-option="image"] [data-create-menu-icon="image"] {
+  color: var(--accent-action-text);
+  background: rgb(255 255 255 / 18%);
+}
+
 [data-create-menu-footnote="true"] {
-  margin: 14px 4px 0;
+  margin: 4px 4px 0;
   color: var(--text-muted);
   font-size: 11px;
   text-align: center;

@@ -1835,17 +1835,17 @@
     focusable: "false"
   }, /*#__PURE__*/React.createElement("path", {
     d: "M8.5 5.5 10 3.8h4l1.5 1.7H19a2 2 0 0 1 2 2v10.2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2h3.5ZM12 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"
-  })), uiText("Tirar uma foto", "Take a photo", "Tomar una foto"), uiText("Fotografe o prato e revise a estimativa.", "Photograph the dish and review the estimate.", "Fotografía el plato y revisa la estimación.")], ["describe", "✦", uiText("Descrever a refeição", "Describe the meal", "Describir la comida"), uiText("Conte o que comeu e deixe a IA organizar.", "Tell us what you ate and let AI organize it.", "Cuenta lo que comiste y deja que la IA lo organice.")], ["manual", /*#__PURE__*/React.createElement("svg", {
+  })), uiText("Tirar uma foto", "Take a photo", "Tomar una foto"), uiText("Fotografe o prato e revise a estimativa.", "Photograph the dish and review the estimate.", "Fotografía el plato y revisa la estimación.")], ["describe", "✦", uiText("Descrever", "Describe", "Describir"), uiText("Conte o que comeu e deixe a IA organizar.", "Tell us what you ate and let AI organize it.", "Cuenta lo que comiste y deja que la IA lo organice.")], ["manual", /*#__PURE__*/React.createElement("svg", {
     viewBox: "0 0 24 24",
     focusable: "false"
   }, /*#__PURE__*/React.createElement("path", {
     d: "M5 4h14v3H5V4Zm0 6h14v3H5v-3Zm0 6h9v3H5v-3Zm12.5-.5V18H15v2h2.5v2H20v-2h2v-2h-2v-2.5h-2.5Z"
-  })), uiText("Montar manualmente", "Build manually", "Montar manualmente"), uiText("Busque alimentos e ajuste as porções.", "Search foods and adjust portions.", "Busca alimentos y ajusta las porciones.")], ["saved", /*#__PURE__*/React.createElement("svg", {
+  })), uiText("Buscar", "Search", "Buscar"), uiText("Busque alimentos e ajuste as porções.", "Search foods and adjust portions.", "Busca alimentos y ajusta las porciones.")], ["saved", /*#__PURE__*/React.createElement("svg", {
     viewBox: "0 0 24 24",
     focusable: "false"
   }, /*#__PURE__*/React.createElement("path", {
     d: "M6 3h12a2 2 0 0 1 2 2v16l-8-3.5L4 21V5a2 2 0 0 1 2-2Zm2 5h8V6H8v2Zm0 4h8v-2H8v2Z"
-  })), uiText("Usar refeição salva", "Use saved meal", "Usar comida guardada"), uiText("Reutilize uma combinação já cadastrada.", "Reuse a combination you already saved.", "Reutiliza una combinación que ya guardaste.")]].map(([mode, icon, title, description], index) => /*#__PURE__*/React.createElement("button", {
+  })), uiText("Salvas", "Saved", "Guardadas"), uiText("Reutilize uma combinação já cadastrada.", "Reuse a combination you already saved.", "Reutiliza una combinación que ya guardaste.")]].map(([mode, icon, title, description], index) => /*#__PURE__*/React.createElement("button", {
     key: mode,
     type: "button",
     autoFocus: index === 0,
