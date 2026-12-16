@@ -247,6 +247,7 @@
             display: "flex", alignItems: "center", justifyContent: "center", padding: 16
           }
         }, React.createElement("div", {
+          "data-diary-entry-detail-panel": "true",
           onClick: event => event.stopPropagation(),
           style: {
             width: "100%", maxWidth: 560, maxHeight: "90vh", overflowY: "auto",
@@ -255,6 +256,7 @@
           }
         },
         React.createElement("div", {
+          "data-diary-entry-detail-header": "true",
           style: { display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start", marginBottom: 14 }
         }, React.createElement("div", null,
           React.createElement("div", {
@@ -278,6 +280,7 @@
           ? uiText(`Estimativa por IA a partir de ${estimatedSource}.`, `AI estimate from ${estimatedSource}.`, `Estimación por IA a partir de ${estimatedSource}.`)
           : uiText("Estimativa por IA.", "AI estimate.", "Estimación por IA.")),
         React.createElement("div", {
+          "data-diary-entry-detail-meta": "true",
           style: {
             display: "grid", gridTemplateColumns: isMobileView ? "1fr" : "repeat(3, minmax(0, 1fr))",
             gap: 8, marginBottom: nutrients.length ? 14 : 0

@@ -1407,8 +1407,8 @@
 
 ### [I4-C] - Pesquisa e bandeja de refeição
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 16/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Propósito:** permitir composição cumulativa clara sem recriar o resultado nutricional.
 - **O que se planeja fazer:** implementar busca/filtros, seleção de itens e bandeja com totais, abrindo a revisão no `MealResultSheet` já entregue por CAM-RED-8.
@@ -1483,7 +1483,7 @@
 - **Propósito:** editar e compreender uma refeição no contexto da timeline sem duplicar contratos existentes.
 - **O que se planeja fazer:** permitir uma expansão por vez com ingredientes, porções, macros, estimativa/avaliação e ações de horário, categoria, salvar e excluir, reutilizando recálculo proporcional, sincronização, Undo e `GenericDialog`.
 - **Recursos/arquivos principais envolvidos:** `diary-screen.js`, `meal-estimate-editor.js`, `MealResultSheet`, `DIARY-MENU-A`, `PHOTO-03`, sync state, i18n e testes.
-- **O que foi feito:** proposta separada formalmente; nenhuma implementação iniciada.
+- **O que foi feito:** o detalhe somente leitura existente foi preservado e passou a usar a linguagem de folha móvel da referência — alça visual, cabeçalho separado, metadados e nutrientes em tiles — sem alterar foco, Escape, fechamento, dados ou ações. A expansão completa de uma refeição e suas ações continuam pendentes.
 
 ### [I7] - Gamificação de metas
 

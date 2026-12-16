@@ -3937,6 +3937,29 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
   border-top: 1px solid color-mix(in srgb, var(--text-muted) 12%, transparent);
 }
 
+/* The existing food-detail dialog follows the same mobile sheet language as the
+   Diary references; it remains a dialog so keyboard dismissal and focus return
+   are unchanged. */
+[data-diary-entry-detail-panel="true"]::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 4px;
+  margin: 0 auto 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 32%, transparent);
+}
+
+[data-diary-entry-detail-header="true"] {
+  padding-bottom: 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+}
+
+[data-diary-entry-detail-meta="true"] > div,
+[data-diary-entry-nutrient] {
+  border-radius: var(--radius-control) !important;
+}
+
 [data-tutorial="body-composition"] div:has(> [data-body-composition-card]:nth-child(3):last-child) {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
@@ -4297,6 +4320,34 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 }
 
 @media (max-width: 767px) {
+  [data-diary-entry-detail-modal="true"] {
+    align-items: flex-end !important;
+    justify-content: stretch !important;
+    padding: 0 !important;
+    background: color-mix(in srgb, #10110e 62%, transparent) !important;
+  }
+
+  [data-diary-entry-detail-panel="true"] {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: min(84vh, 760px) !important;
+    padding: 16px 16px calc(16px + var(--app-safe-bottom)) !important;
+    border-radius: 28px 28px 0 0 !important;
+    border-color: color-mix(in srgb, var(--border) 84%, transparent) !important;
+  }
+
+  [data-diary-entry-detail-meta="true"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  [data-diary-entry-detail-meta="true"] > div {
+    padding: 10px 8px !important;
+  }
+
+  [data-diary-entry-detail-nutrients="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
   [data-app-main]:not([data-app-main="adicionar"]) {
     padding:
       14px

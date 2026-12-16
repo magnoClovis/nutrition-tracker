@@ -747,6 +747,9 @@ contractTest("renders read-only entry details, hides missing nutrients, and clos
   assert.equal(modal.props.role, "dialog");
   assert.equal(modal.props["aria-modal"], "true");
   assert.equal(modal.props.autoFocus, true);
+  assert.ok(findNodes(modal, node => node.props?.["data-diary-entry-detail-panel"] === "true")[0]);
+  assert.ok(findNodes(modal, node => node.props?.["data-diary-entry-detail-header"] === "true")[0]);
+  assert.ok(findNodes(modal, node => node.props?.["data-diary-entry-detail-meta"] === "true")[0]);
   let focused = 0;
   modal.ref({focus: () => { focused += 1; }});
   assert.equal(focused, 1);

@@ -1727,11 +1727,11 @@ Durante essa prova foi percebida uma demora entre o toque no obturador e a fotog
 
 ### [I4-C] - Pesquisa e bandeja de refeição
 
-- **Status:** não iniciado.
-- **Data de início:** não iniciado.
+- **Status:** em andamento.
+- **Data de início:** 16/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Minutos de CI:** 0 min; CI não iniciado.
 - **Propósito:** compor vários itens pesquisados com totais legíveis sem duplicar o resultado nutricional.
 - **O que se planeja fazer:** implementar busca/filtros, seleção cumulativa e bandeja inferior, levando a revisão ao `MealResultSheet` existente.
 - **Recursos/arquivos principais envolvidos:** pacote `UI_visuals/trofia-diary-timeline-calendar-add-sheet`, `add-screen.js`, salvos/base, `MealResultSheet`, i18n e testes.
@@ -1805,7 +1805,7 @@ Durante essa prova foi percebida uma demora entre o toque no obturador e a fotog
 - **Propósito:** aprofundar a leitura do dia sem criar novo fluxo de IA nem fingir cobertura nutricional.
 - **O que se planeja fazer:** ligar atalhos à IA existente e criar sheet de macro/micronutrientes com dados disponíveis e ressalva de cobertura.
 - **Recursos/arquivos principais envolvidos:** `diary-screen.js`, `daily-nutrition-model.js`, IA existente, sheets, i18n e testes.
-- **O que foi feito:** proposta separada formalmente; nenhuma implementação iniciada.
+- **O que foi feito:** a implementação começou pelo detalhe somente leitura já existente, sem substituir contratos de edição ou persistência. A superfície agora recebe atributos próprios e CSS de folha móvel (alça, cabeçalho, metadados em três colunas e nutrientes em duas), preservando diálogo modal, foco inicial, Escape, clique externo, fechamento e ocultação de nutrientes ausentes. O contrato UMD/ESM foi ampliado para exigir os novos marcos estruturais e passou; ingredientes, expansão por refeição e ações de edição/salvar/excluir seguem pendentes.
 - **Alinhamento:** pendente até aprovação visual, implementação e merge.
 - **PRs/commits relacionados:** nenhum. — **Chat-Origin:** Trofia-UIUX.
 
