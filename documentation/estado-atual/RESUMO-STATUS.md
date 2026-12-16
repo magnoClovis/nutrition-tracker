@@ -1453,7 +1453,7 @@
 - **Propósito:** navegar no histórico sem depender de busca linear por datas.
 - **O que se planeja fazer:** implementar faixa semanal, calendário mensal e seleção mês/ano com datas civis, limites de hoje/primeiro registro e loaders agregados/cacheados.
 - **Recursos/arquivos principais envolvidos:** `history-loaders.js`, `calendar-model.js`, date-utils, sheet, i18n e testes de navegação/agregação.
-- **O que foi feito:** calendário mensal, salto de mês/ano, limites e navegação direta foram conferidos no pacote e mantidos separados do shell/timeline em 11/10/2026. Em 16/12/2026, foi implementada a faixa de sete dias com seleção, hoje, dias futuros desabilitados, pontos de estado derivados dos dados de calendário já carregados e navegação semanal pelos callbacks existentes. A folha mensal e o salto de mês/ano ainda não foram redesenhados.
+- **O que foi feito:** calendário mensal, salto de mês/ano, limites e navegação direta foram conferidos no pacote e mantidos separados do shell/timeline em 11/10/2026. Em 16/12/2026, foi implementada a faixa de sete dias com seleção, hoje, dias futuros desabilitados, pontos de estado derivados dos dados de calendário já carregados e navegação semanal pelos callbacks existentes. O calendário mensal existente também passou a abrir como sheet semântico e fecha ao selecionar uma data; o salto de mês/ano ainda não foi redesenhado.
 
 ### [I6-D] - Leitura nutricional e atalhos de IA
 

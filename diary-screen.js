@@ -1345,12 +1345,17 @@
       cursor: "pointer"
     }
   }, uiText("Hoje", "Today", "Hoy"))), calendarOpen && /*#__PURE__*/React.createElement("div", {
+    "data-diary-calendar-sheet": "true",
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": uiText("Calendário do Diário", "Diary calendar", "Calendario del Diario"),
     style: {
       marginTop: 12,
       borderTop: "1px solid var(--border3)",
       paddingTop: 10
     }
   }, /*#__PURE__*/React.createElement("div", {
+    "data-diary-calendar-sheet-header": "true",
     style: {
       display: "flex",
       alignItems: "center",
@@ -1358,6 +1363,7 @@
       marginBottom: 8
     }
   }, /*#__PURE__*/React.createElement("button", {
+    "data-diary-calendar-month-shift": "previous",
     onClick: () => setCalendarMonth(m => shiftMonth(m, -1)),
     style: sBtn("transparent", "var(--border3)", "var(--muted)")
   }, "\u2039"), /*#__PURE__*/React.createElement("div", {
@@ -1368,6 +1374,7 @@
       letterSpacing: 1
     }
   }, new Date(calendarMonth + "-01T12:00:00").toLocaleDateString(localeForLang(lang), {month: "long", year: "numeric"})), /*#__PURE__*/React.createElement("button", {
+    "data-diary-calendar-month-shift": "next",
     onClick: () => {
       const next = shiftMonth(calendarMonth, 1);
       if (next <= TODAY.slice(0, 7)) setCalendarMonth(next);
@@ -1378,6 +1385,7 @@
       opacity: calendarMonth >= TODAY.slice(0, 7) ? 0.4 : 1
     }
   }, "\u203A")), /*#__PURE__*/React.createElement("div", {
+    "data-diary-calendar-grid": "true",
     style: {
       display: "grid",
       gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
@@ -1398,7 +1406,13 @@
     return /*#__PURE__*/React.createElement("button", {
       key: date || "blank-" + idx,
       disabled,
-      onClick: () => date && changeViewDate(date),
+      "data-diary-calendar-day": selected ? "selected" : date === TODAY ? "today" : "default",
+      "aria-current": selected ? "date" : undefined,
+      onClick: () => {
+        if (!date) return;
+        changeViewDate(date);
+        setCalendarOpen(false);
+      },
       title: marker && marker.hasData ? `${marker.kcal} kcal ? ${marker.protein}g` : "",
       style: {
         minHeight: 40,
@@ -1449,6 +1463,7 @@
       style: { width: 7, height: 7, borderRadius: "50%", background: color, display: "inline-block" }
     }), label);
     return /*#__PURE__*/React.createElement("div", {
+      "data-diary-calendar-stats": "true",
       style: {
         marginTop: 12,
         borderTop: "1px solid var(--border3)",

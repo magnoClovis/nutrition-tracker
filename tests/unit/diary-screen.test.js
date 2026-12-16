@@ -270,7 +270,15 @@ function contractTest(name, callback) {
           value.setDate(value.getDate() + amount);
           return value.toISOString().slice(0, 10);
         },
-        monthDays: () => [],
+        monthDays: month => {
+          const [year, monthNumber] = month.split("-").map(Number);
+          const firstDay = new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay();
+          const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+          return Array.from({ length: firstDay + lastDay }, (_, index) => {
+            if (index < firstDay) return null;
+            return `${month}-${String(index - firstDay + 1).padStart(2, "0")}`;
+          });
+        },
         shiftMonth: value => value,
         calendarMonthStats: () => ({
           registered: 0,
@@ -862,6 +870,29 @@ contractTest("renders the seven-day timeline strip with status, selection, and w
   assert.equal(selected.props["aria-current"], "date");
   previousWeek.props.onClick();
   assert.deepEqual(dates, ["2026-07-13"]);
+});
+
+contractTest("presents the history calendar as a sheet and closes it after selecting a day", DiaryScreen => {
+  const dates = [];
+  const calendarChanges = [];
+  const view = DiaryScreen(baseProps({
+    calendarOpen: true,
+    viewDate: "2026-07-20",
+    isToday: false,
+    calendarData: { "2026-07": { "2026-07-20": { hasData: true, proteinMet: true, kcalGood: true } } },
+    changeViewDate: value => dates.push(value),
+    setCalendarOpen: value => calendarChanges.push(value)
+  }));
+
+  const sheet = findNodes(view, node => node.props?.["data-diary-calendar-sheet"] === "true")[0];
+  const selectedDay = findNodes(sheet, node => node.props?.["data-diary-calendar-day"] === "selected")[0];
+
+  assert.equal(sheet.props.role, "dialog");
+  assert.equal(sheet.props["aria-modal"], "true");
+  assert.equal(selectedDay.props["aria-current"], "date");
+  selectedDay.props.onClick();
+  assert.deepEqual(dates, ["2026-07-20"]);
+  assert.deepEqual(calendarChanges, [false]);
 });
 
 contractTest("active GA result delegates execution, evaluation, and diary insertion callbacks", DiaryScreen => {

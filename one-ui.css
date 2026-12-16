@@ -2931,6 +2931,105 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   background: var(--focus-surface-alt) !important;
 }
 
+[data-diary-calendar-sheet="true"] {
+  position: fixed;
+  z-index: 840;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: min(84dvh, 760px);
+  overflow: auto;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 26px 18px calc(22px + var(--app-safe-bottom)) !important;
+  border: 0 !important;
+  border-radius: 28px 28px 0 0;
+  background: var(--surface-block) !important;
+  box-shadow: 0 -18px 50px rgb(0 0 0 / 28%);
+  animation: diary-calendar-rise var(--dur-base) cubic-bezier(.22,.9,.24,1) both;
+}
+
+[data-diary-calendar-sheet="true"]::before {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 42px;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-secondary) 28%, transparent);
+  content: "";
+  transform: translateX(-50%);
+}
+
+[data-diary-calendar-sheet-header="true"] {
+  margin: 4px 0 16px !important;
+}
+
+[data-diary-calendar-sheet-header="true"] > div {
+  color: var(--text-primary) !important;
+  font-size: 22px !important;
+  font-weight: 700;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+[data-diary-calendar-month-shift] {
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--focus-surface-alt) !important;
+  color: var(--text-primary) !important;
+  font-size: 30px !important;
+  line-height: 1;
+}
+
+[data-diary-calendar-grid="true"] {
+  gap: 5px !important;
+}
+
+[data-diary-calendar-grid="true"] > button {
+  min-height: 46px !important;
+  border: 1px solid transparent !important;
+  border-radius: 16px !important;
+  background: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+[data-diary-calendar-grid="true"] > button[data-diary-calendar-day="selected"] {
+  background: var(--accent-action-fill) !important;
+  color: var(--accent-action-text) !important;
+}
+
+[data-diary-calendar-grid="true"] > button[data-diary-calendar-day="today"] {
+  border-color: var(--accent-action-fill) !important;
+}
+
+[data-diary-calendar-grid="true"] > button:disabled {
+  opacity: .35;
+}
+
+[data-diary-calendar-stats="true"] {
+  margin-top: 16px !important;
+  padding-top: 14px !important;
+  border-top-color: color-mix(in srgb, var(--text-secondary) 18%, transparent) !important;
+}
+
+@keyframes diary-calendar-rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (min-width: 768px) {
+  [data-diary-calendar-sheet="true"] {
+    right: max(24px, calc((100vw - 640px) / 2));
+    left: max(24px, calc((100vw - 640px) / 2));
+    border-radius: 28px 28px 18px 18px;
+    bottom: 24px;
+  }
+}
+
 [data-diary-meal-card="true"] {
   position: relative;
   padding: 18px !important;
