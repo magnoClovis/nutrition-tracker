@@ -440,6 +440,15 @@ contractTest("shows one global Add action and opens the approved creation menu",
   assert.equal(opened, 1);
 });
 
+contractTest("defers the inline Add action when the reference navigation owns it", DiaryScreen => {
+  const view = DiaryScreen(baseProps({ hasNavigationAdd: true }));
+  assert.equal(findNodes(view, node => node.props?.["data-diary-global-add"]).length, 0);
+  assert.equal(findNodes(
+    view,
+    node => node.type === "button" && node.props?.["data-tutorial"] === "open-log-sheet"
+  ).length, 0);
+});
+
 contractTest("renders all four creation paths and delegates the selected mode", DiaryScreen => {
   const selected = [];
   let closed = 0;
@@ -779,7 +788,7 @@ contractTest("centers the Nutrients label and disclosure arrow as one group", Di
   assert.equal(textContent(button), "Nutrients▼");
 });
 
-contractTest("adds carbs and water summaries with line icons only on desktop", DiaryScreen => {
+contractTest("keeps desktop line icons while the reference mobile summary includes water", DiaryScreen => {
   const desktop = DiaryScreen(baseProps({ section: "summary", isMobileView: false }));
   const mobile = DiaryScreen(baseProps({ section: "summary", isMobileView: true }));
   const metricKeys = view => findNodes(
@@ -793,7 +802,7 @@ contractTest("adds carbs and water summaries with line icons only on desktop", D
 
   assert.deepEqual(metricKeys(desktop), ["kcal", "protein", "carbs", "water"]);
   assert.deepEqual(iconKeys(desktop), ["kcal", "protein", "carbs", "water"]);
-  assert.deepEqual(metricKeys(mobile), ["protein", "kcal"]);
+  assert.deepEqual(metricKeys(mobile), ["protein", "kcal", "water"]);
   assert.deepEqual(iconKeys(mobile), []);
   assert.match(textContent(desktop), /100gCarbs/);
   assert.match(textContent(desktop), /500mlWater/);

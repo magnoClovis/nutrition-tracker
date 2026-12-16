@@ -169,6 +169,7 @@ contractTest("renders non-diary progress, notifications, and the alternate navig
   const view = AppHeaderNavigation(baseProps({
     activeTab: "metricas",
     isMobileView: true,
+    isAddOpen: true,
     currentWeight: null,
     goalToast: {
       tone: "warning",
@@ -222,4 +223,25 @@ contractTest("keeps Add as a pseudo-tab absent from the primary navigation", App
     "tab-metricas"
   ]);
   assert.equal(tabButtons.some(node => node.props.style.borderBottom === "2px solid #c8a96e"), false);
+});
+
+contractTest("places the Diary creation action at the centre of the bottom dock", AppHeaderNavigation => {
+  let opened = 0;
+  const view = AppHeaderNavigation(baseProps({
+    isMobileView: true,
+    isAddOpen: true,
+    onOpenAdd: () => { opened += 1; }
+  }));
+  const navigation = findNodes(view, node => node.props?.["data-app-nav-placement"] === "standalone")[0];
+  const addButton = findNodes(view, node => node.props?.["data-diary-nav-add"] === "true")[0];
+
+  assert.ok(addButton);
+  assert.equal(
+    React.Children.toArray(navigation.props.children)[2].props["data-diary-nav-add"],
+    "true"
+  );
+  assert.equal(addButton.props["data-tutorial"], "open-log-sheet");
+  assert.equal(addButton.props["aria-expanded"], true);
+  addButton.props.onClick();
+  assert.equal(opened, 1);
 });

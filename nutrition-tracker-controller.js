@@ -1165,7 +1165,7 @@
         setCreateMenuOpen(false);
         if (typeof document === "undefined") return;
         const restoreFocus = () => document
-          .querySelector('[data-diary-global-add] [data-tutorial="open-log-sheet"]')
+          .querySelector('[data-tutorial="open-log-sheet"]')
           ?.focus();
         if (typeof requestAnimationFrame === "function") requestAnimationFrame(restoreFocus);
         else setTimeout(restoreFocus, 0);
@@ -5523,6 +5523,7 @@
         cancelEntryEdit,
         openAddForMeal,
         createMenuOpen,
+        hasNavigationAdd: true,
         onOpenCreateMenu: () => setCreateMenuOpen(true),
         onCloseCreateMenu: closeCreateMenu,
         onSelectCreateMode: selectCreateMode,
@@ -5571,7 +5572,7 @@
       }, /*#__PURE__*/React.createElement(AppHeaderNavigation, {
         activeTab: tab,
         isMobileView,
-        title: text('appTitle'),
+        title: tab === "diario" ? uiText("Diário", "Diary", "Diario") : text('appTitle'),
         dateText: dateStr,
         menuOpen,
         languageMenuOpen: headerLanguageMenuOpen,
@@ -5582,6 +5583,7 @@
         },
         onToggleLanguageMenu: () => setHeaderLanguageMenuOpen(open => !open),
         languageFlag: getLanguageOption(lang).flag,
+        profileInitials: userName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase(),
         languageLabel: uiText("Idioma", "Language", "Idioma"),
         languageOptions: LANGUAGE_OPTIONS.map(option => ({
           ...option,
@@ -5685,6 +5687,8 @@
         onOpenTab: nextTab => openTab(nextTab, {
           resetHistory: normalizeTabKey(nextTab) === "diario"
         }),
+        onOpenAdd: () => setCreateMenuOpen(true),
+        isAddOpen: createMenuOpen,
         miniProgressItems,
         summaryNode: /*#__PURE__*/React.createElement(DiaryScreen, { ...diaryScreenProps, section: "summary" }),
         goalToast,

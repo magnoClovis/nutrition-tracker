@@ -2485,6 +2485,23 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   backdrop-filter: none;
 }
 
+[data-app-header][data-active-tab="diario"] [data-diary-profile="true"] {
+  width: 42px;
+  height: 42px;
+  min-height: 42px !important;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--accent-kcal-fill) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: .02em;
+}
+
 [data-app-header] > div:first-child > div:first-child > div:first-child {
   color: var(--text-primary) !important;
   font-size: 17px !important;
@@ -2661,6 +2678,44 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   background: var(--surface-block-alt) !important;
   color: var(--text-primary) !important;
   font-weight: 500 !important;
+}
+
+[data-app-nav-placement="standalone"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 64px repeat(2, minmax(0, 1fr));
+  max-width: 1680px;
+}
+
+[data-app-nav] [data-diary-nav-add="true"] {
+  width: 58px;
+  min-width: 58px !important;
+  min-height: 58px !important;
+  height: 58px;
+  justify-self: center;
+  align-self: center;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  background: var(--accent-action-fill) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 22px rgb(39 80 10 / 28%) !important;
+  font-size: 30px !important;
+  font-weight: 400 !important;
+  line-height: 1;
+}
+
+[data-app-nav] [data-diary-nav-add="true"] > span {
+  display: block;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+[data-app-nav] [data-diary-nav-add="true"]:hover,
+[data-app-nav] [data-diary-nav-add="true"]:focus-visible {
+  background: var(--accent-action-fill) !important;
+  box-shadow: 0 10px 26px rgb(39 80 10 / 38%) !important;
+  transform: translateY(-2px);
 }
 
 [data-app-main]:not([data-app-main="adicionar"]) {
@@ -3695,6 +3750,7 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
   }
 
   [data-app-nav-placement="standalone"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 64px repeat(2, minmax(0, 1fr));
     max-width: 1680px;
     width: calc(100% - 64px);
   }

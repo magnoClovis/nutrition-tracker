@@ -60,7 +60,7 @@ contractTest("routes every I4 creation path through the existing Add contracts",
   assert.match(block, /openAddForMeal\(MEALS\[0\]\)/);
   assert.match(block, /selectAddMode\(mode\)/);
   assert.match(block, /function closeCreateMenu\(\)/);
-  assert.match(block, /querySelector\('\[data-diary-global-add\] \[data-tutorial="open-log-sheet"\]'\)/);
+  assert.match(block, /querySelector\('\[data-tutorial="open-log-sheet"\]'\)/);
   assert.match(source, /onSelectCreateMode: selectCreateMode/);
   assert.match(source, /onCloseCreateMenu: closeCreateMenu/);
   assert.equal((source.match(/section: "recent"/g) || []).length, 1);

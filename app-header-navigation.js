@@ -66,7 +66,39 @@
       );
     }
 
-    function renderNavigation({ activeTab, isMobileView, navItems, onOpenTab, diaryPlacement }) {
+    function renderNavigation({ activeTab, isMobileView, navItems, onOpenTab, onOpenAdd, isAddOpen, diaryPlacement }) {
+      const createTab = item => h("button", {
+        "data-tutorial": "tab-" + item.key,
+        key: item.key,
+        onClick: () => onOpenTab(item.key),
+        style: {
+          flex: isMobileView ? "0 0 auto" : 1,
+          minWidth: isMobileView ? 96 : 0,
+          padding: isMobileView ? "10px 14px" : "10px 0",
+          background: activeTab === item.key ? "var(--tab-active)" : "transparent",
+          border: "none",
+          borderBottom: activeTab === item.key ? "2px solid #c8a96e" : "2px solid transparent",
+          color: activeTab === item.key ? "#c8a96e" : "#444",
+          fontSize: 14,
+          fontWeight: 400,
+          letterSpacing: 1,
+          textTransform: "uppercase",
+          whiteSpace: "nowrap",
+          cursor: "pointer"
+        }
+      }, item.label);
+      const navChildren = diaryPlacement && onOpenAdd
+        ? [...navItems.slice(0, 2).map(createTab), h("button", {
+          type: "button",
+          key: "open-log-sheet",
+          "data-tutorial": "open-log-sheet",
+          "data-diary-nav-add": "true",
+          "aria-expanded": Boolean(isAddOpen),
+          "aria-controls": "diary-create-menu",
+          "aria-label": "Adicionar alimento",
+          onClick: onOpenAdd
+        }, h("span", { "aria-hidden": "true" }, "+")), ...navItems.slice(2).map(createTab)]
+        : navItems.map(createTab);
       return h("div", {
         "data-app-nav": "true",
         "data-app-nav-placement": diaryPlacement ? "standalone" : "header",
@@ -99,26 +131,7 @@
           order: 2,
           animation: "softIn 220ms ease-out both"
         }
-      }, navItems.map(item => h("button", {
-        "data-tutorial": "tab-" + item.key,
-        key: item.key,
-        onClick: () => onOpenTab(item.key),
-        style: {
-          flex: isMobileView ? "0 0 auto" : 1,
-          minWidth: isMobileView ? 96 : 0,
-          padding: isMobileView ? "10px 14px" : "10px 0",
-          background: activeTab === item.key ? "var(--tab-active)" : "transparent",
-          border: "none",
-          borderBottom: activeTab === item.key ? "2px solid #c8a96e" : "2px solid transparent",
-          color: activeTab === item.key ? "#c8a96e" : "#444",
-          fontSize: 14,
-          fontWeight: 400,
-          letterSpacing: 1,
-          textTransform: "uppercase",
-          whiteSpace: "nowrap",
-          cursor: "pointer"
-        }
-      }, item.label)));
+      }, navChildren);
     }
 
     function renderMiniProgress(item, isMobileView) {
@@ -293,6 +306,7 @@
         onCloseMenu,
         onToggleLanguageMenu,
         languageFlag,
+        profileInitials,
         languageLabel,
         languageOptions,
         onSelectLanguage,
@@ -312,6 +326,8 @@
         onOpenMetrics,
         navItems,
         onOpenTab,
+        onOpenAdd,
+        isAddOpen,
         miniProgressItems,
         summaryNode,
         goalToast,
@@ -360,6 +376,8 @@
       }, h("button", {
         onClick: onToggleMenu,
         "data-tutorial": "menu-settings",
+        "data-diary-profile": activeTab === "diario" ? "true" : undefined,
+        "aria-label": activeTab === "diario" ? "Abrir configurações" : undefined,
         style: {
           background: menuOpen ? "var(--input)" : "none",
           border: "1px solid var(--border2)",
@@ -370,7 +388,7 @@
           cursor: "pointer",
           lineHeight: 1
         }
-      }, "\u2699"), menuOpen && h(React.Fragment, null,
+      }, activeTab === "diario" && profileInitials ? profileInitials : "\u2699"), menuOpen && h(React.Fragment, null,
         h("div", {
           onClick: onCloseMenu,
           style: { position: "fixed", inset: 0, zIndex: 99 }
@@ -546,6 +564,8 @@
         isMobileView,
         navItems,
         onOpenTab,
+        onOpenAdd,
+        isAddOpen,
         diaryPlacement: true
       }),
       h("div", {
@@ -568,6 +588,8 @@
         isMobileView,
         navItems,
         onOpenTab,
+        onOpenAdd,
+        isAddOpen,
         diaryPlacement: false
       }));
     }
