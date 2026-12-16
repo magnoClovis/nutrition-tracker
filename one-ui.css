@@ -2797,8 +2797,57 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
 }
 
 [data-diary-nutrients="true"][data-expanded="false"] {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
+  display: none !important;
+}
+
+[data-diary-metrics] > [data-metric-category] {
+  cursor: pointer;
+}
+
+[data-diary-metrics] > [data-metric-category]:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--btn-ok-text) 64%, transparent);
+  outline-offset: 3px;
+}
+
+[data-diary-nutrients="true"][data-expanded="true"] {
+  position: fixed !important;
+  z-index: 10020 !important;
+  inset: max(8vh, env(safe-area-inset-top, 0px)) 0 0 !important;
+  width: min(680px, 100%) !important;
+  max-height: none !important;
+  margin: 0 auto !important;
+  padding: 16px 16px calc(18px + var(--app-safe-bottom)) !important;
+  overflow-y: auto !important;
+  background: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--border) 84%, transparent) !important;
+  border-radius: 28px 28px 0 0 !important;
+  box-shadow: 0 -18px 58px color-mix(in srgb, #10110e 30%, transparent) !important;
+}
+
+[data-diary-nutrients-title="true"] {
+  position: sticky;
+  top: -16px;
+  z-index: 1;
+  min-height: 54px !important;
+  margin: -16px -16px 12px !important;
+  padding: 12px 16px !important;
+  background: var(--surface) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent) !important;
+  color: var(--text-primary) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+[data-diary-nutrients-content="true"] {
+  padding-bottom: 8px;
+}
+
+[data-diary-nutrients="true"][data-expanded="true"] [data-diary-micros="true"] {
+  margin-top: 20px !important;
+  padding-top: 16px !important;
 }
 
 /* Individual diary cards must reveal the page gradient, not an opaque group wrapper. */

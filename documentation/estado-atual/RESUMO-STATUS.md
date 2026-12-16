@@ -1457,13 +1457,13 @@
 
 ### [I6-D] - Leitura nutricional e atalhos de IA
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 16/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Propósito:** aprofundar a leitura do dia sem criar novo fluxo de IA ou fingir cobertura nutricional.
 - **O que se planeja fazer:** conectar atalhos aos fluxos existentes e criar sheet de macro/micronutrientes que mostre apenas dados disponíveis, metas reais e ressalva de cobertura.
 - **Recursos/arquivos principais envolvidos:** `diary-screen.js`, `daily-nutrition-model.js`, IA existente, sheet, i18n e testes.
-- **O que foi feito:** proposta distribuída documentalmente; nenhuma implementação iniciada.
+- **O que foi feito:** os tiles existentes de proteína, calorias e água agora são gatilhos acessíveis para a folha de nutrientes. A folha reutiliza os totais e metas reais, apresenta proteína/calorias antes dos macros já existentes, fecha pelo botão ou Escape e não inventa microdados. Atalhos de IA e a ressalva de cobertura de micronutrientes ainda estão pendentes.
 
 ### [I6-E] - Doses de suplementos e notas temporizadas
 
@@ -1477,8 +1477,8 @@
 
 ### [I6-F] - Detalhe expansível de refeição
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 16/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Propósito:** editar e compreender uma refeição no contexto da timeline sem duplicar contratos existentes.
 - **O que se planeja fazer:** permitir uma expansão por vez com ingredientes, porções, macros, estimativa/avaliação e ações de horário, categoria, salvar e excluir, reutilizando recálculo proporcional, sincronização, Undo e `GenericDialog`.

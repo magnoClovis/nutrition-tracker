@@ -787,18 +787,49 @@ contractTest("does not render stale detail state when the entry is absent", Diar
   ).length, 0);
 });
 
-contractTest("centers the Nutrients label and disclosure arrow as one group", DiaryScreen => {
-  const view = DiaryScreen(baseProps({ section: "summary" }));
+contractTest("keeps the all-nutrients sheet trigger semantic and centered", DiaryScreen => {
+  const changes = [];
+  const view = DiaryScreen(baseProps({
+    section: "summary",
+    setExpandMicros: value => changes.push(value)
+  }));
   const button = findNodes(
     view,
     node => node.type === "button" && node.props?.["data-tutorial"] === "microLabel"
   )[0];
+  const metricTiles = findNodes(
+    view,
+    node => Boolean(node.props?.["data-metric-category"])
+  );
 
   assert.equal(button.props.style.textAlign, "center");
   assert.equal(button.props.style.alignItems, "center");
   assert.equal(button.props.style.justifyContent, "center");
   assert.equal(button.props.style.gap, 6);
-  assert.equal(textContent(button), "Nutrients▼");
+  assert.equal(button.props["data-diary-nutrients-title"], "true");
+  assert.equal(button.props["aria-label"], "Close all nutrients");
+  assert.match(textContent(button), /Nutrients.*×/);
+  assert.ok(metricTiles.length >= 3);
+  assert.ok(metricTiles.every(tile => tile.props.role === "button"));
+  assert.ok(metricTiles.every(tile => tile.props["aria-label"] === "All nutrients"));
+  metricTiles[0].props.onClick();
+  assert.deepEqual(changes, [true]);
+
+  const sheetChanges = [];
+  const expanded = DiaryScreen(baseProps({
+    section: "summary",
+    expandMicros: true,
+    setExpandMicros: value => sheetChanges.push(value)
+  }));
+  const sheet = findNodes(
+    expanded,
+    node => node.props?.["data-diary-nutrients"] === "true"
+  )[0];
+  assert.equal(sheet.props.role, "dialog");
+  assert.equal(sheet.props["aria-modal"], "true");
+  assert.equal(sheet.props["aria-label"], "All nutrients");
+  sheet.props.onKeyDown({key: "Escape", stopPropagation: () => {}});
+  assert.deepEqual(sheetChanges, [false]);
 });
 
 contractTest("keeps desktop line icons while the reference mobile summary includes water", DiaryScreen => {

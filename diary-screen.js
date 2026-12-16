@@ -877,6 +877,15 @@
     key: label,
     "data-metric-category": key,
     className: "focus-block--no-transparency",
+    role: "button",
+    tabIndex: 0,
+    "aria-label": uiText("Todos os nutrientes", "All nutrients", "Todos los nutrientes"),
+    onClick: () => setExpandMicros(true),
+    onKeyDown: event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      setExpandMicros(true);
+    },
     style: {
       flex: 1,
       padding: "14px 8px",
@@ -1124,6 +1133,15 @@
   )))), /*#__PURE__*/React.createElement("div", {
     "data-diary-nutrients": "true",
     "data-expanded": expandMicros ? "true" : "false",
+  role: expandMicros ? "dialog" : undefined,
+  "aria-modal": expandMicros ? "true" : undefined,
+  "aria-label": expandMicros ? uiText("Todos os nutrientes", "All nutrients", "Todos los nutrientes") : undefined,
+  tabIndex: expandMicros ? -1 : undefined,
+  onKeyDown: event => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    setExpandMicros(false);
+  },
     style: {
       background: "var(--surface)",
       borderBottom: "1px solid var(--border)",
@@ -1133,7 +1151,9 @@
     }
   }, /*#__PURE__*/React.createElement("button", {
     "data-tutorial": "microLabel",
-    onClick: () => setExpandMicros(e => !e),
+    "data-diary-nutrients-title": "true",
+    onClick: () => setExpandMicros(false),
+    "aria-label": uiText("Fechar todos os nutrientes", "Close all nutrients", "Cerrar todos los nutrientes"),
     style: {
       width: "100%",
       background: "none",
@@ -1151,12 +1171,25 @@
       gap: 6,
       fontFamily: "inherit"
     }
-  }, /*#__PURE__*/React.createElement("span", null, uiText("Nutrientes", "Nutrients", "Nutrientes")), /*#__PURE__*/React.createElement("span", null, expandMicros ? "\u25B2" : "\u25BC")), expandMicros && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", null, uiText("Nutrientes", "Nutrients", "Nutrientes"), " · ", dateLabel), /*#__PURE__*/React.createElement("span", null, "×")), expandMicros && /*#__PURE__*/React.createElement("div", {
+    "data-diary-nutrients-content": "true",
     style: {
       overflow: "hidden",
       animation: "softIn 220ms ease-out both"
     }
   }, /*#__PURE__*/React.createElement(Bar, {
+    value: Math.round(tot.protein * 10) / 10,
+    max: goals.protein,
+    color: proteinColor,
+    label: text('protein'),
+    unit: "g"
+  }), /*#__PURE__*/React.createElement(Bar, {
+    value: Math.round(tot.kcal),
+    max: goals.kcal,
+    color: caloriesColor,
+    label: text('calories'),
+    unit: text('kcalUnit')
+  }), /*#__PURE__*/React.createElement(Bar, {
     value: Math.round(tot.carbs * 10) / 10,
     max: goals.carbs,
     color: "#a96ec8",

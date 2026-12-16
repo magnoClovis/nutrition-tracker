@@ -1797,15 +1797,15 @@ Durante essa prova foi percebida uma demora entre o toque no obturador e a fotog
 
 ### [I6-D] - Leitura nutricional e atalhos de IA
 
-- **Status:** não iniciado.
-- **Data de início:** não iniciado.
+- **Status:** em andamento.
+- **Data de início:** 16/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Minutos de CI:** 0 min; CI não iniciado.
 - **Propósito:** aprofundar a leitura do dia sem criar novo fluxo de IA nem fingir cobertura nutricional.
 - **O que se planeja fazer:** ligar atalhos à IA existente e criar sheet de macro/micronutrientes com dados disponíveis e ressalva de cobertura.
 - **Recursos/arquivos principais envolvidos:** `diary-screen.js`, `daily-nutrition-model.js`, IA existente, sheets, i18n e testes.
-- **O que foi feito:** a implementação começou pelo detalhe somente leitura já existente, sem substituir contratos de edição ou persistência. A superfície agora recebe atributos próprios e CSS de folha móvel (alça, cabeçalho, metadados em três colunas e nutrientes em duas), preservando diálogo modal, foco inicial, Escape, clique externo, fechamento e ocultação de nutrientes ausentes. O contrato UMD/ESM foi ampliado para exigir os novos marcos estruturais e passou; ingredientes, expansão por refeição e ações de edição/salvar/excluir seguem pendentes.
+- **O que foi feito:** a implementação começou pela folha de nutrientes sobre o estado `expandMicros` já controlado, sem criar modelo nutricional paralelo. Os tiles existentes de proteína, calorias e água passaram a expor botão de teclado com rótulo acessível e abrem a folha modal. Ela acrescenta proteína e calorias à lista de macros que já continha carboidratos, açúcares, gordura, saturada, fibra, sal e micros disponíveis; fecha pelo título ou Escape. O contrato UMD/ESM comprova os gatilhos, o diálogo e ambos os fechamentos. A linha de IA e a nota explícita de cobertura de micronutrientes seguem pendentes.
 - **Alinhamento:** pendente até aprovação visual, implementação e merge.
 - **PRs/commits relacionados:** nenhum. — **Chat-Origin:** Trofia-UIUX.
 
@@ -1825,15 +1825,15 @@ Durante essa prova foi percebida uma demora entre o toque no obturador e a fotog
 
 ### [I6-F] - Detalhe expansível de refeição
 
-- **Status:** não iniciado.
-- **Data de início:** não iniciado.
+- **Status:** em andamento.
+- **Data de início:** 16/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Minutos de CI:** 0 min; CI não iniciado.
 - **Propósito:** editar e compreender a refeição na timeline sem duplicar contratos existentes.
 - **O que se planeja fazer:** permitir uma expansão por vez com itens, porções, macros, estimativa/avaliação e ações, reutilizando recálculo, sincronização, Undo e `GenericDialog`.
 - **Recursos/arquivos principais envolvidos:** `diary-screen.js`, `meal-estimate-editor.js`, `MealResultSheet`, `DIARY-MENU-A`, `PHOTO-03`, sync state, i18n e testes.
-- **O que foi feito:** proposta separada formalmente; nenhuma implementação iniciada.
+- **O que foi feito:** a implementação começou pelo detalhe somente leitura já existente, sem substituir contratos de edição ou persistência. A superfície agora recebe atributos próprios e CSS de folha móvel (alça, cabeçalho, metadados em três colunas e nutrientes em duas), preservando diálogo modal, foco inicial, Escape, clique externo, fechamento e ocultação de nutrientes ausentes. O contrato UMD/ESM foi ampliado para exigir os novos marcos estruturais e passou; ingredientes, expansão por refeição e ações de edição/salvar/excluir seguem pendentes.
 - **Alinhamento:** pendente até aprovação visual, implementação e merge.
 - **PRs/commits relacionados:** nenhum. — **Chat-Origin:** Trofia-UIUX.
 
