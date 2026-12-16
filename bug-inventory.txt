@@ -5,6 +5,28 @@ Data do inventário: 2026-07-26
 ATUALIZAÇÃO ATIVA — 2026-10-31
 ===============================
 
+[BUG-BACKUP-APPEND-INTEGRITY] Importação Anexar pode sobrescrever despensa
+após falha de leitura e escolher silenciosamente a versão do backup em colisão
+Localização: firebase-backup-internal.js:465-478;
+firebase-backup-merge-internal.js:19-31;
+tests/unit/firebase-backup-internal.test.js.
+Descrição/impacto: durante Anexar, uma rejeição de `readBackupValue` é
+convertida em `null`; o fluxo passa a tratar o valor atual como ausente, mescla
+o backup e grava o resultado antes de informar êxito. Em arrays, a política
+atual também escolhe o item de maior riqueza em identidade igual, permitindo
+que um item histórico do backup substitua o item atual. Auditoria local em
+16/12/2026 sobre `d087019` confirmou os dois caminhos; não houve escrita em
+dados reais.
+Severidade: CRÍTICO — risco de perda ou substituição silenciosa de itens atuais
+da despensa com confirmação enganosa de sucesso.
+Implementação local: entradas Anexar são lidas/preparadas antes de iniciar
+qualquer escrita; erro aborta sem sucesso/patch de schema; a despensa preserva
+dados atuais em colisões e inclui identidades novas. Preflight sem avisos,
+1.596 unitários, build Vite e regressões UMD/ESM passaram; PR/CI pendentes.
+Risco de corrigir: alto; a mudança toca compatibilidade de backups, merges e
+ordem de escrita. Não alterar Substituir nem introduzir timeout/retry implícito.
+Rastreio: fatia `BUG-BACKUP-APPEND-INTEGRITY` em andamento pela Trofia-Principal.
+
 [BUG-DISH-DESCRIPTION-BOUNDARY] Descrição longa/repetida de prato pode terminar
 como indisponibilidade genérica
 Localização em investigação: worker/src/structured-estimates.js,

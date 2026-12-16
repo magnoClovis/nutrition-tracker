@@ -1,5 +1,38 @@
 # Resumo de status do Trofia
 
+### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 16/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** impedir que uma leitura indisponível durante a importação em modo Anexar seja interpretada como despensa vazia e possa substituir dados atuais com confirmação de sucesso.
+- **O que se planeja fazer:** preparar todas as leituras necessárias antes de qualquer escrita, abortar a importação em falha de leitura, preservar o item atual em colisões de identidade da despensa e cobrir erro, colisão, inclusão e Substituir com regressões UMD/ESM.
+- **Recursos/arquivos principais envolvidos:** `firebase-backup-internal.js`, `firebase-backup-merge-internal.js`, `tests/unit/firebase-backup-internal.test.js`, `tests/unit/firebase-backup-merge-internal.test.js` e `bug-inventory.txt`.
+- **O que foi feito:** a importação agora prepara todas as leituras Anexar antes de qualquer escrita e rejeita leitura indisponível com código sanitizado; colisão de identidade em `pantry_v2` preserva o item atual e ainda inclui itens novos. Passaram preflight sem avisos, 1.596 unitários, build Vite e contratos focados UMD/ESM; PR e CI autenticado pendentes.
+- **Alinhamento:** não aplicável até a conclusão.
+
+### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status do Diário com limiares reais
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** impedir que arredondamento de percentuais transforme proteína ainda abaixo da meta ou calorias acima do limite em mensagem tranquilizadora.
+- **O que se planeja fazer:** decidir o status com valores/percentuais não arredondados, preservar o arredondamento apenas visual e cobrir limites decimais de proteína e calorias.
+- **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `daily-nutrition-model.js` e `tests/unit/daily-nutrition-model.test.js`.
+- **O que foi feito:** auditoria local identificou a classificação atual a partir de percentuais arredondados; nenhuma alteração iniciada.
+- **Alinhamento:** não aplicável até a conclusão.
+
+### [PERF-PANTRY-SINGLE-SORT] - Eliminar ordenação redundante da despensa
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** evitar ordenar duas cópias idênticas da despensa quando não há busca, sem mudar ordem, locale ou consumidores.
+- **O que se planeja fazer:** reutilizar a coleção ordenada quando busca estiver vazia, manter coleções distintas somente quando necessário e provar equivalência funcional antes/depois.
+- **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `pantry-screen.js`, `add-screen.js` e testes unitários de despensa.
+- **O que foi feito:** auditoria contou duas ordenações equivalentes sem busca; não foi alegada lentidão perceptível nem iniciada alteração.
+- **Alinhamento:** não aplicável até a conclusão.
+
 ### [C14-F2-DEPLOY-DEPENDENCIAS] - Publicação controlada do lockfile já aprovado
 
 - **Status:** concluído — **Chat:** Trofia-Principal.

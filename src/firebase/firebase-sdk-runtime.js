@@ -3,6 +3,7 @@ import { createModularFirestoreRuntime } from './firebase-firestore-sdk.js';
 import { createFirebaseBackup } from './firebase-backup-internal.js';
 import {
   mergeArrayValues,
+  mergeArrayValuesPreservingExisting,
   mergeObjectValues,
   normalizedIdentity,
 } from './firebase-backup-merge-internal.js';
@@ -79,6 +80,7 @@ function createModularFirebaseRuntime({
     patchRootFields3: firestoreRuntime.client.support.patchRootFields,
     normalizedIdentity,
     mergeArrayValues,
+    mergeArrayValuesPreservingExisting,
     mergeObjectValues,
     prepareExport: firestoreRuntime.lifecycle.prepareBackupExport,
     completeRestore: firestoreRuntime.lifecycle.completeBackupRestore,

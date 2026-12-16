@@ -36,6 +36,22 @@
     }
     return merged;
   }
+  function mergeArrayValuesPreservingExisting(values) {
+    const byKey = new Map();
+    values.flat().forEach(item => {
+      if (item === null || item === undefined) return;
+      const identity = normalizedIdentity(item);
+      if (!byKey.has(identity)) byKey.set(identity, item);
+    });
+    const merged = Array.from(byKey.values());
+    if (merged.every(item => item && typeof item === "object" && item.date)) {
+      return merged.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    }
+    if (merged.every(item => item && typeof item === "object" && item.name)) {
+      return merged.sort((a, b) => String(a.name).localeCompare(String(b.name), "pt"));
+    }
+    return merged;
+  }
   function mergeObjectValues(values) {
     const output = {};
     values.forEach(value => {
@@ -53,5 +69,5 @@
     return output;
   }
 
-  return {normalizedIdentity, richnessScore, mergeArrayValues, mergeObjectValues};
+  return {normalizedIdentity, richnessScore, mergeArrayValues, mergeArrayValuesPreservingExisting, mergeObjectValues};
 });
