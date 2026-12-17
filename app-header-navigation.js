@@ -355,7 +355,11 @@
         notification
       } = props;
 
+      const section = props.titleInHeader
+        ? navItems.find(item => item.key === activeTab)
+        : null;
       return h(React.Fragment, null, h("div", {
+        "data-section-header": section ? "true" : undefined,
         "data-app-header": "true",
         "data-active-tab": activeTab,
         style: {
@@ -377,7 +381,7 @@
           alignItems: "center",
           order: 0
         }
-      }, h("div", null,
+      }, section ? h("h1", { "data-header-title": "true" }, section.label) : h("div", null,
         h("div", {
           "data-header-title": "true",
           style: {
@@ -394,11 +398,11 @@
         }, dateText)
       ), h("div", {
         style: { position: "relative", display: "flex", alignItems: "center", gap: 6 }
-      }, h("button", {
+      }, section && props.helpNode, h("button", {
         onClick: onToggleMenu,
         "data-tutorial": "menu-settings",
         "data-diary-profile": activeTab === "diario" ? "true" : undefined,
-        "aria-label": activeTab === "diario" ? "Abrir configurações" : undefined,
+        "aria-label": props.settingsLabel || "Abrir configurações",
         style: {
           background: menuOpen ? "var(--input)" : "none",
           border: "1px solid var(--border2)",
@@ -511,7 +515,7 @@
         }, h("span", { style: { fontSize: 16 } }, ""), h("span", null, darkModeLabel)),
         menuActions.map(renderMenuAction)
         )
-      ))), h("div", {
+      ))), !section && h("div", {
         "data-header-status-chip": "true",
         style: {
           display: "flex",
@@ -590,7 +594,7 @@
         isAddOpen,
         diaryPlacement: true
       }),
-      h("div", {
+      !section && h("div", {
         style: {
           display: activeTab === "diario" ? "none" : "flex",
           gap: isMobileView ? 10 : 18,
@@ -602,7 +606,7 @@
           order: 3
         }
       }, miniProgressItems.map(item => renderMiniProgress(item, isMobileView))),
-      summaryNode,
+      !section && summaryNode,
       renderGoalToast(goalToast, isMobileView),
       renderNotification(notification),
       activeTab !== "diario" && renderNavigation({

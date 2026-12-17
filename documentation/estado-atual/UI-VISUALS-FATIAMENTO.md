@@ -214,7 +214,7 @@ A estratégia em duas passagens coloca rapidamente as quatro superfícies princi
 
 Plano aprovado em 17/12/2026. O registro abaixo complementa a distribuição anterior. A [matriz](Matriz-blocos.csv) identifica as páginas por estado e tema. Os números são locais ao PDF Trofia-auditoria-integral.pdf, em UI_visuals/auditoria-device/2026-12-16-atual/Auditoria-integral. Manter imagens pessoais fora do Git.
 
-Cada bloco exige desenho, antes e depois com tema, dados e rolagem equivalentes, teste focado, revisão dos componentes compartilhados e nova prova após correção. Comparar dimensões normalizadas, contraste, ícones, fontes, margens, foco e sobreposições. Validar no Android e separar divergências de lacunas. Sem avanço dependente enquanto houver falha. Revisões pessoais após 08, 15, 24 e 34, com revisão integrada em 35. As 54 entradas sem captura ficam em fila separada.
+Cada bloco exige desenho, antes e depois com tema, dados e rolagem equivalentes, teste focado, revisão dos componentes compartilhados e nova prova após correção. Comparar dimensões normalizadas, contraste, ícones, fontes, margens, foco e sobreposições. Validar cada bloco no Chromium em ambos os temas e corrigir divergências antes de avançar. A prova conjunta no Android fica para depois de RV-08 por orientação do usuário. Sem avanço dependente enquanto houver falha. Revisões pessoais após 08, 15, 24 e 34, com revisão integrada em 35. As 54 entradas sem captura ficam em fila separada.
 
 ### [RV-00] - Preservar a versão auditada
 
@@ -240,12 +240,13 @@ Cada bloco exige desenho, antes e depois com tema, dados e rolagem equivalentes,
 
 ### [RV-02] - Conteúdo próprio de cada aba
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Evitar que um resumo de outra aba desloque o início da tela.
 - **O que se planeja fazer:** Isolar o resumo e a saudação do Diário. Definir o início da rolagem em Alimentos, Semana e Métricas sem refazer seus cartões.
-- **Recursos/arquivos principais envolvidos:** app-header-navigation.js, nutrition-tracker-controller.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** app-header-navigation.js, nutrition-tracker-controller.js, pantry-screen.js, week-screen.js, metrics-screen.js, one-ui.css, referências DiaryTimeline, FoodsScreen, WeekScreen e MetricsScreen em HTML e PNG nos dois temas.
+- **O que foi feito:** No layout móvel, Alimentos, Semana e Métricas abrem com título próprio, sem data, saudação, progresso ou resumo do Diário. O limite inicial passou a coincidir com o de redimensionamento abaixo de 1024 px. Ajuda e configurações permanecem ao lado do título como adaptação funcional. Corrigidos o parâmetro ausente em Métricas e a margem anulada pela cascata na Semana (14 px entre topo e conteúdo). Passaram 222/222 testes focados e 64 cenários no Chromium isolado (4 abas × 2 temas × 8 larguras de 320 a 1024 px), com remontagem, troca, retorno e restauração simulada de rolagem. Regressão RV-01 aprovada nas 48 combinações móveis e em desktop. Comparativos locais em Auditoria-integral/RV-02 com dados sintéticos e área superior simulada de 28 px. A posição de + Novo, o período semanal e os cartões seguem em RV-16, RV-22 e RV-25. Validação integrada pendente, prova física após RV-08.
 - **Prova de saída:** Abrir cada aba a frio, sair e voltar. Distinguir rolagem preservada de conteúdo indevido. Conferir título, barra de sistema e ajuda.
 
 ### [RV-03] - Diário · Cabeçalho e semana

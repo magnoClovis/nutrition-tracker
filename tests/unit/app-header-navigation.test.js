@@ -165,9 +165,10 @@ contractTest("keeps both ephemeral menu states controlled and delegates resolved
   ]);
 });
 
-contractTest("renders non-diary progress, notifications, and the alternate navigation placement", AppHeaderNavigation => {
+contractTest("keeps notifications and navigation without diary progress on mobile metrics", AppHeaderNavigation => {
   const view = AppHeaderNavigation(baseProps({
     activeTab: "metricas",
+    titleInHeader: true,
     isMobileView: true,
     isAddOpen: true,
     currentWeight: null,
@@ -183,7 +184,7 @@ contractTest("renders non-diary progress, notifications, and the alternate navig
   const navigation = findNodes(view, node => node.props && node.props["data-app-nav"])[0];
   assert.equal(findNodes(view, node => node.props && node.props["data-app-nav"]).length, 1);
   assert.equal(navigation.props["data-app-nav-placement"], "header");
-  assert.match(textContent(view), /Protein50 \/ 100g/);
+  assert.doesNotMatch(textContent(view), /Protein50 \/ 100g/);
   assert.match(textContent(view), /Goal reached/);
   assert.match(textContent(view), /Error loading data/);
   const goalToast = findNodes(view, node => node.props?.["data-goal-toast"] === "true")[0];
@@ -191,6 +192,22 @@ contractTest("renders non-diary progress, notifications, and the alternate navig
   assert.equal(goalToast.props.role, "status");
   assert.equal(goalToast.props["aria-live"], "polite");
   assert.equal(findNodes(view, node => node.type === "button" && node.props.title === "Open metrics").length, 0);
+});
+
+contractTest("isolates each mobile tab heading and retains help and settings", AppHeaderNavigation => {
+  for (const { key, label } of baseProps().navItems.slice(1)) {
+    const helpNode = React.createElement("button", { "data-contextual-help": key }, "Help");
+    const view = AppHeaderNavigation(baseProps({ activeTab: key, isMobileView: true, titleInHeader: true, helpNode, settingsLabel: "Settings" }));
+    const heading = findNodes(view, node => node.type === "h1");
+    assert.equal(heading.length, 1);
+    assert.equal(textContent(heading[0]), label);
+    assert.doesNotMatch(textContent(view), /Ticker|Summary|Nutrition diary|Saturday|Protein|Training/);
+    assert.equal(findNodes(view, node => node.props?.["data-contextual-help"] === key).length, 1);
+    assert.equal(findNodes(view, node => node.props?.["aria-label"] === "Settings").length, 1);
+    const desktop = AppHeaderNavigation(baseProps({ activeTab: key }));
+    assert.match(textContent(desktop), /Protein50 \/ 100g/);
+    assert.match(textContent(desktop), /Summary/);
+  }
 });
 
 contractTest("renders an optional accessible notification action without changing string notifications", AppHeaderNavigation => {

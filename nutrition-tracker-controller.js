@@ -1242,7 +1242,7 @@
       const [gaProtMin, setGAProtMin]       = useState("");
       const [gaProtMax, setGAProtMax]       = useState("");
       const [loaded, setLoaded] = useState(false);
-      const [isMobileView, setIsMobileView] = useState(() => typeof window !== "undefined" && window.innerWidth <= 520);
+      const [isMobileView, setIsMobileView] = useState(() => typeof window !== "undefined" && window.innerWidth < 1024);
       const [userName, setUserName] = useState("");
       const [syncing, setSyncing] = useState(false);
       const [autoFillLoading, setAutoFillLoading] = useState(false);
@@ -4884,6 +4884,7 @@
         clearTimeout(tickerSwapTimerRef.current);
         clearTimeout(tickerEnterTimerRef.current);
       }, []);
+      const titleInHeader = isMobileView && ["despensa", "semana", "metricas"].includes(tab);
       const tabNavItems = [["diario", text('tabDiary')], ["despensa", text('tabPantry')], ["semana", text('tabWeek')], ["metricas", text('tabMetrics')]];
       const proteinColor = "var(--protein)";
       const caloriesColor = "var(--calories)";
@@ -5574,6 +5575,9 @@
         isMobileView,
         title: tab === "diario" ? uiText("Diário", "Diary", "Diario") : text('appTitle'),
         dateText: dateStr,
+        titleInHeader,
+        settingsLabel: text("settings"),
+        helpNode: titleInHeader ? renderContextualHelpButton() : null,
         menuOpen,
         languageMenuOpen: headerLanguageMenuOpen,
         onToggleMenu: () => setMenuOpen(m => !m),
@@ -5737,7 +5741,7 @@
       }, tab === "adicionar" && /*#__PURE__*/React.createElement(AddScreen, {
         ...addScreenProps,
         section: "header"
-      }), tab !== "adicionar" && /*#__PURE__*/React.createElement("div", {
+      }), tab !== "adicionar" && !titleInHeader && /*#__PURE__*/React.createElement("div", {
         "data-contextual-help-row": "true",
         style: {
           display: "flex",
@@ -6549,6 +6553,7 @@
         }
       }, exportResult.filename)))))
       }), tab === "despensa" && /*#__PURE__*/React.createElement(PantryScreen, {
+        titleInHeader,
         lang,
         isMobileView,
         text,
@@ -6691,6 +6696,7 @@
         onGenerateWeekFeedback: () => generateFeedback("week"),
         onSaveFeedback: saveFeedbackAsNote
       }), tab === "metricas" && /*#__PURE__*/React.createElement(MetricsScreen, {
+        titleInHeader,
         lang,
         isMobileView,
         metricsSection,

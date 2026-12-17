@@ -53,10 +53,10 @@
 01;Navegação inferior e botão +;4a-diary-today;Escuro;30;Botão de adicionar;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
 01;Navegação inferior e botão +;4b-diary-past-day;Claro;46;Botão de adicionar;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
 01;Navegação inferior e botão +;4b-diary-past-day;Escuro;62;Botão de adicionar;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
-02;Conteúdo próprio de cada aba;01-progress-top;Escuro;551;Topo e seletor;não iniciado;
-02;Conteúdo próprio de cada aba;01-progress-top;Claro;538;Topo e seletor;não iniciado;
-02;Conteúdo próprio de cada aba;01-overview-top;Escuro;879;Título e saldo;não iniciado;
-02;Conteúdo próprio de cada aba;01-overview-top;Claro;868;Título e saldo;não iniciado;
+02;Conteúdo próprio de cada aba;01-progress-top;Escuro;551;Topo e seletor;em andamento;Título e isolamento do Diário verificados em Chromium. Android após RV-08. Cartões e seletores seguem nos blocos específicos.
+02;Conteúdo próprio de cada aba;01-progress-top;Claro;538;Topo e seletor;em andamento;Título e isolamento do Diário verificados em Chromium. Android após RV-08. Cartões e seletores seguem nos blocos específicos.
+02;Conteúdo próprio de cada aba;01-overview-top;Escuro;879;Título e saldo;em andamento;Título e isolamento do Diário verificados em Chromium. Android após RV-08. Cartões e seletores seguem nos blocos específicos.
+02;Conteúdo próprio de cada aba;01-overview-top;Claro;868;Título e saldo;em andamento;Título e isolamento do Diário verificados em Chromium. Android após RV-08. Cartões e seletores seguem nos blocos específicos.
 03;Diário · Cabeçalho e semana;4a-diary-today;Claro;6;Cabeçalho e treino;não iniciado;
 03;Diário · Cabeçalho e semana;4a-diary-today;Escuro;24;Cabeçalho e treino;não iniciado;
 03;Diário · Cabeçalho e semana;4b-diary-past-day;Claro;41;Voltar para hoje;não iniciado;

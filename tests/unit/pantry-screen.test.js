@@ -204,6 +204,14 @@ test("keeps the approved 40px pantry tabs above the compact desktop button rule"
   assert.match(rule[1], /min-height:\s*40px/);
 });
 
+contractTest("avoids a second heading when the mobile shell supplies the title", PantryScreen => {
+  for (const titleInHeader of [false, true]) {
+    const view = PantryScreen(baseProps({ isMobileView: true, titleInHeader }));
+    assert.equal(findNodes(view, node => node.type === "h1").length, titleInHeader ? 0 : 1);
+    assert.ok(findNodes(view, node => node.type === "p").length);
+  }
+});
+
 contractTest("renders empty and populated pantry states", PantryScreen => {
   const empty = PantryScreen(baseProps());
   assert.match(textContent(empty), /Pantry empty/);

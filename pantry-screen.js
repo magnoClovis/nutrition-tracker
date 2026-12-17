@@ -287,7 +287,7 @@
     "data-pantry-search-mode": pantrySearch.trim() ? "true" : "false"
   }, /*#__PURE__*/React.createElement("header", {
     className: "pantry-library-header"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
+  }, /*#__PURE__*/React.createElement("div", null, !props.titleInHeader && /*#__PURE__*/React.createElement("h1", {
     className: "pantry-library-title"
   }, uiText("Alimentos", "Foods", "Alimentos")), /*#__PURE__*/React.createElement("p", {
     className: "pantry-library-summary"

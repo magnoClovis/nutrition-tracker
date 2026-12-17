@@ -2477,6 +2477,64 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   box-shadow: none !important;
 }
 
+/* Mobile tab titles scroll with their own content. Keep one safe-area inset. */
+[data-app-header][data-section-header="true"] {
+  position: relative !important;
+  background: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: calc(12px + var(--app-safe-top)) calc(18px + var(--app-safe-right))
+    0 calc(18px + var(--app-safe-left)) !important;
+}
+
+[data-section-header] h1[data-header-title] {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.875rem !important;
+  line-height: 1.15 !important;
+  font-weight: 700 !important;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+
+[data-section-header] > div:first-child {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+[data-section-header] :is([data-contextual-help], [data-tutorial="menu-settings"]) {
+  width: 44px;
+  height: 44px !important;
+  color: var(--text-primary) !important;
+  font-size: 1rem !important;
+}
+
+[data-section-header] > div:first-child > div:last-child {
+  margin-left: auto;
+}
+
+[data-section-header] ~ [data-app-main]:not([data-app-main="adicionar"]) {
+  padding: 0 calc(14px + var(--app-safe-right)) 20px calc(14px + var(--app-safe-left)) !important;
+}
+
+[data-section-header] ~ [data-app-main] :is(.pantry-library-screen, .metrics-journey-screen) {
+  padding-inline: 0;
+  padding-top: 0;
+}
+
+[data-section-header] ~ [data-app-main] :is(.pantry-library-header, .metrics-journey-header) {
+  padding-inline: 4px;
+}
+
+[data-section-header] ~ [data-app-main] :is(.pantry-library-summary, .metrics-journey-header p) {
+  margin-top: 0;
+  font-size: .8125rem;
+}
+
+[data-section-header] ~ [data-app-main="semana"] [data-screen="semana"] {
+  padding-top: 14px !important;
+}
+
 /* On the Diary screen the title sits directly on the page gradient; the
    ticker/status chip below it is the single glass focus block. */
 [data-app-header][data-active-tab="diario"] {
