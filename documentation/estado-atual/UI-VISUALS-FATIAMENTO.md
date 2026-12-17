@@ -360,6 +360,50 @@ Cada bloco exige desenho, antes e depois com tema, dados e rolagem equivalentes,
 - **Prova física da versão 33 em 17/12/2026.** Confirmados no Android o código 33, a versão 0.11.0-beta e o instalador da Play Store. Capturados 18 estados em cada tema, 36 PNGs distintos de 1.440 × 3.120. Relatório local em UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Trofia-v33-auditoria-Android.pdf, com 112 páginas, 200 comparações de regiões e índices Pares.csv, Medidas.csv e Achados.csv. Fontes e capturas verificadas por SHA-256. Pares parciais identificados. Tema claro, Não Perturbe desligado e tela em 30 segundos restaurados e conferidos. Nenhuma escrita em registros de alimentação.
 - **Pendências da revisão.** Seleção semanal próxima do modelo nos dois temas. Rever quebra do resumo, visibilidade dos atalhos ao expandir água, borda de Notas e recorte do título ao fim de Nutrientes. Notas permanecem por dia. A prova visual não valida teclado aberto, gestos do sistema ou todas as transições de avisos. Desvios do menu de foto e das demais abas documentados para blocos posteriores. RV-09 não iniciado.
 
+### [RV-08.1] - Resumo do Diário
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, não iniciado.
+- **Propósito:** Reduzir o deslocamento das metas na tradução.
+- **O que se planeja fazer:** Comparar mensagens curtas e longas e preservar o controle de treino. Comparar claro e escuro no Chromium antes de avançar. Aceitar variações subpixel sem impacto visual.
+- **Recursos/arquivos principais envolvidos:** DiaryTimeline 4a e 4b, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
+
+### [RV-08.2] - Refeição aberta
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, não iniciado.
+- **Propósito:** Aproximar a composição da nota do desenho.
+- **O que se planeja fazer:** Compactar a avaliação sem remover componentes, ações ou confirmações. Comparar claro e escuro no Chromium antes de avançar. Aceitar variações subpixel sem impacto visual.
+- **Recursos/arquivos principais envolvidos:** DiaryTimelineV3 e 02-meal-detail-expanded, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
+
+### [RV-08.3] - Água e notas
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, não iniciado.
+- **Propósito:** Evitar a sobreposição e recuperar o contorno do editor.
+- **O que se planeja fazer:** Revelar os atalhos ao expandir e conferir campo e foco. Comparar claro e escuro no Chromium antes de avançar. Aceitar variações subpixel sem impacto visual.
+- **Recursos/arquivos principais envolvidos:** DiaryTimelineV3 e estados 07 e 08 da auditoria, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
+
+### [RV-08.4] - Rolagem dos nutrientes
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, não iniciado.
+- **Propósito:** Manter os títulos legíveis.
+- **O que se planeja fazer:** Verificar o fim da rolagem sem perder conteúdo nem reduzir a legibilidade. Comparar claro e escuro no Chromium antes de avançar. Aceitar variações subpixel sem impacto visual.
+- **Recursos/arquivos principais envolvidos:** 03-all-nutrients, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
+
 ### [RV-09] - Adicionar · Menu inicial
 
 - **Status:** não iniciado — **Chat:** Trofia-UIUX.
