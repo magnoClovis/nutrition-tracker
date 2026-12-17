@@ -2383,12 +2383,13 @@ Plano aprovado de Trofia-UIUX. Ver [critérios por bloco](UI-VISUALS-FATIAMENTO.
 
 ### [RV-05] - Diário · Água e linha do tempo
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Garantir leitura cronológica e acesso às últimas ações sem sobreposição.
 - **O que se planeja fazer:** Gota, saldo, volumes, notas, estado vazio, horários, eixo, refeições e ação de análise. Reservar o acesso ao suplemento.
-- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, history-loaders.js, nutrition-tracker-controller.js, one-ui.css, DiaryTimeline.dc.html, DiaryTimelineV3.dc.html e PNGs claro e escuro.
+- **O que foi feito:** Refeições, água e suplementos em ordem de horário no Diário móvel, com detalhes expansíveis, estado vazio, notas e análise. As ações ficam acessíveis no fim da rolagem. Chromium isolado com 336 cenários e 360/360 testes focados verdes. Android após RV-08.
 
 ### [RV-06] - Calendário e primeira folha inferior
 

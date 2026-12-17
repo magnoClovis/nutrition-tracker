@@ -130,7 +130,7 @@
      * @param {Object} input Loader input.
      * @param {string} input.date Requested stored date.
      * @param {string} input.today Current stored date.
-     * @returns {Promise<{isHistorical: boolean, historyLog?: Object, historyNote?: *, historyWater?: number|null}>} Resolved historical values without setters.
+     * @returns {Promise<{isHistorical: boolean, historyLog?: Object, historyNote?: *, historyWater?: number|null, historyWaterEntries?: Array, historySupplements?: Array}>} Resolved historical values without setters.
      */
     async function loadHistoricalDate({ date, today }) {
       if (date === today) return { isHistorical: false };
@@ -138,8 +138,9 @@
       const noteKey = "notes_" + date;
       const waterKey = "waterIntake_" + date;
       const granular = typeof storage.readDailyStateCompatible === "function";
+      const supplementKey = "suppLog_" + date;
       const [records, daily] = await Promise.all([
-        readMany(granular ? [noteKey] : [logKey, noteKey, waterKey]),
+        readMany(granular ? [noteKey] : [logKey, noteKey, waterKey, supplementKey]),
         granular ? storage.readDailyStateCompatible(date) : null
       ]);
       let water = granular ? daily.waterIntake : records[waterKey]?.value;
@@ -148,6 +149,10 @@
       }
       const logRecord = records[logKey];
       const noteRecord = records[noteKey];
+      let supplements = granular ? daily.supplementLog : records[supplementKey]?.value;
+      if (typeof supplements === "string") {
+        try { supplements = JSON.parse(supplements); } catch { supplements = []; }
+      }
       const historyWater = Array.isArray(water) ? water.reduce((sum, item) => {
         const ml = Number(item?.ml);
         return Number.isFinite(ml) && ml > 0 ? sum + ml : sum;
@@ -157,6 +162,8 @@
         historyLog: granular ? normalizeMealKeys(daily.log || {})
           : logRecord ? normalizeMealKeys(JSON.parse(logRecord.value)) : {},
         historyWater,
+        historyWaterEntries: Array.isArray(water) ? water : [],
+        historySupplements: Array.isArray(supplements) ? supplements.filter(Boolean) : [],
         historyNote: noteRecord ? noteRecord.value || "" : ""
       };
     }

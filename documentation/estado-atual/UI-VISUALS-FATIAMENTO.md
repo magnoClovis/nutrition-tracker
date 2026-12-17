@@ -280,12 +280,16 @@ Cada bloco exige desenho, antes e depois com tema, dados e rolagem equivalentes,
 
 ### [RV-05] - Diário · Água e linha do tempo
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Garantir leitura cronológica e acesso às últimas ações sem sobreposição.
 - **O que se planeja fazer:** Gota, saldo, volumes, notas, estado vazio, horários, eixo, refeições e ação de análise. Reservar o acesso ao suplemento.
-- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, history-loaders.js, nutrition-tracker-controller.js, one-ui.css, DiaryTimeline.dc.html, DiaryTimelineV3.dc.html e PNGs claro e escuro.
+- **O que foi feito:** Refeições, água e suplementos em ordem de horário no Diário móvel, com detalhes expansíveis, estado vazio, notas e análise. As ações ficam acessíveis no fim da rolagem. Chromium isolado com 336 cenários e 360/360 testes focados verdes. Android após RV-08.
+- **Referências e medidas:** páginas 8, 26, 297 e 306 da auditoria. Comparação direta da região visível de 4a em 396 × 878 px, escala 2. Água em x=14 e y=418 px, 368 × 112 px, raio de 24 px, gota de 16 px e volumes de 40 px de altura com 6 px de intervalo. Eixo centrado em x=66 px. Primeira refeição em x=84 e y=579 px, 298 × 64 px com raio de 20 px. V3 orientou as ações de sugestão, análise, suplemento e notas. A captura 04-log-supplement-dose mostra uma folha sobreposta e não comprova o rodapé. A folha não foi refeita neste bloco.
+- **Resultado:** UI_visuals/auditoria-device/2026-12-16-atual/Auditoria-integral/RV-05 contém antes, depois, pares e medidas.csv. Coincidência RGB no claro e no escuro de 95,117% e 94,921% para água, 89,207% e 93,763% na linha do tempo. Diferenças residuais de tons, rasterização, texto e reticências. Nenhum pixel alterado acima de y=406 px nos dois pares. A garrafa padrão de 750 ml respeita a preferência salva. Não se cria o jantar fictício do protótipo. Notas sem hora aparecem junto à ação. Refeições usam o primeiro horário válido da categoria. Horários ausentes ficam no fim. O histórico móvel recebe registros da data selecionada sem permitir excluir suplementos passados. Dois testes identificaram uma alteração indevida no desktop, revertida antes da validação final.
+- **Validação:** Chromium com React isolado, CSS e fonte do build e dados sintéticos. Sete larguras de 320 até 1023 px, três idiomas, fonte de 16 e 20 px, dois temas, dia preenchido, vazio, nomes longos com suplemento e histórico. Conferidos fim da rolagem, alvos de toque, 26 px de área inferior, volumes, detalhes da água, nota da refeição, expansão por teclado, notas, suplemento e análise. Regressão dos blocos 01 a 04. Vite com 852 módulos e 16 arquivos permitidos. Smoke ajustado para expandir a refeição e conferir precisão da nota. Suíte autenticada e aparelho não executados.
 - **Prova de saída:** Verificar dia vazio e preenchido, nomes longos e último comando. Comprovar que o + não cobre suplemento ou análise.
 
 ### [RV-06] - Calendário e primeira folha inferior

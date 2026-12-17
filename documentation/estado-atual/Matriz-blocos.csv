@@ -81,10 +81,10 @@
 04;Diário · Resumo e treino;4a-diary-today;Escuro;31;Ritmo do cartão de metas;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
 04;Diário · Resumo e treino;4b-diary-past-day;Claro;47;Ritmo do cartão de metas;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
 04;Diário · Resumo e treino;4b-diary-past-day;Escuro;63;Ritmo do cartão de metas;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
-05;Diário · Água e linha do tempo;4a-diary-today;Claro;8;Água e linha do tempo;não iniciado;
-05;Diário · Água e linha do tempo;4a-diary-today;Escuro;26;Água e linha do tempo;não iniciado;
-05;Diário · Água e linha do tempo;04-log-supplement-dose;Claro;297;Água, notas e vazio;não iniciado;
-05;Diário · Água e linha do tempo;04-log-supplement-dose;Escuro;306;Água, notas e vazio;não iniciado;
+05;Diário · Água e linha do tempo;4a-diary-today;Claro;8;Água e linha do tempo;em andamento;4a e V3 em Chromium isolado. 336 cenários. Escopo de suplemento limitado ao acesso. Android após RV-08.
+05;Diário · Água e linha do tempo;4a-diary-today;Escuro;26;Água e linha do tempo;em andamento;4a e V3 em Chromium isolado. 336 cenários. Escopo de suplemento limitado ao acesso. Android após RV-08.
+05;Diário · Água e linha do tempo;04-log-supplement-dose;Claro;297;Água, notas e vazio;em andamento;4a e V3 em Chromium isolado. 336 cenários. Escopo de suplemento limitado ao acesso. Android após RV-08.
+05;Diário · Água e linha do tempo;04-log-supplement-dose;Escuro;306;Água, notas e vazio;em andamento;4a e V3 em Chromium isolado. 336 cenários. Escopo de suplemento limitado ao acesso. Android após RV-08.
 06;Calendário e primeira folha inferior;4c-calendar-month;Claro;73;Moldura e navegação;não iniciado;
 06;Calendário e primeira folha inferior;4c-calendar-month;Escuro;83;Moldura e navegação;não iniciado;
 06;Calendário e primeira folha inferior;4c-calendar-month;Claro;74;Células e pontos;não iniciado;

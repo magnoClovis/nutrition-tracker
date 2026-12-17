@@ -76,7 +76,7 @@ contractTest("reads historical log, water and note in parallel and returns norma
   }));
 
   const pending = loaders.loadHistoricalDate({ date: "2026-07-20", today: "2026-07-22" });
-  assert.deepEqual(calls, ["log_v2_2026-07-20", "notes_2026-07-20", "waterIntake_2026-07-20"]);
+  assert.deepEqual(calls, ["log_v2_2026-07-20", "notes_2026-07-20", "waterIntake_2026-07-20", "suppLog_2026-07-20"]);
   logRead.resolve({ value: JSON.stringify({ Almoço: [{ kcal: 500 }] }) });
   noteRead.resolve({ value: "nota" });
 
@@ -84,6 +84,8 @@ contractTest("reads historical log, water and note in parallel and returns norma
     isHistorical: true,
     historyLog: { normalized: { Almoço: [{ kcal: 500 }] } },
     historyWater: 750,
+    historyWaterEntries: [{ml: 250}, {ml: 500}],
+    historySupplements: [],
     historyNote: "nota"
   });
   assert.equal(setterCalls, 0);
@@ -109,13 +111,15 @@ contractTest("uses the retrocompatible granular reader instead of stale aggregat
       async get(key) { reads.push(`get:${key}`); return {value: "nota"}; },
       async readDailyStateCompatible(date) {
         reads.push(`daily:${date}`);
-        return {log: {Jantar: [{id: "granular"}]}, waterIntake: [{ml: 330}]};
+        return {log: {Jantar: [{id: "granular"}]}, waterIntake: [{ml: 330, time: "09:15"}], supplementLog: [{name:"Zinc"}]};
       }
     }
   }));
 
   const result = await loadHistoricalDate({date: "2026-07-20", today: "2026-07-22"});
   assert.equal(result.historyWater, 330);
+  assert.deepEqual(result.historyWaterEntries, [{ml: 330, time: "09:15"}]);
+  assert.deepEqual(result.historySupplements, [{name:"Zinc"}]);
   assert.deepEqual(result.historyLog, {normalized: {Jantar: [{id: "granular"}]}});
   assert.deepEqual(reads, ["get:notes_2026-07-20", "daily:2026-07-20"]);
 });

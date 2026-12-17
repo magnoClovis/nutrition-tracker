@@ -1157,3 +1157,40 @@ contractTest("RV-01 shares the creation menu without rendering Diary content on 
   dialogs[0].props.onKeyDown({key: "Escape", preventDefault() {}});
   assert.equal(closed, 1);
 });
+
+contractTest("interleaves meals, water, supplements and the local clock without inventing timestamps", (DiaryScreen, api) => {
+  const view = DiaryScreen(baseProps({
+    isMobileView: true, isToday: true,
+    activeLog: { Lunch: [{ id: "food", name: "Rice", time: "12:30", kcal: 400 }] },
+    waterIntake: [{ time: "9:04", ml: 250 }, { ml: 200 }, { ml: 0 }],
+    suppLog: [{ time: "11:00", name: "Creatine", dose: 5, unit: "g" }]
+  }));
+  const {diary, meals, renderMeal} = findNodes(view, n => n.props?.renderMeal)[0].props;
+  const timeline = api.renderTimeline(diary, meals, renderMeal, new Date(2026, 9, 10, 12, 30));
+  const events = findNodes(timeline, n => n.props?.["data-event"]);
+  assert.deepEqual(events.map(n => n.props["data-event"]), ["water", "supplement", "meal", "now", "water"]);
+  assert.match(textContent(events[0]), /^09:04Water · 250 ml/);
+  assert.match(textContent(events[4]), /^—Water · 200 ml/);
+  assert.equal(findNodes(timeline, n => n.type === "summary").length, 1);
+  assert.equal(findNodes(timeline, n => n.props?.["data-diary-meal-items"]).length, 1);
+});
+
+contractTest("keeps historical events read-only and shows the dated empty state without Now", (_, api) => {
+  const props = baseProps({isToday: false, waterIntake: [], viewDate: "2026-07-20"});
+  const view = api.renderTimeline(props, [], noOp);
+  assert.equal(findNodes(view, n => n.props?.["data-event"] === "now" || n.type === "button").length, 0);
+  assert.match(textContent(view), /Creatine/);
+  const empty = api.renderTimeline({...props, suppLog: []}, [], noOp);
+  assert.match(textContent(empty), /Nothing logged this day.*Jul 20/);
+});
+
+contractTest("mobile water uses the reference bottle by default and respects the saved volume", DiaryScreen => {
+  for (const [preset, amount] of [[null, 750], [425, 425]]) {
+    let saved;
+    const view = DiaryScreen(baseProps({isMobileView: true, waterCustomPreset: preset, addWater: ml => { saved = ml; }}));
+    const first = findNodes(view, n => n.props?.["data-water-quick-visible"])[0];
+    assert.equal(textContent(first), "★ " + amount + " ml");
+    first.props.onClick();
+    assert.equal(saved, amount);
+  }
+});

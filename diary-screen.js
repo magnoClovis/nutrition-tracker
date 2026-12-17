@@ -10,7 +10,6 @@
  *
  * Known preserved behavior includes historical-navigation races, stale AI/GA
  * responses, uncancelled GA work, snapshot-versus-functional activeLog writes,
- * current supplements appearing on historical days while water is today-only,
  * and the ticker's local-time greeting alongside the script-level UTC TODAY.
  *
  * @module DiaryScreen
@@ -171,6 +170,101 @@
       }, "›")))), /*#__PURE__*/React.createElement("p", {
         "data-create-menu-footnote": "true"
       }, uiText("A categoria e o horário serão definidos na próxima etapa.", "Category and time are set in the next step.", "La categoría y la hora se definen en el siguiente paso."))));
+    }
+
+    function diaryIcon(kind) {
+      const paths = {
+        note: "M6 3h9l3 3v15H6zM9 11h6M9 15h4",
+        supplement: "M9.6 8.6l4.8 6.8",
+        water: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z",
+        breakfast: "M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6",
+        lunch: "M3 11h18a9 9 0 0 1-18 0ZM8 7c1-1.5 3-1.5 4 0s3 1.5 4 0",
+        snack: "M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19l7-7",
+        dinner: "M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5Z"
+      };
+      const size = kind === "water" ? 16 : ["note", "supplement"].includes(kind) ? 17 : 19;
+      return React.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none",
+        stroke: "currentColor", strokeWidth: kind === "water" ? 2 : 1.9, strokeLinejoin: "round",
+        strokeLinecap: "round", "aria-hidden": true },
+        kind === "supplement" && React.createElement("rect", { x: 3, y: 9, width: 18, height: 6, rx: 3, transform: "rotate(-35 12 12)" }),
+        kind === "breakfast" && React.createElement("circle", { cx: 12, cy: 12, r: 3.6 }),
+        React.createElement("path", { d: paths[kind] || paths.snack }));
+    }
+
+    function mobileMeal(props, meal, kind, entries, groups, kcal, detail) {
+      const h = React.createElement;
+      return h("details", { "data-diary-meal-card": "true", "data-diary-meal": meal },
+        h("summary", null,
+          h("span", { "data-event-icon": kind }, diaryIcon(kind)),
+          h("span", { className: "event-description" },
+            h("span", { className: "event-title" }, props.mealLabel(meal),
+              groups.map(group => h("button", {
+                key: group.evaluationId, type: "button", "data-meal-evaluation-badge": group.evaluationId,
+                "aria-label": props.mealLabel(meal) + " · " + group.snapshot.score.toFixed(2) + "/5",
+                onClick: event => {
+                  event.preventDefault();
+                  props.setDiaryMealEvaluationDetail({ ...group, meal });
+                }
+              }, "★ ", group.snapshot.score.toFixed(1)))),
+            h("span", { className: "event-items" }, entries.map((entry, i) =>
+              h("span", { key: entry.id ?? i }, i > 0 && ", ", h("span", null, entry.name))))),
+          h("span", { className: "event-energy" }, Math.round(kcal), h("small", null, "kcal"))),
+        detail);
+    }
+
+    function MobileTimeline({ diary, meals, renderMeal }) {
+      const { isToday } = diary;
+      const [now, setNow] = React.useState(() => new Date());
+      React.useEffect(() => {
+        if (!isToday) return;
+        let timer;
+        const update = () => {
+          const date = new Date();
+          setNow(date);
+          timer = setTimeout(update, 60000 - date.getTime() % 60000);
+        };
+        update();
+        return () => clearTimeout(timer);
+      }, [isToday]);
+      if (diary.summaryLoading || diary.summaryUnavailable) return null;
+      return renderTimeline(diary, meals, renderMeal, now);
+    }
+
+    function renderTimeline(diary, meals, renderMeal, now) {
+      const { uiText, activeLog, isToday, waterIntake, suppLog, tot, lang, viewDate } = diary;
+      const h = React.createElement;
+      const events = meals.map(meal => {
+        const times = activeLog[meal].map(e => mealEntryTimeMinutes(e.time)).filter(t => t != null);
+        return { kind: "meal", key: meal, minutes: times.length ? Math.min(...times) : null, body: renderMeal(meal) };
+      });
+      waterIntake.forEach((entry, i) => {
+        if (!(Number(entry?.ml) > 0)) return;
+        events.push({ kind: "water", key: entry.id ?? i, minutes: mealEntryTimeMinutes(entry.time),
+          body: uiText("Água", "Water", "Agua") + " · " + entry.ml + " ml" });
+      });
+      suppLog.forEach((entry, i) => events.push({
+        kind: "supplement", key: entry.id ?? i, minutes: mealEntryTimeMinutes(entry.time),
+        body: h(React.Fragment, null, entry.name, " · ", entry.dose, " ", entry.unit,
+          isToday && h("button", { type: "button", onClick: () => diary.removeSuppLog(entry.id),
+            "aria-label": uiText("Remover ", "Remove ", "Eliminar ") + entry.name }, "×"))
+      }));
+      if (isToday && events.length) events.push({ kind: "now", key: "now",
+        minutes: now.getHours() * 60 + now.getMinutes(), body: uiText("Agora", "Now", "Ahora") });
+      events.sort((a, b) => (a.minutes ?? 1440) - (b.minutes ?? 1440));
+      const count = meals.length;
+      const unit = count === 1 ? uiText("refeição", "meal", "comida") : uiText("refeições", "meals", "comidas");
+      return h("section", { "data-timeline": "true" },
+        h("div", { className: "timeline-heading" },
+          h("strong", null, uiText("Linha do tempo", "Timeline", "Cronología")),
+          h("span", null, Math.round(tot.kcal).toLocaleString(localeForLang(lang)), " kcal · ", count, " ", unit)),
+        events.length ? h("div", { className: "timeline-events" }, events.map(({ kind, key, minutes, body }) =>
+          h("div", { key: kind + key, "data-event": kind },
+            h("span", null, minutes == null ? "—" : [Math.floor(minutes / 60), minutes % 60].map(n => String(n).padStart(2, "0")).join(":")),
+            h("i", { "aria-hidden": true }), h("div", null, body))))
+          : h("div", { className: "timeline-empty" },
+            h("strong", null, uiText("Sem registros neste dia", "Nothing logged this day", "Sin registros este día")),
+            uiText("Use + para adicionar uma refeição em ", "Use + to add a meal to ", "Usa + para añadir una comida el "),
+            new Date(viewDate + "T12:00:00").toLocaleDateString(localeForLang(lang), { day: "numeric", month: "short" }).replace(/\.$/, ""), "."));
     }
 
     function renderMobileSummary(props) {
@@ -1002,6 +1096,24 @@
       cursor: "pointer"
     }
   }))));
+      const renderAnalysis = () => /*#__PURE__*/React.createElement("button", {
+    onClick: () => generateFeedback("day"),
+    "data-action-insight": "true",
+    disabled: feedbackLoading && feedbackPeriod === "day",
+    style: {
+      width: "100%",
+      background: "var(--btn-info)",
+      border: "1px solid var(--btn-info-border)",
+      color: feedbackLoading && feedbackPeriod === "day" ? "#555" : "#c8a0e8",
+      padding: "10px",
+      borderRadius: 6,
+      fontSize: 14,
+      letterSpacing: 1,
+      textTransform: "uppercase",
+      cursor: "pointer",
+      fontFamily: "inherit"
+    }
+  }, feedbackLoading && feedbackPeriod === "day" ? text('analyzing') : isMobileView && isToday ? uiText('Analisar hoje', 'Analyze today', 'Analizar hoy') : text('analyzeDayBtn'));
       const renderSuggestions = () => /*#__PURE__*/React.createElement("div", {
     "data-diary-suggestion-block": "true",
     style: {
@@ -1028,7 +1140,7 @@
       cursor: gaRunning || suggestLoading ? "default" : "pointer",
       fontFamily: "inherit"
     }
-  }, gaRunning || suggestLoading ? text('suggesting') : text('suggestBtn')), showGA && /*#__PURE__*/React.createElement("div", {
+  }, gaRunning || suggestLoading ? text('suggesting') : text('suggestBtn')), isMobileView && isToday && renderAnalysis(), showGA && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 10,
       background: "var(--surface)",
@@ -1429,6 +1541,7 @@
   }), renderDailyMicros())));
       if (section === "content") return tab === "diario" && /*#__PURE__*/React.createElement("div", {
     "data-screen": "diario",
+    "data-mobile-log": isMobileView || undefined,
     style: {
       display: "flex",
       flexDirection: "column"
@@ -1773,7 +1886,7 @@
       color: darkMode ? "#3ab88a" : "#1a8a6a",
       textTransform: "uppercase"
     }
-  }, uiText("Adicionar água", "Add water", "Añadir agua")), /*#__PURE__*/React.createElement("span", {
+  }, isMobileView && React.createElement("i", null, diaryIcon("water")), uiText("Adicionar água", "Add water", "Añadir agua")), /*#__PURE__*/React.createElement("span", {
     style: {
       display: "flex",
       alignItems: "center",
@@ -1782,7 +1895,7 @@
       fontSize: 14,
       fontWeight: 650
     }
-  }, totalWater >= goals.water ? uiText("Meta atingida", "Goal reached", "Meta alcanzada") : `${Math.max(0, Math.round((goals.water - totalWater) / 10) / 100)} L ${uiText("restante", "to go", "restantes")}`, /*#__PURE__*/React.createElement("span", {
+  }, totalWater >= goals.water ? uiText("Meta atingida", "Goal reached", "Meta alcanzada") : `${Math.max(0, (goals.water - totalWater) / 1000).toLocaleString(localeForLang(lang), { maximumFractionDigits: 3, minimumFractionDigits: isMobileView ? 1 : 0 })} L ${uiText("restante", "to go", "restantes")}`, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true",
     style: {
       color: "var(--muted)",
@@ -1811,12 +1924,12 @@
     }
   })), !waterExpanded && /*#__PURE__*/React.createElement("div", {
     "data-water-quick-row": "true"
-  }, (waterCustomPreset ? [waterCustomPreset] : []).concat([150, 200, 250, 330, 500]).map((ml, index) => /*#__PURE__*/React.createElement("button", {
+  }, (waterCustomPreset || isMobileView ? [waterCustomPreset || 750] : []).concat([150, 200, 250, 330, 500]).map((ml, index) => /*#__PURE__*/React.createElement("button", {
     key: `${ml}-${index}`,
     type: "button",
     "data-water-quick-visible": ml,
     onClick: () => addWater(ml)
-  }, index === 0 && waterCustomPreset ? "★ " : "", ml, " ml")), /*#__PURE__*/React.createElement("button", {
+  }, index === 0 && (waterCustomPreset || isMobileView) ? "★ " : "", ml, " ml")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-water-custom-open": "true",
     onClick: configureWaterCustomPreset
@@ -2001,7 +2114,7 @@
       fontSize: 14,
       padding: 0
     }
-  }, "\xD7")))))), suppLog.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "\xD7")))))), !isMobileView && suppLog.length > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 20
     }
@@ -2083,302 +2196,16 @@
     }
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "+"), /*#__PURE__*/React.createElement("strong", null, uiText("Adicionar", "Add", "Agregar")))), createMenuOpen && renderCreateMenu(props), visibleMealCategories.map(meal => {
-    const entries = activeLog[meal] || [];
-    const evaluationGroups = collectValidMealEvaluationGroups(entries);
-    const mp = entries.reduce((s, e) => s + (e.protein ?? 0), 0);
-    const mk = entries.reduce((s, e) => s + (e.kcal ?? 0), 0);
-    const mealHasOpenMenu = entries.some(e => e.id === entryMenuId);
-    return /*#__PURE__*/React.createElement("div", {
-      key: meal,
-      "data-diary-meal-card": "true",
-      "data-diary-meal": meal,
-      className: "meal-section-card",
-      style: {
-        display: "block",
-        width: "100%",
-        boxSizing: "border-box",
-        position: "relative",
-        zIndex: mealHasOpenMenu ? 500 : "auto",
-        overflow: "visible",
-        marginBottom: 12,
-        background: "var(--surface)",
-        border: "1px solid var(--border3)",
-        borderRadius: 10,
-        padding: isMobileView ? "12px" : "13px 15px",
-        animation: "softIn 260ms ease-out both"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      "data-diary-meal-header": "true",
-      style: {
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        flexWrap: "wrap",
-        gap: 12,
-        paddingBottom: 9,
-        borderBottom: "1px solid var(--border3)"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      "data-diary-meal-title": "true"
-    }, /*#__PURE__*/React.createElement("span", {
-      "data-diary-meal-icon": mealVisualKind(meal),
-      "aria-hidden": "true"
-    }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 13,
-        letterSpacing: 1,
-        color: "var(--muted2)",
-        textTransform: "uppercase",
-        marginBottom: 3
-      }
-    }, mealLabel(meal)), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 12,
-        color: "var(--muted)"
-      }
-    }, entries.length + " item" + (entries.length !== 1 ? "s" : "")))), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        marginLeft: "auto"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        textAlign: "right",
-        fontSize: 12,
-        lineHeight: 1.35,
-        whiteSpace: "nowrap"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        color: proteinColor,
-        fontWeight: 700
-      }
-    }, Math.round(mp), "g ", uiText("prot.", "protein", "prot.")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        color: caloriesColor,
-        fontWeight: 700
-      }
-    }, Math.round(mk), " kcal"))), evaluationGroups.length > 0 && /*#__PURE__*/React.createElement("div", {
-      "data-diary-meal-evaluations": "true",
-      style: {
-        display: "flex",
-        gap: 7,
-        flexWrap: "wrap",
-        padding: "9px 0 2px"
-      }
-    }, evaluationGroups.map(group => /*#__PURE__*/React.createElement("button", {
-      key: group.evaluationId,
-      type: "button",
-      "data-meal-evaluation-badge": group.evaluationId,
-      onClick: () => setDiaryMealEvaluationDetail({ ...group, meal }),
-      style: {
-        background: "var(--ai-bg)",
-        border: "1px solid var(--ai-border)",
-        color: "var(--ai-text)",
-        borderRadius: 999,
-        padding: "6px 10px",
-        fontSize: 12,
-        fontWeight: 700,
-        fontFamily: "inherit",
-        cursor: "pointer"
-      }
-    }, "★ ", group.snapshot.score.toFixed(2), "/5 · ", scoreBand(group.snapshot.score)))), /*#__PURE__*/React.createElement("div", {
-      "data-diary-meal-items": "true",
-      style: {
-        display: "block",
-        width: "100%",
-        clear: "both"
-      }
-    }, entries.map(e => /*#__PURE__*/React.createElement("div", {
-      key: e.id,
-      style: {
-        position: "relative",
-        zIndex: entryMenuId === e.id ? 300 : "auto"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        gap: 10,
-        padding: "9px 0",
-        borderBottom: "1px solid var(--border3)"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        flex: 1,
-        minWidth: 0
-      }
-    }, editEntryId === e.id ? /*#__PURE__*/React.createElement("div", {
-      "data-diary-entry-editor": e.id,
-      style: {
-        display: "flex",
-        flexDirection: "column",
-        gap: 10,
-        alignItems: "stretch",
-        padding: "4px 0"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }
-    }, /*#__PURE__*/React.createElement("input", {
-      "aria-label": uiText("Quantidade", "Amount", "Cantidad"),
-      type: "number",
-      value: editEntryQty,
-      onChange: ev => setEditEntryQty(ev.target.value),
-      style: {
-        ...inp,
-        width: 80,
-        marginTop: 0,
-        padding: "4px 8px",
-        fontSize: 13
-      },
-      autoFocus: true
-    }), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontSize: 14,
-        color: "var(--muted)"
-      }
-    }, e.unit)), /*#__PURE__*/React.createElement(ChoiceField, {
-      id: `diary-entry-meal-${e.id}`,
-      label: uiText("Tipo de refeição", "Meal type", "Tipo de comida"),
-      value: editEntryMeal || meal,
-      onChange: setEditEntryMeal,
-      options: MEALS.map(option => ({ value: option, label: mealLabel(option) })),
-      helperText: uiText(
-        "Mova este item sem alterar o horário ou a origem.",
-        "Move this item without changing its time or source.",
-        "Mueve este elemento sin cambiar su hora ni su origen."
-      ),
-      closeLabel: uiText("Fechar seletor", "Close selector", "Cerrar selector")
-    }), e.mealEvaluationId && /*#__PURE__*/React.createElement("div", {
-      "data-diary-entry-evaluation-warning": "true",
-      style: {
-        color: "var(--btn-warn-text)",
-        background: "var(--btn-warn)",
-        border: "1px solid var(--btn-warn-border)",
-        borderRadius: 6,
-        padding: "8px 10px",
-        fontSize: 12,
-        lineHeight: 1.4
-      }
-    }, uiText(
-      "Ao confirmar, a avaliação salva desta refeição será removida porque os dados mudaram.",
-      "Confirming will remove this meal's saved assessment because its data changed.",
-      "Al confirmar, se eliminará la evaluación guardada de esta comida porque sus datos cambiaron."
-    )), /*#__PURE__*/React.createElement("div", {
-      style: { display: "flex", gap: 8, justifyContent: "flex-end" }
-    }, /*#__PURE__*/React.createElement("button", {
-      onClick: () => saveEntryEdit(meal),
-      style: {
-        background: "var(--btn-ok)",
-        border: "1px solid var(--btn-ok-border)",
-        color: "var(--btn-ok-text)",
-        borderRadius: 4,
-        padding: "3px 8px",
-        fontSize: 14,
-        cursor: "pointer"
-      }
-    }, uiText("Confirmar", "Confirm", "Confirmar")), /*#__PURE__*/React.createElement("button", {
-      onClick: cancelEntryEdit,
-      style: {
-        background: "none",
-        border: "none",
-        color: "var(--muted)",
-        cursor: "pointer",
-        fontSize: 13
-      }
-    }, uiText("Cancelar", "Cancel", "Cancelar")))) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 14,
-        color: "var(--text2)",
-        fontWeight: 600,
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap"
-      }
-    }, e.name), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontSize: 12,
-        color: "var(--muted)"
-      }
-    }, e.qty, e.unit, e.time ? " · " + e.time : ""))), editEntryId !== e.id && /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        position: "relative",
-        zIndex: entryMenuId === e.id ? 200 : 1,
-        flexShrink: 0
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontSize: 13,
-        color: proteinColor,
-        fontWeight: 700
-      }
-    }, Math.round(e.protein ?? 0), "g"), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontSize: 13,
-        color: caloriesColor,
-        fontWeight: 700
-      }
-    }, Math.round(e.kcal ?? 0), "kcal"), /*#__PURE__*/React.createElement("button", {
-      onClick: () => setEntryMenuId(entryMenuId === e.id ? null : e.id),
-      style: {
-        background: "var(--btn-inactive)",
-        border: "1px solid var(--btn-inactive-border)",
-        color: "var(--muted)",
-        borderRadius: 999,
-        cursor: "pointer",
-        fontSize: 16,
-        width: 30,
-        height: 28,
-        lineHeight: "22px"
-      }
-    }, "\u22EF"), entryMenuId === e.id && /*#__PURE__*/React.createElement("div", {
-      style: {
-        position: "absolute",
-        top: "calc(100% + 6px)",
-        right: 0,
-        zIndex: 1000,
-        minWidth: 150,
-        background: "var(--surface)",
-        border: "1px solid var(--border2)",
-        borderRadius: 8,
-        padding: 5,
-        boxShadow: "0 10px 24px rgba(0,0,0,0.22)",
-        animation: "softScaleIn 160ms ease-out both"
-      }
-    }, [[uiText("Detalhes", "Details", "Detalles"), () => {
-      setDetailFood(detailFood === e.id ? null : e.id);
-      setEntryMenuId(null);
-    }], [uiText("Editar", "Edit", "Editar"), () => {
-      startEditEntry(meal, e);
-      setEntryMenuId(null);
-    }], [uiText("Duplicar", "Duplicate", "Duplicar"), () => duplicateEntry(meal, e)], [uiText("Excluir", "Delete", "Eliminar"), () => removeEntry(meal, e.id)]].map(([label, action], idx) => /*#__PURE__*/React.createElement("button", {
-      key: label,
-      onClick: action,
-      style: {
-        width: "100%",
-        background: "none",
-        border: "none",
-        borderTop: idx === 3 ? "1px solid var(--border3)" : "none",
-        color: idx === 3 ? "var(--btn-warn-text)" : "var(--text2)",
-        padding: "8px 9px",
-        textAlign: "left",
-        borderRadius: 6,
-        cursor: "pointer",
-        fontFamily: "inherit",
-        fontSize: 13
-      }
-    }, label))))))))))
-  }), isMobileView && isToday && renderSuggestions(), /*#__PURE__*/React.createElement("div", {
+  }, "+"), /*#__PURE__*/React.createElement("strong", null, uiText("Adicionar", "Add", "Agregar")))), createMenuOpen && renderCreateMenu(props), isMobileView
+    ? React.createElement(MobileTimeline, { diary: props, meals: visibleMealCategories, renderMeal, key: viewDate })
+    : visibleMealCategories.map(renderMeal), isMobileView && isToday && renderSuggestions(),
+  React.createElement(isMobileView ? "div" : React.Fragment, isMobileView ? { className: "log-actions" } : null,
+  React.createElement("div", {
+    "data-log-notes": isMobileView || undefined,
     style: { marginTop: 20 }
   },
     /*#__PURE__*/React.createElement("button", {
+      "aria-expanded": notesOpen,
       onClick: () => setNotesOpen(o => !o),
       style: {
         width: "100%", background: "none", border: "none",
@@ -2386,13 +2213,16 @@
         padding: "6px 0", cursor: "pointer", fontFamily: "inherit"
       }
     },
-      /*#__PURE__*/React.createElement("span", { style: lbl }, text('notesTitle')),
-      /*#__PURE__*/React.createElement("span", {
+      isMobileView && diaryIcon("note"), React.createElement("span", { style: lbl }, text("notesTitle")),
+      !isMobileView && /*#__PURE__*/React.createElement("span", {
         style: { color: "var(--muted)", fontSize: 14, transition: "transform 0.2s",
           display: "inline-block", transform: notesOpen ? "rotate(180deg)" : "rotate(0deg)" }
-      }, notesOpen ? "\u25B2" : "\u25BC")
+      }, "\u25BC")
     ),
+    isMobileView && !notesOpen && (isToday ? todayNote : historyNote) &&
+      React.createElement("div", { className: "event-note" }, isToday ? todayNote : historyNote),
     notesOpen && /*#__PURE__*/React.createElement("textarea", {
+      "aria-label": text("notesTitle"),
       value: isToday ? todayNote : historyNote,
       onChange: e => isToday ? setTodayNote(e.target.value) : setHistoryNote(e.target.value),
       placeholder: text('notesPlaceholder'),
@@ -2403,6 +2233,9 @@
       marginTop: 12
     }
   }, /*#__PURE__*/React.createElement("button", {
+    "data-log-supplement": true,
+    "aria-label": text("suppRegister").trim(),
+    "aria-expanded": showSuppAdd,
     onClick: () => setShowSuppAdd(s => !s),
     style: {
       ...btn,
@@ -2413,7 +2246,7 @@
       letterSpacing: 1,
       marginTop: 0
     }
-  }, text('suppRegister')), showSuppAdd && /*#__PURE__*/React.createElement("div", {
+  }, isMobileView && diaryIcon("supplement"), isMobileView ? uiText("Suplemento", "Supplement dose", "Suplemento") : text('suppRegister')), showSuppAdd && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 8,
       display: "flex",
@@ -2465,28 +2298,7 @@
       fontSize: 14,
       cursor: "pointer"
     }
-  }, "\u2713"))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 14
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: () => generateFeedback("day"),
-    "data-action-insight": "true",
-    disabled: feedbackLoading && feedbackPeriod === "day",
-    style: {
-      width: "100%",
-      background: "var(--btn-info)",
-      border: "1px solid var(--btn-info-border)",
-      color: feedbackLoading && feedbackPeriod === "day" ? "#555" : "#c8a0e8",
-      padding: "10px",
-      borderRadius: 6,
-      fontSize: 14,
-      letterSpacing: 1,
-      textTransform: "uppercase",
-      cursor: "pointer",
-      fontFamily: "inherit"
-    }
-  }, feedbackLoading && feedbackPeriod === "day" ? text('analyzing') : text('analyzeDayBtn'))), feedbackText && feedbackPeriod === "day" && /*#__PURE__*/React.createElement("div", {
+  }, "\u2713")))), (!isMobileView || !isToday) && React.createElement("div", { style: { marginTop: 14 } }, renderAnalysis()), feedbackText && feedbackPeriod === "day" && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 12,
       background: "var(--surface)",
@@ -2535,9 +2347,305 @@
 
   opaqueTrailingNode, renderDiaryEntryDetail(), renderMealEvaluationDetail()));
       return null;
+
+      function renderMeal(meal) {
+        const entries = activeLog[meal] || [];
+        const evaluationGroups = collectValidMealEvaluationGroups(entries);
+        const mp = entries.reduce((s, e) => s + (e.protein ?? 0), 0);
+        const mk = entries.reduce((s, e) => s + (e.kcal ?? 0), 0);
+        const mealHasOpenMenu = entries.some(e => e.id === entryMenuId);
+        const detail = /*#__PURE__*/React.createElement("div", {
+          "data-diary-meal-items": "true",
+          style: {
+            display: "block",
+            width: "100%",
+            clear: "both"
+          }
+        }, entries.map(e => /*#__PURE__*/React.createElement("div", {
+          key: e.id,
+          style: {
+            position: "relative",
+            zIndex: entryMenuId === e.id ? 300 : "auto"
+          }
+        }, /*#__PURE__*/React.createElement("div", {
+          style: {
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 10,
+            padding: "9px 0",
+            borderBottom: "1px solid var(--border3)"
+          }
+        }, /*#__PURE__*/React.createElement("div", {
+          style: {
+            flex: 1,
+            minWidth: 0
+          }
+        }, editEntryId === e.id ? /*#__PURE__*/React.createElement("div", {
+          "data-diary-entry-editor": e.id,
+          style: {
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+            alignItems: "stretch",
+            padding: "4px 0"
+          }
+        }, /*#__PURE__*/React.createElement("div", {
+          style: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }
+        }, /*#__PURE__*/React.createElement("input", {
+          "aria-label": uiText("Quantidade", "Amount", "Cantidad"),
+          type: "number",
+          value: editEntryQty,
+          onChange: ev => setEditEntryQty(ev.target.value),
+          style: {
+            ...inp,
+            width: 80,
+            marginTop: 0,
+            padding: "4px 8px",
+            fontSize: 13
+          },
+          autoFocus: true
+        }), /*#__PURE__*/React.createElement("span", {
+          style: {
+            fontSize: 14,
+            color: "var(--muted)"
+          }
+        }, e.unit)), /*#__PURE__*/React.createElement(ChoiceField, {
+          id: `diary-entry-meal-${e.id}`,
+          label: uiText("Tipo de refeição", "Meal type", "Tipo de comida"),
+          value: editEntryMeal || meal,
+          onChange: setEditEntryMeal,
+          options: MEALS.map(option => ({ value: option, label: mealLabel(option) })),
+          helperText: uiText(
+            "Mova este item sem alterar o horário ou a origem.",
+            "Move this item without changing its time or source.",
+            "Mueve este elemento sin cambiar su hora ni su origen."
+          ),
+          closeLabel: uiText("Fechar seletor", "Close selector", "Cerrar selector")
+        }), e.mealEvaluationId && /*#__PURE__*/React.createElement("div", {
+          "data-diary-entry-evaluation-warning": "true",
+          style: {
+            color: "var(--btn-warn-text)",
+            background: "var(--btn-warn)",
+            border: "1px solid var(--btn-warn-border)",
+            borderRadius: 6,
+            padding: "8px 10px",
+            fontSize: 12,
+            lineHeight: 1.4
+          }
+        }, uiText(
+          "Ao confirmar, a avaliação salva desta refeição será removida porque os dados mudaram.",
+          "Confirming will remove this meal's saved assessment because its data changed.",
+          "Al confirmar, se eliminará la evaluación guardada de esta comida porque sus datos cambiaron."
+        )), /*#__PURE__*/React.createElement("div", {
+          style: { display: "flex", gap: 8, justifyContent: "flex-end" }
+        }, /*#__PURE__*/React.createElement("button", {
+          onClick: () => saveEntryEdit(meal),
+          style: {
+            background: "var(--btn-ok)",
+            border: "1px solid var(--btn-ok-border)",
+            color: "var(--btn-ok-text)",
+            borderRadius: 4,
+            padding: "3px 8px",
+            fontSize: 14,
+            cursor: "pointer"
+          }
+        }, uiText("Confirmar", "Confirm", "Confirmar")), /*#__PURE__*/React.createElement("button", {
+          onClick: cancelEntryEdit,
+          style: {
+            background: "none",
+            border: "none",
+            color: "var(--muted)",
+            cursor: "pointer",
+            fontSize: 13
+          }
+        }, uiText("Cancelar", "Cancel", "Cancelar")))) : /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+          style: {
+            fontSize: 14,
+            color: "var(--text2)",
+            fontWeight: 600,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap"
+          }
+        }, e.name), /*#__PURE__*/React.createElement("span", {
+          style: {
+            fontSize: 12,
+            color: "var(--muted)"
+          }
+        }, e.qty, e.unit, e.time ? " · " + e.time : ""))), editEntryId !== e.id && /*#__PURE__*/React.createElement("div", {
+          style: {
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            position: "relative",
+            zIndex: entryMenuId === e.id ? 200 : 1,
+            flexShrink: 0
+          }
+        }, /*#__PURE__*/React.createElement("span", {
+          style: {
+            fontSize: 13,
+            color: proteinColor,
+            fontWeight: 700
+          }
+        }, Math.round(e.protein ?? 0), "g"), /*#__PURE__*/React.createElement("span", {
+          style: {
+            fontSize: 13,
+            color: caloriesColor,
+            fontWeight: 700
+          }
+        }, Math.round(e.kcal ?? 0), "kcal"), /*#__PURE__*/React.createElement("button", {
+          onClick: () => setEntryMenuId(entryMenuId === e.id ? null : e.id),
+          style: {
+            background: "var(--btn-inactive)",
+            border: "1px solid var(--btn-inactive-border)",
+            color: "var(--muted)",
+            borderRadius: 999,
+            cursor: "pointer",
+            fontSize: 16,
+            width: 30,
+            height: 28,
+            lineHeight: "22px"
+          }
+        }, "\u22EF"), entryMenuId === e.id && /*#__PURE__*/React.createElement("div", {
+          style: {
+            position: "absolute",
+            top: "calc(100% + 6px)",
+            right: 0,
+            zIndex: 1000,
+            minWidth: 150,
+            background: "var(--surface)",
+            border: "1px solid var(--border2)",
+            borderRadius: 8,
+            padding: 5,
+            boxShadow: "0 10px 24px rgba(0,0,0,0.22)",
+            animation: "softScaleIn 160ms ease-out both"
+          }
+        }, [[uiText("Detalhes", "Details", "Detalles"), () => {
+          setDetailFood(detailFood === e.id ? null : e.id);
+          setEntryMenuId(null);
+        }], [uiText("Editar", "Edit", "Editar"), () => {
+          startEditEntry(meal, e);
+          setEntryMenuId(null);
+        }], [uiText("Duplicar", "Duplicate", "Duplicar"), () => duplicateEntry(meal, e)], [uiText("Excluir", "Delete", "Eliminar"), () => removeEntry(meal, e.id)]].map(([label, action], idx) => /*#__PURE__*/React.createElement("button", {
+          key: label,
+          onClick: action,
+          style: {
+            width: "100%",
+            background: "none",
+            border: "none",
+            borderTop: idx === 3 ? "1px solid var(--border3)" : "none",
+            color: idx === 3 ? "var(--btn-warn-text)" : "var(--text2)",
+            padding: "8px 9px",
+            textAlign: "left",
+            borderRadius: 6,
+            cursor: "pointer",
+            fontFamily: "inherit",
+            fontSize: 13
+          }
+        }, label))))))));
+        if (isMobileView) return mobileMeal(props, meal, mealVisualKind(meal), entries, evaluationGroups, mk, detail);
+        return /*#__PURE__*/React.createElement("div", {
+          key: meal,
+          "data-diary-meal-card": "true",
+          "data-diary-meal": meal,
+          className: "meal-section-card",
+          style: {
+            display: "block",
+            width: "100%",
+            boxSizing: "border-box",
+            position: "relative",
+            zIndex: mealHasOpenMenu ? 500 : "auto",
+            overflow: "visible",
+            marginBottom: 12,
+            background: "var(--surface)",
+            border: "1px solid var(--border3)",
+            borderRadius: 10,
+            padding: isMobileView ? "12px" : "13px 15px",
+            animation: "softIn 260ms ease-out both"
+          }
+        }, /*#__PURE__*/React.createElement("div", {
+          "data-diary-meal-header": "true",
+          style: {
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 12,
+            paddingBottom: 9,
+            borderBottom: "1px solid var(--border3)"
+          }
+        }, /*#__PURE__*/React.createElement("div", {
+          "data-diary-meal-title": "true"
+        }, /*#__PURE__*/React.createElement("span", {
+          "data-diary-meal-icon": mealVisualKind(meal),
+          "aria-hidden": "true"
+        }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+          style: {
+            fontSize: 13,
+            letterSpacing: 1,
+            color: "var(--muted2)",
+            textTransform: "uppercase",
+            marginBottom: 3
+          }
+        }, mealLabel(meal)), /*#__PURE__*/React.createElement("div", {
+          style: {
+            fontSize: 12,
+            color: "var(--muted)"
+          }
+        }, entries.length + " item" + (entries.length !== 1 ? "s" : "")))), /*#__PURE__*/React.createElement("div", {
+          style: {
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            marginLeft: "auto"
+          }
+        }, /*#__PURE__*/React.createElement("div", {
+          style: {
+            textAlign: "right",
+            fontSize: 12,
+            lineHeight: 1.35,
+            whiteSpace: "nowrap"
+          }
+        }, /*#__PURE__*/React.createElement("div", {
+          style: {
+            color: proteinColor,
+            fontWeight: 700
+          }
+        }, Math.round(mp), "g ", uiText("prot.", "protein", "prot.")), /*#__PURE__*/React.createElement("div", {
+          style: {
+            color: caloriesColor,
+            fontWeight: 700
+          }
+        }, Math.round(mk), " kcal"))), evaluationGroups.length > 0 && /*#__PURE__*/React.createElement("div", {
+          "data-diary-meal-evaluations": "true",
+          style: {
+            display: "flex",
+            gap: 7,
+            flexWrap: "wrap",
+            padding: "9px 0 2px"
+          }
+        }, evaluationGroups.map(group => /*#__PURE__*/React.createElement("button", {
+          key: group.evaluationId,
+          type: "button",
+          "data-meal-evaluation-badge": group.evaluationId,
+          onClick: () => setDiaryMealEvaluationDetail({ ...group, meal }),
+          style: {
+            background: "var(--ai-bg)",
+            border: "1px solid var(--ai-border)",
+            color: "var(--ai-text)",
+            borderRadius: 999,
+            padding: "6px 10px",
+            fontSize: 12,
+            fontWeight: 700,
+            fontFamily: "inherit",
+            cursor: "pointer"
+          }
+        }, "★ ", group.snapshot.score.toFixed(2), "/5 · ", scoreBand(group.snapshot.score)))), detail));
+      }
     }
 
-    return { DiaryScreen, getVisibleMealCategories };
+    return { DiaryScreen, getVisibleMealCategories, renderTimeline };
   }
 
   return { createDiaryScreen };

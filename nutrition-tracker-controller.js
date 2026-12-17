@@ -1714,7 +1714,8 @@
             throw error;
           }
           if (viewDateRef.current !== date) return;
-          setHistoricalSummary({ date, water: result.historyWater });
+          setHistoricalSummary({ date, water: result.historyWater,
+            entries: result.historyWaterEntries, supplements: result.historySupplements });
           setHistoryLog(result.historyLog);
           setHistoryNote(result.historyNote);
           dailyLogSnapshotsRef.current.set(date, result.historyLog);
@@ -5554,9 +5555,9 @@
         configureWaterCustomPreset,
         waterInput,
         setWaterInput,
-        waterIntake,
+        waterIntake: isToday ? waterIntake : historicalSummary?.entries ?? [],
         removeWater,
-        suppLog,
+        suppLog: isToday || !isMobileView ? suppLog : historicalSummary?.supplements ?? [],
         removeSuppLog,
         entryMenuId,
         editEntryId,
