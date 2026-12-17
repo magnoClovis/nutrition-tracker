@@ -1,5 +1,11 @@
 > **Cópia documental — inventário histórico e ativo.** Fonte: `/bug-inventory.txt`, capturada da `main` no commit `5c51fa5` em 31/08/2026 e convertida para Markdown sem mover o original. O corpo preserva o estado registrado em cada entrada; a seção final de resolvidos prevalece para itens já corrigidos. Entradas sem marca de resolução continuam riscos ou limitações catalogados, não prova automática de reprodução na versão atual.
 
+## Resolução — 17/12/2026
+
+### [BUG-BACKUP-APPEND-INTEGRITY] Importação Anexar — risco crítico de sobrescrever a despensa
+
+Uma leitura indisponível era confundida com ausência de dados e uma colisão podia substituir o item atual. A correção valida as leituras antes de escrever, preserva a identidade atual e inclui itens novos. Substituir permanece inalterado. PR #358 mesclado em 17/12/2026 às 08:02:21 UTC (`7841b71`); na main, preflight 50006117254 (30 s) e CI 50006117352 (1 h 0 min 41 s) verdes.
+
 ## Atualização ativa — 31/10/2026
 
 ### [BUG-DISH-DESCRIPTION-BOUNDARY] Descrição longa/repetida de prato pode terminar como indisponibilidade genérica

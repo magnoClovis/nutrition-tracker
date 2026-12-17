@@ -19,13 +19,13 @@ que um item histórico do backup substitua o item atual. Auditoria local em
 dados reais.
 Severidade: CRÍTICO — risco de perda ou substituição silenciosa de itens atuais
 da despensa com confirmação enganosa de sucesso.
-Implementação local: entradas Anexar são lidas/preparadas antes de iniciar
+Correção mesclada: entradas Anexar são lidas/preparadas antes de iniciar
 qualquer escrita; erro aborta sem sucesso/patch de schema; a despensa preserva
 dados atuais em colisões e inclui identidades novas. Preflight sem avisos,
-1.596 unitários, build Vite e regressões UMD/ESM passaram; PR/CI pendentes.
+1.596 unitários, build Vite e regressões UMD/ESM passaram; PR #358 e main verdes (`7841b71`).
 Risco de corrigir: alto; a mudança toca compatibilidade de backups, merges e
 ordem de escrita. Não alterar Substituir nem introduzir timeout/retry implícito.
-Rastreio: fatia `BUG-BACKUP-APPEND-INTEGRITY` em andamento pela Trofia-Principal.
+Rastreio: fatia `BUG-BACKUP-APPEND-INTEGRITY` concluída pela Trofia-Principal.
 
 [BUG-DISH-DESCRIPTION-BOUNDARY] Descrição longa/repetida de prato pode terminar
 como indisponibilidade genérica
