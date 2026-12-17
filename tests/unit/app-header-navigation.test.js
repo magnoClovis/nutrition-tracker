@@ -194,6 +194,24 @@ contractTest("keeps notifications and navigation without diary progress on mobil
   assert.equal(findNodes(view, node => node.type === "button" && node.props.title === "Open metrics").length, 0);
 });
 
+contractTest("places one week before training and the summary with calendar and Today actions", AppHeaderNavigation => {
+  const events = [];
+  const props = baseProps({
+    isMobileView: true,
+    diaryDate: { isToday: false, todayLabel: "Today", goToday: () => events.push("today"),
+      openCalendar: () => events.push("calendar"), calendarOpen: false },
+    weekNode: React.createElement("div", null, "Week range")
+  });
+  const view = AppHeaderNavigation(props);
+  assert.match(textContent(view), /Week range.*Training.*Summary/);
+  assert.equal(findNodes(view, node => node.props?.["data-tutorial"] === "day-type").length, 1);
+  findNodes(view, node => node.props?.["data-diary-calendar-trigger"])[0].props.onClick();
+  findNodes(view, node => node.props?.["data-diary-today"])[0].props.onClick();
+  assert.deepEqual(events, ["calendar", "today"]);
+  const today = AppHeaderNavigation({ ...props, diaryDate: { ...props.diaryDate, isToday: true } });
+  assert.equal(findNodes(today, node => node.props?.["data-diary-today"]).length, 0);
+});
+
 contractTest("isolates each mobile tab heading and retains help and settings", AppHeaderNavigation => {
   for (const { key, label } of baseProps().navItems.slice(1)) {
     const helpNode = React.createElement("button", { "data-contextual-help": key }, "Help");

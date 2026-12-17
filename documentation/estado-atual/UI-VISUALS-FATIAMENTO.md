@@ -251,12 +251,16 @@ Cada bloco exige desenho, antes e depois com tema, dados e rolagem equivalentes,
 
 ### [RV-03] - Diário · Cabeçalho e semana
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Tornar inequívoco o dia escolhido e recuperar os sete dias visíveis.
 - **O que se planeja fazer:** Título, data, avatar, Hoje, semana antes do resumo, desenho do marcador, cor da letra, número e ponto. Preparar o encaixe do treino no resumo.
-- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** vendor/inter-latin-wght-normal.woff2, diary-screen.js, app-header-navigation.js, nutrition-tracker-controller.js, one-ui.css, DiaryTimeline.dc.html e PNGs 4a e 4b nos dois temas.
+- **O que foi feito:** No Diário móvel, a data abre o calendário, Hoje só aparece em outra data e a faixa única antecede o resumo. Setas e gesto navegam sem trocar o registro até o toque. O treino permanece acessível uma vez e a composição do cartão fica em RV-04. Comparação local em Auditoria-integral/RV-03. Android após RV-08, integração autenticada e CI pendentes.
+- **Comparação visual:** 16 apontamentos em 4a e 4b. Fundo plano, título de 30 px, avatar de 50 px, marcador com raio de 16 px e ponto de 5 px. Inter Latin variável local de @fontsource-variable/inter 5.3.2 com licença OFL no CSS. A 396 px com 40 px de área superior simulada, o marcador do dia 10 começa em y=133 px e ocupa 42 × 61 px rasterizados, como no PNG. Há diferenças subpixel nas letras. Texto e ponto usam #fff sobre #639922 no claro e #0c1a12 sobre #78ab3c no escuro.
+- **Implementação:** o seletor móvel não duplica o controle de desktop. O carregador existente lê apenas datas passadas da semana visível para calcular pontos sem abrir o mês. Respostas históricas obsoletas não substituem o dia atual. Dois testes sinalizaram a expansão dos hooks. Contrato ajustado para a semana, os marcadores, o gesto e o efeito de leitura. Os dois percursos de smoke passaram a escolher datas civis, sem alterar esperas ou tentativas.
+- **Evidência local:** 301/301 testes focados. Chromium isolado com dados sintéticos e CSS e fonte do build, 168 combinações de 7 larguras entre 320 e 1023 px, 3 idiomas, 2 temas e 4 datas. Validados toque, setas, gesto, dias futuros, calendário, Hoje, avatar, treino e ampliação. No ensaio do gesto, o toque imediato após o deslocamento sintético instantâneo nem sempre abriu o calendário. Com o movimento distribuído por quadros a sequência passou em duas execuções. Revalidar o gesto rápido no aparelho. Auxiliar de seleção histórica exercitado em 396 e 1024 px. Regressão dos 48 cenários móveis de RV-01 e 64 de RV-02. Build Vite com 852 módulos e 16 arquivos permitidos. Não equivale à validação do aplicativo autenticado.
 - **Prova de saída:** Conferir hoje, dia anterior, futuro e dia de dois dígitos. Sete dias e duas setas visíveis. Mudar data por toque e gesto. O treino continua acessível uma vez.
 
 ### [RV-04] - Diário · Resumo e treino

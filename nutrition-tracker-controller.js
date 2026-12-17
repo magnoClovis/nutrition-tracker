@@ -1403,6 +1403,10 @@
       const [expandedTemplateIds, setExpandedTemplateIds] = useState({});
       const [expandedPantryIds, setExpandedPantryIds] = useState({});
       const [expandedWeightHistoryIds, setExpandedWeightHistoryIds] = useState({});
+      const [browsedWeek, setBrowsedWeek] = useState(null);
+      const [weekMarkers, setWeekMarkers] = useState({});
+      const weekGestureRef = useRef(null);
+      const weekStart = browsedWeek || addCivilDays(viewDate, -new Date(viewDate + "T12:00:00").getDay());
       const [calendarOpen, setCalendarOpen] = useState(false);
       const [calendarMonth, setCalendarMonth] = useState(TODAY.slice(0, 7));
       const [calendarData, setCalendarData] = useState({});
@@ -1588,6 +1592,7 @@
                   }
                   if (viewDateRef.current === previousDate) {
                     viewDateRef.current = nextDate;
+                    setBrowsedWeek(null);
                     setViewDate(nextDate);
                     setCalendarMonth(nextDate.slice(0, 7));
                   }
@@ -1692,6 +1697,7 @@
       }, [goalHistory, loaded]);
       async function changeViewDate(date) {
         viewDateRef.current = date;
+        setBrowsedWeek(null);
         setViewDate(date);
         if (date) setCalendarMonth(date.slice(0, 7));
         setEditEntryId(null);
@@ -1699,6 +1705,7 @@
         setDiaryMealEvaluationDetail(null);
         if (date !== TODAY) {
           const result = await loadHistoricalDate({ date, today: TODAY });
+          if (viewDateRef.current !== date) return;
           setHistoryLog(result.historyLog);
           setHistoryNote(result.historyNote);
           dailyLogSnapshotsRef.current.set(date, result.historyLog);
@@ -3058,6 +3065,21 @@
         if (code === "fast-loss") return uiText("Perda planejada acima de 1 kg/semana: pode aumentar fome, fadiga e risco de perda muscular.", "Planned loss above 1 kg/week: this may increase hunger, fatigue, and muscle-loss risk.", "Pérdida planificada por encima de 1 kg/semana: puede aumentar hambre, fatiga y riesgo de pérdida muscular.");
         return uiText("Ganho planejado acima de 0,5 kg/semana: um superávit grande pode aumentar ganho de gordura desnecessário.", "Planned gain above 0.5 kg/week: a large surplus may add unnecessary fat gain.", "Ganancia planificada por encima de 0,5 kg/semana: un superávit grande puede aumentar ganancia de grasa innecesaria.");
       });
+      // Browse independently of the selected log. Fetch only visible past days.
+      useEffect(() => {
+        if (!loaded || !isMobileView || tab !== "diario") return;
+        let cancelled = false;
+        const dates = Array.from({ length: 7 }, (_, i) => addCivilDays(weekStart, i))
+          .filter(date => date < TODAY);
+        loadLogDays({ dates, today: TODAY, todayLog: {} }).then(rows => {
+          if (!cancelled) setWeekMarkers(Object.fromEntries(rows.map(row =>
+            [row.date, calendarMarkerFor(row.log, dayGoalForDate(row.date))])));
+        }).catch(() => {
+          if (!cancelled) setWeekMarkers({});
+        });
+        return () => { cancelled = true; };
+      }, [loaded, isMobileView, tab, weekStart, TODAY, historyRevision, trainingByDate, goalHistory,
+        weightHistory, currentWeight, currentHeight, profileData, nutritionPrefs, customGoals]);
       const isToday = viewDate === TODAY;
       const frozenGoals = goalHistory[viewDate];
       const goals = !isToday && frozenGoals ? {...calculatedGoals, ...frozenGoals} : calculatedGoals;
@@ -3162,6 +3184,9 @@
         if (isToday) setLog(resolvedLog);
         else {
           setHistoryLog(resolvedLog);
+          setWeekMarkers(prev => ({
+            ...prev, [viewDate]: calendarMarkerFor(resolvedLog, dayGoalForDate(viewDate))
+          }));
           if (dailyEntryPersistence.granular) {
             dailyEntryPersistence.persist("meal", viewDate, resolvedLog).catch(() => {});
           } else {
@@ -5405,7 +5430,14 @@
         evaluateStagedMeal,
         openSaveTemplateModal
       };
+      const mobileDiary = isMobileView && tab === "diario";
       const diaryScreenProps = {
+        weekStart,
+        weekGestureRef,
+        onBrowseWeek: setBrowsedWeek,
+        weekMarkers: mobileDiary ? {
+          ...weekMarkers, [TODAY]: calendarMarkerFor(log, dayGoalForDate(TODAY))
+        } : undefined,
         tab,
         lang,
         isMobileView,
@@ -5574,7 +5606,22 @@
         activeTab: tab,
         isMobileView,
         title: tab === "diario" ? uiText("Diário", "Diary", "Diario") : text('appTitle'),
-        dateText: dateStr,
+        dateText: mobileDiary && viewDate.slice(0, 4) !== TODAY.slice(0, 4)
+          ? new Date(viewDate + "T12:00:00").toLocaleDateString(localeForLang(lang), {
+              weekday: "short", day: "numeric", month: "long", year: "numeric"
+            })
+          : dateStr,
+        diaryDate: mobileDiary ? {
+          isToday,
+          todayLabel: uiText("Hoje", "Today", "Hoy"),
+          goToday: () => changeViewDate(TODAY),
+          calendarOpen,
+          openCalendar: () => {
+            setCalendarMonth(viewDate.slice(0, 7));
+            setCalendarOpen(true);
+          }
+        } : null,
+        weekNode: mobileDiary && React.createElement(DiaryScreen, { ...diaryScreenProps, section: "week" }),
         titleInHeader,
         settingsLabel: text("settings"),
         helpNode: titleInHeader ? renderContextualHelpButton() : null,

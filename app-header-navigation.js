@@ -355,10 +355,12 @@
         notification
       } = props;
 
+      const date = props.diaryDate;
       const section = props.titleInHeader
         ? navItems.find(item => item.key === activeTab)
         : null;
       return h(React.Fragment, null, h("div", {
+        "data-diary-top": date ? "true" : undefined,
         "data-section-header": section ? "true" : undefined,
         "data-app-header": "true",
         "data-active-tab": activeTab,
@@ -381,7 +383,16 @@
           alignItems: "center",
           order: 0
         }
-      }, section ? h("h1", { "data-header-title": "true" }, section.label) : h("div", null,
+      }, date ? h("div", { style: { minWidth: 0 } },
+        h("h1", { "data-header-title": "true" }, title),
+        h("button", {
+          type: "button", "data-diary-calendar-trigger": "true", onClick: date.openCalendar,
+          "aria-haspopup": "dialog", "aria-expanded": date.calendarOpen
+        }, dateText, h("svg", {
+          width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+          strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true
+        }, h("path", { d: "M6 9l6 6 6-6" })))
+      ) : section ? h("h1", { "data-header-title": "true" }, section.label) : h("div", null,
         h("div", {
           "data-header-title": "true",
           style: {
@@ -398,7 +409,9 @@
         }, dateText)
       ), h("div", {
         style: { position: "relative", display: "flex", alignItems: "center", gap: 6 }
-      }, section && props.helpNode, h("button", {
+      }, date && !date.isToday && h("button", {
+        type: "button", "data-diary-today": "true", onClick: date.goToday
+      }, date.todayLabel), section && props.helpNode, h("button", {
         onClick: onToggleMenu,
         "data-tutorial": "menu-settings",
         "data-diary-profile": activeTab === "diario" ? "true" : undefined,
@@ -515,7 +528,7 @@
         }, h("span", { style: { fontSize: 16 } }, ""), h("span", null, darkModeLabel)),
         menuActions.map(renderMenuAction)
         )
-      ))), !section && h("div", {
+      ))), props.weekNode, !section && h("div", {
         "data-header-status-chip": "true",
         style: {
           display: "flex",

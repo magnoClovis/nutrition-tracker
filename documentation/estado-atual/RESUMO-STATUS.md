@@ -2363,12 +2363,13 @@ Plano aprovado de Trofia-UIUX. Ver [critérios por bloco](UI-VISUALS-FATIAMENTO.
 
 ### [RV-03] - Diário · Cabeçalho e semana
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Tornar inequívoco o dia escolhido e recuperar os sete dias visíveis.
 - **O que se planeja fazer:** Título, data, avatar, Hoje, semana antes do resumo, desenho do marcador, cor da letra, número e ponto. Preparar o encaixe do treino no resumo.
-- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** vendor/inter-latin-wght-normal.woff2, diary-screen.js, app-header-navigation.js, nutrition-tracker-controller.js, one-ui.css, DiaryTimeline.dc.html e PNGs 4a e 4b nos dois temas.
+- **O que foi feito:** No Diário móvel, a data abre o calendário, Hoje só aparece em outra data e a faixa única antecede o resumo. Setas e gesto navegam sem trocar o registro até o toque. O treino permanece acessível uma vez e a composição do cartão fica em RV-04. Comparação local em Auditoria-integral/RV-03. Android após RV-08, integração autenticada e CI pendentes.
 
 ### [RV-04] - Diário · Resumo e treino
 

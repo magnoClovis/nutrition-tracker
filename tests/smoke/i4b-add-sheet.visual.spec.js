@@ -11,6 +11,7 @@ const {
 const {
   dismissTutorialIfVisible,
   expectNoCriticalErrors,
+  selectEarlierDiaryDate,
   interceptOptionalExternalApis,
   openApp,
   setAppLanguage,
@@ -86,17 +87,6 @@ test.describe('I4-B Add sheet orchestration', () => {
       await expectNoCriticalErrors(verifier.errors);
     } finally {
       await verifier.context.close();
-    }
-  }
-
-  async function navigateBackDays(page, days) {
-    const dateControls = page.locator('[data-diary-date-primary="true"]');
-    const previousDay = dateControls.getByRole('button').first();
-    for (let day = 0; day < days; day += 1) {
-      await expect(previousDay).toBeVisible();
-      const previousLabel = await dateControls.textContent();
-      await previousDay.click();
-      await expect(dateControls).not.toHaveText(previousLabel || '', {timeout: 15000});
     }
   }
 
@@ -219,7 +209,7 @@ test.describe('I4-B Add sheet orchestration', () => {
       const {page, errors} = visualContext;
       await setAppLanguage(page, 'pt');
 
-      await navigateBackDays(page, 12);
+      await selectEarlierDiaryDate(page, targetDate);
 
       const sheet = await openManualAdd(page);
       const repeatCard = sheet.locator('[data-add-repeat-card]').filter({hasText: marker});

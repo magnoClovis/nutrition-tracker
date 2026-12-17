@@ -11,6 +11,7 @@ const {
   clickFirstButtonMatching,
   dismissTutorialIfVisible,
   expectNoCriticalErrors,
+  selectEarlierDiaryDate,
   interceptOptionalExternalApis,
   openApp,
   restoreFixtureActions,
@@ -296,8 +297,7 @@ test.describe('authenticated critical data flows', () => {
     const previousPantry = await replacePantry(page, [fixture]);
 
     try {
-      const diary = page.locator('[data-screen="diario"]');
-      await diary.getByRole('button', { name: '‹', exact: true }).evaluate(button => button.click());
+      await selectEarlierDiaryDate(page, yesterday);
       await expect(page.getByRole('button', { name: 'Hoje', exact: true })).toBeVisible();
       await openStagedMeal(page);
       await addPantryFoodToStagedMeal(page, fixture.name, 100);

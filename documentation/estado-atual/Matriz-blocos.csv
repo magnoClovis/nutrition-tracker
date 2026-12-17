@@ -57,22 +57,22 @@
 02;Conteúdo próprio de cada aba;01-progress-top;Claro;538;Topo e seletor;em andamento;Título e isolamento do Diário verificados em Chromium. Android após RV-08. Cartões e seletores seguem nos blocos específicos.
 02;Conteúdo próprio de cada aba;01-overview-top;Escuro;879;Título e saldo;em andamento;Título e isolamento do Diário verificados em Chromium. Android após RV-08. Cartões e seletores seguem nos blocos específicos.
 02;Conteúdo próprio de cada aba;01-overview-top;Claro;868;Título e saldo;em andamento;Título e isolamento do Diário verificados em Chromium. Android após RV-08. Cartões e seletores seguem nos blocos específicos.
-03;Diário · Cabeçalho e semana;4a-diary-today;Claro;6;Cabeçalho e treino;não iniciado;
-03;Diário · Cabeçalho e semana;4a-diary-today;Escuro;24;Cabeçalho e treino;não iniciado;
-03;Diário · Cabeçalho e semana;4b-diary-past-day;Claro;41;Voltar para hoje;não iniciado;
-03;Diário · Cabeçalho e semana;4b-diary-past-day;Escuro;57;Voltar para hoje;não iniciado;
-03;Diário · Cabeçalho e semana;4a-diary-today;Claro;9;Faixa semanal e posição;não iniciado;
-03;Diário · Cabeçalho e semana;4a-diary-today;Escuro;27;Faixa semanal e posição;não iniciado;
-03;Diário · Cabeçalho e semana;4b-diary-past-day;Claro;43;Faixa semanal e posição;não iniciado;
-03;Diário · Cabeçalho e semana;4b-diary-past-day;Escuro;59;Faixa semanal e posição;não iniciado;
-03;Diário · Cabeçalho e semana;4a-diary-today;Claro;10;Marcador do dia selecionado;não iniciado;
-03;Diário · Cabeçalho e semana;4a-diary-today;Escuro;28;Marcador do dia selecionado;não iniciado;
-03;Diário · Cabeçalho e semana;4b-diary-past-day;Claro;44;Marcador do dia selecionado;não iniciado;
-03;Diário · Cabeçalho e semana;4b-diary-past-day;Escuro;60;Marcador do dia selecionado;não iniciado;
-03;Diário · Cabeçalho e semana;4a-diary-today;Claro;14;Cor da superfície e avatar;não iniciado;
-03;Diário · Cabeçalho e semana;4a-diary-today;Escuro;32;Cor da superfície e avatar;não iniciado;
-03;Diário · Cabeçalho e semana;4b-diary-past-day;Claro;48;Cor da superfície e avatar;não iniciado;
-03;Diário · Cabeçalho e semana;4b-diary-past-day;Escuro;64;Cor da superfície e avatar;não iniciado;
+03;Diário · Cabeçalho e semana;4a-diary-today;Claro;6;Cabeçalho e treino;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4a-diary-today;Escuro;24;Cabeçalho e treino;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4b-diary-past-day;Claro;41;Voltar para hoje;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4b-diary-past-day;Escuro;57;Voltar para hoje;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4a-diary-today;Claro;9;Faixa semanal e posição;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4a-diary-today;Escuro;27;Faixa semanal e posição;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4b-diary-past-day;Claro;43;Faixa semanal e posição;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4b-diary-past-day;Escuro;59;Faixa semanal e posição;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4a-diary-today;Claro;10;Marcador do dia selecionado;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4a-diary-today;Escuro;28;Marcador do dia selecionado;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4b-diary-past-day;Claro;44;Marcador do dia selecionado;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4b-diary-past-day;Escuro;60;Marcador do dia selecionado;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4a-diary-today;Claro;14;Cor da superfície e avatar;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4a-diary-today;Escuro;32;Cor da superfície e avatar;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4b-diary-past-day;Claro;48;Cor da superfície e avatar;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
+03;Diário · Cabeçalho e semana;4b-diary-past-day;Escuro;64;Cor da superfície e avatar;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
 04;Diário · Resumo e treino;4a-diary-today;Claro;7;Resumo e sugestão;não iniciado;
 04;Diário · Resumo e treino;4a-diary-today;Escuro;25;Resumo e sugestão;não iniciado;
 04;Diário · Resumo e treino;4b-diary-past-day;Claro;42;Resumo histórico;não iniciado;

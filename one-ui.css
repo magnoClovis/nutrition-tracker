@@ -3072,6 +3072,280 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   text-align: center;
 }
 
+/*! Inter Latin, @fontsource-variable/inter 5.3.2
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face {
+  font-family: "Diary Inter";
+  src: url("./vendor/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+[data-diary-top] > div:first-child,
+[data-diary-top] [data-diary-week-strip] {
+  font-family: "Diary Inter", system-ui, sans-serif;
+}
+
+/* DiaryTimeline 4a/4b. Keep the date, actions and seven cells in normal flow. */
+[data-one-ui-root]:has(> [data-diary-top]) {
+  background: var(--surface-page) !important;
+}
+
+[data-app-header][data-diary-top] {
+  --week-fill: #639922;
+  --week-ink: #fff;
+  --week-outline: rgba(99,153,34,.55);
+  --week-met: #2d7a5f;
+  --week-partial: #c28a2c;
+  --avatar-fill: #eaf3de;
+  --avatar-ink: #27500a;
+  --today-fill: #f1efe8;
+  position: relative !important;
+  padding: calc(16px + var(--app-safe-top)) calc(14px + var(--app-safe-right))
+    0 calc(14px + var(--app-safe-left)) !important;
+}
+
+[data-theme="dark"] [data-diary-top] {
+  --week-fill: #78ab3c;
+  --week-ink: #0c1a12;
+  --week-outline: rgba(151,196,89,.5);
+  --week-met: #5dcaa5;
+  --week-partial: #fac775;
+  --avatar-fill: #173404;
+  --avatar-ink: #97c459;
+  --today-fill: #262624;
+}
+
+[data-diary-top] > div:first-child {
+  padding: 0 4px 4px;
+  gap: 12px;
+}
+
+[data-diary-top] > div:first-child > div:last-child {
+  flex: none;
+  gap: 8px !important;
+}
+
+[data-diary-top] h1[data-header-title] {
+  color: var(--text-primary);
+  font-size: 1.875rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -.01em;
+  line-height: 1.15 !important;
+  margin: 0;
+}
+
+[data-diary-top] button[data-diary-calendar-trigger] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  max-width: 100%;
+  margin: 2px 0 -4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: .8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+[data-diary-calendar-trigger] svg { flex: none; }
+
+[data-diary-top] button[data-diary-today] {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--today-fill);
+  color: var(--text-primary);
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-app-header][data-diary-top][data-active-tab="diario"] [data-diary-profile] {
+  width: 50px;
+  height: 50px;
+  background: var(--avatar-fill) !important;
+  color: var(--avatar-ink) !important;
+  font-size: 1rem !important;
+  letter-spacing: normal;
+}
+
+[data-diary-top] [data-diary-week-strip] {
+  margin-inline: -6px;
+  padding: 10px 0 4px;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  gap: 0 2px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+[data-diary-top] button[data-diary-week-shift] {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 52px;
+  border-radius: 12px !important;
+}
+
+[data-diary-top] [data-diary-week-shift]:disabled {
+  color: var(--text-primary);
+  opacity: .2;
+}
+
+[data-diary-top] button[data-diary-week-day] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  /* Snap fractional tracks inward without changing the seven column centers. */
+  justify-self: center;
+  width: 100%;
+  width: round(down, 100%, 1px);
+  padding: 8px 0 7px;
+  border-radius: 16px !important;
+  transition: none !important;
+  min-height: 0;
+  line-height: normal;
+}
+
+[data-diary-top] [data-diary-week-day] > [data-diary-weekday-label] {
+  font-size: .6875rem;
+  font-weight: 400;
+  line-height: 1.27;
+  opacity: .8;
+  color: inherit;
+}
+
+[data-diary-top] [data-diary-week-day] > strong {
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: inherit;
+}
+
+[data-diary-top] [data-diary-week-day] > :is(strong, [data-diary-weekday-label]) {
+  position: relative;
+  top: 1px;
+}
+
+[data-diary-top] [data-diary-week-day] > i {
+  position: static;
+  background: transparent;
+}
+
+[data-diary-top] [data-diary-week-status="met"] > i { background: var(--week-met); }
+[data-diary-top] [data-diary-week-status="partial"] > i { background: var(--week-partial); }
+[data-diary-top] [data-diary-week-day="today"] { border-color: var(--week-outline); }
+[data-diary-top] [data-diary-week-day="selected"] {
+  background: var(--week-fill);
+  color: var(--week-ink);
+}
+[data-diary-top] [data-diary-week-day="selected"] > i { background: currentColor; }
+[data-diary-top] [data-diary-week-range] {
+  padding: 6px 10px 0;
+  font-size: .71875rem;
+  font-variant-numeric: normal;
+  line-height: 1.22;
+}
+
 [data-diary-date-primary="true"] {
   grid-template-columns: minmax(0, 1fr) !important;
   margin: 0 0 12px;

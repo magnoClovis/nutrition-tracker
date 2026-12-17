@@ -173,6 +173,115 @@
       }, uiText("A categoria e o horário serão definidos na próxima etapa.", "Category and time are set in the next step.", "La categoría y la hora se definen en el siguiente paso."))));
     }
 
+    function renderDiaryWeek(props) {
+      const { viewDate, TODAY, lang, dateLabel, uiText, changeViewDate, calendarData, allEntries,
+        dayProteinPct, dayKcalPct, onBrowseWeek, weekGestureRef, isMobileView } = props;
+      const selectedDate = new Date(viewDate + "T12:00:00");
+      const selectedWeekStart = (isMobileView && props.weekStart) || addDays(viewDate, -selectedDate.getDay());
+      const selectedWeekDays = Array.from({ length: 7 }, (_, index) => addDays(selectedWeekStart, index));
+      const weekDayLabel = date => new Date(date + "T12:00:00").toLocaleDateString(
+        localeForLang(lang),
+        { weekday: "short" }
+      ).replace(/\.$/, "").slice(0, 1).toUpperCase();
+      const weekRangeLabel = (() => {
+        const start = new Date(selectedWeekDays[0] + "T12:00:00");
+        const end = new Date(selectedWeekDays[6] + "T12:00:00");
+        const locale = localeForLang(lang);
+        const startLabel = start.toLocaleDateString(locale, {
+          month: "short", day: "numeric", year: start.getFullYear() !== end.getFullYear() ? "numeric" : undefined
+        });
+        const endLabel = end.toLocaleDateString(locale, {
+          month: "short",
+          day: "numeric",
+          year: end.getFullYear() === Number(TODAY.slice(0, 4)) && start.getFullYear() === end.getFullYear() ? undefined : "numeric"
+        });
+        return `${startLabel} – ${endLabel}`;
+      })();
+      const weekDayStatus = date => {
+        if (date > TODAY) return "none";
+        const marker = (isMobileView && props.weekMarkers?.[date]) || calendarData?.[date.slice(0, 7)]?.[date];
+        if (date === viewDate && allEntries.length && !marker) {
+          return dayProteinPct >= 100 && dayKcalPct <= 105 ? "met" : "partial";
+        }
+        if (!marker?.hasData) return "none";
+        return marker.proteinMet && marker.kcalGood ? "met" : "partial";
+      };
+      const canAdvance = selectedWeekDays[6] < TODAY;
+      function browse(offset) {
+        if (offset > 0 && !canAdvance) return;
+        if (isMobileView && onBrowseWeek) return onBrowseWeek(addDays(selectedWeekStart, offset));
+        const next = addDays(viewDate, offset);
+        changeViewDate(next > TODAY ? TODAY : next);
+      }
+      function arrow(path) {
+        return React.createElement("svg", {
+          width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+          strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true
+        }, React.createElement("path", { d: path }));
+      }
+      const gestures = isMobileView && weekGestureRef ? {
+        onPointerDown(e) {
+          if (!e.isPrimary || e.button !== 0) return;
+          weekGestureRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          e.target.closest("button")?.setPointerCapture(e.pointerId);
+        },
+        onPointerCancel() { weekGestureRef.current = null; },
+        onPointerUp(e) {
+          const start = weekGestureRef.current;
+          if (!start || start.id !== e.pointerId) return;
+          const dx = e.clientX - start.x;
+          start.swiped = Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - start.y);
+          if (start.swiped) browse(dx > 0 ? -7 : 7);
+        },
+        onClickCapture(e) {
+          const swiped = weekGestureRef.current?.swiped;
+          weekGestureRef.current = null;
+          if (swiped && e.detail) e.stopPropagation();
+        }
+      } : {};
+      return /*#__PURE__*/React.createElement("div", {
+        ...gestures,
+        role: "group",
+        "data-diary-week-strip": "true",
+        "aria-label": uiText("Semana selecionada", "Selected week", "Semana seleccionada")
+      }, /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        "data-diary-week-shift": "previous",
+        "aria-label": uiText("Semana anterior", "Previous week", "Semana anterior"),
+        onClick: () => browse(-7)
+      }, arrow("M15 6l-6 6 6 6")), /*#__PURE__*/React.createElement("div", {
+        "data-diary-week-days": "true"
+      }, selectedWeekDays.map(date => {
+        const isSelectedDay = date === viewDate;
+        const isTodayDay = date === TODAY;
+        const isFutureDay = date > TODAY;
+        const status = weekDayStatus(date);
+        return /*#__PURE__*/React.createElement("button", {
+          key: date,
+          type: "button",
+          disabled: isFutureDay,
+          "data-diary-date": date,
+          "data-diary-week-day": isSelectedDay ? "selected" : isTodayDay ? "today" : "default",
+          "data-diary-week-status": status,
+          "aria-current": isSelectedDay ? "date" : undefined,
+          "aria-label": dateLabel(date, lang),
+          onClick: () => changeViewDate(date)
+        }, /*#__PURE__*/React.createElement("span", {
+          "data-diary-weekday-label": "true"
+        }, weekDayLabel(date)), /*#__PURE__*/React.createElement("strong", null, Number(date.slice(-2))), /*#__PURE__*/React.createElement("i", {
+          "aria-hidden": "true"
+        }));
+      })), /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        "data-diary-week-shift": "next",
+        "aria-label": uiText("Próxima semana", "Next week", "Semana siguiente"),
+        disabled: !canAdvance,
+        onClick: () => browse(7)
+      }, arrow("M9 6l6 6-6 6")), /*#__PURE__*/React.createElement("div", {
+        "data-diary-week-range": "true"
+      }, weekRangeLabel));
+    }
+
     /**
      * Renders one original, non-contiguous Diary region without owning state.
      *
@@ -183,33 +292,7 @@
       if (props.section === "create-menu") return renderCreateMenu(props);
       const { section, tab, lang, isMobileView, darkMode, text, uiText, tickerPhase, tickerDirection, safeTickerIndex, activeTickerSlide, tickerTimerReset, handleTickerPointerDown, handleTickerPointerMove, finishTickerPointer, tickerToneColor, tickerDragOffset, tickerSlides, setTickerTimerReset, moveTicker, greetingText, greetingLine, tot, goals, remainProtein, remainKcal, allEntries, dayProteinPct, dayKcalPct, openMealSuggestions, gaRunning, suggestLoading, showGA, setShowGA, gaTolerance, setGATolerance, gaTargetMeal, setGATargetMeal, MEALS, mealLabel, gaUseAll, setGAUseAll, runGASafely, gaProgress, gaResults, gaHasSearched, expandMicros, setExpandMicros, dailyMicros, hasMicros, getAutomaticMealSuggestionLimits, gaKcalMin, setGAKcalMin, gaProtMin, setGAProtMin, gaKcalMax, setGAKcalMax, gaProtMax, setGAProtMax, gaFoodSearch, setGAFoodSearch, pantry, gaSelIds, setGASelIds, gaAdvancedOpen, setGAAdvancedOpen, gaGlobalMax, setGAGlobalMax, gaUseProtTol, setGAUseProtTol, gaProtTolerance, setGAProtTolerance, activeLog, evaluateMealItems, mealScoreBrief, mealScoreEvaluationText, mealScoreLabel, addGAResultToDiary, TODAY, diaryStatus, dateLabel, viewDate, calendarOpen, setCalendarOpen, changeViewDate, setCalendarMonth, calendarMonth, calendarData, calendarLoading, isToday, viewWeight, isTraining, totalWater, waterExpanded, setWaterExpanded, editWaterGoal, setEditWaterGoal, waterGoalInput, setWaterGoalInput, setWaterGoal, addWater, waterCustomPreset, configureWaterCustomPreset, waterInput, setWaterInput, waterIntake, removeWater, suppLog, removeSuppLog, entryMenuId, editEntryId, editEntryQty, editEntryMeal, setEditEntryQty, setEditEntryMeal, saveEntryEdit, cancelEntryEdit, openAddForMeal, createMenuOpen, onOpenCreateMenu, onCloseCreateMenu, onSelectCreateMode, setEntryMenuId, detailFood, setDetailFood, diaryMealEvaluationDetail, setDiaryMealEvaluationDetail, startEditEntry, duplicateEntry, removeEntry, notesOpen, setNotesOpen, todayNote, historyNote, setTodayNote, setHistoryNote, suppPantry, showSuppAdd, setShowSuppAdd, suppAddId, setSuppAddId, suppAddDose, setSuppAddDose, logSupp, feedbackLoading, feedbackPeriod, generateFeedback, feedbackText, feedbackSaved, saveFeedbackAsNote, setTab, opaqueTrailingNode, hasNavigationAdd = false } = props;
       const visibleMealCategories = getVisibleMealCategories(MEALS, activeLog);
-      const selectedDate = new Date(viewDate + "T12:00:00");
-      const selectedWeekStart = addDays(viewDate, -selectedDate.getDay());
-      const selectedWeekDays = Array.from({ length: 7 }, (_, index) => addDays(selectedWeekStart, index));
-      const weekDayLabel = date => new Date(date + "T12:00:00").toLocaleDateString(
-        localeForLang(lang),
-        { weekday: "short" }
-      ).replace(/\.$/, "").slice(0, 1).toUpperCase();
-      const weekRangeLabel = (() => {
-        const start = new Date(selectedWeekDays[0] + "T12:00:00");
-        const end = new Date(selectedWeekDays[6] + "T12:00:00");
-        const locale = localeForLang(lang);
-        const startLabel = start.toLocaleDateString(locale, { month: "short", day: "numeric" });
-        const endLabel = end.toLocaleDateString(locale, {
-          month: start.getMonth() === end.getMonth() ? undefined : "short",
-          day: "numeric",
-          year: start.getFullYear() === new Date(TODAY + "T12:00:00").getFullYear() ? undefined : "numeric"
-        });
-        return `${startLabel} – ${endLabel}`;
-      })();
-      const weekDayStatus = date => {
-        const marker = calendarData?.[date.slice(0, 7)]?.[date];
-        if (date === viewDate && allEntries.length) {
-          return dayProteinPct >= 100 && dayKcalPct <= 105 ? "met" : "partial";
-        }
-        if (!marker?.hasData) return "none";
-        return marker.proteinMet && marker.kcalGood ? "met" : "partial";
-      };
+      if (section === "week") return renderDiaryWeek(props);
       const mealVisualKind = meal => {
         const normalized = String(meal || "").toLocaleLowerCase();
         if (/(café da manhã|breakfast)/.test(normalized)) return "breakfast";
@@ -1355,47 +1438,7 @@
       borderRadius: 8,
       padding: "8px 12px"
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    "data-diary-week-strip": "true",
-    "aria-label": uiText("Semana selecionada", "Selected week", "Semana seleccionada")
-  }, /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    "data-diary-week-shift": "previous",
-    "aria-label": uiText("Semana anterior", "Previous week", "Semana anterior"),
-    onClick: () => changeViewDate(addDays(viewDate, -7))
-  }, "‹"), /*#__PURE__*/React.createElement("div", {
-    "data-diary-week-days": "true"
-  }, selectedWeekDays.map(date => {
-    const isSelectedDay = date === viewDate;
-    const isTodayDay = date === TODAY;
-    const isFutureDay = date > TODAY;
-    const status = weekDayStatus(date);
-    return /*#__PURE__*/React.createElement("button", {
-      key: date,
-      type: "button",
-      disabled: isFutureDay,
-      "data-diary-week-day": isSelectedDay ? "selected" : isTodayDay ? "today" : "default",
-      "data-diary-week-status": status,
-      "aria-current": isSelectedDay ? "date" : undefined,
-      "aria-label": dateLabel(date, lang),
-      onClick: () => changeViewDate(date)
-    }, /*#__PURE__*/React.createElement("span", {
-      "data-diary-weekday-label": "true"
-    }, weekDayLabel(date)), /*#__PURE__*/React.createElement("strong", null, Number(date.slice(-2))), /*#__PURE__*/React.createElement("i", {
-      "aria-hidden": "true"
-    }));
-  })), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    "data-diary-week-shift": "next",
-    "aria-label": uiText("Próxima semana", "Next week", "Semana siguiente"),
-    disabled: selectedWeekDays[6] >= TODAY,
-    onClick: () => {
-      const next = addDays(viewDate, 7);
-      if (next <= TODAY) changeViewDate(next);
-    }
-  }, "›"), /*#__PURE__*/React.createElement("div", {
-    "data-diary-week-range": "true"
-  }, weekRangeLabel)), /*#__PURE__*/React.createElement("div", {
+  }, !isMobileView && renderDiaryWeek(props), !isMobileView && /*#__PURE__*/React.createElement("div", {
     "data-diary-date-primary": "true",
     style: {
       display: "grid",
@@ -1441,7 +1484,7 @@
       fontSize: 18,
       padding: "0 8px"
     }
-  }, "\u203A")), !isToday && /*#__PURE__*/React.createElement("div", {
+  }, "\u203A")), !isMobileView && !isToday && /*#__PURE__*/React.createElement("div", {
     "data-diary-today-row": "true",
     style: {
       display: "flex",

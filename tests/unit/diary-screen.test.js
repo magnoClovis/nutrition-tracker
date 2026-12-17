@@ -906,6 +906,31 @@ contractTest("renders the seven-day timeline strip with status, selection, and w
   assert.deepEqual(dates, ["2026-07-13"]);
 });
 
+contractTest("the mobile week browses without changing the log and blocks future days", DiaryScreen => {
+  const changes = [];
+  const props = baseProps({
+    isMobileView: true, section: "week", weekStart: "2026-07-19",
+    weekMarkers: { "2026-07-21": { hasData: true, proteinMet: true, kcalGood: true } },
+    changeViewDate: date => changes.push(date),
+    onBrowseWeek: date => changes.push("week " + date)
+  });
+  const week = DiaryScreen(props);
+  const days = findNodes(week, node => node.props?.["data-diary-date"]);
+  const arrows = findNodes(week, node => node.props?.["data-diary-week-shift"]);
+  assert.equal(days.length, 7);
+  assert.equal(days[2].props["data-diary-week-status"], "met");
+  assert.equal(days[4].props["aria-current"], "date");
+  assert.deepEqual(days.map(day => day.props.disabled), [false, false, false, false, false, true, true]);
+  assert.equal(arrows[1].props.disabled, true);
+  arrows[0].props.onClick();
+  arrows[1].props.onClick();
+  days[2].props.onClick();
+  assert.deepEqual(changes, ["week 2026-07-12", "2026-07-21"]);
+  const body = DiaryScreen({ ...props, section: "content", isToday: false });
+  assert.equal(findNodes(body, node => node.props?.["data-diary-week-strip"] ||
+    node.props?.["data-diary-date-primary"] || node.props?.["data-diary-today-row"]).length, 0);
+});
+
 contractTest("presents the history calendar as a sheet and closes it after selecting a day", DiaryScreen => {
   const dates = [];
   const calendarChanges = [];

@@ -385,7 +385,26 @@ async function interceptOptionalExternalApis(page, { aiDelayMs = 0 } = {}) {
   await page.route('**/reports/**', route => route.fulfill({ status: 503, body: '{}' }));
 }
 
+// Both layouts expose the same civil dates. Mobile arrows only browse the week.
+async function selectEarlierDiaryDate(page, targetDate) {
+  const day = page.locator(`[data-diary-date="${targetDate}"]`);
+  const previous = page.locator('[data-diary-week-shift="previous"]');
+  await expect(previous).toBeVisible();
+  const firstDay = page.locator('[data-diary-date]').first();
+  let first = await firstDay.getAttribute('data-diary-date');
+  while (targetDate < first) {
+    await previous.click();
+    await expect(firstDay).not.toHaveAttribute('data-diary-date', first);
+    const earlier = await firstDay.getAttribute('data-diary-date');
+    expect(earlier < first).toBe(true);
+    first = earlier;
+  }
+  await day.click();
+  await expect(day).toHaveAttribute('aria-current', 'date');
+}
+
 module.exports = {
+  selectEarlierDiaryDate,
   clickByTutorialKeyOrText,
   clickFirstButtonMatching,
   collectCriticalErrors,
