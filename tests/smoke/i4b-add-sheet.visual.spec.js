@@ -102,7 +102,7 @@ test.describe('I4-B Add sheet orchestration', () => {
       ['es', ['Añadir alimento', 'Para', 'Ahora', 'Entrada manual']],
     ]) {
       await setAppLanguage(page, language);
-      const sheet = await openManualAdd(page, page.viewportSize().width < 1024 ? 'describe' : 'manual');
+      const sheet = await openManualAdd(page, 'describe');
       const header = sheet.locator('[data-add-orchestration-header]');
       await expect(header).toBeVisible();
       await expect(header).toContainText(copy[0]);
@@ -160,7 +160,7 @@ test.describe('I4-B Add sheet orchestration', () => {
         expect(layout.height).toBeLessThanOrEqual(Math.ceil(layout.viewportHeight * 0.95) + 1);
       }
       await sheet.locator('[data-add-close]').click();
-      if (viewport.width < 1024) await page.locator('[data-create-menu-close]').click();
+      await page.locator('[data-create-menu-close]').click();
     }
 
     await expectNoCriticalErrors(errors);
@@ -240,21 +240,13 @@ test.describe('I4-B Add sheet orchestration', () => {
 
       await selectEarlierDiaryDate(page, targetDate);
 
-      if (mobile) {
-        await page.locator('[data-tutorial="open-log-sheet"]:visible').first().click();
-        const menu = page.locator('[data-diary-create-menu="sheet"]');
-        await menu.locator('#log-destination-trigger').click();
-        await menu.getByRole('option', {name: 'Almoço', exact: true}).click();
-        await menu.locator('input[type="time"]').fill('12:35');
-        await menu.locator('.log-recent button').filter({hasText: marker}).click();
-        await expect(menu).toBeHidden();
-      } else {
-        const sheet = await openManualAdd(page);
-        const repeatCard = sheet.locator('[data-add-repeat-card]').filter({hasText: marker});
-        await expect(repeatCard).toBeVisible();
-        await repeatCard.click();
-        await expect(sheet).toBeHidden();
-      }
+      await page.locator('[data-tutorial="open-log-sheet"]:visible').first().click();
+      const menu = page.locator('[data-diary-create-menu]');
+      await menu.locator('#log-destination-trigger').click();
+      await menu.getByRole('option', {name: 'Almoço', exact: true}).click();
+      await menu.locator('input[type="time"]').fill('12:35');
+      await menu.locator('.log-recent button').filter({hasText: marker}).click();
+      await expect(menu).toBeHidden();
       await expect.poll(async () => {
         const current = await readDailyLog(page, targetDate);
         return Object.values(current).flat().filter(item => item.name === marker).length;

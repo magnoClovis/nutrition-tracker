@@ -228,7 +228,7 @@ test.describe('authenticated NumericField visual contract', () => {
       await expect(trigger).toContainText('g');
       await page.getByRole('button', { name: /Voltar à busca|Back to search|Volver a la búsqueda/i }).click();
       await page.locator('[data-add-close]').click();
-      if (page.viewportSize().width < 1024) await page.locator('[data-create-menu-close]').click();
+      await page.locator('[data-create-menu-close]').click();
     }
 
     await expectNoCriticalErrors(errors);
@@ -253,7 +253,7 @@ test.describe('authenticated NumericField visual contract', () => {
       await page.getByRole('button', { name: /Cancelar|Cancel/ }).click();
       await page.getByRole('button', { name: /Voltar à busca|Back to search|Volver a la búsqueda/i }).click();
       await page.locator('[data-add-close]').click();
-      if (page.viewportSize().width < 1024) await page.locator('[data-create-menu-close]').click();
+      await page.locator('[data-create-menu-close]').click();
     }
 
     await expectNoCriticalErrors(errors);

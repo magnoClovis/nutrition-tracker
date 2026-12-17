@@ -445,7 +445,7 @@ contractTest("shows one global Add action and opens the approved creation menu",
   assert.equal(findNodes(view, node => node.props?.["data-diary-meal-card"] === "true").length, 0);
   assert.equal(globalAdd.props.style.justifyContent, "center");
   assert.equal(addButtons.length, 1);
-  assert.equal(textContent(addButtons[0]), "+Add");
+  assert.equal(textContent(addButtons[0]), "+Add first meal");
   addButtons[0].props.onClick();
   assert.equal(opened, 1);
 });
@@ -459,7 +459,7 @@ contractTest("defers the inline Add action when the reference navigation owns it
   ).length, 0);
 });
 
-contractTest("renders all four creation paths and delegates the selected mode", DiaryScreen => {
+contractTest("renders the five shared creation paths and delegates the selected mode", DiaryScreen => {
   const selected = [];
   let closed = 0;
   const view = DiaryScreen(baseProps({
@@ -469,22 +469,19 @@ contractTest("renders all four creation paths and delegates the selected mode", 
   }));
   const dialog = findNodes(view, node => node.props?.["data-diary-create-menu"] === "popover")[0];
   const options = findNodes(view, node => node.props?.["data-create-menu-option"]);
-  const icons = findNodes(view, node => node.props?.["data-create-menu-icon"]);
+
   const close = findNodes(view, node => node.props?.["data-create-menu-close"] === "true")[0];
 
   assert.equal(dialog.props.role, "dialog");
   assert.deepEqual(options.map(option => option.props["data-create-menu-option"]), [
-    "image", "describe", "manual", "saved"
+    "image", "manual", "barcode", "describe", "entry"
   ]);
   assert.match(textContent(dialog), /Take a photo/);
   assert.match(textContent(dialog), /Describe/);
   assert.match(textContent(dialog), /Search/);
-  assert.match(textContent(dialog), /Saved/);
-  assert.deepEqual(
-    icons.filter(icon => ["image", "manual", "saved"].includes(icon.props["data-create-menu-icon"]))
-      .map(icon => icon.props.children.type),
-    ["svg", "svg", "svg"]
-  );
+  assert.match(textContent(dialog), /Manual entry/);
+  assert.match(textContent(dialog), /Barcode/);
+  for (const option of options) assert.ok(findNodes(option, node => node.type === "svg").length);
   let firstFocused = 0;
   let lastFocused = 0;
   let prevented = 0;
@@ -515,7 +512,7 @@ contractTest("renders all four creation paths and delegates the selected mode", 
   assert.equal(firstFocused, 1);
   assert.equal(lastFocused, 1);
   assert.equal(prevented, 3);
-  assert.deepEqual(selected, ["image", "describe", "manual", "saved"]);
+  assert.deepEqual(selected, ["image", "manual", "barcode", "describe", "entry"]);
   assert.equal(closed, 2);
 });
 
@@ -787,49 +784,24 @@ contractTest("does not render stale detail state when the entry is absent", Diar
   ).length, 0);
 });
 
-contractTest("keeps the all-nutrients sheet trigger semantic and centered", DiaryScreen => {
+contractTest("opens the shared nutrient dialog from every desktop metric", DiaryScreen => {
   const changes = [];
-  const view = DiaryScreen(baseProps({
-    section: "summary",
-    setExpandMicros: value => changes.push(value)
+  const render = expandMicros => DiaryScreen(baseProps({
+    section: "summary", isMobileView: false, expandMicros, setExpandMicros: value => changes.push(value)
   }));
-  const button = findNodes(
-    view,
-    node => node.type === "button" && node.props?.["data-tutorial"] === "microLabel"
-  )[0];
-  const metricTiles = findNodes(
-    view,
-    node => Boolean(node.props?.["data-metric-category"])
-  );
-
-  assert.equal(button.props.style.textAlign, "center");
-  assert.equal(button.props.style.alignItems, "center");
-  assert.equal(button.props.style.justifyContent, "center");
-  assert.equal(button.props.style.gap, 6);
-  assert.equal(button.props["data-diary-nutrients-title"], "true");
-  assert.equal(button.props["aria-label"], "Close all nutrients");
-  assert.match(textContent(button), /Nutrients.*×/);
-  assert.ok(metricTiles.length >= 3);
-  assert.ok(metricTiles.every(tile => tile.props.role === "button"));
-  assert.ok(metricTiles.every(tile => tile.props["aria-label"] === "All nutrients"));
-  metricTiles[0].props.onClick();
-  assert.deepEqual(changes, [true]);
-
-  const sheetChanges = [];
-  const expanded = DiaryScreen(baseProps({
-    section: "summary",
-    expandMicros: true,
-    setExpandMicros: value => sheetChanges.push(value)
-  }));
-  const sheet = findNodes(
-    expanded,
-    node => node.props?.["data-diary-nutrients"] === "true"
-  )[0];
-  assert.equal(sheet.props.role, "dialog");
-  assert.equal(sheet.props["aria-modal"], "true");
-  assert.equal(sheet.props["aria-label"], "All nutrients");
-  sheet.props.onKeyDown({key: "Escape", stopPropagation: () => {}});
-  assert.deepEqual(sheetChanges, [false]);
+  const view = render(false);
+  const metrics = findNodes(view, node => node.props?.["data-metric-category"]);
+  assert.equal(metrics.length, 4);
+  for (const tile of metrics) {
+    assert.equal(tile.props.role, "button");
+    assert.equal(tile.props["aria-label"], "All nutrients");
+    tile.props.onClick();
+    tile.props.onKeyDown({key:"Enter", preventDefault() {}});
+  }
+  assert.deepEqual(changes, Array(8).fill(true));
+  assert.equal(findNodes(view, node => node.props?.["data-tutorial"] === "microLabel").length, 1);
+  assert.equal(findNodes(view, node => node.type?.name === "NutrientSheet").length, 0);
+  assert.equal(findNodes(render(true), node => node.type?.name === "NutrientSheet").length, 1);
 });
 
 contractTest("keeps desktop line icons while the reference mobile summary includes water", DiaryScreen => {
@@ -969,27 +941,16 @@ contractTest("the mobile week browses without changing the log and blocks future
     node.props?.["data-diary-date-primary"] || node.props?.["data-diary-today-row"]).length, 0);
 });
 
-contractTest("presents the history calendar as a sheet and closes it after selecting a day", DiaryScreen => {
-  const dates = [];
-  const calendarChanges = [];
-  const view = DiaryScreen(baseProps({
-    calendarOpen: true,
-    viewDate: "2026-07-20",
-    isToday: false,
-    calendarData: { "2026-07": { "2026-07-20": { hasData: true, proteinMet: true, kcalGood: true } } },
-    changeViewDate: value => dates.push(value),
-    setCalendarOpen: value => calendarChanges.push(value)
+contractTest("desktop opens the shared calendar at the viewed month", DiaryScreen => {
+  const events = [];
+  const render = calendarOpen => DiaryScreen(baseProps({
+    isMobileView: false, calendarOpen, viewDate: "2026-07-20", isToday: false,
+    setCalendarMonth: month => events.push(month), setCalendarOpen: open => events.push(open)
   }));
-
-  const sheet = findNodes(view, node => node.props?.["data-diary-calendar-sheet"] === "true")[0];
-  const selectedDay = findNodes(sheet, node => node.props?.["data-diary-calendar-day"] === "selected")[0];
-
-  assert.equal(sheet.props.role, "dialog");
-  assert.equal(sheet.props["aria-modal"], "true");
-  assert.equal(selectedDay.props["aria-current"], "date");
-  selectedDay.props.onClick();
-  assert.deepEqual(dates, ["2026-07-20"]);
-  assert.deepEqual(calendarChanges, [false]);
+  const trigger = findNodes(render(false), n => n.props?.["data-diary-calendar-trigger"])[0];
+  trigger.props.onClick();
+  assert.deepEqual(events, ["2026-07", true]);
+  assert.equal(findNodes(render(true), n => n.type?.name === "DiaryCalendar").length, 1);
 });
 
 contractTest("active GA result delegates execution, evaluation, and diary insertion callbacks", DiaryScreen => {
@@ -999,7 +960,7 @@ contractTest("active GA result delegates execution, evaluation, and diary insert
   let evaluated = 0;
   const result = { id: "ga-1", items: [{ name: "Rice" }] };
   const view = DiaryScreen(baseProps({
-    section: "summary",
+    section: "content",
     showGA: true,
     gaResults: [result],
     gaHasSearched: true,
@@ -1024,7 +985,7 @@ contractTest("active GA result delegates execution, evaluation, and diary insert
 contractTest("uses the reusable ChoiceField for the GA target meal", DiaryScreen => {
   let selected = null;
   const view = DiaryScreen(baseProps({
-    section: "summary",
+    section: "content",
     showGA: true,
     MEALS: ["Breakfast", "Lunch"],
     gaTargetMeal: "Lunch",
@@ -1047,7 +1008,7 @@ contractTest("uses native-semantic CheckboxField and SliderField controls for me
   const sliderChanges = [];
   const selectedFoods = [];
   const view = DiaryScreen(baseProps({
-    section: "summary",
+    section: "content",
     showGA: true,
     gaUseAll: false,
     setGAUseAll: value => checkboxChanges.push(["all", value]),
@@ -1086,27 +1047,23 @@ contractTest("uses native-semantic CheckboxField and SliderField controls for me
   assert.equal(sliders[1].props.max, 50);
 });
 
-contractTest("uses the searchable selector for Diary supplements", DiaryScreen => {
-  let selected = null;
-  const view = DiaryScreen(baseProps({
-    section: "content",
-    showSuppAdd: true,
-    suppPantry: [
-      { id: "creatine", name: "Creatine", dose: 5, unit: "g" },
-      { id: "vitamin-d", name: "Vitamin D", dose: 1, unit: "caps" }
-    ],
-    setSuppAddId: value => { selected = value; }
-  }));
-  const field = findNodes(view, node => node.type === SearchableChoiceField)[0];
+contractTest("desktop groups quick actions and caps only the ring fill above the calorie goal", DiaryScreen => {
+  const view = DiaryScreen(baseProps({ section: "content", isToday: true, isMobileView: false, dayKcalPct: 123 }));
+  const [panel] = findNodes(view, node => node.props?.["data-day-progress-summary"]);
+  const [ring] = findNodes(panel, node => node.props?.className === "desktop-ring");
+  assert.equal(ring.props.style["--progress"], "100%");
+  assert.match(textContent(ring), /123%kcal/);
+  for (const key of ["data-log-notes", "data-log-supplement"]) {
+    assert.equal(findNodes(panel, node => node.props?.[key]).length, 1);
+    assert.equal(findNodes(view, node => node.props?.[key]).length, 1);
+  }
+  assert.equal(findNodes(view, node => node.props?.["data-tutorial"] === "suggest-meal-button").length, 1);
+});
 
-  assert.equal(field.props.id, "diary-supplement");
-  assert.deepEqual(field.props.options, [
-    { value: "creatine", label: "Creatine", description: "Default dose · 5 g" },
-    { value: "vitamin-d", label: "Vitamin D", description: "Default dose · 1 caps" }
-  ]);
-  assert.equal(field.props.resultCountLabel(2), "2 results");
-  field.props.onChange("vitamin-d");
-  assert.equal(selected, "vitamin-d");
+contractTest("uses the shared dose chooser for desktop supplements only on the current day", DiaryScreen => {
+  const render = isToday => DiaryScreen(baseProps({ section: "content", isToday, isMobileView: false, showSuppAdd: true }));
+  assert.equal(findNodes(render(true), node => node.type?.name === "SupplementSheet").length, 1);
+  assert.equal(findNodes(render(false), node => node.type?.name === "SupplementSheet").length, 0);
 });
 
 contractTest("daily feedback remains controlled and no meal-review modal is invented", DiaryScreen => {
@@ -1219,13 +1176,13 @@ contractTest("calendar counts only registered days through today and preserves m
   assert.equal(empty.met + empty.partial, 0);
 });
 
-contractTest("mounts a single mobile calendar only while open in the Diary", DiaryScreen => {
+contractTest("mounts a single responsive calendar only while open in the Diary", DiaryScreen => {
   const render = overrides => DiaryScreen(baseProps({isMobileView: true, calendarOpen: true, ...overrides}));
-  const sheets = view => findNodes(view, n => n.type?.name === "MobileCalendar");
+  const sheets = view => findNodes(view, n => n.type?.name === "DiaryCalendar");
   assert.equal(sheets(render({})).length, 1);
   assert.equal(sheets(render({calendarOpen: false})).length, 0);
   assert.equal(sheets(render({tab: "semana"})).length, 0);
-  assert.equal(sheets(render({isMobileView: false})).length, 0);
+  assert.equal(sheets(render({isMobileView: false})).length, 1);
 });
 
 contractTest("mounts the mobile nutrient dialog only on demand and keeps a tutorial target", DiaryScreen => {

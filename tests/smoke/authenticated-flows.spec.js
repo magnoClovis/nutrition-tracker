@@ -174,10 +174,8 @@ test.describe('authenticated critical data flows', () => {
     await page.locator('[data-numeric-keypad-confirm="true"]').click();
     await resultSheet.getByRole('button', { name: /Adicionar à refeição|Add to meal|Agregar a la comida/i }).click();
     await expect(resultSheet).toHaveCount(0);
-    if (page.viewportSize().width < 1024) {
-      await stagedMeal.locator('.tray-foot button').click();
-      await expect(stagedMeal.locator('[data-tray-review]')).toBeVisible();
-    }
+    await stagedMeal.locator('.tray-foot button').click();
+    await expect(stagedMeal.locator('[data-tray-review]')).toBeVisible();
   }
 
   async function openStagedMeal(page, route = 'manual') {

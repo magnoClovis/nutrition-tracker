@@ -542,6 +542,7 @@
         style: { fontSize: 14, color: "var(--muted)" }
       }, dayOfLabel), h("button", {
         "data-tutorial": "day-type",
+        "aria-pressed": !!isTraining,
         onClick: onToggleDayType,
         style: {
           display: "flex",
@@ -586,6 +587,7 @@
       }, isTraining ? trainingLabel : restLabel)), currentWeight && h("button", {
         onClick: onOpenMetrics,
         title: metricsTitle,
+        "data-profile-stats": !isMobileView || undefined,
         style: {
           background: "none",
           border: "none",
@@ -596,7 +598,10 @@
           fontFamily: "inherit",
           padding: 0
         }
-      }, currentWeight, "kg", bmi ? ` \u00b7 ${bmiLabel} ${bmi}` : ""))),
+      }, isMobileView ? currentWeight + "kg" + (bmi ? " · " + bmiLabel + " " + bmi : "")
+        : h(React.Fragment, null,
+          h("span", null, props.weightLabel, h("strong", null, currentWeight, " kg")),
+          bmi && h("span", null, bmiLabel, h("strong", null, bmi)))))),
       activeTab === "diario" && renderNavigation({
         activeTab,
         isMobileView,

@@ -116,29 +116,27 @@ test.describe('D2 desktop Diary composition', () => {
     const calendarToggle = dateArea.locator('button').nth(1);
     await expect(calendarToggle).toBeVisible();
     await expect(calendarToggle).toBeEnabled();
-    const previousButtons = diaryStack.getByRole('button', { name: '‹', exact: true });
-    if (await previousButtons.count() === 1) {
-      await calendarToggle.evaluate(button => button.click());
-      await expect(previousButtons).toHaveCount(2);
-    }
+    await calendarToggle.click();
+    const calendar = diaryStack.locator('dialog[data-diary-calendar-sheet]');
+    await expect(calendar).toBeVisible();
 
-    const [todayDate, targetYear, targetMonth, targetDay] = await page.evaluate(civilDate => {
-      const localToday = window.DateUtils.localToday();
-      const [year, month, day] = civilDate.split('-').map(Number);
-      return [localToday, year, month, day];
+    const [todayDate, targetYear, targetMonth] = await page.evaluate(civilDate => {
+      const localToday = document.querySelector('[data-diary-week-day="selected"]').dataset.diaryDate;
+      const [year, month] = civilDate.split('-').map(Number);
+      return [localToday, year, month];
     }, targetDate);
     const [todayYear, todayMonth] = todayDate.split('-').map(Number);
     const monthsBack = (todayYear - targetYear) * 12 + (todayMonth - targetMonth);
     expect(monthsBack).toBeGreaterThanOrEqual(0);
 
-    const previousMonth = previousButtons.last();
+    const previousMonth = calendar.locator('[data-diary-calendar-month-shift="previous"]');
     for (let step = 0; step < monthsBack; step += 1) {
       await expect(previousMonth).toBeVisible();
       await expect(previousMonth).toBeEnabled();
       await previousMonth.evaluate(button => button.click());
     }
 
-    const targetDayButton = diaryStack.getByRole('button', { name: String(targetDay), exact: true });
+    const targetDayButton = calendar.locator(`[data-cal-date="${targetDate}"]`);
     await expect(targetDayButton).toBeVisible();
     await expect(targetDayButton).toBeEnabled();
     await targetDayButton.evaluate(button => button.click());
@@ -159,10 +157,22 @@ test.describe('D2 desktop Diary composition', () => {
     const controlledMealCard = page.locator('[data-diary-meal-card="true"]:visible')
       .filter({ hasText: CONTROLLED_MEAL_NAME });
     await expect(controlledMealCard).toHaveCount(1);
-    await expect(controlledMealCard.getByText(CONTROLLED_MEAL_NAME, { exact: true })).toBeVisible();
+    await expect(controlledMealCard.locator("summary").getByText(CONTROLLED_MEAL_NAME, { exact: true })).toBeVisible();
   }
 
   async function expectDesktopGeometry(page, state) {
+    await expect(page.locator("[data-header-title]")).toHaveCSS("font-size", "24px");
+    await expect(page.locator("[data-diary-profile]")).toHaveCSS("width", "48px");
+    const selected = page.locator('[data-diary-week-day="selected"]');
+    const dark = await page.locator("html").getAttribute("data-theme") === "dark";
+    await expect(selected).toHaveCSS("border-radius", "16px");
+    await expect(selected).toHaveCSS("background-color", dark ? "rgb(120, 171, 60)" : "rgb(99, 153, 34)");
+    for (const part of ["strong", "[data-diary-weekday-label]"]) {
+      await expect(selected.locator(part)).toHaveCSS("color", dark ? "rgb(12, 26, 18)" : "rgb(255, 255, 255)");
+    }
+    await expect(page.locator("[data-diary-week-day]")).toHaveCount(7);
+    await expect(page.locator("[data-diary-global-add] button")).toHaveCount(1);
+    await expect(page.locator("[data-diary-nav-add]")).toHaveCount(0);
     const geometry = await page.evaluate(() => {
       const metrics = document.querySelector('[data-diary-metrics="true"]');
       const screen = document.querySelector('[data-screen="diario"]');
