@@ -1235,3 +1235,11 @@ contractTest("mounts the mobile nutrient dialog only on demand and keeps a tutor
   assert.equal(sheets(render(true)).length, 1);
   assert.equal(findNodes(render(false), node => node.props?.["data-tutorial"] === "microLabel").length, 1);
 });
+
+contractTest("allows a first mobile supplement without enabling historical logging", DiaryScreen => {
+  const view = isToday => DiaryScreen(baseProps({
+    section: "content", isMobileView: true, isToday, suppPantry: [], showSuppAdd: true
+  }));
+  assert.equal(findNodes(view(true), n => n.type?.name === "SupplementSheet").length, 1);
+  assert.equal(findNodes(view(false), n => n.props?.["data-log-supplement"]).length, 0);
+});

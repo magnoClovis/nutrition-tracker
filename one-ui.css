@@ -5932,7 +5932,7 @@ html[data-theme="dark"] .metrics-journey-screen {
 .log-actions:has([data-log-supplement]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .log-actions > div { margin: 0 !important; min-width: 0; }
 .log-actions > div:has([data-log-supplement]) { order: -1; }
-.log-actions > div:has([aria-expanded="true"]), .log-actions > div:has(.event-note) { grid-column: 1 / -1; }
+.log-actions > div:has(> button[aria-expanded="true"]:not([data-log-supplement])), .log-actions > div:has(.event-note) { grid-column: 1 / -1; }
 .log-actions button:is([data-log-supplement], [aria-expanded]) {
   display: flex;
   align-items: center;
@@ -5940,7 +5940,7 @@ html[data-theme="dark"] .metrics-journey-screen {
   gap: 8px;
   overflow-wrap: anywhere;
 }
-.log-actions svg { flex: none; color: var(--text-secondary); }
+.log-actions > div > button svg { flex: none; color: var(--text-secondary); }
 [data-log-supplement] svg { color: var(--log-purple); }
 .log-actions [data-log-notes] button > span {
   font: inherit !important;
@@ -6152,3 +6152,60 @@ dialog.diary-sheet[data-diary-nutrients] {
 .nut-card [data-micro] > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .nut-low > :last-child { color: var(--nut-low); font-weight: 600; }
 .nut-note { padding: 0 4px; font-size: .75rem; line-height: 1.5; color: var(--cal-muted); }
+
+/* Diary · dose registration */
+.diary-sheet[data-diary-supplements] { text-align: left; overflow-wrap: anywhere; }
+.diary-sheet .dose-time { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.diary-sheet .dose-time button {
+  min-height: 38px;
+  padding: 0 13px;
+  gap: 4px;
+  font: 500 .8125rem "Diary Inter", system-ui, sans-serif;
+}
+.dose-time button span:first-child { color: var(--cal-muted); }
+.diary-sheet input {
+  background: var(--cal-inner);
+  color: var(--cal-text);
+  border: 1px solid var(--cal-line);
+  border-radius: 14px;
+  min-height: 44px;
+  padding: 6px 12px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+.dose-list { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; }
+.dose-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0,1fr) fit-content(48%);
+  gap: 12px;
+  align-items: center;
+  min-height: 72px;
+  padding: 6px 6px 6px 12px;
+  box-sizing: border-box;
+  background: var(--cal-inner);
+  border-radius: 18px;
+}
+.dose-row input { grid-column: 1 / -1; }
+.dose-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #f1e9f8; color: #6a3d8f; }
+[data-theme="dark"] .dose-icon { background: #2a1d36; color: #d7b4ef; }
+.diary-sheet button.dose-name { flex-direction: column; align-items: start; gap: 2px; text-align: left; border-radius: 8px; }
+.dose-name strong { font: 600 .875rem "Diary Inter", system-ui, sans-serif; }
+.dose-name span { font: 400 .75rem "Diary Inter", system-ui, sans-serif; color: var(--cal-muted); }
+.diary-sheet button.dose-log {
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--cal-card);
+  color: var(--cal-ink);
+  font: 600 .84375rem "Diary Inter", system-ui, sans-serif;
+}
+.diary-sheet .dose-log:disabled { opacity: .5; }
+.diary-sheet button.dose-new {
+  min-height: 48px;
+  padding: 0 6px;
+  background: transparent;
+  justify-content: start;
+  color: var(--cal-ink);
+  font: 600 .875rem "Diary Inter", system-ui, sans-serif;
+}

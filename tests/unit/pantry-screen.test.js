@@ -407,7 +407,7 @@ contractTest("portals active native controls directly to the injected viewport s
   }
 });
 
-contractTest("preserves the hidden required supplement dose and orphan body-composition block", PantryScreen => {
+contractTest("shows the required supplement dose without exposing body-composition controls", PantryScreen => {
   const view = PantryScreen(baseProps({
     pantryView: "supplements",
     suppPantryOpen: true,
@@ -415,7 +415,8 @@ contractTest("preserves the hidden required supplement dose and orphan body-comp
   }));
   const hiddenBlocks = findNodes(view, node => node.props && node.props.style
     && node.props.style.display === "none");
-  assert.equal(hiddenBlocks.some(node => /Dose/.test(textContent(node))), true);
+  assert.equal(hiddenBlocks.some(node => /Dose/.test(textContent(node))), false);
+  assert.equal(findNodes(view, node => node.type === "input" && node.props["aria-label"] === "Dose").length, 1);
   assert.equal(hiddenBlocks.some(node => /Body fat/.test(textContent(node))), true);
 });
 
@@ -467,7 +468,7 @@ contractTest("uses inline food-unit ChoiceFields for registration and editing", 
   assert.deepEqual(editUpdates[0]({ ...food }), { ...food, unit: "ml" });
 });
 
-contractTest("uses a six-option localized supplement-unit ChoiceField", PantryScreen => {
+contractTest("uses a seven-option localized supplement-unit ChoiceField", PantryScreen => {
   const updates = [];
   const view = PantryScreen(baseProps({
     lang: "es",
@@ -483,8 +484,8 @@ contractTest("uses a six-option localized supplement-unit ChoiceField", PantrySc
     node.type === ChoiceField && node.props.id === "pantry-supplement-unit"
   ))[0];
   assert.ok(field);
-  assert.deepEqual(field.props.options.map(option => option.value), ["g", "mg", "µg", "ml", "un", "cáps"]);
-  assert.deepEqual(field.props.options.map(option => option.label), ["g", "mg", "µg", "ml", "ud", "cáps"]);
+  assert.deepEqual(field.props.options.map(option => option.value), ["g", "mg", "UI", "µg", "ml", "un", "cáps"]);
+  assert.deepEqual(field.props.options.map(option => option.label), ["g", "mg", "UI", "µg", "ml", "ud", "cáps"]);
   assert.equal(field.props.options.some(option => option.description), false);
   assert.equal(field.props.closeLabel, "Cerrar");
   assert.equal(findNodes(view, node => node.type === "select").length, 0);

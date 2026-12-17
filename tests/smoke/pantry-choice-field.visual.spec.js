@@ -121,7 +121,8 @@ test.describe('authenticated Pantry ChoiceField visual contract', () => {
 
       const sheet = page.locator('[data-choice-field-sheet="true"]');
       await expect(sheet).toBeVisible();
-      await expect(sheet.locator('[role="option"]')).toHaveCount(6);
+      await expect(sheet.locator('[role="option"]')).toHaveCount(7);
+      await expect(sheet.getByRole('option', { name: /^(UI|IU)$/ })).toBeVisible();
       await expect(sheet.locator('[data-choice-field-option-description="true"]')).toHaveCount(0);
       const sheetStyles = await page.evaluate(() => {
         const sheetStyle = getComputedStyle(document.querySelector('[data-choice-field-sheet="true"]'));

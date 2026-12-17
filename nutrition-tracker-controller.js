@@ -1437,7 +1437,7 @@
         if (tab === "despensa") {
           setPantryItemsOpen(false);
           setMealTemplatesOpen(false);
-          setSuppPantryOpen(false);
+          setSuppPantryOpen(pantryView === "supplements" && showSuppForm);
           setNewFoodOpen(false);
         }
         if (tab === "adicionar") {
@@ -2408,11 +2408,12 @@
 
       // Supplements
       function addSuppToPantry() {
-        if (!suppForm.name || !suppForm.dose) return;
+        if (!suppForm.name.trim() || !Number.isFinite(Number(suppForm.dose)) || Number(suppForm.dose) <= 0) return;
         setSuppPantry(p => [...p, {
           id: Date.now().toString(),
           ...suppForm,
-          dose: parseFloat(suppForm.dose)
+          name: suppForm.name.trim(),
+          dose: Number(suppForm.dose)
         }]);
         setSuppForm({
           name: "",
@@ -2423,17 +2424,23 @@
         setShowSuppForm(false);
         notify(uiText("Suplemento salvo.", "Supplement saved.", "Suplemento guardado."));
       }
-      function logSupp() {
-        const supp = suppPantry.find(s => s.id === suppAddId);
+      function openNewSupplement() {
+        setPantrySearch("");
+        setPantryView("supplements");
+        setShowSuppForm(true);
+        openTab("despensa");
+      }
+      function logSupp(id = suppAddId, amount = suppAddDose, time = null) {
+        const supp = suppPantry.find(s => s.id === id);
         if (!supp) return;
-        const dose = parseFloat(suppAddDose) || supp.dose;
+        const dose = Number(amount === "" ? supp.dose : amount);
+        if (!Number.isFinite(dose) || dose <= 0) return;
         const entry = {
           id: window.DailyEntryModel.createIdempotentEntryId(),
-          suppId: supp.id,
           name: supp.name,
           dose,
           unit: supp.unit,
-          time: new Date().toLocaleTimeString("pt-BR", {
+          time: time ?? new Date().toLocaleTimeString("pt-BR", {
             hour: "2-digit",
             minute: "2-digit"
           })
@@ -5597,6 +5604,7 @@
         suppAddDose,
         setSuppAddDose,
         logSupp,
+        openNewSupplement,
         feedbackLoading,
         feedbackPeriod,
         generateFeedback,

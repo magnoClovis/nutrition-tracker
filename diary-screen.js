@@ -244,7 +244,7 @@
       });
       suppLog.forEach((entry, i) => events.push({
         kind: "supplement", key: entry.id ?? i, minutes: mealEntryTimeMinutes(entry.time),
-        body: h(React.Fragment, null, entry.name, " · ", entry.dose, " ", entry.unit,
+        body: h(React.Fragment, null, entry.name, " · ", entry.dose, " ", supplementUnit(entry.unit, uiText),
           isToday && h("button", { type: "button", onClick: () => diary.removeSuppLog(entry.id),
             "aria-label": uiText("Remover ", "Remove ", "Eliminar ") + entry.name }, "×"))
       }));
@@ -440,6 +440,78 @@
             "Só contam os alimentos com dados. Estimativas podem subestimar o total. — indica dado ausente. Referência de rotulagem da UE para adultos. Toque em % para ver quantidades.",
             "Micronutrients only count foods that have them on file. Estimated meals may under-report. — means unknown. EU adult label references. Tap % for amounts.",
             "Solo se cuentan alimentos con datos. Las estimaciones pueden subestimar el total. — indica datos ausentes. Referencias de etiquetado de la UE para adultos. Toca % para ver cantidades."))));
+    }
+
+    function supplementUnit(unit, uiText) {
+      if (unit === "IU" || unit === "UI") return uiText("UI", "IU", "UI");
+      if (unit === "un") return uiText("un", "unit", "ud");
+      if (unit === "cáps") return uiText("cáps", "caps", "cáps");
+      return unit;
+    }
+
+    function SupplementSheet({ diary }) {
+      const { uiText, lang, suppPantry, suppLog, setShowSuppAdd, logSupp, openNewSupplement } = diary;
+      const h = React.createElement;
+      const [time, setTime] = React.useState(null);
+      const [query, setQuery] = React.useState("");
+      const [editing, setEditing] = React.useState(null);
+      const [dose, setDose] = React.useState("");
+      const submitted = React.useRef(false);
+      const close = () => setShowSuppAdd(false);
+      const locale = localeForLang(lang);
+      const normalize = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+      const items = suppPantry.filter(s => normalize(s.name).includes(normalize(query)));
+      const now = uiText("Agora", "Now", "Ahora");
+      function row(item) {
+        const { id, name, unit } = item;
+        const last = suppLog.reduce((latest, entry) => {
+          // Granular daily entries carry name and unit. Older local entries can also carry a pantry id.
+          const matches = entry.suppId != null ? entry.suppId === id
+            : entry.name === name && supplementUnit(entry.unit, uiText) === supplementUnit(unit, uiText);
+          if (!matches) return latest;
+          const minutes = mealEntryTimeMinutes(entry.time);
+          return minutes != null && minutes > latest ? minutes : latest;
+        }, -1);
+        const stamp = [Math.floor(last / 60), last % 60].map(n => String(n).padStart(2, "0")).join(":");
+        const subtitle = last < 0 ? uiText("Não tomado hoje", "Not taken today", "Sin tomar hoy")
+          : uiText("Tomado às ", "Taken at ", "Tomado a las ") + stamp;
+        const active = editing === id;
+        const value = Number(active ? dose : item.dose);
+        const valid = Number.isFinite(value) && value > 0;
+        const label = supplementUnit(unit, uiText);
+        const amount = (valid ? value.toLocaleString(locale, { maximumSignificantDigits: 15 }) : "—") + " " + label;
+        const edit = uiText("Editar dose", "Edit dose", "Editar dosis") + " · " + name;
+        return h("div", { className: "dose-row", key: id },
+          h("span", { className: "dose-icon" }, diaryIcon("supplement")),
+          h("button", { type: "button", className: "dose-name", "aria-label": edit + " · " + subtitle,
+            "aria-expanded": active, onClick: () => { setEditing(active ? null : id); setDose(String(item.dose)); } },
+            h("strong", null, name), h("span", null, subtitle)),
+          h("button", { type: "button", className: "dose-log", disabled: !valid || time === "",
+            "aria-label": uiText("Registrar", "Log", "Registrar") + " " + name + " · " + amount + " · " + (time || now),
+            onClick: () => {
+              if (submitted.current) return;
+              submitted.current = true;
+              logSupp(id, value, time);
+            } }, "+ " + amount),
+          active && h("input", { autoFocus: true, "aria-label": edit + " (" + label + ")", type: "number",
+            inputMode: "decimal", min: 0, step: "any", value: dose, onChange: e => setDose(e.target.value) }));
+      }
+      return h(DiarySheet, { close, trigger: "[data-log-supplement]", kind: "supplements", uiText,
+        title: uiText("Registrar suplemento", "Log a supplement", "Registrar suplemento") },
+        h("div", { className: "dose-time" },
+          time === null ? h("button", { type: "button", onClick: () => setTime(new Date().toTimeString().slice(0, 5)) },
+            h("span", null, uiText("Às", "At", "A las")), now, h("span", { "aria-hidden": true }, "▾"))
+          : h(React.Fragment, null, h("input", { type: "time", autoFocus: true, value: time,
+            "aria-label": uiText("Horário", "Time", "Hora"), onChange: e => setTime(e.target.value) }),
+            h("button", { type: "button", onClick: () => setTime(null) }, now))),
+        suppPantry.length > 6 && h("input", { type: "search", value: query,
+          placeholder: uiText("Buscar suplemento", "Search supplement", "Buscar suplemento"),
+          "aria-label": uiText("Buscar suplemento", "Search supplement", "Buscar suplemento"),
+          onChange: e => setQuery(e.target.value) }),
+        h("div", { className: "dose-list" }, items.length ? items.map(row)
+          : uiText("Nenhum suplemento encontrado", "No supplement found", "No se encontró ningún suplemento")),
+        h("button", { type: "button", className: "dose-new", onClick: () => { close(); openNewSupplement(); } },
+          uiText("+ Novo suplemento", "+ New supplement", "+ Nuevo suplemento")));
     }
 
     function MobileCalendar({ diary }) {
@@ -2448,12 +2520,13 @@
       placeholder: text('notesPlaceholder'),
       style: { ...inp, height: 72, resize: "vertical", marginTop: 4 }
     })
-  ), suppPantry.length > 0 && isToday && /*#__PURE__*/React.createElement("div", {
+  ), (isMobileView || suppPantry.length > 0) && isToday && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 12
     }
   }, /*#__PURE__*/React.createElement("button", {
     "data-log-supplement": true,
+    "aria-haspopup": isMobileView ? "dialog" : undefined,
     "aria-label": text("suppRegister").trim(),
     "aria-expanded": showSuppAdd,
     onClick: () => setShowSuppAdd(s => !s),
@@ -2466,7 +2539,7 @@
       letterSpacing: 1,
       marginTop: 0
     }
-  }, isMobileView && diaryIcon("supplement"), isMobileView ? uiText("Suplemento", "Supplement dose", "Suplemento") : text('suppRegister')), showSuppAdd && /*#__PURE__*/React.createElement("div", {
+  }, isMobileView && diaryIcon("supplement"), isMobileView ? uiText("Suplemento", "Supplement dose", "Suplemento") : text('suppRegister')), showSuppAdd && (isMobileView ? React.createElement(SupplementSheet, { diary: props }) : /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 8,
       display: "flex",
@@ -2508,7 +2581,7 @@
       padding: "8px 10px"
     }
   }), /*#__PURE__*/React.createElement("button", {
-    onClick: logSupp,
+    onClick: () => logSupp(),
     style: {
       background: "var(--btn-ok)",
       border: "1px solid var(--btn-ok-border)",
@@ -2518,7 +2591,7 @@
       fontSize: 14,
       cursor: "pointer"
     }
-  }, "\u2713")))), (!isMobileView || !isToday) && React.createElement("div", { style: { marginTop: 14 } }, renderAnalysis()), feedbackText && feedbackPeriod === "day" && /*#__PURE__*/React.createElement("div", {
+  }, "\u2713"))))), (!isMobileView || !isToday) && React.createElement("div", { style: { marginTop: 14 } }, renderAnalysis()), feedbackText && feedbackPeriod === "day" && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 12,
       background: "var(--surface)",

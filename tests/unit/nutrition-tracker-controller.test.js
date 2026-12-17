@@ -972,3 +972,27 @@ contractTest("keeps every render-scoped factory argument and current-render clos
     });
   });
 });
+
+contractTest("separates supplement creation from one valid daily dose using the granular payload", createNutritionTrackerController => {
+  const { NutritionTracker } = createController(createNutritionTrackerController);
+  const source = NutritionTracker.toString();
+  const block = source.slice(source.indexOf("function openNewSupplement"), source.indexOf("function removeSuppLog"));
+  let state = [];
+  const calls = [];
+  const make = new Function("window", "suppPantry", "setSuppLog", "setPantrySearch", "setPantryView",
+    "setShowSuppForm", "openTab", "setSuppAddId", "setSuppAddDose", "setShowSuppAdd", "notify", "uiText",
+    block + "; return {openNewSupplement, logSupp};");
+  const track = v => calls.push(v);
+  const api = make({ DailyEntryModel: require("../../daily-entry-model.js") },
+    [{id: "a", name: "D", dose: 5, unit: "UI"}], f => { state = f(state); },
+    track, track, track, track, track, track, track, track, pt => pt);
+  api.openNewSupplement();
+  assert.deepEqual(calls, ["", "supplements", true, "despensa"]);
+  api.logSupp("unknown", 5);
+  api.logSupp("a", -1);
+  assert.equal(state.length, 0);
+  api.logSupp("a", 2.5, "12:04");
+  assert.equal(state.length, 1);
+  assert.ok(state[0].id);
+  assert.deepEqual(state[0], {id: state[0].id, name: "D", dose: 2.5, unit: "UI", time: "12:04"});
+});

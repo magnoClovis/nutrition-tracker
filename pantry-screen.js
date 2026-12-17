@@ -11,7 +11,7 @@
  * Existing scanner races and limitations therefore remain in the controller.
  *
  * Known preserved peculiarities: Open Food Facts results are stored but not
- * rendered; the required supplement-dose field remains hidden; and the hidden,
+ * rendered; the required supplement dose is visible; the hidden,
  * orphaned body-composition controls remain in the supplement form.
  *
  * @module PantryScreen
@@ -237,6 +237,7 @@
       const supplementUnitOptions = [
         { value: "g", label: "g" },
         { value: "mg", label: "mg" },
+        { value: "UI", label: uiText("UI", "IU", "UI") },
         { value: "µg", label: "µg" },
         { value: "ml", label: "ml" },
         { value: "un", label: uiText("un", "unit", "ud") },
@@ -1104,18 +1105,18 @@
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      display: "flex",
+      display: "flex", flexWrap: "wrap",
       gap: 8,
       marginBottom: 6
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      flex: 2
+      flex: "2 1 144px", minWidth: 0
     }
   }, /*#__PURE__*/React.createElement("label", {
     style: lbl
   }, text('suppNameLabel')), /*#__PURE__*/React.createElement("input", {
-    value: suppForm.name,
+    "aria-label": text("suppNameLabel"), value: suppForm.name,
     onChange: e => setSuppForm(f => ({
       ...f,
       name: e.target.value
@@ -1124,13 +1125,12 @@
     style: inp
   })), /*#__PURE__*/React.createElement("div", {
     style: {
-      flex: 1,
-      display: "none"
+      flex: "1 1 110px", minWidth: 0
     }
   }, /*#__PURE__*/React.createElement("label", {
     style: lbl
   }, text('suppDoseLabel')), /*#__PURE__*/React.createElement("input", {
-    type: "number",
+    type: "number", min: 0, step: "any", inputMode: "decimal", "aria-label": text("suppDoseLabel"),
     value: suppForm.dose,
     onChange: e => setSuppForm(f => ({
       ...f,
@@ -1215,6 +1215,7 @@
     placeholder: bodyComposition.latest?.muscleMassKg ? String(bodyComposition.latest.muscleMassKg) : "",
     style: inp
   }))), /*#__PURE__*/React.createElement("button", {
+    disabled: !suppForm.name.trim() || !Number.isFinite(Number(suppForm.dose)) || Number(suppForm.dose) <= 0,
     onClick: addSuppToPantry,
     style: btn
   }, text('suppSave'))), suppPantryOpen && suppPantry.length === 0 && /*#__PURE__*/React.createElement("div", {
@@ -1245,7 +1246,7 @@
       color: "var(--muted)",
       marginTop: 2
     }
-    }, text('defaultDose'), " ", s.dose, s.unit, s.notes ? " · " + s.notes : "")), /*#__PURE__*/React.createElement("button", {
+    }, text('defaultDose'), " ", s.dose, " ", s.unit === "UI" || s.unit === "IU" ? uiText("UI", "IU", "UI") : s.unit, s.notes ? " · " + s.notes : "")), /*#__PURE__*/React.createElement("button", {
     onClick: () => removeSuppPantry(s.id),
     style: {
       background: "none",
