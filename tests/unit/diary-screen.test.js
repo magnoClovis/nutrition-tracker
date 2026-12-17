@@ -1076,3 +1076,21 @@ contractTest("ticker delegates gestures without owning its timers", DiaryScreen 
   assert.equal(pointerDown, 1);
   assert.match(textContent(view), /Daily status/);
 });
+
+contractTest("RV-01 shares the creation menu without rendering Diary content on other tabs", DiaryScreen => {
+  let closed = 0;
+  let mode;
+  const menu = DiaryScreen({
+    section: "create-menu", isMobileView: true, uiText: pt => pt,
+    onCloseCreateMenu: () => { closed += 1; },
+    onSelectCreateMode: value => { mode = value; }
+  });
+  const dialogs = findNodes(menu, n => n.props?.role === "dialog");
+  assert.equal(dialogs.length, 1);
+  assert.equal(dialogs[0].props.id, "diary-create-menu");
+  assert.equal(findNodes(menu, n => n.props?.["data-screen"]).length, 0);
+  findNodes(menu, n => n.props?.["data-create-menu-option"] === "manual")[0].props.onClick();
+  assert.equal(mode, "manual");
+  dialogs[0].props.onKeyDown({key: "Escape", preventDefault() {}});
+  assert.equal(closed, 1);
+});

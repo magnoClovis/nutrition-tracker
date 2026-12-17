@@ -2699,16 +2699,66 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   color: #fff !important;
   border: 0 !important;
   border-radius: 999px !important;
-  box-shadow: 0 8px 22px rgb(39 80 10 / 28%) !important;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 28%) !important;
   font-size: 30px !important;
   font-weight: 400 !important;
   line-height: 1;
 }
 
-[data-app-nav] [data-diary-nav-add="true"] > span {
-  display: block;
-  line-height: 1;
-  transform: translateY(-1px);
+@media (max-width: 1023px) {
+  [data-app-nav][data-nav-add] {
+    align-items: center;
+    box-sizing: border-box;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 64px repeat(2, minmax(0, 1fr));
+    gap: 2px !important;
+    bottom: calc(12px + var(--app-safe-bottom));
+    background: color-mix(in srgb, var(--surface-block) 94%, transparent) !important;
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 18%) !important;
+  }
+
+  [data-theme="dark"] [data-app-nav][data-nav-add] {
+    background: rgb(28 28 26 / 92%) !important;
+  }
+
+  [data-app-nav][data-nav-add] [data-tutorial^="tab-"] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--text-secondary) !important;
+    font-size: .6875rem !important;
+    line-height: 1.15;
+    font-weight: 600 !important;
+    white-space: normal !important;
+  }
+
+  [data-app-nav]:not([data-nav-add]) svg {
+    display: none;
+  }
+
+  [data-app-nav][data-nav-add] [aria-current="page"] {
+    color: var(--accent-action-text) !important;
+  }
+
+  [data-app-nav][data-nav-add] button:focus-visible {
+    outline: 2px solid var(--accent-action-text);
+    outline-offset: 1px;
+  }
+
+  [data-app-nav][data-nav-add] button > span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  [data-theme="dark"] [data-app-nav] [data-diary-nav-add] {
+    color: #0c1a12 !important;
+  }
 }
 
 [data-app-nav] [data-diary-nav-add="true"]:hover,
@@ -3270,7 +3320,7 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   border-bottom-color: color-mix(in srgb, var(--text-muted) 15%, transparent) !important;
 }
 
-[data-tutorial="open-log-sheet"] {
+[data-diary-global-add] [data-tutorial="open-log-sheet"] {
   position: fixed !important;
   right: max(22px, calc(var(--app-safe-right) + 16px));
   bottom: max(28px, calc(var(--app-safe-bottom) + 18px));
@@ -3289,13 +3339,13 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-[data-tutorial="open-log-sheet"]:hover,
-[data-tutorial="open-log-sheet"]:focus-visible {
+[data-diary-global-add] [data-tutorial="open-log-sheet"]:hover,
+[data-diary-global-add] [data-tutorial="open-log-sheet"]:focus-visible {
   transform: translateY(-2px);
   box-shadow: 0 16px 32px color-mix(in srgb, #27500a 40%, transparent);
 }
 
-[data-tutorial="open-log-sheet"] > span {
+[data-diary-global-add] [data-tutorial="open-log-sheet"] > span {
   width: 30px;
   height: 30px;
   display: grid;
@@ -3308,7 +3358,7 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   transition: transform 220ms ease;
 }
 
-[data-tutorial="open-log-sheet"][aria-expanded="true"] > span {
+[data-diary-global-add] [data-tutorial="open-log-sheet"][aria-expanded="true"] > span {
   transform: rotate(45deg);
 }
 
@@ -3658,13 +3708,13 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 }
 
 @media (max-width: 720px) {
-  [data-tutorial="open-log-sheet"] {
+  [data-diary-global-add] [data-tutorial="open-log-sheet"] {
     right: max(18px, calc(var(--app-safe-right) + 12px));
     bottom: max(82px, calc(var(--app-safe-bottom) + 72px));
     min-height: 54px !important;
   }
 
-  [data-tutorial="open-log-sheet"][aria-expanded="true"] {
+  [data-diary-global-add] [data-tutorial="open-log-sheet"][aria-expanded="true"] {
     visibility: hidden;
   }
 
@@ -3716,8 +3766,8 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-tutorial="open-log-sheet"],
-  [data-tutorial="open-log-sheet"] > span,
+  [data-diary-global-add] [data-tutorial="open-log-sheet"],
+  [data-diary-global-add] [data-tutorial="open-log-sheet"] > span,
   [data-diary-create-menu],
   [data-create-menu-option],
   [data-create-menu-backdrop="true"] {
@@ -4167,6 +4217,11 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 }
 
 @media (min-width: 1024px) {
+  [data-app-nav-placement="header"] [data-diary-nav-add],
+  [data-app-nav] [data-tutorial^="tab-"] svg {
+    display: none;
+  }
+
   :root { --radius-block: 16px; --radius-control: 10px; }
 
   [data-diary-greeting="true"] { display: none !important; }

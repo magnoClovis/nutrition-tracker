@@ -245,3 +245,30 @@ contractTest("places the Diary creation action at the centre of the bottom dock"
   addButton.props.onClick();
   assert.equal(opened, 1);
 });
+
+contractTest("RV-01 renders a single labelled action and four destination icons on every primary tab", Header => {
+  for (const {key} of baseProps().navItems) {
+    let calls = 0;
+    const view = Header(baseProps({
+      activeTab: key, isMobileView: true, addLabel: "Añadir alimento",
+      onOpenAdd: () => { calls += 1; }
+    }));
+    const dock = findNodes(view, n => n.props?.["data-app-nav"])[0];
+    const buttons = React.Children.toArray(dock.props.children);
+    assert.equal(buttons.length, 5);
+    assert.equal(buttons[2].props["aria-label"], "Añadir alimento");
+    assert.equal(buttons[2].props["aria-controls"], "diary-create-menu");
+    assert.deepEqual(buttons.filter(b => b.props["aria-current"] === "page")
+      .map(b => b.props["data-tutorial"]), ["tab-" + key]);
+    buttons.forEach((button, index) => {
+      const icons = findNodes(button, n => n.type === "svg");
+      assert.equal(icons.length, 1);
+      assert.equal(icons[0].props["aria-hidden"], "true");
+      assert.equal(icons[0].props.width, index === 2 ? 24 : 20);
+    });
+    buttons[2].props.onClick();
+    assert.equal(calls, 1);
+  }
+  const add = Header(baseProps({activeTab: "adicionar", onOpenAdd: noOp}));
+  assert.equal(findNodes(add, n => n.props?.["data-diary-nav-add"]).length, 0);
+});

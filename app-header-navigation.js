@@ -66,8 +66,27 @@
       );
     }
 
-    function renderNavigation({ activeTab, isMobileView, navItems, onOpenTab, onOpenAdd, isAddOpen, diaryPlacement }) {
+    // Geometry from DiaryTimeline.dc.html. Localized labels supply accessible names.
+    const tabPaths = {
+      diario: "M8 3h8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM8 8h8M8 12h8M8 16h5",
+      despensa: "M3 11h18a9 9 0 0 1-18 0ZM12 7c0-2 1-3 3-4",
+      semana: "M5 20V11M12 20V5M19 20v-7",
+      metricas: "M4 20h16M6 16l4-5 3 3 5-7"
+    };
+
+    function icon(path, size = 20) {
+      return h("svg", {
+        "aria-hidden": "true", focusable: "false", viewBox: "0 0 24 24",
+        width: size, height: size, fill: "none", stroke: "currentColor",
+        strokeWidth: size === 24 ? 2.2 : 1.8, strokeLinecap: "round", strokeLinejoin: "round"
+      }, h("path", { d: path }));
+    }
+
+    function renderNavigation({ activeTab, isMobileView, navItems, onOpenTab, onOpenAdd, addLabel, isAddOpen, diaryPlacement }) {
+      const showAdd = onOpenAdd && navItems.some(item => item.key === activeTab);
       const createTab = item => h("button", {
+        type: "button",
+        "aria-current": activeTab === item.key ? "page" : undefined,
         "data-tutorial": "tab-" + item.key,
         key: item.key,
         onClick: () => onOpenTab(item.key),
@@ -86,8 +105,8 @@
           whiteSpace: "nowrap",
           cursor: "pointer"
         }
-      }, item.label);
-      const navChildren = diaryPlacement && onOpenAdd
+      }, tabPaths[item.key] && icon(tabPaths[item.key]), h("span", null, item.label));
+      const navChildren = showAdd
         ? [...navItems.slice(0, 2).map(createTab), h("button", {
           type: "button",
           key: "open-log-sheet",
@@ -95,12 +114,13 @@
           "data-diary-nav-add": "true",
           "aria-expanded": Boolean(isAddOpen),
           "aria-controls": "diary-create-menu",
-          "aria-label": "Adicionar alimento",
+          "aria-label": addLabel || "Adicionar alimento",
           onClick: onOpenAdd
-        }, h("span", { "aria-hidden": "true" }, "+")), ...navItems.slice(2).map(createTab)]
+        }, icon("M12 5v14M5 12h14", 24)), ...navItems.slice(2).map(createTab)]
         : navItems.map(createTab);
       return h("div", {
         "data-app-nav": "true",
+        "data-nav-add": showAdd ? "true" : undefined,
         "data-app-nav-placement": diaryPlacement ? "standalone" : "header",
         style: diaryPlacement ? {
           display: "flex",
@@ -327,6 +347,7 @@
         navItems,
         onOpenTab,
         onOpenAdd,
+        addLabel,
         isAddOpen,
         miniProgressItems,
         summaryNode,
@@ -565,6 +586,7 @@
         navItems,
         onOpenTab,
         onOpenAdd,
+        addLabel,
         isAddOpen,
         diaryPlacement: true
       }),
@@ -589,6 +611,7 @@
         navItems,
         onOpenTab,
         onOpenAdd,
+        addLabel,
         isAddOpen,
         diaryPlacement: false
       }));

@@ -1,58 +1,58 @@
 ﻿Bloco;Escopo;Estado;Tema;Página PDF;Conferência;Situação;Evidência após correção
-01;Navegação inferior e botão +;4a-diary-today;Claro;11;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;4a-diary-today;Escuro;29;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;4b-diary-past-day;Claro;45;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;4b-diary-past-day;Escuro;61;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;01-foods-tab;Escuro;331;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;01-foods-tab;Claro;317;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;02-foods-favorites-filter;Escuro;355;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;02-foods-favorites-filter;Claro;343;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;03-food-row-expanded;Escuro;380;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;03-food-row-expanded;Claro;367;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;05-meals-tab;Escuro;402;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;05-meals-tab;Claro;391;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;06-meal-expanded;Escuro;425;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;06-meal-expanded;Claro;413;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;07-supplements-tab;Escuro;447;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;07-supplements-tab;Claro;437;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;09-categories-tiles;Escuro;467;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;09-categories-tiles;Claro;457;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;10-category-list;Escuro;489;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;10-category-list;Claro;477;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;11-search-results;Escuro;512;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;11-search-results;Claro;501;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;13-search-no-results;Escuro;531;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;13-search-no-results;Claro;522;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;01-progress-top;Escuro;554;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;01-progress-top;Claro;541;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;02-charts-body-composition;Escuro;574;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;02-charts-body-composition;Claro;564;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;03-progress-forecast;Escuro;596;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;03-progress-forecast;Claro;585;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;04-progress-forecast-info;Escuro;618;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;04-progress-forecast-info;Claro;607;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;05-history-reports;Escuro;640;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;05-history-reports;Claro;629;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;06-history-all;Escuro;662;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;06-history-all;Claro;650;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;09-log-sheet-measurements;Escuro;720;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;09-log-sheet-measurements;Claro;711;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;12-edit-weigh-in;Escuro;757;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;12-edit-weigh-in;Claro;747;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;18-goals-top;Escuro;777;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;18-goals-top;Claro;767;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;19-goals-nutrients;Escuro;796;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;19-goals-nutrients;Claro;787;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;01-overview-top;Escuro;881;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;01-overview-top;Claro;870;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;03-charts-default;Escuro;900;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;03-charts-default;Claro;890;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;04-training-rest-meal-averages;Escuro;923;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;04-training-rest-meal-averages;Claro;911;Navegação inferior;não iniciado;
-01;Navegação inferior e botão +;4a-diary-today;Claro;12;Botão de adicionar;não iniciado;
-01;Navegação inferior e botão +;4a-diary-today;Escuro;30;Botão de adicionar;não iniciado;
-01;Navegação inferior e botão +;4b-diary-past-day;Claro;46;Botão de adicionar;não iniciado;
-01;Navegação inferior e botão +;4b-diary-past-day;Escuro;62;Botão de adicionar;não iniciado;
+01;Navegação inferior e botão +;4a-diary-today;Claro;11;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;4a-diary-today;Escuro;29;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;4b-diary-past-day;Claro;45;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;4b-diary-past-day;Escuro;61;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;01-foods-tab;Escuro;331;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;01-foods-tab;Claro;317;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;02-foods-favorites-filter;Escuro;355;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;02-foods-favorites-filter;Claro;343;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;03-food-row-expanded;Escuro;380;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;03-food-row-expanded;Claro;367;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;05-meals-tab;Escuro;402;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;05-meals-tab;Claro;391;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;06-meal-expanded;Escuro;425;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;06-meal-expanded;Claro;413;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;07-supplements-tab;Escuro;447;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;07-supplements-tab;Claro;437;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;09-categories-tiles;Escuro;467;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;09-categories-tiles;Claro;457;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;10-category-list;Escuro;489;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;10-category-list;Claro;477;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;11-search-results;Escuro;512;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;11-search-results;Claro;501;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;13-search-no-results;Escuro;531;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;13-search-no-results;Claro;522;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;01-progress-top;Escuro;554;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;01-progress-top;Claro;541;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;02-charts-body-composition;Escuro;574;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;02-charts-body-composition;Claro;564;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;03-progress-forecast;Escuro;596;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;03-progress-forecast;Claro;585;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;04-progress-forecast-info;Escuro;618;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;04-progress-forecast-info;Claro;607;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;05-history-reports;Escuro;640;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;05-history-reports;Claro;629;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;06-history-all;Escuro;662;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;06-history-all;Claro;650;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;09-log-sheet-measurements;Escuro;720;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;09-log-sheet-measurements;Claro;711;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;12-edit-weigh-in;Escuro;757;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;12-edit-weigh-in;Claro;747;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;18-goals-top;Escuro;777;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;18-goals-top;Claro;767;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;19-goals-nutrients;Escuro;796;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;19-goals-nutrients;Claro;787;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;01-overview-top;Escuro;881;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;01-overview-top;Claro;870;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;03-charts-default;Escuro;900;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;03-charts-default;Claro;890;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;04-training-rest-meal-averages;Escuro;923;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;04-training-rest-meal-averages;Claro;911;Navegação inferior;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;4a-diary-today;Claro;12;Botão de adicionar;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;4a-diary-today;Escuro;30;Botão de adicionar;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;4b-diary-past-day;Claro;46;Botão de adicionar;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
+01;Navegação inferior e botão +;4b-diary-past-day;Escuro;62;Botão de adicionar;em andamento;Barra isolada em Chromium (RV-01). Conferência individual no Android pendente.
 02;Conteúdo próprio de cada aba;01-progress-top;Escuro;551;Topo e seletor;não iniciado;
 02;Conteúdo próprio de cada aba;01-progress-top;Claro;538;Topo e seletor;não iniciado;
 02;Conteúdo próprio de cada aba;01-overview-top;Escuro;879;Título e saldo;não iniciado;

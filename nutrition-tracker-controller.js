@@ -5688,11 +5688,14 @@
           resetHistory: normalizeTabKey(nextTab) === "diario"
         }),
         onOpenAdd: () => setCreateMenuOpen(true),
+        addLabel: uiText("Adicionar alimento", "Add food", "Añadir alimento"),
         isAddOpen: createMenuOpen,
         miniProgressItems,
         summaryNode: /*#__PURE__*/React.createElement(DiaryScreen, { ...diaryScreenProps, section: "summary" }),
         goalToast,
         notification
+      }), tab !== "diario" && createMenuOpen && React.createElement(DiaryScreen, {
+        ...diaryScreenProps, section: "create-menu"
       }), /*#__PURE__*/React.createElement("div", {
         "data-add-meal-backdrop": "true",
         onClick: closeMealRegistration,
