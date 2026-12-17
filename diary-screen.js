@@ -161,7 +161,7 @@
             h("button", route("describe"), icon("M4 20h4L19 9l-4-4L4 16z"), t("Descrever", "Describe", "Describir"))),
           h("div", { className: "log-recent-heading" }, t("Repetir recentes", "Repeat recent", "Repetir recientes"),
             recentMeals.length > 0 && h("small", null, t("Um toque registra de novo", "One tap logs it again", "Un toque vuelve a registrar"))),
-          h("div", { className: "log-recent" }, recentMeals.length ? recentMeals.slice(0, 8).map(recentCard)
+          h("div", { className: "log-recent" }, recentMeals.length ? recentMeals.map(recentCard)
             : t("Sem refeições recentes.", "No recent meals.", "Sin comidas recientes.")),
           h("button", { ...route("entry"), className: "log-manual" },
             h("span", null, t("Entrada manual", "Manual entry", "Entrada manual")),

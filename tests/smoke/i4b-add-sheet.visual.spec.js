@@ -21,9 +21,10 @@ test.describe('I4-B Add sheet orchestration', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
 
-  async function openIsolatedApp(browser, baseURL) {
+  async function openIsolatedApp(browser, baseURL, viewport) {
     const context = await browser.newContext({
       baseURL,
+      viewport,
       storageState: AUTH_STATE_PATH,
     });
     await installCiAppCheckForContext(context);
@@ -162,21 +163,44 @@ test.describe('I4-B Add sheet orchestration', () => {
 
   test('repeats a recent meal in one tap and undoes only the new entries', async ({ browser }, testInfo) => {
     test.setTimeout(90000);
-    const baseURL = testInfo.project.use.baseURL;
+    await exerciseRecentMeal(browser, testInfo.project.use.baseURL, false);
+  });
+
+  test('RV-09 persists destination and time in a fresh session', async ({ browser }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile-chromium', 'The creation sheet is mobile only.');
+    test.setTimeout(90000);
+    await exerciseRecentMeal(browser, testInfo.project.use.baseURL, true);
+  });
+
+  async function exerciseRecentMeal(browser, baseURL, mobile) {
     const snapshotReader = await openIsolatedApp(browser, baseURL);
-    const [sourceDate, targetDate] = await snapshotReader.page.evaluate(() => {
+    const dates = await snapshotReader.page.evaluate(() => {
       const today = window.DateUtils.localToday();
-      return [
-        window.DateUtils.addCivilDays(today, -11),
-        window.DateUtils.addCivilDays(today, -12),
-      ];
+      return Array.from({length: 14}, (_, i) => window.DateUtils.addCivilDays(today, -i - 1));
     });
-    const [previousSource, previousTarget] = await Promise.all([
-      readDailyLog(snapshotReader.page, sourceDate),
-      readDailyLog(snapshotReader.page, targetDate),
-    ]);
-    await expectNoCriticalErrors(snapshotReader.errors);
-    await snapshotReader.context.close();
+    let sourceDate, targetDate, previousSource, previousTarget;
+    try {
+      if (mobile) {
+        const empty = [];
+        for (const date of dates) {
+          const log = await readDailyLog(snapshotReader.page, date);
+          if (!Object.values(log).flat().length) empty.push([date, log]);
+          if (empty.length === 2) break;
+        }
+        expect(empty.length, 'Two unused dates required for the mobile fixture').toBe(2);
+        [[sourceDate, previousSource], [targetDate, previousTarget]] = empty;
+      } else {
+        sourceDate = dates[10];
+        targetDate = dates[11];
+        [previousSource, previousTarget] = await Promise.all([
+          readDailyLog(snapshotReader.page, sourceDate),
+          readDailyLog(snapshotReader.page, targetDate),
+        ]);
+      }
+      await expectNoCriticalErrors(snapshotReader.errors);
+    } finally {
+      await snapshotReader.context.close();
+    }
     const marker = `Repetição I4-B ${Date.now()}`;
     const entry = {
       id: `i4b-source-${Date.now()}`,
@@ -205,23 +229,48 @@ test.describe('I4-B Add sheet orchestration', () => {
         ]
       );
 
-      visualContext = await openIsolatedApp(browser, baseURL);
+      visualContext = await openIsolatedApp(browser, baseURL, mobile ? {width: 396, height: 878} : undefined);
       const {page, errors} = visualContext;
       await setAppLanguage(page, 'pt');
 
       await selectEarlierDiaryDate(page, targetDate);
 
-      const sheet = await openManualAdd(page);
-      const repeatCard = sheet.locator('[data-add-repeat-card]').filter({hasText: marker});
-      await expect(repeatCard).toBeVisible();
-      await repeatCard.click();
-      await expect(sheet).toBeHidden();
+      if (mobile) {
+        await page.locator('[data-tutorial="open-log-sheet"]:visible').first().click();
+        const menu = page.locator('[data-diary-create-menu="sheet"]');
+        await menu.locator('#log-destination-trigger').click();
+        await menu.getByRole('option', {name: 'Almoço', exact: true}).click();
+        await menu.locator('input[type="time"]').fill('12:35');
+        await menu.locator('.log-recent button').filter({hasText: marker}).click();
+        await expect(menu).toBeHidden();
+      } else {
+        const sheet = await openManualAdd(page);
+        const repeatCard = sheet.locator('[data-add-repeat-card]').filter({hasText: marker});
+        await expect(repeatCard).toBeVisible();
+        await repeatCard.click();
+        await expect(sheet).toBeHidden();
+      }
       await expect.poll(async () => {
         const current = await readDailyLog(page, targetDate);
         return Object.values(current).flat().filter(item => item.name === marker).length;
       }, {
         timeout: 30000,
       }).toBe(1);
+
+      if (mobile) {
+        const reader = await openIsolatedApp(browser, baseURL);
+        try {
+          const persisted = await readDailyLog(reader.page, targetDate);
+          expect(Object.values(persisted).flat()).toHaveLength(1);
+          expect(persisted['Almoço']).toMatchObject([{name: marker, time: '12:35', kcal: 120, qty: 100}]);
+          expect(persisted['Almoço'][0].id).not.toBe(entry.id);
+          await expectNoCriticalErrors(reader.errors);
+          await expectNoCriticalErrors(errors);
+        } finally {
+          await reader.context.close();
+        }
+        return;
+      }
 
       const notification = page.locator('[data-app-notification="action"]');
       await expect(notification).toContainText('Refeição repetida no Diário.');
@@ -240,13 +289,16 @@ test.describe('I4-B Add sheet orchestration', () => {
       await expect(page.locator('[data-app-notification]')).toContainText('Repetição desfeita.');
       await expectNoCriticalErrors(errors);
     } finally {
-      await visualContext?.context.close();
-      if (fixturePrepared) {
-        await replaceAndConfirmInNewContext(browser, baseURL, [
-          {date: sourceDate, log: previousSource},
-          {date: targetDate, log: previousTarget},
-        ]);
+      try {
+        await visualContext?.context.close();
+      } finally {
+        if (fixturePrepared) {
+          await replaceAndConfirmInNewContext(browser, baseURL, [
+            {date: sourceDate, log: previousSource},
+            {date: targetDate, log: previousTarget},
+          ]);
+        }
       }
     }
-  });
+  }
 });
