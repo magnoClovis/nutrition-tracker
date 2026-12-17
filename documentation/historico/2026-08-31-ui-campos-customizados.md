@@ -2165,12 +2165,16 @@ Chat: Trofia-UIUX. Sequência aprovada em 17/12/2026. A base auditada é 6a3b0f6
 
 ### [RV-06] - Calendário e primeira folha inferior
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Distinguir seleção, situação diária e retorno ao dia atual.
 - **O que se planeja fazer:** Ajustar moldura, alça, mês, setas, células, indicadores, legenda e Hoje. Validar o comportamento da folha localmente antes de reutilizá-lo.
-- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, one-ui.css, tests/unit/diary-screen.test.js, DiaryTimeline.dc.html e PNGs 03-calendar-month e 04-calendar-jump-to-month.
+- **O que foi feito:** Calendário móvel 4c e seletor de mês e ano 4d conferidos nos dois temas. Grade, pontos, legenda, totais, retorno a Hoje e foco validados em Chromium isolado. Passaram 252 verificações de layout e 364/364 testes focados. Android após RV-08.
+- **Comparação visual:** páginas 73–75 e 83–85 da auditoria. Antes, a folha mensal tinha 654 px. Em 396 × 878 px, escala 2, com áreas simuladas de 40 e 26 px, a nova folha começa em y=366 px e mede 512 px incluindo a área inferior. Raio superior de 28 px, alça de 38 × 4 px, setas de 44 px, células de 46 px de altura com raio de 14 px e pontos de 5 px. A seleção de mês começa em y=380 px e usa três colunas de cartões de 66 px de altura.
+- **Evidência local:** UI_visuals/auditoria-device/2026-12-16-atual/Auditoria-integral/RV-06 contém antes, depois, pares e medidas.csv. Nos recortes das folhas sem a área de sistema, coincidência RGB no claro e no escuro de 97,085% e 96,816% em 4c e 95,309% e 95,029% em 4d. Restam diferenças de texto e rasterização. Em 4d, o rodapé identifica dias com registros. O mês inicial do exemplo não é uma data comprovada do usuário. Meses sem dados carregados mostram traço. Nenhuma consulta anual acrescentada.
+- **Validação:** Chromium isolado, dados sintéticos e CSS do build. Três vistas (mês de cinco linhas, seletor e mês de seis linhas) em sete larguras de 320 a 1023 px, três idiomas, dois temas e fontes de 16 e 20 px. Corrigidos o excesso de largura da legenda em português a 320 px e os estilos globais que alteravam células e setas. Testados 31 de agosto na sexta linha, Hoje, ano anterior, virada de dezembro para janeiro, bloqueio futuro, fundo inerte, toque externo, Escape, Tab, Shift+Tab e restauração de foco. Regressão dos blocos 01 a 05. Vite com 852 módulos e 16 arquivos permitidos. Sem suíte autenticada nem validação física.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Abrir mês de seis linhas, selecionar dia anterior e voltar a hoje. Fundo sem interação, foco restaurado e nenhuma aba sobreposta.

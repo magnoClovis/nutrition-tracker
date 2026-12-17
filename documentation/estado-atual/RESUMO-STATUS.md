@@ -2393,12 +2393,13 @@ Plano aprovado de Trofia-UIUX. Ver [critérios por bloco](UI-VISUALS-FATIAMENTO.
 
 ### [RV-06] - Calendário e primeira folha inferior
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Distinguir seleção, situação diária e retorno ao dia atual.
 - **O que se planeja fazer:** Ajustar moldura, alça, mês, setas, células, indicadores, legenda e Hoje. Validar o comportamento da folha localmente antes de reutilizá-lo.
-- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, one-ui.css, tests/unit/diary-screen.test.js, DiaryTimeline.dc.html e PNGs 03-calendar-month e 04-calendar-jump-to-month.
+- **O que foi feito:** Calendário móvel 4c e seletor de mês e ano 4d conferidos nos dois temas. Grade, pontos, legenda, totais, retorno a Hoje e foco validados em Chromium isolado. Passaram 252 verificações de layout e 364/364 testes focados. Android após RV-08.
 
 ### [RV-07] - Nutrientes do dia
 

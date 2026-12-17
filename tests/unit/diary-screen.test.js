@@ -1194,3 +1194,36 @@ contractTest("mobile water uses the reference bottle by default and respects the
     assert.equal(saved, amount);
   }
 });
+
+contractTest("calendar counts only registered days through today and preserves missing month data", (_, api) => {
+  const full = {hasData: true, proteinMet: true, kcalGood: true};
+  const diary = {
+    TODAY: "2026-07-04", calendarMonth: "2026-07",
+    calendarData: {"2026-07": {
+      "2026-07-01": full,
+      "2026-07-02": {...full, kcalGood: false},
+      "2026-07-03": {hasData: false},
+      "2026-07-04": {...full, proteinMet: false},
+      "2026-07-05": full
+    }}
+  };
+  const summary = api.calendarOverview(diary);
+  assert.deepEqual([summary.met, summary.partial], [1, 2]);
+  assert.equal(summary.status("2026-07-03"), "none");
+  assert.equal(summary.status("2026-07-05"), "future");
+  const missing = api.calendarOverview({...diary, calendarData: {}});
+  assert.equal(missing.data, undefined);
+  assert.equal(missing.status("2026-07-02"), "unknown");
+  const empty = api.calendarOverview({...diary, calendarData: {"2026-07": {}}});
+  assert.equal(empty.status("2026-07-02"), "none");
+  assert.equal(empty.met + empty.partial, 0);
+});
+
+contractTest("mounts a single mobile calendar only while open in the Diary", DiaryScreen => {
+  const render = overrides => DiaryScreen(baseProps({isMobileView: true, calendarOpen: true, ...overrides}));
+  const sheets = view => findNodes(view, n => n.type?.name === "MobileCalendar");
+  assert.equal(sheets(render({})).length, 1);
+  assert.equal(sheets(render({calendarOpen: false})).length, 0);
+  assert.equal(sheets(render({tab: "semana"})).length, 0);
+  assert.equal(sheets(render({isMobileView: false})).length, 0);
+});

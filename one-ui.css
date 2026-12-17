@@ -3404,7 +3404,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   text-transform: none !important;
 }
 
-[data-diary-calendar-month-shift] {
+[data-diary-calendar-sheet-header] [data-diary-calendar-month-shift] {
   min-width: 46px;
   min-height: 46px;
   padding: 0 !important;
@@ -4729,7 +4729,7 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 
   [data-one-ui-root] button:active { transform: none !important; }
 
-  [data-one-ui-root] :is(button, [role="button"], [data-diary-meal-items] > div > div):hover {
+  [data-one-ui-root] :is(button, [role="button"], [data-diary-meal-items] > div > div):hover:not(.diary-month button) {
     background-color: var(--surface-block-alt) !important;
   }
 
@@ -5962,3 +5962,127 @@ html[data-theme="dark"] .metrics-journey-screen {
 [data-mobile-log] :is(button, summary, textarea, input) { scroll-margin-bottom: calc(96px + var(--app-safe-bottom)); }
 .log-actions > div:has([data-log-supplement]) > div { flex-wrap: wrap; }
 .log-actions button[data-log-supplement] { padding-inline: 8px !important; }
+
+/* Diário móvel · calendário 4c e seleção de mês 4d. */
+html:has(dialog.diary-month[open]), body:has(dialog.diary-month[open]) { overflow: hidden; }
+dialog.diary-month[data-diary-calendar-sheet] {
+  --cal-card: #fff;
+  --cal-inner: #f1efe8;
+  --cal-off: #faf9f7;
+  --cal-text: #1c1c1a;
+  --cal-muted: #6b6a64;
+  --cal-line: rgba(28,28,26,.2);
+  --cal-accent: #639922;
+  --cal-selected: #fff;
+  --cal-ring: rgba(99,153,34,.55);
+  --cal-tonal: #eaf3de;
+  --cal-ink: #27500a;
+  --cal-met: #2d7a5f;
+  --cal-partial: #c28a2c;
+  top: auto;
+  inset-inline: 0;
+  bottom: 0;
+  margin: 0 auto !important;
+  width: 100%;
+  max-width: 640px;
+  max-height: calc(100dvh - var(--app-safe-top) - 8px);
+  overscroll-behavior: contain;
+  padding: 10px calc(16px + var(--app-safe-right)) calc(20px + var(--app-safe-bottom)) calc(16px + var(--app-safe-left)) !important;
+  background: var(--cal-card) !important;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--cal-text);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -18px 50px rgba(0,0,0,.4);
+  font: 400 1rem "Diary Inter", system-ui, sans-serif;
+  scrollbar-width: none;
+}
+dialog.diary-month[open] { display: flex; flex-direction: column; gap: 12px; }
+dialog.diary-month::before { display: none; }
+dialog.diary-month::backdrop { background: rgba(14,20,16,.38); }
+[data-theme="dark"] dialog.diary-month::backdrop { background: rgba(6,10,8,.58); }
+[data-theme="dark"] dialog.diary-month[data-diary-calendar-sheet] {
+  --cal-card: #1c1c1a;
+  --cal-inner: #262624;
+  --cal-off: #1f1f1e;
+  --cal-text: #f1efe8;
+  --cal-muted: #a8a69e;
+  --cal-line: rgba(241,239,232,.2);
+  --cal-accent: #78ab3c;
+  --cal-selected: #0c1a12;
+  --cal-ring: rgba(151,196,89,.5);
+  --cal-tonal: #173404;
+  --cal-ink: #97c459;
+  --cal-met: #5dcaa5;
+  --cal-partial: #fac775;
+}
+.diary-month > * { flex: none; }
+.diary-month .cal-handle { width: 38px; height: 4px; background: var(--cal-line); border-radius: 999px; margin: 0 auto; }
+.diary-month button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  min-width: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--cal-inner);
+  color: inherit;
+  cursor: pointer;
+}
+.diary-month button:disabled { cursor: default; }
+[data-diary-top] button[data-diary-calendar-trigger] { -webkit-tap-highlight-color: transparent; }
+.diary-month button:focus-visible { outline: 2px solid var(--cal-ink); outline-offset: -2px; }
+.diary-month svg { flex: none; }
+.cal-heading, .cal-year { display: flex; align-items: center; gap: 6px; font-size: 1.1875rem; font-weight: 600; }
+.diary-month button[data-cal-title] {
+  flex: 1;
+  background: transparent;
+  gap: 6px;
+  justify-content: flex-start;
+  padding: 0 4px;
+  text-align: left;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.diary-month .cal-arrow { width: 44px; height: 44px; flex: none; }
+.diary-month .cal-arrow:disabled { color: var(--cal-line); }
+.cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+.cal-weekdays, .cal-legend, .cal-stats, .cal-info { font-size: .71875rem; color: var(--cal-muted); text-align: center; }
+.diary-month .cal-days button, .diary-month .cal-months button {
+  font-size: .875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  flex-direction: column;
+  gap: 4px;
+  border: 1.5px solid transparent;
+  border-radius: 14px !important;
+  min-height: 46px;
+}
+.diary-month .cal-days button { line-height: 1.15; }
+.diary-month .cal-days button:disabled { opacity: .3; }
+.diary-month .cal-days button[aria-pressed="true"] { background: var(--cal-accent); color: var(--cal-selected); }
+.diary-month .cal-days button[data-diary-calendar-day="today"] { border-color: var(--cal-ring); }
+[data-cal-status] { width: 5px; height: 5px; flex: none; border-radius: 50%; }
+[data-cal-status="met"] { background: var(--cal-met); }
+[data-cal-status="partial"] { background: var(--cal-partial); }
+.cal-days [aria-pressed="true"] i { background: var(--cal-selected); }
+.cal-legend { margin-top: -8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+.cal-legend > span:last-child { max-width: 6.5em; text-align: left; }
+.cal-legend[lang="en"] > span:last-child { max-width: 4.1em; }
+.cal-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-legend i { width: 7px; height: 7px; }
+.cal-legend [data-cal-status="none"] { border: 1px solid var(--cal-line); }
+.cal-stats { margin-top: -7px; font-size: .78125rem; }
+.diary-month button[data-cal-today] { min-height: 48px; font-size: .875rem; font-weight: 600; }
+.cal-year { justify-content: center; gap: 10px; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.cal-year > span { min-width: 80px; text-align: center; }
+.cal-months { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.diary-month .cal-months button { min-height: 66px; background: var(--cal-inner); border-radius: 18px !important; font-size: .9375rem; font-weight: 600; }
+.diary-month .cal-months button:disabled { background: var(--cal-off); color: color-mix(in srgb, var(--cal-text) 35%, transparent); }
+.diary-month .cal-months button[aria-pressed="true"] { border-color: var(--cal-ring); color: var(--cal-ink); background: var(--cal-tonal); }
+.cal-months small { line-height: 1.2; font-size: .71875rem; font-weight: 400; opacity: .8; }
+.cal-info { line-height: 1.166667; font-size: .75rem; }
+@media (prefers-reduced-motion: reduce) {
+  dialog.diary-month[data-diary-calendar-sheet] { animation: none; }
+}

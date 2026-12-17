@@ -85,12 +85,12 @@
 05;Diário · Água e linha do tempo;4a-diary-today;Escuro;26;Água e linha do tempo;em andamento;4a e V3 em Chromium isolado. 336 cenários. Escopo de suplemento limitado ao acesso. Android após RV-08.
 05;Diário · Água e linha do tempo;04-log-supplement-dose;Claro;297;Água, notas e vazio;em andamento;4a e V3 em Chromium isolado. 336 cenários. Escopo de suplemento limitado ao acesso. Android após RV-08.
 05;Diário · Água e linha do tempo;04-log-supplement-dose;Escuro;306;Água, notas e vazio;em andamento;4a e V3 em Chromium isolado. 336 cenários. Escopo de suplemento limitado ao acesso. Android após RV-08.
-06;Calendário e primeira folha inferior;4c-calendar-month;Claro;73;Moldura e navegação;não iniciado;
-06;Calendário e primeira folha inferior;4c-calendar-month;Escuro;83;Moldura e navegação;não iniciado;
-06;Calendário e primeira folha inferior;4c-calendar-month;Claro;74;Células e pontos;não iniciado;
-06;Calendário e primeira folha inferior;4c-calendar-month;Escuro;84;Células e pontos;não iniciado;
-06;Calendário e primeira folha inferior;4c-calendar-month;Claro;75;Legenda e fechamento;não iniciado;
-06;Calendário e primeira folha inferior;4c-calendar-month;Escuro;85;Legenda e fechamento;não iniciado;
+06;Calendário e primeira folha inferior;4c-calendar-month;Claro;73;Moldura e navegação;em andamento;4c e 4d em Chromium isolado. 252 verificações de layout. Android após RV-08.
+06;Calendário e primeira folha inferior;4c-calendar-month;Escuro;83;Moldura e navegação;em andamento;4c e 4d em Chromium isolado. 252 verificações de layout. Android após RV-08.
+06;Calendário e primeira folha inferior;4c-calendar-month;Claro;74;Células e pontos;em andamento;4c e 4d em Chromium isolado. 252 verificações de layout. Android após RV-08.
+06;Calendário e primeira folha inferior;4c-calendar-month;Escuro;84;Células e pontos;em andamento;4c e 4d em Chromium isolado. 252 verificações de layout. Android após RV-08.
+06;Calendário e primeira folha inferior;4c-calendar-month;Claro;75;Legenda e fechamento;em andamento;4c e 4d em Chromium isolado. 252 verificações de layout. Android após RV-08.
+06;Calendário e primeira folha inferior;4c-calendar-month;Escuro;85;Legenda e fechamento;em andamento;4c e 4d em Chromium isolado. 252 verificações de layout. Android após RV-08.
 07;Nutrientes do dia;03-all-nutrients;Claro;276;Cabeçalho e agrupamento;não iniciado;
 07;Nutrientes do dia;03-all-nutrients;Escuro;285;Cabeçalho e agrupamento;não iniciado;
 07;Nutrientes do dia;03-all-nutrients;Claro;277;Linhas e progresso;não iniciado;

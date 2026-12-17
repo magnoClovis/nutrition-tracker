@@ -325,6 +325,148 @@
           tile("water", uiText("Água", "Water", "Agua"), totalWater == null ? "—" : liters(totalWater), liters(goals.water), water)));
     }
 
+    function calendarOverview(diary) {
+      const { calendarMonth, calendarData, TODAY } = diary;
+      const data = calendarData[calendarMonth];
+      const status = date => {
+        if (date > TODAY) return "future";
+        const marker = data?.[date] ?? diary.weekMarkers?.[date];
+        if (!marker) return data ? "none" : "unknown";
+        if (!marker.hasData) return "none";
+        return marker.proteinMet && marker.kcalGood ? "met" : "partial";
+      };
+      const dates = monthDays(calendarMonth);
+      const count = key => dates.filter(date => date && status(date) === key).length;
+      const met = count("met"), partial = count("partial");
+      return { data, met, partial, status };
+    }
+
+    function MobileCalendar({ diary }) {
+      const { calendarMonth, setCalendarMonth, calendarData, calendarLoading, setCalendarOpen,
+        changeViewDate, viewDate, TODAY, lang, uiText } = diary;
+      const h = React.createElement;
+      const dialog = React.useRef(null);
+      const [year, setYear] = React.useState(null);
+      const jumping = year !== null;
+      const locale = localeForLang(lang);
+      const current = TODAY.slice(0, 7);
+      // The date model uses four-digit years. The prototype's sample start date is not a user limit.
+      const minYear = 1000;
+      const close = () => setCalendarOpen(false);
+      const choose = date => {
+        if (date > TODAY) return;
+        changeViewDate(date);
+        close();
+      };
+      React.useLayoutEffect(() => {
+        const node = dialog.current;
+        const opener = document.querySelector("[data-diary-calendar-trigger]");
+        node.showModal();
+        return () => {
+          node.close();
+          opener?.focus({ preventScroll: true });
+        };
+      }, []);
+      React.useLayoutEffect(() => {
+        dialog.current.querySelector("[data-cal-title], [data-cal-back]")?.focus({ preventScroll: true });
+        dialog.current.scrollTop = 0;
+      }, [jumping]);
+
+      const format = (key, options) => new Date(key + "-01T12:00:00").toLocaleDateString(locale, options);
+      const monthName = format(calendarMonth, { month: "long", year: "numeric" });
+      const statuses = {
+        met: uiText("Meta atingida", "Goal met", "Meta alcanzada"),
+        partial: uiText("Registro parcial", "Partly logged", "Registro parcial"),
+        none: uiText("Sem registros", "No logs", "Sin registros")
+      };
+      const { status, met, partial, data } = calendarOverview(diary);
+      const stats = !data
+        ? calendarLoading ? uiText("Carregando…", "Loading…", "Cargando…")
+          : uiText("Dados indisponíveis", "Data unavailable", "Datos no disponibles")
+        : !met && !partial ? uiText("Sem registros neste mês", "No logs this month", "Sin registros este mes")
+          : uiText(
+            met + (met === 1 ? " dia na meta" : " dias na meta") + " · " + partial + (partial === 1 ? " parcial" : " parciais"),
+            met + (met === 1 ? " day on goal" : " days on goal") + " · " + partial + " partly logged",
+            met + (met === 1 ? " día en la meta" : " días en la meta") + " · " + partial + (partial === 1 ? " parcial" : " parciales"));
+      const arrow = (path, size = 18) => h("svg", { width: size, height: size, viewBox: "0 0 24 24",
+        stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
+        fill: "none", "aria-hidden": true }, h("path", { d: path }));
+      const shift = delta => {
+        const prev = delta < 0;
+        const disabled = jumping ? year + delta > Number(current.slice(0, 4)) || year + delta < minYear
+          : shiftMonth(calendarMonth, delta) > current || calendarMonth === minYear + "-01" && prev;
+        const label = jumping
+          ? prev ? uiText("Ano anterior", "Previous year", "Año anterior") : uiText("Próximo ano", "Next year", "Año siguiente")
+          : prev ? uiText("Mês anterior", "Previous month", "Mes anterior") : uiText("Próximo mês", "Next month", "Mes siguiente");
+        return h("button", { type: "button", className: "cal-arrow", disabled, "aria-label": label,
+          [jumping ? "data-cal-year" : "data-diary-calendar-month-shift"]: prev ? "previous" : "next",
+          onClick: () => jumping ? setYear(year + delta) : setCalendarMonth(shiftMonth(calendarMonth, delta))
+        }, arrow(prev ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"));
+      };
+      function renderMonth() {
+        return h(React.Fragment, null,
+          h("div", { className: "cal-heading" },
+            h("button", { type: "button", "data-cal-title": true, "aria-live": "polite",
+              onClick: () => setYear(Number(calendarMonth.slice(0, 4))) },
+              monthName[0].toLocaleUpperCase(locale) + monthName.slice(1), arrow("M6 9l6 6 6-6", 14)),
+            shift(-1), shift(1)),
+          h("div", { className: "cal-weekdays", "aria-hidden": true },
+            pickLang(lang, [..."DSTQQSS"], [..."SMTWTFS"], [..."DLMXJVS"]).map((label, i) => h("span", { key: i }, label))),
+          h("div", { className: "cal-days", "aria-busy": calendarLoading }, monthDays(calendarMonth).map((date, i) => {
+            if (!date) return h("span", { key: i });
+            const selected = date === viewDate, state = status(date);
+            const label = new Date(date + "T12:00:00").toLocaleDateString(locale, { dateStyle: "full" });
+            return h("button", { key: date, type: "button", disabled: date > TODAY, "data-cal-date": date,
+              "data-diary-calendar-day": selected ? "selected" : date === TODAY ? "today" : "default",
+              "aria-current": date === TODAY ? "date" : undefined, "aria-pressed": selected,
+              "aria-label": statuses[state] ? label + ", " + statuses[state] : label,
+              onClick: () => choose(date) }, Number(date.slice(-2)), h("i", { "data-cal-status": state }));
+          })),
+          h("div", { className: "cal-legend", lang }, Object.entries(statuses).map(([key, label]) =>
+            h("span", { key }, h("i", { "data-cal-status": key }), label))),
+          h("div", { className: "cal-stats", role: "status" }, stats),
+          h("button", { type: "button", "data-cal-today": true, onClick: () => choose(TODAY) },
+            uiText("Ir para hoje", "Go to today", "Ir a hoy")));
+      }
+      function renderPicker() {
+        return h(React.Fragment, null,
+          h("div", { className: "cal-heading" },
+            h("button", { type: "button", className: "cal-arrow", "data-cal-back": true,
+              "aria-label": uiText("Voltar", "Back", "Volver"), onClick: () => setYear(null) }, arrow("M15 6l-6 6 6 6")),
+            uiText("Ir para o mês", "Jump to month", "Ir al mes")),
+          h("div", { className: "cal-year" }, shift(-1), h("span", { "aria-live": "polite" }, year), shift(1)),
+          h("div", { className: "cal-months" }, Array.from({ length: 12 }, (_, i) => {
+            const key = year + "-" + String(i + 1).padStart(2, "0");
+            const label = format(key, { month: "short" }).replace(/\.$/, "");
+            const days = calendarData[key] && calendarMonthStats(calendarData[key]).registered;
+            return h("button", { key, type: "button", disabled: key > current, "data-cal-month": key,
+              "aria-pressed": key === viewDate.slice(0, 7), onClick: () => { setCalendarMonth(key); setYear(null); } },
+              label[0].toLocaleUpperCase(locale) + label.slice(1),
+              h("small", null, key > current || days == null ? "—" : days + " " +
+                (days === 1 ? uiText("dia", "day", "día") : uiText("dias", "days", "días"))));
+          })),
+          h("div", { className: "cal-info" }, uiText("Dias com registros", "Days with logs", "Días con registros")));
+      }
+      return h("dialog", { ref: dialog, "data-diary-calendar-sheet": "true", className: "diary-month",
+        "aria-label": uiText("Calendário do Diário", "Diary calendar", "Calendario del Diario"),
+        onCancel: event => { event.preventDefault(); close(); },
+        onKeyDown: event => {
+          if (event.key !== "Tab") return;
+          const controls = event.currentTarget.querySelectorAll("button:enabled");
+          const first = controls[0], last = controls[controls.length - 1];
+          if (event.target === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          }
+        },
+        onClick: event => {
+          if (event.target !== event.currentTarget) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          if (event.clientY < rect.top || event.clientX < rect.left || event.clientX > rect.right) close();
+        }
+      }, h("div", { className: "cal-handle", "aria-hidden": true }), jumping ? renderPicker() : renderMonth());
+    }
+
     function renderDiaryWeek(props) {
       const { viewDate, TODAY, lang, dateLabel, uiText, changeViewDate, calendarData, allEntries,
         dayProteinPct, dayKcalPct, onBrowseWeek, weekGestureRef, isMobileView } = props;
@@ -1652,7 +1794,7 @@
       justifyContent: "center",
       cursor: "pointer"
     }
-  }, uiText("Hoje", "Today", "Hoy"))), calendarOpen && /*#__PURE__*/React.createElement("div", {
+  }, uiText("Hoje", "Today", "Hoy"))), calendarOpen && isMobileView && React.createElement(MobileCalendar, { diary: props }), calendarOpen && !isMobileView && /*#__PURE__*/React.createElement("div", {
     "data-diary-calendar-sheet": "true",
     role: "dialog",
     "aria-modal": "true",
@@ -2645,7 +2787,7 @@
       }
     }
 
-    return { DiaryScreen, getVisibleMealCategories, renderTimeline };
+    return { DiaryScreen, getVisibleMealCategories, renderTimeline, calendarOverview };
   }
 
   return { createDiaryScreen };
