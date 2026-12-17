@@ -2069,6 +2069,73 @@ Durante essa prova foi percebida uma demora entre o toque no obturador e a fotog
 
 Chat: Trofia-UIUX. Sequência aprovada em 17/12/2026. A base auditada é 6a3b0f6. Aprovação do plano não autoriza publicação.
 
+### [RV-WEB] - Sincronizar Android, web móvel e desktop
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 18/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min de CI do PR nesta abertura, antes do envio.
+- **Propósito:** impedir que a revisão avance no celular enquanto o desktop mantém controles e estados antigos.
+- **O que se planeja fazer:** publicar o acumulado até RV-10, recuperar as pendências desktop desses mesmos blocos antes do RV-11 e depois validar cada bloco nas duas larguras e nos dois temas antes de avançar.
+- **Recursos/arquivos principais envolvidos:** UI_visuals, Matriz-blocos.csv, one-ui.css, telas JS, Chromium, Capacitor Android, CI e GitHub Pages.
+- **O que foi feito:** incorporada a main 72b3a3f na branch visual, com 1.660/1.660 unitários locais aprovados. Inventariadas referências e separado o acompanhamento desktop abaixo. A publicação do código existente não comprova a adaptação desktop.
+- **PRs/commits relacionados:** RV-10 em 0426494 e 416af75. Publicação pela main após validações e merge autorizado.
+
+#### Sequência e critérios comuns
+
+1. Preservar capturas anteriores e identificar o mesmo estado nos PNGs e HTML de UI_visuals. Usar handoff e os originais específicos de Diário, Alimentos, Semana e Métricas. Conferir os dois temas separadamente. D1–D7 orientam a composição responsiva. Capturas do produto não substituem o desenho aprovado.
+2. Executar na ordem da tabela. Para cada estado da matriz, registrar referência, captura antes/depois, tema, largura, medidas esperadas e observadas e causa no código. Se não existir composição larga aprovada, identificar a adaptação proposta e pedir revisão antes de considerá-la fiel. Não esticar a tela móvel.
+3. No Chromium comparar 390, 1023 e 1024 px e desktop a 1280, 1440 e 1920 px. Medir tipografia, cores, raios, alinhamento, intervalos e áreas clicáveis. Conferir PT/EN/ES, teclado, foco, mouse, toque, rolagem, vazios e erros aplicáveis. Corrigir e repetir a comparação afetada antes do próximo bloco.
+4. Vincular cada entrega ao SHA, CI e URL publicada. Verificar a página pública em sessão nova e após atualização normal. Registrar separadamente a versão Android instalada e o teste físico nos marcos combinados. Não marcar paridade por build ou merge isolado.
+
+#### Pendências desktop por bloco
+
+O estado desta tabela se refere à nova conferência desktop. Os registros móveis abaixo mantêm seus próprios resultados.
+
+| Bloco | Escopo compartilhado | Referência e verificação específica no desktop | Estado |
+|---|---|---|---|
+| RV-00 | Preservar a versão auditada | D1–D7 · guardar capturas por largura | não iniciado |
+| RV-01 | Navegação inferior e botão + | D1 · barra lateral e ação de adicionar sem sobreposição | não iniciado |
+| RV-02 | Conteúdo próprio de cada aba | D1 · aba ativa, foco e conteúdo isolado | não iniciado |
+| RV-03 | Diário · Cabeçalho e semana | D2 · DiaryTimeline, título, semana e seleção | não iniciado |
+| RV-04 | Diário · Resumo e treino | D2 · alinhamento de metas e treino | não iniciado |
+| RV-05 | Diário · Água e linha do tempo | D2 · água, cartões e linha do tempo | não iniciado |
+| RV-06 | Calendário e primeira folha inferior | D6 · calendário ancorado e foco de retorno | não iniciado |
+| RV-07 | Nutrientes do dia | D6 · nutrientes e rolagem interna | não iniciado |
+| RV-08 | Dose de suplemento | D6 · DiaryTimelineV3, dose e confirmação | não iniciado |
+| RV-08.1 | Resumo do Diário | D2 · quebra de texto e altura do resumo | não iniciado |
+| RV-08.2 | Refeição aberta | D2 · itens e ações coletivas da refeição | não iniciado |
+| RV-08.3 | Água e notas | D2 · edição e salvamento de notas e água | não iniciado |
+| RV-08.4 | Rolagem dos nutrientes | D6 · rodapé acessível ao rolar nutrientes | não iniciado |
+| RV-09 | Adicionar · Menu inicial | D6 · LogSheet, hierarquia e fechamento | não iniciado |
+| RV-10 | Adicionar · Busca e bandeja | D6 · LogSheet e SearchScreen, resultados e bandeja | não iniciado |
+| RV-11 | Descrição livre | D6 · FlowScreen, campo e envio | não iniciado |
+| RV-12 | Teclado de quantidade | D6 · teclado físico e quantidade | não iniciado |
+| RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | não iniciado |
+| RV-14 | Câmera · Enquadramento | D6 · CameraScreen, enquadramento e alternativa sem câmera | não iniciado |
+| RV-15 | Câmera · Disparo e análise | D6 · CameraScreen, foto e análise | não iniciado |
+| RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | não iniciado |
+| RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | não iniciado |
+| RV-18 | Alimentos · Busca | D3 · FoodsScreen, filtros e resultados | não iniciado |
+| RV-19 | Alimentos · Refeições salvas | D3 · FoodsScreen, ações por refeição | não iniciado |
+| RV-20 | Alimentos · Suplementos | D3 · FoodsScreen, dose e lista | não iniciado |
+| RV-21 | Alimentos · Categorias | D3 · FoodsScreen, seleção e categorias | não iniciado |
+| RV-22 | Semana · Visão geral | D5 · WeekScreen, período e cartões | não iniciado |
+| RV-23 | Semana · Gráficos | D5 · WeekScreen, eixos e legendas | não iniciado |
+| RV-24 | Semana · Comparações e refeições | D5 · WeekScreen, comparação e detalhe | não iniciado |
+| RV-25 | Métricas · Progresso | D4 · MetricsScreen, progresso e cartões | não iniciado |
+| RV-26 | Métricas · Composição | D4 · MetricsScreen, distribuição e unidades | não iniciado |
+| RV-27 | Métricas · Previsão | D4 · MetricsScreen, projeção e legenda | não iniciado |
+| RV-28 | Métricas · Histórico e relatórios | D4 · MetricsScreen, histórico e exportação | não iniciado |
+| RV-29 | Pesagem · Inclusão e erro | D4/D6 · entrada, erro e foco | não iniciado |
+| RV-30 | Pesagem · Medidas e edição | D4/D6 · unidades e edição | não iniciado |
+| RV-31 | Metas · Perfil | D7 · perfil e campos | não iniciado |
+| RV-32 | Metas · Seletores | D7/D6 · seletores e teclado | não iniciado |
+| RV-33 | Metas · Nutrientes | D7 · distribuição e totais | não iniciado |
+| RV-34 | Metas · Entrada numérica | D7/D6 · precisão e confirmação | não iniciado |
+| RV-35 | Revisão integrada | D1–D7 · regressão cruzada e conferência da publicação | não iniciado |
+
 ### [RV-00] - Preservar a versão auditada
 
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
