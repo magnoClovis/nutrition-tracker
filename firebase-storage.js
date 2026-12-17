@@ -89,6 +89,7 @@ const _firebaseBackup = window.FirebaseBackupInternal.createFirebaseBackup({
   patchRootFields3: _patchRootFields,
   normalizedIdentity: window.FirebaseBackupMergeInternal.normalizedIdentity,
   mergeArrayValues: window.FirebaseBackupMergeInternal.mergeArrayValues,
+  mergeArrayValuesPreservingExisting: window.FirebaseBackupMergeInternal.mergeArrayValuesPreservingExisting,
   mergeObjectValues: window.FirebaseBackupMergeInternal.mergeObjectValues
 });
 

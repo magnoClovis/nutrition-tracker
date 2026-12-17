@@ -1,5 +1,19 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
+
+- **Status:** em andamento.
+- **Data de início:** 16/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** eliminar a possibilidade de uma falha de leitura ser confundida com ausência de despensa durante uma restauração Anexar.
+- **O que se planeja fazer:** separar preparação/leitura de escrita, falhar fechado antes de qualquer gravação Anexar, manter o valor atual quando houver colisão de identidade de despensa e comprovar os contratos em UMD/ESM sem mudar Substituir.
+- **Recursos/arquivos principais envolvidos:** `firebase-backup-internal.js`, `firebase-backup-merge-internal.js`, testes unitários de backup e `bug-inventory.txt`.
+- **O que foi feito:** a auditoria de `d087019` verificou que `readBackupValue(...).catch(() => null)` conflui erro e inexistência, e que o merge de arrays aceita o item recebido quando sua riqueza é igual ou superior. A implementação passou a concluir todas as leituras Anexar antes da primeira escrita, propaga `backup-import-read-failed` sem patch de schema, e usa merge preservador para `pantry_v2`: identidade já existente permanece atual, identidade nova entra. Regressões UMD/ESM cobrem falha mesmo quando há uma entrada Substituir selecionada, colisão de ID e item novo. Preflight sem avisos, 1.596 unitários e build Vite passaram localmente; CI remoto pendente.
+- **Alinhamento:** pendente de implementação e validação.
+- **PRs/commits relacionados:** auditoria local em `d087019`; PR pendente. — **Chat:** Trofia-Principal.
+
 ### [TEST-CI-1] - Evitar repetição de CI por evidência documental em PR técnico
 
 - **Status:** concluído.
