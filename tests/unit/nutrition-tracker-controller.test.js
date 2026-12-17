@@ -48,6 +48,14 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
   assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 31);
 });
 
+contractTest("reuses the complete pantry ordering when search is empty", createNutritionTrackerController => {
+  const { NutritionTracker } = createController(createNutritionTrackerController);
+  const source = NutritionTracker.toString();
+
+  assert.match(source, /const sortedAllPantry = \[\.\.\.pantry\]\.sort\(comparePantryName\)/);
+  assert.match(source, /const sortedPantry = pantrySearch \? \[\.\.\.filteredPantry\]\.sort\(comparePantryName\) : sortedAllPantry/);
+});
+
 contractTest("routes every I4 creation path through the existing Add contracts", createNutritionTrackerController => {
   const { NutritionTracker } = createController(createNutritionTrackerController);
   const source = NutritionTracker.toString();

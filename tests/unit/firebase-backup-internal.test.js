@@ -71,6 +71,7 @@ function loadBackup(createFirebaseBackup, {
     },
     normalizedIdentity: mergeHelpers.normalizedIdentity,
     mergeArrayValues: mergeHelpers.mergeArrayValues,
+    mergeArrayValuesPreservingExisting: mergeHelpers.mergeArrayValuesPreservingExisting,
     mergeObjectValues: mergeHelpers.mergeObjectValues,
     prepareExport,
     completeRestore,
@@ -321,6 +322,34 @@ contractTest("preserves append merges, existing daily records, replace writes, a
   );
   assert.equal(replace.stored.get(dayKey), "new");
   assert.deepEqual(replace.clearedFallbacks, [dayKey]);
+});
+
+contractTest("fails closed before any import write when an append read fails", async loadBackup => {
+  const fixture = loadBackup({failures: {currentRead: "pantry_v2"}});
+  await assert.rejects(
+    fixture.service.importFullAccountBackup3(
+      {height: 180, pantry_v2: '[{"id":"backup-food","name":"Beans"}]'},
+      {categories: {profile: "replace", pantry: "append"}}
+    ),
+    error => error.code === "backup-import-read-failed" && error.targetKey === "pantry_v2"
+  );
+  assert.deepEqual(fixture.writes, []);
+  assert.deepEqual(fixture.patches, []);
+  assert.deepEqual(fixture.clearedFallbacks, []);
+});
+
+contractTest("preserves the current pantry item when append collides by identity", async loadBackup => {
+  const fixture = loadBackup({
+    current: {pantry_v2: '[{"id":"food-1","name":"Rice","kcal":100},{"id":"food-2","name":"Beans"}]'}
+  });
+  const result = await fixture.service.importFullAccountBackup3(
+    {pantry_v2: '[{"id":"food-1","name":"Old rice","kcal":999,"protein":999},{"id":"food-3","name":"Oats"}]'},
+    {categories: {pantry: "append"}}
+  );
+  const pantry = parseStorageJson(fixture.stored.get("pantry_v2"));
+  assert.deepEqual(plain(result), {imported: 1, skipped: 0});
+  assert.deepEqual(pantry.find(item => item.id === "food-1"), {id: "food-1", name: "Rice", kcal: 100});
+  assert.deepEqual(pantry.find(item => item.id === "food-3"), {id: "food-3", name: "Oats"});
 });
 
 contractTest("imports a legacy pantry alias into pantry_v2", async loadBackup => {

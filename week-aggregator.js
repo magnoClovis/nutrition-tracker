@@ -106,6 +106,11 @@
         const protein = entries.reduce((s, e) => s + (e.protein ?? 0), 0);
         const kcal = entries.reduce((s, e) => s + (e.kcal ?? 0), 0);
         const isTodayEntry = date === today;
+        const proteinCompletion = protein >= g.protein
+          ? "met"
+          : !isTodayEntry && protein >= g.protein * 0.99
+            ? "met-within-tolerance"
+            : "not-met";
         const proteinTrend = Math.round(protein);
         const kcalTrend = Math.round(kcal);
         const carbs = entries.reduce((s, e) => s + (e.carbs ?? 0), 0);
@@ -143,7 +148,8 @@
           kcalGoal: g.kcal,
           baseCalories: rawGoal.baseCalories || g.kcal,
           adjustment: rawGoal.adjustment || 0,
-          metProtein: protein >= g.protein,
+          metProtein: proteinCompletion !== "not-met",
+          proteinCompletion,
           metKcal: kcal >= g.kcal * 0.85 && kcal <= g.kcal * 1.15,
           nutrientCoverage: nutrientCoverageByField,
           hasData: entries.length > 0,
