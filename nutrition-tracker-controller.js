@@ -1356,6 +1356,7 @@
       const [viewDate, setViewDate] = useState(TODAY);
       const viewDateRef = useRef(TODAY);
       const [historyLog, setHistoryLog] = useState({});
+      const [historicalSummary, setHistoricalSummary] = useState(null);
       const [todayNote, setTodayNote] = useState("");
       const [historyNote, setHistoryNote] = useState("");
       const [weekData, setWeekData] = useState([]);
@@ -1704,8 +1705,16 @@
         setDetailFood(null);
         setDiaryMealEvaluationDetail(null);
         if (date !== TODAY) {
-          const result = await loadHistoricalDate({ date, today: TODAY });
+          setHistoricalSummary(null);
+          let result;
+          try {
+            result = await loadHistoricalDate({ date, today: TODAY });
+          } catch (error) {
+            if (viewDateRef.current === date) setHistoricalSummary({ date, unavailable: true });
+            throw error;
+          }
           if (viewDateRef.current !== date) return;
+          setHistoricalSummary({ date, water: result.historyWater });
           setHistoryLog(result.historyLog);
           setHistoryNote(result.historyNote);
           dailyLogSnapshotsRef.current.set(date, result.historyLog);
@@ -4899,10 +4908,10 @@
 
       useEffect(() => {
         clearTimeout(tickerAutoTimerRef.current);
-        if (!loaded || tab !== "diario" || tickerSlides.length < 2 || tickerPhase !== "idle") return;
+        if (!loaded || isMobileView || tab !== "diario" || tickerSlides.length < 2 || tickerPhase !== "idle") return;
         tickerAutoTimerRef.current = setTimeout(() => moveTicker(1), 5000);
         return () => clearTimeout(tickerAutoTimerRef.current);
-      }, [loaded, tab, tickerIndex, tickerTimerReset, tickerSlides.length, tickerPhase]);
+      }, [loaded, isMobileView, tab, tickerIndex, tickerTimerReset, tickerSlides.length, tickerPhase]);
 
       useEffect(() => () => {
         clearTimeout(tickerAutoTimerRef.current);
@@ -5529,7 +5538,10 @@
         isToday,
         viewWeight,
         isTraining,
-        totalWater,
+        totalWater: isToday ? totalWater : historicalSummary?.water,
+        summaryLoading: !isToday && historicalSummary?.date !== viewDate,
+        summaryUnavailable: !isToday && historicalSummary?.unavailable,
+        onToggleDayType: toggleDayType,
         waterExpanded,
         setWaterExpanded,
         editWaterGoal,

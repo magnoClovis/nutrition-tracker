@@ -265,12 +265,17 @@ Cada bloco exige desenho, antes e depois com tema, dados e rolagem equivalentes,
 
 ### [RV-04] - Diário · Resumo e treino
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Concentrar o balanço numa só leitura com indicadores alinhados.
 - **O que se planeja fazer:** Integrar treino, retirar a saudação duplicada, alinhar os três cartões, unidades e barras. Separar estado histórico e sugestão.
-- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, nutrition-tracker-controller.js, history-loaders.js, one-ui.css, DiaryTimeline.dc.html e PNGs 4a e 4b nos dois temas.
+- **O que foi feito:** Revisados oito apontamentos de 4a e 4b nos dois temas. O resumo móvel reúne treino, proteína, calorias e água sem repetir a saudação. O histórico lê a água da data escolhida. A sugestão só aparece hoje, depois das refeições. Chromium isolado com 288 combinações do resumo e 354/354 testes focados verdes. Android após RV-08.
+- **Comparação visual:** em 396 px com 40 px reservados no topo e escala 2, o painel começa em y=228 px, mede 368 × 178 px e tem raio de 26 px. Os três cartões começam em y=297 px, altura de 93 px, raio de 18 px, intervalos de 8 px e barras de 5 px. Interruptor de 46 × 28 px com círculo de 22 px.
+- **Evidência local:** UI_visuals/auditoria-device/2026-12-16-atual/Auditoria-integral/RV-04 contém antes, depois, pares e medidas.csv. No recorte de 736 × 356 pixels, coincidência RGB de 94,114% e 93,874% para hoje e de 95,157% e 94,993% para o passado, na ordem claro e escuro. Restam diferenças de rasterização em letras e contornos. Nenhum pixel alterado na área comparada do topo RV-03 nas quatro cenas.
+- **Implementação:** o seletor de treino usa a ação existente. O peso continua em Métricas. A leitura diária recupera a água da data selecionada e separa carregamento, indisponibilidade e zero. As barras saturam sem limitar os totais. Corrigidos o encaixe da meta calórica e do treino em espanhol em larguras estreitas e a exibição indevida do resumo ao adicionar alimento.
+- **Validação:** Chromium com componentes isolados, CSS e fonte do build e dados sintéticos. Seis larguras de 320 a 768 px, dois temas, três idiomas, fonte de 16 e 20 px, valores zerados, parciais, acima da meta e água indisponível. Conferidos toque e espaço no treino, alteração da meta, detalhes, histórico e volta a Hoje. Regressão de 48 cenários de RV-01, 64 de RV-02 e 168 de RV-03. Build Vite com 852 módulos e 16 arquivos permitidos. Contrato do smoke móvel atualizado, sem executar suíte autenticada ou validação física.
 - **Prova de saída:** Comparar zero, parcial e excesso. Trocar treino e data, validar totais e conferir que o bloco 03 não se moveu.
 
 ### [RV-05] - Diário · Água e linha do tempo

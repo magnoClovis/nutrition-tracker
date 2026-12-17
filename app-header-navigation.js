@@ -528,7 +528,7 @@
         }, h("span", { style: { fontSize: 16 } }, ""), h("span", null, darkModeLabel)),
         menuActions.map(renderMenuAction)
         )
-      ))), props.weekNode, !section && h("div", {
+      ))), props.weekNode, !date && !section && h("div", {
         "data-header-status-chip": "true",
         style: {
           display: "flex",
@@ -607,7 +607,7 @@
         isAddOpen,
         diaryPlacement: true
       }),
-      !section && h("div", {
+      !date && !section && h("div", {
         style: {
           display: activeTab === "diario" ? "none" : "flex",
           gap: isMobileView ? 10 : 18,

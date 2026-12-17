@@ -4241,6 +4241,166 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 
 [data-metric-progress] { margin-top: auto; height: 6px !important; }
 
+/* DiaryTimeline 4a/4b — the mobile balance follows the week in document order. */
+[data-mobile-summary] {
+  --balance-track: rgba(28,28,26,.08);
+  --balance-rest: #c9c6bd;
+  --balance-train: #639922;
+  --balance-ink: #27500a;
+  margin: 10px calc(14px + var(--app-safe-right)) 0 calc(14px + var(--app-safe-left));
+  padding: 16px;
+  border-radius: 26px;
+  background: var(--surface-block);
+  color: var(--text-primary);
+  font-family: "Diary Inter", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+[data-theme="dark"] [data-mobile-summary] {
+  --balance-track: rgba(241,239,232,.12);
+  --balance-rest: #4a4a46;
+  --balance-train: #78ab3c;
+  --balance-ink: #97c459;
+}
+
+.diary-balance-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: .78125rem;
+  line-height: 1.2;
+  color: var(--text-secondary);
+}
+
+.diary-balance-head > div { flex: 1 1 7rem; min-width: 0; }
+.diary-balance-head strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+[data-mobile-summary] button[role="switch"] {
+  margin: -8px 0;
+  padding: 0;
+  min-height: 44px;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+[data-mobile-summary] [role="switch"] i {
+  flex: none;
+  width: 46px;
+  height: 28px;
+  border-radius: 99px;
+  background: var(--balance-rest);
+  transition: background-color 200ms ease;
+}
+
+[data-mobile-summary] [role="switch"] i::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 3px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  transition: transform 200ms cubic-bezier(.3,1.4,.5,1);
+}
+
+[data-mobile-summary] button[role="switch"][aria-checked="true"] { color: var(--balance-ink); }
+[data-mobile-summary] [aria-checked="true"] i { background: var(--balance-train); }
+[data-mobile-summary] [aria-checked="true"] i::before { transform: translateX(18px); }
+
+[data-mobile-summary] [data-diary-metrics] {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-mobile-summary] [data-metric-category="protein"] { --tile-bg: #f6eedd; --tile-ink: #7a4a0b; --tile-fill: #c28a2c; }
+[data-mobile-summary] [data-metric-category="kcal"] { --tile-bg: #e6f4ee; --tile-ink: #0f5a46; --tile-fill: #2d7a5f; }
+[data-mobile-summary] [data-metric-category="water"] { --tile-bg: #eaf0fb; --tile-ink: #244d97; --tile-fill: #3a64b0; }
+[data-theme="dark"] [data-mobile-summary] [data-metric-category="protein"] { --tile-bg: #33210b; --tile-ink: #fac775; --tile-fill: #fac775; }
+[data-theme="dark"] [data-mobile-summary] [data-metric-category="kcal"] { --tile-bg: #0b2a23; --tile-ink: #9fe1cb; --tile-fill: #5dcaa5; }
+[data-theme="dark"] [data-mobile-summary] [data-metric-category="water"] { --tile-bg: #11253a; --tile-ink: #a9cdf3; --tile-fill: #85b7eb; }
+
+[data-mobile-summary] [data-diary-metrics] > button[data-metric-category] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px !important;
+  min-height: 0;
+  border-radius: 18px !important;
+  color: var(--tile-ink);
+  background: var(--tile-bg) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow-wrap: anywhere;
+  font-size: .75rem;
+  line-height: 1.25;
+}
+
+.diary-balance-label { opacity: .85; }
+.diary-balance-values {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  font-size: .71875rem;
+  line-height: 1.22;
+}
+.diary-balance-values strong {
+  font-size: 1.25rem;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.diary-balance-values > span { opacity: .8; }
+[data-mobile-summary] [data-metric-progress] {
+  width: 100%;
+  height: 5px !important;
+  border-radius: 99px;
+  background: var(--balance-track);
+  overflow: hidden;
+}
+[data-mobile-summary] [data-metric-progress] > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tile-fill);
+  transition: width 600ms ease;
+}
+[data-mobile-summary] [data-metric-category="water"] [data-metric-progress] > span { transition-duration: 500ms; }
+
+@media (max-width: 374px) {
+  [data-mobile-summary] [data-diary-metrics] > button[data-metric-category] { padding-inline: 7px !important; }
+  .diary-balance-values strong { font-size: 1.0625rem; }
+  .diary-balance-values { font-size: .65625rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mobile-summary] :is([data-metric-progress] > span, i),
+  [data-mobile-summary] i::before { transition: none; }
+}
+
 [data-day-progress-summary] {
   border: 0 !important;
   border-radius: var(--radius-control) !important;

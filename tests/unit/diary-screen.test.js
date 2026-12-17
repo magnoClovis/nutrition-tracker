@@ -852,6 +852,44 @@ contractTest("keeps desktop line icons while the reference mobile summary includ
   assert.match(textContent(desktop), /500mlWater/);
 });
 
+contractTest("keeps training and nutrient details accessible in the mobile balance", DiaryScreen => {
+  const events = [];
+  const props = baseProps({ isMobileView: true, section: "summary",
+    onToggleDayType: () => events.push("training"), setExpandMicros: value => events.push(value) });
+  const view = DiaryScreen(props);
+  assert.equal(DiaryScreen({ ...props, tab: "adicionar" }), null);
+  const switches = findNodes(view, node => node.props?.role === "switch");
+  assert.equal(switches.length, 1);
+  assert.equal(switches[0].props["aria-checked"], true);
+  switches[0].props.onClick();
+  const tiles = findNodes(view, node => node.props?.["data-metric-category"]);
+  tiles.forEach(tile => tile.props.onClick());
+  assert.deepEqual(events, ["training", true, true, true]);
+  assert.match(textContent(tiles[2]), /0.5 Lof 2.5 L/);
+  assert.equal(findNodes(view, node => node.props?.["data-diary-greeting"] || node.props?.["data-diary-suggestion-block"]).length, 0);
+  const today = DiaryScreen({ ...props, section: "content" });
+  assert.equal(findNodes(today, node => node.props?.["data-diary-suggestion-block"]).length, 1);
+  const past = DiaryScreen({ ...props, section: "content", isToday: false });
+  assert.equal(findNodes(past, node => node.props?.["data-diary-suggestion-block"]).length, 0);
+});
+
+contractTest("uses dated totals, keeps excess visible and caps the fills", DiaryScreen => {
+  const render = overrides => DiaryScreen(baseProps({ isMobileView: true, section: "summary", ...overrides }));
+  const widths = view => findNodes(view, n => n.props?.["data-metric-progress"]).map(n => n.props.children.props.style.width);
+  const empty = render({ allEntries: [], tot: { protein: 0, kcal: 0 }, totalWater: 0 });
+  assert.deepEqual(widths(empty), ["0%", "0%", "0%"]);
+  assert.match(textContent(empty), /Nothing logged yet/);
+  const past = render({ isToday: false, isTraining: false, tot: { protein: 146, kcal: 1900 }, totalWater: 2500 });
+  assert.match(textContent(past), /Day summaryGoals met this dayRest day/);
+  assert.deepEqual(widths(past), ["100%", "95%", "100%"]);
+  const over = render({ tot: { protein: 155, kcal: 2420 }, totalWater: 3250 });
+  assert.deepEqual(widths(over), ["100%", "100%", "100%"]);
+  assert.match(textContent(over), /155 g.*2,420.*3.25 L/);
+  const loading = render({ isToday: false, summaryLoading: true });
+  assert.doesNotMatch(textContent(loading), /900|0.5 L/);
+  assert.deepEqual(widths(loading), ["0%", "0%", "0%"]);
+});
+
 contractTest("historical navigation remains callback-driven and keeps current supplements visible", DiaryScreen => {
   const dates = [];
   const view = DiaryScreen(baseProps({

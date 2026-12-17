@@ -73,14 +73,14 @@
 03;Diário · Cabeçalho e semana;4a-diary-today;Escuro;32;Cor da superfície e avatar;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
 03;Diário · Cabeçalho e semana;4b-diary-past-day;Claro;48;Cor da superfície e avatar;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
 03;Diário · Cabeçalho e semana;4b-diary-past-day;Escuro;64;Cor da superfície e avatar;em andamento;4a/4b conferidos em Chromium isolado. Treino único, cartão em RV-04. Android após RV-08.
-04;Diário · Resumo e treino;4a-diary-today;Claro;7;Resumo e sugestão;não iniciado;
-04;Diário · Resumo e treino;4a-diary-today;Escuro;25;Resumo e sugestão;não iniciado;
-04;Diário · Resumo e treino;4b-diary-past-day;Claro;42;Resumo histórico;não iniciado;
-04;Diário · Resumo e treino;4b-diary-past-day;Escuro;58;Resumo histórico;não iniciado;
-04;Diário · Resumo e treino;4a-diary-today;Claro;13;Ritmo do cartão de metas;não iniciado;
-04;Diário · Resumo e treino;4a-diary-today;Escuro;31;Ritmo do cartão de metas;não iniciado;
-04;Diário · Resumo e treino;4b-diary-past-day;Claro;47;Ritmo do cartão de metas;não iniciado;
-04;Diário · Resumo e treino;4b-diary-past-day;Escuro;63;Ritmo do cartão de metas;não iniciado;
+04;Diário · Resumo e treino;4a-diary-today;Claro;7;Resumo e sugestão;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
+04;Diário · Resumo e treino;4a-diary-today;Escuro;25;Resumo e sugestão;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
+04;Diário · Resumo e treino;4b-diary-past-day;Claro;42;Resumo histórico;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
+04;Diário · Resumo e treino;4b-diary-past-day;Escuro;58;Resumo histórico;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
+04;Diário · Resumo e treino;4a-diary-today;Claro;13;Ritmo do cartão de metas;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
+04;Diário · Resumo e treino;4a-diary-today;Escuro;31;Ritmo do cartão de metas;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
+04;Diário · Resumo e treino;4b-diary-past-day;Claro;47;Ritmo do cartão de metas;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
+04;Diário · Resumo e treino;4b-diary-past-day;Escuro;63;Ritmo do cartão de metas;em andamento;4a/4b conferidos em Chromium isolado. Resumo e treino em 288 cenários. Android após RV-08.
 05;Diário · Água e linha do tempo;4a-diary-today;Claro;8;Água e linha do tempo;não iniciado;
 05;Diário · Água e linha do tempo;4a-diary-today;Escuro;26;Água e linha do tempo;não iniciado;
 05;Diário · Água e linha do tempo;04-log-supplement-dose;Claro;297;Água, notas e vazio;não iniciado;

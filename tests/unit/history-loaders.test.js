@@ -58,7 +58,7 @@ function contractTest(name, callback) {
   });
 }
 
-contractTest("reads historical log and note in parallel and returns normalized data without setters", async createHistoryLoaders => {
+contractTest("reads historical log, water and note in parallel and returns normalized data without setters", async createHistoryLoaders => {
   const logRead = deferred();
   const noteRead = deferred();
   const calls = [];
@@ -67,6 +67,7 @@ contractTest("reads historical log and note in parallel and returns normalized d
     storage: {
       get(key) {
         calls.push(key);
+        if (key.startsWith("waterIntake_")) return Promise.resolve({ value: '[{"ml":250},{"ml":500}]' });
         return key.startsWith("log_") ? logRead.promise : noteRead.promise;
       }
     },
@@ -75,13 +76,14 @@ contractTest("reads historical log and note in parallel and returns normalized d
   }));
 
   const pending = loaders.loadHistoricalDate({ date: "2026-07-20", today: "2026-07-22" });
-  assert.deepEqual(calls, ["log_v2_2026-07-20", "notes_2026-07-20"]);
+  assert.deepEqual(calls, ["log_v2_2026-07-20", "notes_2026-07-20", "waterIntake_2026-07-20"]);
   logRead.resolve({ value: JSON.stringify({ Almoço: [{ kcal: 500 }] }) });
   noteRead.resolve({ value: "nota" });
 
   assert.deepEqual(await pending, {
     isHistorical: true,
     historyLog: { normalized: { Almoço: [{ kcal: 500 }] } },
+    historyWater: 750,
     historyNote: "nota"
   });
   assert.equal(setterCalls, 0);
@@ -107,14 +109,25 @@ contractTest("uses the retrocompatible granular reader instead of stale aggregat
       async get(key) { reads.push(`get:${key}`); return {value: "nota"}; },
       async readDailyStateCompatible(date) {
         reads.push(`daily:${date}`);
-        return {log: {Jantar: [{id: "granular"}]}};
+        return {log: {Jantar: [{id: "granular"}]}, waterIntake: [{ml: 330}]};
       }
     }
   }));
 
   const result = await loadHistoricalDate({date: "2026-07-20", today: "2026-07-22"});
+  assert.equal(result.historyWater, 330);
   assert.deepEqual(result.historyLog, {normalized: {Jantar: [{id: "granular"}]}});
   assert.deepEqual(reads, ["get:notes_2026-07-20", "daily:2026-07-20"]);
+});
+
+contractTest("distinguishes no historical water from an unreadable intake", async createHistoryLoaders => {
+  for (const [value, expected] of [[undefined, 0], ["{", null], ['[{"ml":"125"},{"ml":-10},null]', 125]]) {
+    const { loadHistoricalDate } = createHistoryLoaders(baseDependencies({
+      storage: { get: async key => key.startsWith("waterIntake_") ? { value } : null }
+    }));
+    const result = await loadHistoricalDate({ date: "2026-07-20", today: "2026-07-22" });
+    assert.equal(result.historyWater, expected);
+  }
 });
 
 contractTest("keeps invalid historical JSON as a rejected loader promise", async createHistoryLoaders => {

@@ -125,23 +125,38 @@
     }
 
     /**
-     * Reads one historical diary log and note in parallel, or returns a neutral TODAY result.
+     * Reads one historical diary log, water intake and note, or returns a neutral TODAY result.
      *
      * @param {Object} input Loader input.
      * @param {string} input.date Requested stored date.
      * @param {string} input.today Current stored date.
-     * @returns {Promise<{isHistorical: boolean, historyLog?: Object, historyNote?: *}>} Resolved historical values without setters.
+     * @returns {Promise<{isHistorical: boolean, historyLog?: Object, historyNote?: *, historyWater?: number|null}>} Resolved historical values without setters.
      */
     async function loadHistoricalDate({ date, today }) {
       if (date === today) return { isHistorical: false };
       const logKey = "log_v2_" + date;
       const noteKey = "notes_" + date;
-      const records = await readMany([logKey, noteKey]);
+      const waterKey = "waterIntake_" + date;
+      const granular = typeof storage.readDailyStateCompatible === "function";
+      const [records, daily] = await Promise.all([
+        readMany(granular ? [noteKey] : [logKey, noteKey, waterKey]),
+        granular ? storage.readDailyStateCompatible(date) : null
+      ]);
+      let water = granular ? daily.waterIntake : records[waterKey]?.value;
+      if (typeof water === "string") {
+        try { water = JSON.parse(water); } catch { water = null; }
+      }
       const logRecord = records[logKey];
       const noteRecord = records[noteKey];
+      const historyWater = Array.isArray(water) ? water.reduce((sum, item) => {
+        const ml = Number(item?.ml);
+        return Number.isFinite(ml) && ml > 0 ? sum + ml : sum;
+      }, 0) : water === undefined ? 0 : null;
       return {
         isHistorical: true,
-        historyLog: logRecord ? normalizeMealKeys(JSON.parse(logRecord.value)) : {},
+        historyLog: granular ? normalizeMealKeys(daily.log || {})
+          : logRecord ? normalizeMealKeys(JSON.parse(logRecord.value)) : {},
+        historyWater,
         historyNote: noteRecord ? noteRecord.value || "" : ""
       };
     }

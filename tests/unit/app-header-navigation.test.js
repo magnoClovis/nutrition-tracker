@@ -194,7 +194,7 @@ contractTest("keeps notifications and navigation without diary progress on mobil
   assert.equal(findNodes(view, node => node.type === "button" && node.props.title === "Open metrics").length, 0);
 });
 
-contractTest("places one week before training and the summary with calendar and Today actions", AppHeaderNavigation => {
+contractTest("places one week before the integrated summary with calendar and Today actions", AppHeaderNavigation => {
   const events = [];
   const props = baseProps({
     isMobileView: true,
@@ -203,8 +203,9 @@ contractTest("places one week before training and the summary with calendar and 
     weekNode: React.createElement("div", null, "Week range")
   });
   const view = AppHeaderNavigation(props);
-  assert.match(textContent(view), /Week range.*Training.*Summary/);
-  assert.equal(findNodes(view, node => node.props?.["data-tutorial"] === "day-type").length, 1);
+  assert.match(textContent(view), /Week range.*Summary/);
+  assert.doesNotMatch(textContent(view), /Ticker|Training/);
+  assert.equal(findNodes(view, node => node.props?.["data-tutorial"] === "day-type").length, 0);
   findNodes(view, node => node.props?.["data-diary-calendar-trigger"])[0].props.onClick();
   findNodes(view, node => node.props?.["data-diary-today"])[0].props.onClick();
   assert.deepEqual(events, ["calendar", "today"]);

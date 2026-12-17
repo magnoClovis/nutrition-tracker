@@ -173,6 +173,64 @@
       }, uiText("A categoria e o horário serão definidos na próxima etapa.", "Category and time are set in the next step.", "La categoría y la hora se definen en el siguiente paso."))));
     }
 
+    function renderMobileSummary(props) {
+      const { uiText, lang, isToday, isTraining, onToggleDayType, goals, tot, totalWater,
+        allEntries, setExpandMicros, summaryLoading, summaryUnavailable } = props;
+      const h = React.createElement;
+      const locale = localeForLang(lang);
+      const ratio = (value, goal) => goal > 0 ? Math.max(0, value / goal) : 0;
+      const protein = ratio(tot.protein, goals.protein);
+      const calories = ratio(tot.kcal, goals.kcal);
+      const water = ratio(totalWater, goals.water);
+      const training = uiText("Dia de treino", "Training day", "Entrenamiento");
+      const rest = uiText("Descanso", "Rest day", "Descanso");
+      function phrase() {
+        if (summaryLoading) return uiText("Carregando…", "Loading…", "Cargando…");
+        if (summaryUnavailable) return uiText("Resumo indisponível", "Summary unavailable", "Resumen no disponible");
+        if (!isToday) {
+          if (!allEntries.length && totalWater == null) return uiText("Água indisponível", "Water unavailable", "Agua no disponible");
+          if (!allEntries.length && !totalWater) return uiText("Sem registros neste dia", "Nothing logged this day", "Sin registros este día");
+          if (protein >= 1 && calories >= .85 && calories <= 1.15) return uiText("Metas atingidas neste dia", "Goals met this day", "Objetivos logrados este día");
+          return uiText("Dia registrado em parte", "Only part of this day was logged", "Día registrado en parte");
+        }
+        if (!allEntries.length && !totalWater) return uiText("Sem registros hoje", "Nothing logged yet", "Sin registros hoy");
+        if (calories > 1.05) return uiText("Acima da meta de calorias hoje", "A bit over today — keep supper light", "Hoy superaste la meta de calorías");
+        if (protein < calories - .15) return uiText("Falta proteína para acompanhar as calorias", "Protein is behind — aim high at dinner", "La proteína va por detrás de las calorías");
+        if (water < .4) return uiText("Lembre-se de beber água", "On track — remember to drink some water", "Recuerda beber agua");
+        return uiText("Você está no ritmo", "You're on the right track", "Vas por buen camino");
+      }
+      const number = value => Math.round(value).toLocaleString(locale);
+      const liters = ml => (ml / 1000).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + " L";
+      function tile(key, label, value, target, progress) {
+        const unavailable = summaryLoading || summaryUnavailable || (key === "water" && totalWater == null);
+        const amount = unavailable ? "—" : value;
+        const goal = uiText("de ", "of ", "de ") + target;
+        return h("button", {
+          type: "button", "data-metric-category": key,
+          "aria-label": [label, amount, goal, uiText("Todos os nutrientes", "All nutrients", "Todos los nutrientes")].join(" "),
+          "aria-haspopup": "dialog", disabled: unavailable, onClick: () => setExpandMicros(true)
+        }, h("span", { className: "diary-balance-label" }, label),
+        h("span", { className: "diary-balance-values" },
+          h("strong", null, amount), h("span", null, goal)),
+        h("span", { "data-metric-progress": "true", "aria-hidden": true },
+          h("span", { style: { width: (unavailable ? 0 : Math.min(1, progress) * 100) + "%" } })));
+      }
+      return h("section", { "data-mobile-summary": "true", "aria-busy": !!summaryLoading },
+        h("div", { className: "diary-balance-head" },
+          h("div", null,
+            h("div", null, isToday ? uiText("Resumo de hoje", "Today's summary", "Resumen de hoy")
+              : uiText("Resumo do dia", "Day summary", "Resumen del día")),
+            h("strong", { "aria-live": "polite" }, phrase())),
+          h("button", {
+            type: "button", role: "switch", "data-tutorial": "day-type",
+            "aria-label": training, "aria-checked": !!isTraining, onClick: onToggleDayType
+          }, h("span", null, isTraining ? training : rest), h("i", { "aria-hidden": true }))),
+        h("div", { "data-diary-metrics": "true" },
+          tile("protein", uiText("Proteína", "Protein", "Proteína"), number(tot.protein) + " g", number(goals.protein) + " g", protein),
+          tile("kcal", uiText("Calorias", "Calories", "Calorías"), number(tot.kcal), number(goals.kcal) + " kcal", calories),
+          tile("water", uiText("Água", "Water", "Agua"), totalWater == null ? "—" : liters(totalWater), liters(goals.water), water)));
+    }
+
     function renderDiaryWeek(props) {
       const { viewDate, TODAY, lang, dateLabel, uiText, changeViewDate, calendarData, allEntries,
         dayProteinPct, dayKcalPct, onBrowseWeek, weekGestureRef, isMobileView } = props;
@@ -944,194 +1002,7 @@
       cursor: "pointer"
     }
   }))));
-      if (section === "summary") return React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    "data-diary-greeting": "true",
-    style: {
-      padding: isMobileView ? "10px 20px 12px" : "10px 28px 14px",
-      background: "var(--surface)",
-      display: tab === "diario" ? "block" : "none",
-      order: 4
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: isMobileView ? 18 : 20,
-      lineHeight: 1.2,
-      color: "var(--text)",
-      fontWeight: 700,
-      letterSpacing: 0,
-      overflowWrap: "anywhere"
-    }
-  }, greetingText), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 4,
-      fontSize: 13,
-      color: "var(--muted)",
-      lineHeight: 1.35
-    }
-  }, greetingLine)), /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    "data-diary-metrics": "true",
-    style: {
-      display: tab === "diario" ? "flex" : "none",
-      background: "var(--surface)",
-      borderBottom: "1px solid var(--border)",
-      order: 5
-    }
-  }, (isMobileView ? [{
-    key: "protein",
-    label: text('protein'),
-    val: tot.protein,
-    goal: goals.protein,
-    color: proteinColor,
-    unit: "g"
-  }, {
-    key: "kcal",
-    label: text('calories'),
-    val: tot.kcal,
-    goal: goals.kcal,
-    color: caloriesColor,
-    unit: text('kcalUnit')
-  }, {
-    key: "water",
-    label: text('water'),
-    val: totalWater,
-    goal: goals.water,
-    color: "var(--accent-water-fill)",
-    unit: "ml"
-  }] : [{
-    key: "kcal",
-    label: text('calories'),
-    val: tot.kcal,
-    goal: goals.kcal,
-    color: caloriesColor,
-    unit: text('kcalUnit')
-  }, {
-    key: "protein",
-    label: text('protein'),
-    val: tot.protein,
-    goal: goals.protein,
-    color: proteinColor,
-    unit: "g"
-  }, {
-    key: "carbs",
-    label: text('carbs'),
-    val: tot.carbs,
-    goal: goals.carbs,
-    color: "#a96ec8",
-    unit: "g"
-  }, {
-    key: "water",
-    label: text('water'),
-    val: totalWater,
-    goal: goals.water,
-    color: "var(--accent-water-fill)",
-    unit: "ml"
-  }]).map(({
-    key,
-    label,
-    val,
-    goal,
-    color,
-    unit
-  }) => /*#__PURE__*/React.createElement("div", {
-    key: label,
-    "data-metric-category": key,
-    className: "focus-block--no-transparency",
-    role: "button",
-    tabIndex: 0,
-    "aria-label": uiText("Todos os nutrientes", "All nutrients", "Todos los nutrientes"),
-    onClick: () => setExpandMicros(true),
-    onKeyDown: event => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      setExpandMicros(true);
-    },
-    style: {
-      flex: 1,
-      padding: "14px 8px",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      gap: 5,
-      borderRight: "1px solid var(--border)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    "data-metric-ring": "true",
-    style: {
-      position: "relative",
-      width: 76,
-      height: 76
-    }
-  }, /*#__PURE__*/React.createElement(Ring, {
-    value: val,
-    max: goal,
-    color: color
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      position: "absolute",
-      inset: 0,
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      fontWeight: 600,
-      color: val > goal ? "#ff4d4d" : color
-    }
-  }, Math.round(val)), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "var(--dim)"
-    }
-  }, unit))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--muted)",
-      letterSpacing: 1,
-      textTransform: "uppercase"
-    }
-  }, isMobileView ? label : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, label), desktopMetricIcon(key))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--faint)"
-    }
-  }, uiText('meta ', 'goal ', 'meta '), goal, unit), label === text('protein') && remainProtein > 0 && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 6,
-      fontSize: 13,
-      color: proteinColor
-    }
-  }, uiText("Faltam ", "Missing ", "Faltan "), /*#__PURE__*/React.createElement("b", null, remainProtein, "g"), uiText(" proteína", " protein", " de proteína")), label === text('calories') && remainKcal > 0 && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 6,
-      fontSize: 13,
-      color: caloriesColor
-    }
-  }, uiText("Faltam ", "Missing ", "Faltan "), /*#__PURE__*/React.createElement("b", null, remainKcal), " kcal")), /*#__PURE__*/React.createElement("div", {
-    "data-metric-progress": "true",
-    style: { width: "100%", height: 7, borderRadius: 8, overflow: "hidden", background: "color-mix(in srgb, " + color + " 18%, transparent)" }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: { width: Math.min(100, goal > 0 ? val / goal * 100 : 0) + "%", height: "100%", borderRadius: 8, background: color, transition: "width var(--dur-base) var(--ease-spring)" }
-  })))), allEntries.length > 0 && /*#__PURE__*/React.createElement("div", {
-    "data-day-progress-top": "true",
-    style: {
-      flex: "1 0 100%",
-      display: "flex",
-      justifyContent: "center",
-      gap: 8,
-      padding: "8px 12px",
-      color: "var(--muted)",
-      fontSize: 12
-    }
-  }, /*#__PURE__*/React.createElement("span", null, dayProteinPct, "% ", uiText("proteína", "protein", "proteína")), /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, "·"), /*#__PURE__*/React.createElement("span", null, dayKcalPct, "% kcal"))), /*#__PURE__*/React.createElement("div", {
+      const renderSuggestions = () => /*#__PURE__*/React.createElement("div", {
     "data-diary-suggestion-block": "true",
     style: {
       background: "var(--surface3)",
@@ -1289,7 +1160,176 @@
     "Nenhuma combinação encontrou esses critérios. Tente flexibilizar os limites ou usar mais alimentos da despensa.",
     "No combination matched these criteria. Try relaxing the limits or using more pantry foods.",
     "Ninguna combinación coincidió con estos criterios. Prueba flexibilizar los límites o usar más alimentos de la despensa."
-  )))), /*#__PURE__*/React.createElement("div", {
+  ))));
+      if (section === "summary" && isMobileView && tab !== "diario") return null;
+      if (section === "summary") return React.createElement(React.Fragment, null,
+        isMobileView ? renderMobileSummary(props) : React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    "data-diary-greeting": "true",
+    style: {
+      padding: "10px 28px 14px",
+      background: "var(--surface)",
+      display: tab === "diario" ? "block" : "none",
+      order: 4
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: isMobileView ? 18 : 20,
+      lineHeight: 1.2,
+      color: "var(--text)",
+      fontWeight: 700,
+      letterSpacing: 0,
+      overflowWrap: "anywhere"
+    }
+  }, greetingText), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 4,
+      fontSize: 13,
+      color: "var(--muted)",
+      lineHeight: 1.35
+    }
+  }, greetingLine)), /*#__PURE__*/React.createElement("div", {
+    "data-diary-metrics": "true",
+    style: {
+      display: tab === "diario" ? "flex" : "none",
+      background: "var(--surface)",
+      borderBottom: "1px solid var(--border)",
+      order: 5
+    }
+  }, [{
+    key: "kcal",
+    label: text('calories'),
+    val: tot.kcal,
+    goal: goals.kcal,
+    color: caloriesColor,
+    unit: text('kcalUnit')
+  }, {
+    key: "protein",
+    label: text('protein'),
+    val: tot.protein,
+    goal: goals.protein,
+    color: proteinColor,
+    unit: "g"
+  }, {
+    key: "carbs",
+    label: text('carbs'),
+    val: tot.carbs,
+    goal: goals.carbs,
+    color: "#a96ec8",
+    unit: "g"
+  }, {
+    key: "water",
+    label: text('water'),
+    val: totalWater ?? 0,
+    goal: goals.water,
+    color: "var(--accent-water-fill)",
+    unit: "ml"
+  }].map(({
+    key,
+    label,
+    val,
+    goal,
+    color,
+    unit
+  }) => /*#__PURE__*/React.createElement("div", {
+    key: label,
+    "data-metric-category": key,
+    className: "focus-block--no-transparency",
+    role: "button",
+    tabIndex: 0,
+    "aria-label": uiText("Todos os nutrientes", "All nutrients", "Todos los nutrientes"),
+    onClick: () => setExpandMicros(true),
+    onKeyDown: event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      setExpandMicros(true);
+    },
+    style: {
+      flex: 1,
+      padding: "14px 8px",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      gap: 5,
+      borderRight: "1px solid var(--border)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    "data-metric-ring": "true",
+    style: {
+      position: "relative",
+      width: 76,
+      height: 76
+    }
+  }, /*#__PURE__*/React.createElement(Ring, {
+    value: val,
+    max: goal,
+    color: color
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "absolute",
+      inset: 0,
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14,
+      fontWeight: 600,
+      color: val > goal ? "#ff4d4d" : color
+    }
+  }, Math.round(val)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14,
+      color: "var(--dim)"
+    }
+  }, unit))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      color: "var(--muted)",
+      letterSpacing: 1,
+      textTransform: "uppercase"
+    }
+  }, isMobileView ? label : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", null, label), desktopMetricIcon(key))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      color: "var(--faint)"
+    }
+  }, uiText('meta ', 'goal ', 'meta '), goal, unit), label === text('protein') && remainProtein > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 6,
+      fontSize: 13,
+      color: proteinColor
+    }
+  }, uiText("Faltam ", "Missing ", "Faltan "), /*#__PURE__*/React.createElement("b", null, remainProtein, "g"), uiText(" proteína", " protein", " de proteína")), label === text('calories') && remainKcal > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 6,
+      fontSize: 13,
+      color: caloriesColor
+    }
+  }, uiText("Faltam ", "Missing ", "Faltan "), /*#__PURE__*/React.createElement("b", null, remainKcal), " kcal")), /*#__PURE__*/React.createElement("div", {
+    "data-metric-progress": "true",
+    style: { width: "100%", height: 7, borderRadius: 8, overflow: "hidden", background: "color-mix(in srgb, " + color + " 18%, transparent)" }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: { width: Math.min(100, goal > 0 ? val / goal * 100 : 0) + "%", height: "100%", borderRadius: 8, background: color, transition: "width var(--dur-base) var(--ease-spring)" }
+  })))), allEntries.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-day-progress-top": "true",
+    style: {
+      flex: "1 0 100%",
+      display: "flex",
+      justifyContent: "center",
+      gap: 8,
+      padding: "8px 12px",
+      color: "var(--muted)",
+      fontSize: 12
+    }
+  }, /*#__PURE__*/React.createElement("span", null, dayProteinPct, "% ", uiText("proteína", "protein", "proteína")), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "·"), /*#__PURE__*/React.createElement("span", null, dayKcalPct, "% kcal"))), renderSuggestions()), /*#__PURE__*/React.createElement("div", {
     "data-diary-nutrients": "true",
     "data-expanded": expandMicros ? "true" : "false",
   role: expandMicros ? "dialog" : undefined,
@@ -1330,7 +1370,7 @@
       gap: 6,
       fontFamily: "inherit"
     }
-  }, /*#__PURE__*/React.createElement("span", null, uiText("Nutrientes", "Nutrients", "Nutrientes"), " · ", dateLabel), /*#__PURE__*/React.createElement("span", null, "×")), expandMicros && /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", null, uiText("Nutrientes", "Nutrients", "Nutrientes"), " · ", dateLabel(viewDate, lang)), /*#__PURE__*/React.createElement("span", null, "×")), expandMicros && /*#__PURE__*/React.createElement("div", {
     "data-diary-nutrients-content": "true",
     style: {
       overflow: "hidden",
@@ -1386,14 +1426,14 @@
     color: "#888",
     label: text('salt'),
     unit: "g"
-  }), renderDailyMicros()))));
+  }), renderDailyMicros())));
       if (section === "content") return tab === "diario" && /*#__PURE__*/React.createElement("div", {
     "data-screen": "diario",
     style: {
       display: "flex",
       flexDirection: "column"
     }
-  }, allEntries.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }, !isMobileView && allEntries.length === 0 && /*#__PURE__*/React.createElement("div", {
     "data-day-progress-summary": allEntries.length ? "progress" : "empty",
     style: {
       marginBottom: 14,
@@ -1665,7 +1705,7 @@
       textAlign: "center",
       marginTop: 8
     }
-  }, uiText("Carregando...", "Loading...", "Cargando..."))), !isToday && (() => {
+  }, uiText("Carregando...", "Loading...", "Cargando..."))), !isMobileView && !isToday && (() => {
     const entries = Object.values(activeLog).flat();
     const p = entries.reduce((s, e) => s + (e.protein ?? 0), 0);
     const k = entries.reduce((s, e) => s + (e.kcal ?? 0), 0);
@@ -2335,7 +2375,7 @@
         fontSize: 13
       }
     }, label))))))))))
-  }), /*#__PURE__*/React.createElement("div", {
+  }), isMobileView && isToday && renderSuggestions(), /*#__PURE__*/React.createElement("div", {
     style: { marginTop: 20 }
   },
     /*#__PURE__*/React.createElement("button", {

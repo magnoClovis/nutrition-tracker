@@ -288,7 +288,7 @@ test.describe('D2 desktop Diary composition', () => {
     }
   });
 
-  test('preserves the existing two-card phone summary', async ({ page }) => {
+  test('keeps the three mobile targets and one training switch', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
@@ -296,7 +296,8 @@ test.describe('D2 desktop Diary composition', () => {
     const keys = await page.locator('[data-metric-category]:visible').evaluateAll(nodes =>
       nodes.map(node => node.getAttribute('data-metric-category'))
     );
-    expect(keys).toEqual(['protein', 'kcal']);
+    expect(keys).toEqual(['protein', 'kcal', 'water']);
+    await expect(page.locator('[data-mobile-summary] [role="switch"]')).toHaveCount(1);
     await expect(page.locator('[data-metric-icon]')).toHaveCount(0);
     await expectNoCriticalErrors(errors);
   });
