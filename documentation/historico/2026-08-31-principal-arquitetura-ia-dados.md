@@ -14,6 +14,48 @@
 - **Alinhamento:** pendente de implementação e validação.
 - **PRs/commits relacionados:** auditoria local em `d087019`; PR pendente. — **Chat:** Trofia-Principal.
 
+### [DEDUP-A] - Comparação local de alimentos
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Normalizar nomes, códigos e bases nutricionais; classificar candidatos com dados suficientes e medir custo.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** food-entry.js: índice por nome, código e faixas de energia; comparação somente entre bases compatíveis, sem converter ausência em zero. 1.606 testes unitários e build Vite passaram; validação remota pendente.
+- **Alinhamento:** em validação.
+- **PRs/commits relacionados:** branch codex/pantry-dedup.
+
+### [DEDUP-B] - Revisão antes de salvar
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Mostrar diferenças em PT/EN/ES no cadastro manual, foto, pesquisa e leitura de código; permitir revisar, manter ou salvar.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. 1.606 testes unitários e build Vite passaram; validação remota pendente.
+- **Alinhamento:** em validação.
+- **PRs/commits relacionados:** branch codex/pantry-dedup.
+
+### [DEDUP-C] - Importação em lote
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Comparar a entrada com a despensa e itens anteriores do lote antes da escrita, preservando a semântica de restauração.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** food-entry.js, backup-modal.js e firebase-backup-internal.js: CSV e restauração JSON com decisões antes da escrita, proteção do ID existente em Anexar e rechecagem da despensa. 1.606 testes unitários e build Vite passaram; validação remota pendente.
+- **Alinhamento:** em validação.
+- **PRs/commits relacionados:** branch codex/pantry-dedup.
+
 ### [TEST-CI-1] - Evitar repetição de CI por evidência documental em PR técnico
 
 - **Status:** concluído.

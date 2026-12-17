@@ -33,6 +33,54 @@
 - **O que foi feito:** auditoria contou duas ordenações equivalentes sem busca; não foi alegada lentidão perceptível nem iniciada alteração.
 - **Alinhamento:** não aplicável até a conclusão.
 
+### [DEDUP-A] - Comparação local de alimentos
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Normalizar nomes, códigos e bases nutricionais; classificar candidatos com dados suficientes e medir custo.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** food-entry.js: índice por nome, código e faixas de energia; comparação somente entre bases compatíveis, sem converter ausência em zero. Validação remota pendente.
+
+### [DEDUP-B] - Revisão antes de salvar
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Mostrar diferenças em PT/EN/ES no cadastro manual, foto, pesquisa e leitura de código; permitir revisar, manter ou salvar.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. Validação remota pendente.
+
+### [DEDUP-C] - Importação em lote
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Comparar a entrada com a despensa e itens anteriores do lote antes da escrita, preservando a semântica de restauração.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** food-entry.js, backup-modal.js e firebase-backup-internal.js: CSV e restauração JSON com decisões antes da escrita, proteção do ID existente em Anexar e rechecagem da despensa. Validação remota pendente.
+
+### [DEDUP-D] - Auditoria da despensa existente
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Localizar possíveis duplicados antigos sob demanda, sem exclusão automática.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+
+### [DEDUP-E] - Exceções confirmadas
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Memorizar distinções voluntárias e invalidar a decisão quando mudar a composição.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+
 ### [C14-F2-DEPLOY-DEPENDENCIAS] - Publicação controlada do lockfile já aprovado
 
 - **Status:** concluído — **Chat:** Trofia-Principal.

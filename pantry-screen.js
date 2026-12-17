@@ -173,6 +173,7 @@
         microFields: MICRO_FIELDS,
         allFields: ALL_FIELDS,
         addFood,
+        importCSV,
         startEdit,
         saveEdit,
         removeFood,
@@ -725,7 +726,12 @@
     "data-tutorial": "pantry-save-button",
     onClick: addFood,
     style: btn
-  }, text('savePantry'))), displayView === "categories" && /*#__PURE__*/React.createElement("section", {
+  }, text('savePantry')), importCSV && !form.name && React.createElement("details", {style: {marginTop: 16}},
+    React.createElement("summary", null, uiText("Importar alimentos por CSV", "Import foods from CSV", "Importar alimentos por CSV")),
+    React.createElement("label", null, uiText("Colunas mínimas: ", "Required columns: ", "Columnas mínimas: "),
+      "name,unit,kcal100,protein100 (g, ml, un)",
+      React.createElement("input", {type: "file", accept: ".csv", onChange: importCSV, style: {maxWidth: "100%"}})
+    ))), displayView === "categories" && /*#__PURE__*/React.createElement("section", {
     className: "pantry-category-section",
     "data-pantry-categories": true
   }, pantryCategory ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {

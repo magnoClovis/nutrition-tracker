@@ -90,7 +90,8 @@
         const previousOverflow = body?.style?.overflow || "";
         const previousAriaHidden = rootElement?.getAttribute("aria-hidden");
         const previousInert = rootElement?.inert;
-        (isPrompt ? inputRef.current : primaryRef.current)?.focus();
+        const initialFocus = request.kind === "pantry" ? dialogRef.current : isPrompt ? inputRef.current : primaryRef.current;
+        initialFocus?.focus();
         if (body) body.style.overflow = "hidden";
         if (rootElement) {
           rootElement.setAttribute("aria-hidden", "true");
@@ -129,11 +130,12 @@
           return;
         }
         if (event.key !== "Tab") return;
-        const focusable = Array.from(dialogRef.current?.querySelectorAll("button:not(:disabled), input:not(:disabled)") || []);
+        const focusable = Array.from(dialogRef.current?.querySelectorAll("button:not(:disabled), input:not(:disabled), summary") || [])
+          .filter(node => node.getClientRects().length);
         if (!focusable.length) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
-        if (event.shiftKey && documentRef?.activeElement === first) {
+        if (event.shiftKey && (documentRef?.activeElement === first || documentRef?.activeElement === dialogRef.current)) {
           event.preventDefault();
           last.focus();
         } else if (!event.shiftKey && documentRef?.activeElement === last) {
@@ -146,6 +148,7 @@
         "data-generic-dialog-overlay": "true"
       }, React.createElement("section", {
         ref: dialogRef,
+        tabIndex: request.kind === "pantry" ? -1 : undefined,
         role: "dialog",
         "aria-modal": "true",
         "aria-labelledby": titleId,
@@ -164,6 +167,7 @@
           request.message ? React.createElement("p", { id: messageId }, request.message) : null
         )
       ),
+      request.kind === "pantry" ? request.comparison : null,
       isPrompt ? React.createElement("div", { "data-generic-dialog-field-wrap": "true" },
         React.createElement("label", { htmlFor: fieldId }, request.label),
         React.createElement("input", {
@@ -187,6 +191,9 @@
           "data-generic-dialog-cancel": "true",
           onClick: () => onResolve(cancelValue(request.kind))
         }, request.cancelLabel) : null,
+        request.kind === "pantry" ? React.createElement("button", {
+          type: "button", "data-generic-dialog-cancel": "true", onClick: () => onResolve("keep")
+        }, request.keepLabel) : null,
         React.createElement("button", {
           ref: primaryRef,
           type: "button",
@@ -224,6 +231,8 @@
           setRequest({
             id: `generic-dialog-${++sequenceRef.current}`,
             kind,
+            comparison: kind === "pantry" ? normalized.comparison : null,
+            keepLabel: normalized.keepLabel,
             tone: normalized.tone === "danger" ? "danger" : "action",
             title: String(normalized.title || ""),
             message: normalized.message == null ? "" : String(normalized.message),
@@ -271,6 +280,7 @@
         alert: options => open("alert", options).then(() => undefined),
         confirm: options => open("confirm", options).then(Boolean),
         prompt: options => open("prompt", options),
+        reviewPantry: options => open("pantry", options),
         dialogNode,
         isOpen: !!request
       };

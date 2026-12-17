@@ -871,6 +871,8 @@
         MACRO_FIELDS_BASE,
         MICRO_FIELDS_BASE,
         ALL_FIELDS_KEYS,
+        reviewPantryBatch,
+        parsePantryCSV,
         emptyFood,
         buildFoodSnapshot,
         buildEntryFromSnapshot,
@@ -1542,7 +1544,7 @@
           suspendAutosaves,
           resumeAutosaves,
           clearHydratedKeys: () => hydratedStorageKeysRef.current.clear(),
-          importBackup: () => window.importFullAccountBackup(rawBackup, options),
+          importBackup: () => window.importFullAccountBackup(rawBackup, {...options, reviewPantry}),
           reloadData: loadAll
         });
       }
@@ -2054,8 +2056,8 @@
         const pct = target ? Math.round(value / target * 100) : 0;
         return `${rnd(value)}${unit} / ${rnd(target)}${unit} (${pct}%)`;
       }
-      function applyFoodDbProduct(product) {
-        setForm(formValue => mapOpenFoodFactsProductToForm(product, formValue));
+      function applyFoodDbProduct(product, barcode = product.code) {
+        setForm(formValue => ({...mapOpenFoodFactsProductToForm(product, formValue), barcode: barcode || ""}));
         notify(pickLang(lang, "Valores importados do Open Food Facts. Revise antes de salvar.", "Values imported from Open Food Facts. Please review before saving.", "Valores importados de Open Food Facts. Revisa antes de guardar."), 6000);
       }
       function closeBarcodeModal() {
@@ -2076,7 +2078,7 @@
             setBarcodeMessage(pickLang(lang, "Produto não encontrado. Você pode preencher os dados manualmente.", "Product not found. You can enter the data manually.", "Producto no encontrado. Puedes completar los datos manualmente."));
             return;
           }
-          applyFoodDbProduct(product);
+          applyFoodDbProduct(product, barcode);
           setBarcodeInput(barcode);
           setBarcodeMessage(pickLang(lang, "Produto encontrado. Revise os valores antes de salvar.", "Product found. Review the values before saving.", "Producto encontrado. Revisa los valores antes de guardar."));
           stopBarcodeScanner();
@@ -2119,7 +2121,7 @@
           if (result.status === "rejected") {
             notify(`${pickLang(lang, "Aviso", "Warning", "Aviso")}: ${result.reason}`, 7000);
           } else if (result.status === "success") {
-            setForm(currentForm => applyFoodAutofillResult(currentForm, result));
+            setForm(currentForm => ({...applyFoodAutofillResult(currentForm, result), barcode: ""}));
             if (result.mode === "unit") {
               const w = result.unitWeightG;
               notify(pickLang(lang, `Campos preenchidos com base em ${w}g por unidade. Verifique se o peso está correto.`, `Fields filled based on ${w}g per unit. Check whether the weight looks right.`, `Campos completados con base en ${w}g por unidad. Verifica si el peso está correcto.`));
@@ -3257,7 +3259,47 @@
       }
 
       // Pantry
-      function addFood() {
+      function reviewPantry(existing, incoming) {
+        const h = React.createElement;
+        const reasons = {
+          barcode: uiText("Mesmo código de barras", "Same barcode", "Mismo código de barras"),
+          name: uiText("Mesmo nome", "Same name", "Mismo nombre"),
+          similar: uiText("Nome e valores semelhantes", "Similar name and values", "Nombre y valores similares"),
+          nutrition: uiText("Valores semelhantes", "Similar values", "Valores similares")
+        };
+        const basis = p => p.base === "un" ? uiText("1 unidade", "1 unit", "1 unidad") :
+          ["g", "ml"].includes(p.base) ? "100 " + p.base : "—";
+        const format = new Intl.NumberFormat(lang, {maximumFractionDigits: 3});
+        return reviewPantryBatch(existing, incoming, (next, matches) => {
+          const compare = ({prior, reason}, index) => {
+            const value = (p, key) => p.values[key] == null ? "—" : format.format(p.values[key]);
+            return h("details", {key: index, open: index === 0},
+              h("summary", null, prior.food.name + " · " + reasons[reason]),
+              h("table", null,
+                h("thead", null, h("tr", null,
+                  h("th", null, uiText("Base", "Basis", "Base")),
+                  h("th", null, uiText("Existente", "Existing", "Existente"), h("br"), basis(prior)),
+                  h("th", null, uiText("Novo", "New", "Nuevo"), h("br"), basis(next)))),
+                h("tbody", null, ALL_FIELDS.filter(({key}) => prior.values[key] != null || next.values[key] != null)
+                  .map(({key, label, unit}) => h("tr", {key},
+                    h("th", {scope: "row"}, label + " (" + unit + ")"),
+                    h("td", null, value(prior, key)), h("td", null, value(next, key)))))));
+          };
+          if (!dialog.reviewPantry) return null;
+          return dialog.reviewPantry({
+            title: uiText("Possível duplicado", "Possible duplicate", "Posible duplicado"),
+            message: uiText("Novo: ", "New: ", "Nuevo: ") + next.food.name,
+            comparison: h("div", null, matches.slice(0, 3).map(compare),
+              matches.length > 3 && h("details", null,
+                h("summary", null, uiText("Ver mais", "Show more", "Ver más") + " (" + (matches.length - 3) + ")"),
+                matches.slice(3).map((match, i) => compare(match, i + 3)))),
+            cancelLabel: uiText("Voltar e revisar", "Go back and review", "Volver y revisar"),
+            keepLabel: uiText("Manter existente", "Keep existing", "Mantener existente"),
+            confirmLabel: uiText("Salvar mesmo assim", "Save anyway", "Guardar igualmente")
+          });
+        });
+      }
+      async function addFood() {
         if (!form.name || !form.protein100 || !form.kcal100) return;
         const portion = parseFloat(form.portionSize) || 100;
         const unitWeight = parseFloat(form.unitWeightG);
@@ -3271,13 +3313,17 @@
           unit: form.unit
         };
         if (convertUnitFrom100g) food.unitWeightG = unitWeight;
+        if (form.barcode) food.barcode = String(form.barcode);
         ALL_FIELDS.forEach(f => {
           const raw = scale(form[f.key]);
           food[f.key] = raw === "" || raw == null ? null : parseFloat(raw);
         });
-        setPantry(p => [...p, food]);
+        const accepted = await reviewPantry(pantry, [food]);
+        if (!accepted) return;
+        if (accepted.length) setPantry(p => [...p, food]);
         setForm(emptyFood());
         setNewFoodOpen(false);
+        if (!accepted.length) return;
         notify(convertUnitFrom100g
           ? uiText(
             "Alimento salvo por unidade usando o peso médio informado.",
@@ -3299,7 +3345,7 @@
         setEditingId(food.id);
         setEditForm(f);
       }
-      function saveEdit() {
+      async function saveEdit() {
         const u = {
           ...editForm
         };
@@ -3307,9 +3353,12 @@
           u[f.key] = editForm[f.key] === "" ? null : parseFloat(editForm[f.key]);
         });
         u.name = editForm.name.trim();
-        setPantry(p => p.map(food => food.id === editingId ? u : food));
+        const accepted = await reviewPantry(pantry.filter(food => food.id !== editingId), [u]);
+        if (!accepted) return;
+        if (accepted.length) setPantry(p => p.map(food => food.id === editingId ? u : food));
         setEditingId(null);
         setEditForm(null);
+        if (!accepted.length) return;
         notify(uiText("Alimento atualizado.", "Food updated.", "Alimento actualizado."));
       }
       // Diary entry edit
@@ -3977,7 +4026,8 @@
             return {cancelled: true};
           }
 
-          const result = await window.importFullAccountBackup(rawBackup, selectedOptions);
+          const result = await window.importFullAccountBackup(rawBackup, {...selectedOptions, reviewPantry});
+          if (result.cancelled) return result;
           notify(uiText(
             `Importação concluída: ${result.imported || 0} registros. Recarregue a página.`,
             `Import complete: ${result.imported || 0} records. Reload the page.`,
@@ -4025,11 +4075,11 @@
         }
       }
       function exportCSV() {
-        const headers = ["name", "unit", ...ALL_FIELDS_KEYS.map(f => f.key)];
+        const headers = ["name", "unit", "unitWeightG", "barcode", ...ALL_FIELDS_KEYS.map(f => f.key)];
         const rows = pantry.map(food => headers.map(h => {
           const v = food[h];
           if (v == null || v === "") return "";
-          if (typeof v === "string" && v.includes(",")) return `"${v}"`;
+          if (typeof v === "string" && /[",]/.test(v)) return '"' + v.replaceAll('"', '""') + '"';
           return v;
         }).join(","));
         const csv = [headers.join(","), ...rows].join("\n");
@@ -4042,31 +4092,17 @@
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = evt => {
+        reader.onload = async evt => {
           try {
-            const lines = evt.target.result.split("\n").filter(l => l.trim());
-            const headers = lines[0].split(",").map(h => h.trim());
-            const imported = lines.slice(1).map(line => {
-              const vals = line.split(",").map(v => v.trim().replace(/^"|"$/g, ""));
-              const food = {
-                id: Date.now().toString() + Math.random()
-              };
-              headers.forEach((h, i) => {
-                const v = vals[i];
-                if (h === "name" || h === "unit") food[h] = v || "";else food[h] = v === "" || v == null ? null : parseFloat(v);
-              });
-              return food;
-            }).filter(f => f.name);
+            const imported = parsePantryCSV(evt.target.result, () => window.DailyEntryModel.createIdempotentEntryId());
             if (!imported.length) {
               notify(text('notifNoFood'));
               return;
             }
-            setPantry(p => {
-              const ex = new Set(p.map(f => f.name.toLowerCase()));
-              const news = imported.filter(f => !ex.has(f.name.toLowerCase()));
-              notify(uiText(`${news.length} importado(s).`, `${news.length} imported.`, `${news.length} importado(s).`));
-              return [...p, ...news];
-            });
+            const news = await reviewPantry(pantry, imported);
+            if (!news) return;
+            if (news.length) setPantry(p => [...p, ...news]);
+            notify(uiText(`${news.length} importado(s).`, `${news.length} imported.`, `${news.length} importado(s).`));
           } catch (_) {
             notify(uiText("Erro ao ler arquivo.", "Error reading file.", "Error al leer el archivo."));
           }
@@ -6611,6 +6647,7 @@
         microFields: MICRO_FIELDS,
         allFields: ALL_FIELDS,
         addFood,
+        importCSV,
         startEdit,
         saveEdit,
         removeFood,
