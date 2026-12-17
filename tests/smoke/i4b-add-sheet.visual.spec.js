@@ -35,14 +35,14 @@ test.describe('I4-B Add sheet orchestration', () => {
     return { context, errors, page };
   }
 
-  async function openManualAdd(page) {
+  async function openManualAdd(page, route = 'manual') {
     await dismissTutorialIfVisible(page);
     const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
     await expect(addButton).toBeVisible();
     await addButton.evaluate(button => button.click());
     const createMenu = page.locator('[data-diary-create-menu]:visible');
     await expect(createMenu).toBeVisible();
-    await createMenu.locator('[data-create-menu-option="manual"]').click();
+    await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     const sheet = page.locator('[data-app-main="adicionar"]:visible');
     await expect(sheet).toBeVisible();
     return sheet;
@@ -102,7 +102,7 @@ test.describe('I4-B Add sheet orchestration', () => {
       ['es', ['Añadir alimento', 'Para', 'Ahora', 'Entrada manual']],
     ]) {
       await setAppLanguage(page, language);
-      const sheet = await openManualAdd(page);
+      const sheet = await openManualAdd(page, page.viewportSize().width < 1024 ? 'describe' : 'manual');
       const header = sheet.locator('[data-add-orchestration-header]');
       await expect(header).toBeVisible();
       await expect(header).toContainText(copy[0]);
@@ -153,9 +153,14 @@ test.describe('I4-B Add sheet orchestration', () => {
       expect(layout.scrollWidth).toBe(layout.viewportWidth);
       if (viewport.width <= 720) {
         expect(Math.abs(layout.viewportHeight - layout.bottom)).toBeLessThanOrEqual(1);
-        expect(layout.height).toBeLessThanOrEqual(Math.ceil(layout.viewportHeight * 0.92));
+        await expect(sheet.locator('[data-search-tray]')).toBeVisible();
+        await expect(sheet.locator('[data-add-orchestration-header]')).toHaveCount(0);
+        await expect(sheet.locator('.tray-filters button')).toHaveCount(3);
+        await expect(sheet.locator('.tray-foot button')).toBeDisabled();
+        expect(layout.height).toBeLessThanOrEqual(Math.ceil(layout.viewportHeight * 0.95) + 1);
       }
       await sheet.locator('[data-add-close]').click();
+      if (viewport.width < 1024) await page.locator('[data-create-menu-close]').click();
     }
 
     await expectNoCriticalErrors(errors);

@@ -835,6 +835,22 @@
       return status;
     }
 
+    async function searchTrayDatabase(term) {
+      const products = await searchOpenFoodFactsProducts(term);
+      const foods = new Map();
+      for (const product of products) {
+        const mapped = mapOpenFoodFactsProductToForm(product, {unit:"g"});
+        if (!mapped.name || mapped.kcal100 == null || mapped.protein100 == null) continue;
+        const id = "off:" + JSON.stringify([mapped.name, product.brands, product.quantity, mapped.kcal100, mapped.protein100, mapped.carbs100, mapped.fat100]);
+        const food = {id, name:mapped.name, unit:"g"};
+        for (const [key, value] of Object.entries(mapped)) {
+          if (key.endsWith("100") && value != null && value !== "" && Number.isFinite(Number(value))) food[key] = Number(value);
+        }
+        foods.set(id, food);
+      }
+      return [...foods.values()];
+    }
+
     function NutritionTracker({
       onOpenSettings,
       onLogout,
@@ -1123,7 +1139,7 @@
         }, isMobileView ? "i" : uiText("i Ajuda", "i Help", "i Ayuda"));
       }
       useEffect(() => {
-        if (tab === "adicionar" && pantry.length === 0 && !describeMode && !imageMealOpen) {
+        if (tab === "adicionar" && !isMobileView && pantry.length === 0 && !describeMode && !imageMealOpen) {
           setDescribeMode(true);
           setBatchMode(false);
         }
@@ -1140,7 +1156,7 @@
           setAddTemplatesOpen(true);
           return;
         }
-        if (mode !== "describe" && pantry.length === 0) {
+        if (mode !== "describe" && !isMobileView && pantry.length === 0) {
           notify(uiText(
             "Cadastre alimentos na despensa primeiro, ou use Descrever prato.",
             "Add foods to the pantry first, or use Describe dish.",
@@ -1851,6 +1867,7 @@
         const avgs = await loadMealAnalysisData({ today: TODAY, mealKeys: MEALS });
         setMealAverages(avgs);
       }
+      const mobileSearch = isMobileView && tab === "adicionar" && !addingFood && batchMode && !imageMealOpen && !describeMode;
       const showRegistration = tab === "adicionar" || (createMenuOpen && isMobileView);
       useEffect(() => {
         if (!loaded || !showRegistration) return;
@@ -2664,6 +2681,8 @@
           notify(pickLang(lang, "Nenhum alimento da sugestão foi encontrado na despensa.", "No food from the suggestion was found in the pantry.", "No se encontró en la despensa ningún alimento de la sugerencia."));
           return;
         }
+        setAddEntry(current => ({ ...current, review: true }));
+        setDescribeMode(false);
         setStaged({
           meal: addEntry.meal || "Outro",
           items
@@ -3311,6 +3330,7 @@
         pendingScrollRestoreRef.current = origin.scrollY;
         mealRegistrationOriginRef.current = null;
         setManualMealResult(null);
+        setAddEntry(current => ({ ...current, searchFood:null, filter:null, review:false }));
         openTab(origin.tab, { skipTutorial: true, fromBack: true });
         return true;
       }
@@ -3468,7 +3488,7 @@
       }
       function openAddForMeal(meal) {
         setAddEntry(a => ({
-          ...a,
+          ...a, review:false, searchFood:null, filter:null,
           meal,
           foodId: "",
           foodSearch: "",
@@ -3479,8 +3499,8 @@
           meal
         }));
         setDescribeMeal(meal);
-        setBatchMode(pantry.length > 0);
-        setDescribeMode(pantry.length === 0);
+        setBatchMode(isMobileView || pantry.length > 0);
+        setDescribeMode(!isMobileView && pantry.length === 0);
         resetMealTimeControl();
         captureMealRegistrationOrigin();
         openTab("adicionar");
@@ -3520,7 +3540,8 @@
         const item = Array.isArray(estimate?.items) ? estimate.items[0] : null;
         const sourceFoodId = String(item?.sourceFoodId || "");
         const quantity = Number(item?.estimatedGrams);
-        const food = pantry.find(candidate => String(candidate.id) === sourceFoodId);
+        const food = pantry.find(candidate => String(candidate.id) === sourceFoodId) ||
+          (addEntry.searchFood?.id === sourceFoodId ? addEntry.searchFood : null);
         if (!food || !Number.isFinite(quantity) || quantity <= 0) return null;
         return { food, entry: buildEntry(food, quantity) };
       }
@@ -3543,7 +3564,7 @@
           items: [...current.items, resolved.entry]
         }));
         setManualMealResult(null);
-        setAddEntry(current => ({ ...current, foodId: "", foodSearch: "", qty: "" }));
+        setAddEntry(current => ({ ...current, foodId: "", searchFood:null, foodSearch: isMobileView ? current.foodSearch : "", qty: "" }));
       }
       function reviewManualMealResult(estimate, meal) {
         const resolved = resolveManualResultEntry(estimate);
@@ -5410,7 +5431,8 @@
           case "cancelImageMealCamera": void imageMealFlowRef.current?.cancelEmbeddedCamera(); break;
           case "returnToToday": changeViewDate(TODAY); break;
           case "leaveAddScreen": {
-            closeMealRegistration();
+            if (mobileSearch) backToCreateMenu();
+            else closeMealRegistration();
             break;
           }
           case "leaveSecondaryTab": {
@@ -5481,7 +5503,25 @@
             onConfirm: () => imageMealFlowRef.current?.confirm()
           })
         : null;
+      async function backToCreateMenu() {
+        if (addEntry.review) {
+          setAddEntry(a => ({ ...a, review: false }));
+        } else if (await closeMealRegistration()) {
+          setCreateMenuOpen(true);
+        }
+      }
+      function toggleFood(food, qty) {
+        if (mealRegistrationSavingRef.current) return;
+        const entry = buildEntry(food, qty);
+        setStaged(current => {
+          const index = current.items.findIndex(item => item.foodId === food.id);
+          const items = index < 0 ? [...current.items, entry] : current.items.filter((_, i) => i !== index);
+          return { ...current, items };
+        });
+        setEditStagedIdx(null);
+      }
       const addScreenProps = {
+        mobileSearch, toggleFood, searchDatabase:searchTrayDatabase, onBackToMenu:backToCreateMenu,
         lang,
         isMobileView,
         text,
@@ -5916,6 +5956,7 @@
       }), /*#__PURE__*/React.createElement("div", {
         key: tab,
         "data-app-main": tab,
+        "data-tray-open": mobileSearch && !addEntry.review || undefined,
         style: {
           padding: tab === "adicionar" ? (isMobileView ? "18px calc(18px + var(--app-safe-right)) calc(22px + var(--app-safe-bottom)) calc(18px + var(--app-safe-left))" : "22px 24px 26px") : (tab === "metricas" && isMobileView ? "14px 10px calc(90px + var(--app-safe-bottom))" : "20px clamp(18px, 3vw, 34px) 32px"),
           order: 9,

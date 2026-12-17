@@ -174,9 +174,13 @@ test.describe('authenticated critical data flows', () => {
     await page.locator('[data-numeric-keypad-confirm="true"]').click();
     await resultSheet.getByRole('button', { name: /Adicionar à refeição|Add to meal|Agregar a la comida/i }).click();
     await expect(resultSheet).toHaveCount(0);
+    if (page.viewportSize().width < 1024) {
+      await stagedMeal.locator('.tray-foot button').click();
+      await expect(stagedMeal.locator('[data-tray-review]')).toBeVisible();
+    }
   }
 
-  async function openStagedMeal(page) {
+  async function openStagedMeal(page, route = 'manual') {
     await dismissTutorialIfVisible(page);
     await expect(page.locator('[data-tutorial-overlay="true"]:visible')).toHaveCount(0);
     const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
@@ -186,7 +190,7 @@ test.describe('authenticated critical data flows', () => {
     await addButton.evaluate(button => button.click());
     const createMenu = page.locator('[data-diary-create-menu]:visible');
     await expect(createMenu).toBeVisible();
-    await createMenu.locator('[data-create-menu-option="manual"]').click();
+    await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
   }
 
@@ -196,10 +200,10 @@ test.describe('authenticated critical data flows', () => {
     const usesFrozenLegacyLoader = await page.locator('script[src*="app.js"]').count() > 0;
     test.skip(usesFrozenLegacyLoader, 'C24 is composed only by the production Vite runtime');
     await setAppLanguage(page, 'pt');
-    await openStagedMeal(page);
+    await openStagedMeal(page, "image");
 
     const addModal = page.locator('[data-app-main="adicionar"]:visible');
-    await addModal.locator('[data-add-mode="image"]').click();
+
 
     const imageScreen = addModal.locator('[data-image-meal-screen="true"]');
     await expect(imageScreen).toBeVisible();

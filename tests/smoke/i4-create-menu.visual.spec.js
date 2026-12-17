@@ -115,6 +115,7 @@ test.describe('I4-A Diary creation menu', () => {
       await menu.locator('[data-create-menu-option="manual"]').click();
       await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
       await page.locator('[data-add-close]').click();
+      if (page.viewportSize().width < 1024) await page.locator('[data-create-menu-close]').click();
     }
 
     await expectNoCriticalErrors(errors);
