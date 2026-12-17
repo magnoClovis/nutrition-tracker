@@ -2526,6 +2526,14 @@ Plano aprovado de Trofia-UIUX. Ver [critérios por bloco](UI-VISUALS-FATIAMENTO.
 - **Propósito:** Permitir revisar vários itens sem perder seleção.
 - **O que se planeja fazer:** Priorizar busca, filtros, resultados, seleção múltipla e revisão. Eliminar seletor repetido.
 - **Recursos/arquivos principais envolvidos:** diary-screen.js, add-screen.js, one-ui.css, LogSheet.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, sem execução remota desta revisão.
+- **O que foi feito:** busca móvel, filtros Todos, Salvas e Base de dados, seleção sem gravação, revisão com um seletor de destino e retorno preservando a consulta. O toque no nome abre a porção. O botão de seleção alterna a presença na bandeja. A consulta ao Open Food Facts usa o adaptador existente sem escrever na Despensa.
+- **Integração:** nutrition-tracker-controller.js, add-screen.js, one-ui.css, testes unitários e contratos Playwright das rotas de Adicionar. Referências LogSheet.dc.html, 06-add-search-meal-tray.png e 5b-search-tray.png.
+- **Comparação local:** em 396 × 878, busca 312 × 48 px, filtros com 34 px de altura, primeira linha em y 211 com 364 × 78 px, ação de revisão com 50 px de altura. Corrigido alinhamento dos nomes à esquerda. Medidas caseiras sem equivalente cadastrado aparecem em gramas. As cores dos marcadores usam os nutrientes disponíveis quando não há categoria definida.
+- **Evidência:** 72 cenários no Chromium isolado (seis larguras, duas alturas, três idiomas e dois temas). Seleção 0 → 2 → 0, 393 kcal e 40 g de proteína para dois itens. Enter sem gravação. Altura reduzida simula o espaço do teclado. Respostas externas simuladas. Preflight sem avisos, 1.650/1.650 unitários e Vite com 852 módulos e 16 arquivos permitidos. Avisos de anotação e tamanho de pacote. Pares em `UI_visuals/auditoria-device/2026-12-17-RV10-Chromium`.
+- **Pendente:** integração autenticada do RV-10 bloqueada antes do início pela CI 50140411643. Conferir teclado e rolagem no aparelho em rodada física posterior. Sem publicação.
+- **PRs/commits relacionados:** a3c9c79 e 0426494, sem PR desta revisão.
 
 ### [RV-11] - Descrição livre
 
