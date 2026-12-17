@@ -1373,6 +1373,7 @@
       const [waterGoalInput, setWaterGoalInput] = useState("");
       const [editWaterGoal, setEditWaterGoal] = useState(false);
       const [waterCustomPreset, setWaterCustomPreset] = useState(null);
+      const [waterAmountOpen, setWaterAmountOpen] = useState(false);
       const [waterExpanded, setWaterExpanded] = useState(false);
       // Supplements
       const [suppPantry, setSuppPantry] = useState([]);
@@ -1592,6 +1593,9 @@
                     dailyEntryPersistence.seed("supplement", nextDate, dailyState.supplementLog);
                   }
                   if (viewDateRef.current === previousDate) {
+                    clearGoalToasts();
+                    setNotesOpen(false);
+                    setWaterAmountOpen(false);
                     viewDateRef.current = nextDate;
                     setBrowsedWeek(null);
                     setViewDate(nextDate);
@@ -1697,6 +1701,11 @@
         if (loaded && canPersistHydratedKey("goalHistory", goalHistory, hydratedStorageKeysRef.current)) scheduleSave("goalHistory", goalHistory);
       }, [goalHistory, loaded]);
       async function changeViewDate(date) {
+        if (date !== viewDateRef.current) {
+          clearGoalToasts();
+          setNotesOpen(false);
+          setWaterAmountOpen(false);
+        }
         viewDateRef.current = date;
         setBrowsedWeek(null);
         setViewDate(date);
@@ -2027,6 +2036,14 @@
         fallback();
       }
 
+      function clearGoalToasts() {
+        clearTimeout(goalToastTimerRef.current);
+        goalToastTimerRef.current = null;
+        goalToastQueueRef.current = [];
+        goalToastActiveRef.current = false;
+        setGoalToast(null);
+      }
+
       /**
        * Shows goal milestones as non-blocking toasts.
        * The queue prevents several nutrients from fighting for the same screen
@@ -2034,7 +2051,16 @@
        */
       function showNextGoalToast() {
         if (goalToastActiveRef.current) return;
-        const next = goalToastQueueRef.current.shift();
+        let next;
+        while ((next = goalToastQueueRef.current.shift())) {
+          if (next.date !== viewDateRef.current) continue;
+          const storageKey = `nutrition_goal_toast_seen_${next.date}_${next.key}`;
+          if (typeof window !== "undefined") {
+            if (window.localStorage.getItem(storageKey)) continue;
+            window.localStorage.setItem(storageKey, "1");
+          }
+          break;
+        }
         if (!next) return;
         goalToastActiveRef.current = true;
         playGoalToastCue(next.tone);
@@ -2057,6 +2083,7 @@
        * selected at the moment the goal is crossed.
        */
       function queueGoalToast(toast) {
+        if (goalToastQueueRef.current.some(item => item.date === toast.date && item.key === toast.key)) return;
         goalToastQueueRef.current.push(toast);
         showNextGoalToast();
       }
@@ -4432,13 +4459,13 @@
         };
       })();
       useEffect(() => {
-        if (!loaded || !goals) return;
+        // Milestone copy says "today". Browsing history must never trigger it.
+        if (!loaded || !goals || !isToday || viewDateRef.current !== viewDate) return;
         const metrics = getReachedGoalMetrics({tot, goals, isToday, totalWater});
         metrics.forEach(metric => {
-          const storageKey = `nutrition_goal_toast_seen_${viewDate}_${metric.key}`;
-          if (typeof window !== "undefined" && window.localStorage.getItem(storageKey)) return;
-          if (typeof window !== "undefined") window.localStorage.setItem(storageKey, "1");
+          if (typeof window !== "undefined" && window.localStorage.getItem(`nutrition_goal_toast_seen_${viewDate}_${metric.key}`)) return;
           queueGoalToast({
+            date: viewDate,
             key: metric.key,
             tone: metric.tone,
             text: pickGoalToastPhrase(metric.key),
@@ -5203,6 +5230,7 @@
           detailFood,
           expandMicros: isMobileView && expandMicros,
           calendarOpen,
+          waterAmountOpen,
           notesOpen,
           backupOpen,
           showGA,
@@ -5254,6 +5282,7 @@
           case "closeFoodDetail": setDetailFood(null); break;
           case "closeNutrients": setExpandMicros(false); break;
           case "closeCalendar": setCalendarOpen(false); break;
+          case "closeWaterAmount": setWaterAmountOpen(false); break;
           case "closeNotes": setNotesOpen(false); break;
           case "closeBackup": setBackupOpen(false); break;
           case "closeGa": setShowGA(false); break;
@@ -5561,6 +5590,9 @@
         setWaterGoal,
         addWater,
         waterCustomPreset,
+        setWaterCustomPreset,
+        waterAmountOpen,
+        setWaterAmountOpen,
         configureWaterCustomPreset,
         waterInput,
         setWaterInput,
@@ -5682,7 +5714,13 @@
           }
           setMenuOpen(false);
         },
-        menuActions: onOpenSettings ? [{
+        menuActions: onOpenSettings ? [
+          ...(mobileDiary && onStartTutorial ? [{
+            key: "diary-tutorial",
+            icon: "ⓘ",
+            label: uiText("Ver tutorial do Diário", "Show diary tutorial", "Ver tutorial del diario"),
+            onClick: () => { setMenuOpen(false); reopenTabTutorial(); }
+          }] : []), {
             key: "trofia-ai",
             icon: "✦",
             label: "Trofia IA",
@@ -5766,7 +5804,7 @@
         isAddOpen: createMenuOpen,
         miniProgressItems,
         summaryNode: /*#__PURE__*/React.createElement(DiaryScreen, { ...diaryScreenProps, section: "summary" }),
-        goalToast,
+        goalToast: isToday && goalToast?.date === viewDate ? goalToast : null,
         notification
       }), tab !== "diario" && createMenuOpen && React.createElement(DiaryScreen, {
         ...diaryScreenProps, section: "create-menu"
@@ -5811,7 +5849,7 @@
       }, tab === "adicionar" && /*#__PURE__*/React.createElement(AddScreen, {
         ...addScreenProps,
         section: "header"
-      }), tab !== "adicionar" && !titleInHeader && /*#__PURE__*/React.createElement("div", {
+      }), tab !== "adicionar" && !mobileDiary && !titleInHeader && /*#__PURE__*/React.createElement("div", {
         "data-contextual-help-row": "true",
         style: {
           display: "flex",

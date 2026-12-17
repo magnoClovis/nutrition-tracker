@@ -43,7 +43,7 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
   const { NutritionTracker } = createController(createNutritionTrackerController);
   const source = NutritionTracker.toString();
 
-  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 165);
+  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 166);
   assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 43);
   assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 30);
 });
@@ -995,4 +995,17 @@ contractTest("separates supplement creation from one valid daily dose using the 
   assert.equal(state.length, 1);
   assert.ok(state[0].id);
   assert.deepEqual(state[0], {id: state[0].id, name: "D", dose: 2.5, unit: "UI", time: "12:04"});
+});
+
+contractTest("only queues milestones for the active current day and marks them seen at display", create => {
+  const { NutritionTracker } = createController(create);
+  const src = NutritionTracker.toString();
+  const gate = src.slice(src.indexOf("// Milestone copy"), src.indexOf("const dateStr = formatHeaderDate"));
+  assert.match(gate, /!isToday \|\| viewDateRef.current !== viewDate/);
+  assert.match(gate, /queueGoalToast\(\{\s*date: viewDate/);
+  assert.doesNotMatch(gate, /setItem/);
+  const show = src.slice(src.indexOf("function showNextGoalToast"), src.indexOf("function queueGoalToast"));
+  assert.match(show, /next.date !== viewDateRef.current/);
+  assert.match(show, /localStorage.setItem/);
+  assert.match(src, /if \(date !== viewDateRef.current\) \{\s*clearGoalToasts\(\)/);
 });

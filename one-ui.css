@@ -3179,6 +3179,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   font-family: "Diary Inter", system-ui, sans-serif;
 }
 
+/* Keep scrolling content out of the system bars without adding a second inset. */
+[data-one-ui-root]:has(> :is([data-diary-top], [data-section-header="true"]))::before,
+[data-one-ui-root]:has(> :is([data-diary-top], [data-section-header="true"]))::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  inset-inline: 0;
+  z-index: 910;
+  background: var(--surface-page);
+}
+[data-one-ui-root]:has(> :is([data-diary-top], [data-section-header="true"]))::before {
+  top: 0;
+  height: var(--app-safe-top);
+}
+[data-one-ui-root]:has(> :is([data-diary-top], [data-section-header="true"]))::after {
+  bottom: 0;
+  height: var(--app-safe-bottom);
+}
+
 /* DiaryTimeline 4a/4b. Keep the date, actions and seven cells in normal flow. */
 [data-one-ui-root]:has(> [data-diary-top]) {
   background: var(--surface-page) !important;
@@ -3299,11 +3318,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   justify-self: center;
   width: 100%;
   width: round(down, 100%, 1px);
-  padding: 8px 0 7px;
+  padding: 7px 0;
+  /* Preserve the strip baseline as the marker contracts on compact screens. */
+  margin-block: .5px;
   border-radius: 16px !important;
   transition: none !important;
   min-height: 0;
   line-height: normal;
+}
+
+@media (max-width: 390px) {
+  [data-diary-top] button[data-diary-week-day] {
+    padding-block: 6px;
+    margin-block: 1.5px;
+    width: 100%;
+  }
 }
 
 [data-diary-top] [data-diary-week-day] > [data-diary-weekday-label] {
@@ -5885,6 +5914,32 @@ html[data-theme="dark"] .metrics-journey-screen {
 .event-energy small { display: block; font-size: .6875rem; font-weight: 400; color: var(--text-secondary); }
 [data-event] [data-diary-meal-items] { padding: 0 12px 12px; box-sizing: border-box; overflow-wrap: anywhere; }
 [data-event] [data-diary-meal-items] > div > div { flex-wrap: wrap; }
+[data-event] details[open] { display: flow-root; outline: 1px solid var(--log-ring); }
+.event-count, [data-event] details[open] .event-items { display: none; }
+[data-event] details[open] .event-count { overflow-wrap: anywhere; display: block; font-size: .75rem; color: var(--text-secondary); }
+[data-event] [data-diary-meal-items] > div > div:has(.event-food) {
+  padding: 5px 6px 5px 10px !important;
+  margin-bottom: 4px;
+  background: var(--log-inner);
+  border: none !important;
+  border-radius: 14px;
+  gap: 4px !important;
+}
+.event-food { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: .8125rem; }
+.event-food > span { flex: 1 1 60px; }
+.event-quantity { border: 1.5px solid var(--log-ring); border-radius: 22px; padding: 3px; justify-content: center; }
+.event-quantity button.event-step { width: 40px; min-height: 40px; background: var(--log-inner); color: inherit; border: 0; border-radius: 999px; }
+.event-quantity input { text-align: center; max-width: 100%; }
+.event-quantity button:disabled { opacity: .4; }
+.event-food small { display: block; color: var(--text-secondary); font-size: .6875rem; }
+.event-food strong { color: var(--log-green); font-size: .75rem; text-align: end; }
+.event-food button { border-radius: 999px; background: var(--log-card); padding: 4px 10px; color: inherit; border: 0; min-height: 36px; max-width: 100%; }
+.event-macros { margin: -6px 12px 0; padding-bottom: 12px; color: var(--text-secondary); font-size: .75rem; }
+.event-score { margin: 0 12px 12px; padding: 10px; border-radius: 14px; background: var(--log-inner); }
+.event-score button { font-size: .875rem; width: 100%; background: transparent; padding: 0; border: none; color: inherit; text-align: left; font-weight: 600; }
+.event-score > div { display: grid; grid-template-columns: 2fr 3fr auto; align-items: center; gap: 8px; font-size: .75rem; margin-top: 5px; }
+.event-score i, .event-score b { display: block; height: 5px; border-radius: 5px; background: var(--log-line); }
+.event-score b { background: var(--accent-protein-fill); }
 [data-event]:has([style*="z-index: 300"]) { z-index: 1; }
 [data-mobile-log] :is([data-log-notes] > button, [data-log-supplement], [data-action-insight]) {
   min-height: 48px;
@@ -5929,10 +5984,17 @@ html[data-theme="dark"] .metrics-journey-screen {
   letter-spacing: normal !important;
 }
 .log-actions { display: grid; gap: 8px; }
+[data-water-block] ~ .log-actions { margin: -2px 0 12px; }
+[data-one-ui-root] dialog.diary-sheet[data-diary-note] textarea {
+  width: 100%; min-height: 130px; box-sizing: border-box; padding: 14px; resize: none;
+  border: 0 !important; border-radius: 18px !important; background: var(--cal-inner) !important; color: var(--cal-text) !important; font: inherit;
+}
+.diary-sheet[data-diary-note] small { font-size: .75rem; color: var(--cal-muted); }
+.log-actions [data-log-supplement] svg { color: var(--log-purple); }
 .log-actions:has([data-log-supplement]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .log-actions > div { margin: 0 !important; min-width: 0; }
 .log-actions > div:has([data-log-supplement]) { order: -1; }
-.log-actions > div:has(> button[aria-expanded="true"]:not([data-log-supplement])), .log-actions > div:has(.event-note) { grid-column: 1 / -1; }
+.log-actions > div:has(.event-note) .event-note { overflow-wrap: anywhere; }
 .log-actions button:is([data-log-supplement], [aria-expanded]) {
   display: flex;
   align-items: center;
@@ -6068,10 +6130,10 @@ dialog:is(.diary-month, .diary-sheet)::backdrop { background: rgba(14,20,16,.38)
 [data-cal-status="partial"] { background: var(--cal-partial); }
 .cal-days [aria-pressed="true"] i { background: var(--cal-selected); }
 .cal-legend { margin-top: -8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
-.cal-legend > span:last-child { max-width: 6.5em; text-align: left; }
+.cal-legend > span:last-child { text-align: center; }
 .cal-legend[lang="en"] > span:last-child { max-width: 4.1em; }
 .cal-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.cal-legend i { width: 7px; height: 7px; }
+.cal-legend i { width: 7px; height: 7px; flex: none; }
 .cal-legend [data-cal-status="none"] { border: 1px solid var(--cal-line); }
 .cal-stats { margin-top: -7px; font-size: .78125rem; }
 .diary-month button[data-cal-today] { min-height: 48px; font-size: .875rem; font-weight: 600; }
@@ -6109,6 +6171,7 @@ dialog.diary-sheet[data-diary-nutrients] {
   height: calc((100dvh - var(--app-safe-top) - var(--app-safe-bottom)) * .92 + var(--app-safe-bottom));
   padding-bottom: var(--app-safe-bottom) !important;
 }
+.diary-sheet .nut-scroll::-webkit-scrollbar { display: none; width: 0; }
 .diary-sheet .nut-scroll {
   display: flex;
   flex: 1;
@@ -6119,6 +6182,7 @@ dialog.diary-sheet[data-diary-nutrients] {
   flex-direction: column;
   gap: 14px;
   padding-bottom: 20px;
+  scroll-padding-block: 8px 20px;
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -6155,6 +6219,24 @@ dialog.diary-sheet[data-diary-nutrients] {
 
 /* Diary · dose registration */
 .diary-sheet[data-diary-supplements] { text-align: left; overflow-wrap: anywhere; }
+[data-mobile-log] [data-water-details] > [data-water-custom-open] {
+  width: 100%; color: var(--log-water); background: var(--log-blue); border: none; border-radius: 999px;
+}
+.diary-sheet .water-step, .diary-sheet .water-save {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.diary-sheet .water-step button { width: 48px; height: 48px; font-size: 24px; flex: none; }
+.diary-sheet .water-step label { min-width: 0; text-align: center; }
+.diary-sheet .water-step input { width: 100px; font-size: 1.6rem; text-align: center; appearance: textfield; padding: 4px; }
+.water-step input::-webkit-inner-spin-button { appearance: none; }
+.diary-sheet .water-save { justify-content: start; padding: 10px 14px; background: var(--cal-inner); border-radius: 18px; }
+.diary-sheet .water-save input { width: 22px; min-height: 22px; accent-color: var(--cal-accent); margin: 0; }
+.diary-sheet .water-save small { display: block; color: var(--cal-muted); }
+.diary-sheet .water-step + small { text-align: center; color: var(--cal-muted); }
+.diary-sheet button.diary-confirm {
+  background: var(--cal-accent); color: var(--cal-selected); min-height: 52px; font: 600 .9375rem "Diary Inter", system-ui, sans-serif;
+}
+.diary-sheet button.diary-confirm:disabled { opacity: .5; }
 .diary-sheet .dose-time { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .diary-sheet .dose-time button {
   min-height: 38px;
@@ -6162,7 +6244,7 @@ dialog.diary-sheet[data-diary-nutrients] {
   gap: 4px;
   font: 500 .8125rem "Diary Inter", system-ui, sans-serif;
 }
-.dose-time button span:first-child { color: var(--cal-muted); }
+.dose-time > span { color: var(--cal-muted); font-size: .8125rem; }
 .diary-sheet input {
   background: var(--cal-inner);
   color: var(--cal-text);

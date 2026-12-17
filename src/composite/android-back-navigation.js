@@ -53,6 +53,7 @@ const ACTIONS_BY_LEVEL = Object.freeze([
     ['expandMicros', 'closeNutrients'],
     ['calendarOpen', 'closeCalendar'],
     ['showSuppAdd', 'closeSupplementAdd'],
+    ['waterAmountOpen', 'closeWaterAmount'],
     ['notesOpen', 'closeNotes'],
     ['backupOpen', 'closeBackup'],
     ['showGA', 'closeGa'],

@@ -72,6 +72,8 @@ test('nutrition resolver preserves the seven-level navigation hierarchy', async 
   };
 
   const cases = [
+    [{ ...base, waterAmountOpen: true }, 'closeWaterAmount', 2],
+    [{ ...base, notesOpen: true }, 'closeNotes', 2],
     [{ ...base, showSuppAdd: true, notesOpen: true }, 'closeSupplementAdd', 2],
     [{ ...base, expandMicros: true, viewDate: '2026-07-28' }, 'closeNutrients', 2],
     [{ ...base, mealReviewHelpOpen: true, barcodeModalOpen: true }, 'closeMealReviewHelp', 1],

@@ -1243,3 +1243,40 @@ contractTest("allows a first mobile supplement without enabling historical loggi
   assert.equal(findNodes(view(true), n => n.type?.name === "SupplementSheet").length, 1);
   assert.equal(findNodes(view(false), n => n.props?.["data-log-supplement"]).length, 0);
 });
+
+contractTest("keeps personalized water and day notes in separate mobile dialogs", DiaryScreen => {
+  let opened = false;
+  const content = overrides => DiaryScreen(baseProps({
+    section: "content", isToday: true, isMobileView: true, notesOpen: false,
+    setWaterAmountOpen: value => { opened = value; }, ...overrides
+  }));
+  const trigger = findNodes(content({}), node => node.props?.["data-water-custom-open"])[0];
+  assert.equal(trigger.props["aria-haspopup"], "dialog");
+  trigger.props.onClick();
+  assert.equal(opened, true);
+  const sheets = overrides => findNodes(content(overrides), node =>
+    ["NoteSheet", "WaterAmountSheet"].includes(node.type?.name)).map(node => node.type.name);
+  assert.deepEqual(sheets({ waterAmountOpen: true }), ["WaterAmountSheet"]);
+  assert.deepEqual(sheets({ notesOpen: true }), ["NoteSheet"]);
+  assert.deepEqual(sheets({ waterAmountOpen: true, isToday: false }), []);
+  assert.deepEqual(sheets({ notesOpen: true, isMobileView: false }), []);
+  const past = content({ isToday: false, summaryLoading: true });
+  const note = findNodes(past, node => node.props?.["data-log-notes"])[0];
+  assert.ok(findNodes(note, node => node.type === "button")[0].props.disabled);
+});
+
+contractTest("steps gram drafts using the original portion without saving or changing other units", DiaryScreen => {
+  for (const [qty, unit, expected] of [[15, "g", ["13", "17"]], [100, "g", ["90", "110"]], [1, "un", []]]) {
+    const changes = [];
+    const entry = { id: "food", name: "Rice", time: "12:30", qty, unit };
+    const view = DiaryScreen(baseProps({
+      isMobileView: true, isToday: true, editEntryId: entry.id, editEntryQty: String(qty),
+      activeLog: { Lunch: [entry] }, setEditEntryQty: value => changes.push(value),
+      saveEntryEdit: () => assert.fail("draft committed without confirmation")
+    }));
+    const {renderMeal} = findNodes(view, n => n.props?.renderMeal)[0].props;
+    const steps = findNodes(renderMeal("Lunch"), n => n.props?.className === "event-step");
+    steps.forEach(button => button.props.onClick());
+    assert.deepEqual(changes, expected);
+  }
+});

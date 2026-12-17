@@ -193,6 +193,11 @@
 
     function mobileMeal(props, meal, kind, entries, groups, kcal, detail) {
       const h = React.createElement;
+      const { uiText, mealScoreLabel } = props;
+      const macro = (key, label) => {
+        if (!entries.every(item => Number.isFinite(item[key]))) return "— " + label;
+        return Math.round(entries.reduce((sum, item) => sum + item[key], 0)) + " g " + label;
+      };
       return h("details", { "data-diary-meal-card": "true", "data-diary-meal": meal },
         h("summary", null,
           h("span", { "data-event-icon": kind }, diaryIcon(kind)),
@@ -206,10 +211,25 @@
                   props.setDiaryMealEvaluationDetail({ ...group, meal });
                 }
               }, "★ ", group.snapshot.score.toFixed(1)))),
+            h("span", { className: "event-count" }, entries.length, " ",
+              entries.length === 1 ? uiText("item", "item", "elemento") : uiText("itens", "items", "elementos"),
+              uiText(" · toque para fechar", " · tap to close", " · toca para cerrar")),
             h("span", { className: "event-items" }, entries.map((entry, i) =>
               h("span", { key: entry.id ?? i }, i > 0 && ", ", h("span", null, entry.name))))),
           h("span", { className: "event-energy" }, Math.round(kcal), h("small", null, "kcal"))),
-        detail);
+        detail,
+        h("div", { className: "event-macros" }, [
+          macro("protein", uiText("proteína", "protein", "proteína")),
+          macro("carbs", uiText("carboidratos", "carbs", "carbohidratos")),
+          macro("fat", uiText("gordura", "fat", "grasa"))
+        ].join(" · ")),
+        groups.map(group => h("div", { key: group.evaluationId, className: "event-score" },
+          h("button", { type: "button", onClick: () => props.setDiaryMealEvaluationDetail({ ...group, meal }) },
+            uiText("Nota da refeição", "Meal score", "Puntuación"), "  ★ ", group.snapshot.score.toFixed(1), " / 5"),
+          Object.values(group.snapshot.components || {}).filter(c => c.available && Number.isFinite(c.score)).map(c =>
+            h("div", { key: c.key }, h("span", null, mealScoreLabel(c.key)),
+              h("i", { "aria-hidden": true }, h("b", { style: { width: Math.min(100, Math.max(0, c.score * 100)) + "%" } })),
+              h("span", null, (5 * c.score).toFixed(1)))))));
     }
 
     function MobileTimeline({ diary, meals, renderMeal }) {
@@ -356,7 +376,7 @@
         onCancel: event => { event.preventDefault(); close(); },
         onKeyDown: event => {
           if (event.key !== "Tab") return;
-          const controls = event.currentTarget.querySelectorAll("button:enabled, input:enabled");
+          const controls = event.currentTarget.querySelectorAll("button:enabled, input:enabled, textarea:enabled");
           const first = controls[0], last = controls[controls.length - 1];
           if (event.target === (event.shiftKey ? first : last)) {
             event.preventDefault();
@@ -449,6 +469,52 @@
       return unit;
     }
 
+    function NoteSheet({ diary }) {
+      const h = React.createElement;
+      const { uiText, text, isToday, todayNote, historyNote, setNotesOpen } = diary;
+      const [draft, setDraft] = React.useState((isToday ? todayNote : historyNote) || "");
+      const close = () => setNotesOpen(false);
+      return h(DiarySheet, { close, trigger: "[data-log-notes] > button", kind: "note",
+          title: text("notesTitle"), uiText },
+        h("textarea", { value: draft, "aria-label": text("notesTitle"),
+          placeholder: text("notesPlaceholder"), onChange: e => setDraft(e.target.value) }),
+        h("small", null, uiText("A nota fica salva no dia selecionado.", "Saved for the selected day.", "La nota se guarda en el día seleccionado.")),
+        h("button", { type: "button", className: "diary-confirm", onClick: () => {
+          (isToday ? diary.setTodayNote : diary.setHistoryNote)(draft);
+          close();
+        } }, uiText("Salvar nota", "Save note", "Guardar nota")));
+    }
+
+    function WaterAmountSheet({ diary }) {
+      const h = React.createElement;
+      const { uiText, addWater, setWaterCustomPreset, setWaterAmountOpen } = diary;
+      const bottle = diary.waterCustomPreset || 750;
+      const [draft, setDraft] = React.useState(String(Math.min(bottle, 2000)));
+      const [save, setSave] = React.useState(false);
+      const amount = Number(draft);
+      const valid = Number.isInteger(amount) && amount >= 1 && amount <= 2000;
+      const close = () => setWaterAmountOpen(false);
+      const step = delta => setDraft(String(Math.min(2000, Math.max(50, (valid ? amount : 0) + delta))));
+      const title = uiText("Quantidade personalizada", "Custom amount", "Cantidad personalizada");
+      return h(DiarySheet, { close, trigger: "[data-water-custom-open]", title, uiText, kind: "water-amount" },
+        h("div", { className: "water-step" },
+          h("button", { type: "button", disabled: !valid || amount <= 50, onClick: () => step(-50), "aria-label": "−50 ml" }, "−"),
+          h("label", null, h("input", { type: "number", min: 1, max: 2000, inputMode: "numeric",
+            "aria-label": title + " (ml)", value: draft, onChange: e => setDraft(e.target.value) }), " ml"),
+          h("button", { type: "button", disabled: valid && amount >= 2000, onClick: () => step(50), "aria-label": "+50 ml" }, "+")),
+        h("small", null, valid ? uiText("Passos de 50 ml", "Steps of 50 ml", "Pasos de 50 ml") : "1 – 2000 ml"),
+        h("label", { className: "water-save" },
+          h("input", { type: "checkbox", checked: save, onChange: e => setSave(e.target.checked) }),
+          h("span", null, uiText("Salvar como medida rápida", "Save as my quick amount", "Guardar como medida rápida"),
+            h("small", null, uiText("Substitui", "Replaces", "Sustituye a"), " ★ ", bottle, " ml"))),
+        h("button", { type: "button", className: "diary-confirm", disabled: !valid, onClick: () => {
+          if (!valid) return;
+          if (save) setWaterCustomPreset(amount);
+          addWater(amount);
+          close();
+        } }, uiText("Adicionar", "Add", "Añadir"), valid && " " + amount + " ml"));
+    }
+
     function SupplementSheet({ diary }) {
       const { uiText, lang, suppPantry, suppLog, setShowSuppAdd, logSupp, openNewSupplement } = diary;
       const h = React.createElement;
@@ -500,8 +566,9 @@
         title: uiText("Registrar suplemento", "Log a supplement", "Registrar suplemento") },
         h("div", { className: "dose-time" },
           time === null ? h("button", { type: "button", onClick: () => setTime(new Date().toTimeString().slice(0, 5)) },
-            h("span", null, uiText("Às", "At", "A las")), now, h("span", { "aria-hidden": true }, "▾"))
-          : h(React.Fragment, null, h("input", { type: "time", autoFocus: true, value: time,
+            now, h("span", { "aria-hidden": true }, "▾"))
+          : h(React.Fragment, null, h("span", null, uiText("Às", "At", "A las")),
+            h("input", { type: "time", autoFocus: true, value: time,
             "aria-label": uiText("Horário", "Time", "Hora"), onChange: e => setTime(e.target.value) }),
             h("button", { type: "button", onClick: () => setTime(null) }, now))),
         suppPantry.length > 6 && h("input", { type: "search", value: query,
@@ -604,7 +671,7 @@
             const label = format(key, { month: "short" }).replace(/\.$/, "");
             const days = calendarData[key] && calendarMonthStats(calendarData[key]).registered;
             return h("button", { key, type: "button", disabled: key > current, "data-cal-month": key,
-              "aria-pressed": key === viewDate.slice(0, 7), onClick: () => { setCalendarMonth(key); setYear(null); } },
+              "aria-pressed": key === calendarMonth, onClick: () => { setCalendarMonth(key); setYear(null); } },
               label[0].toLocaleUpperCase(locale) + label.slice(1),
               h("small", null, key > current || days == null ? "—" : days + " " +
                 (days === 1 ? uiText("dia", "day", "día") : uiText("dias", "days", "días"))));
@@ -2142,7 +2209,8 @@
         color: "#8ec8c8"
       }
     }, Math.round(k), " kcal"));
-  })(), isToday && /*#__PURE__*/React.createElement("div", {
+  })(), isToday && isMobileView && props.waterAmountOpen && React.createElement(WaterAmountSheet, { diary: props }),
+  isToday && /*#__PURE__*/React.createElement("div", {
     "data-water-block": "true",
     style: {
       display: "block",
@@ -2224,8 +2292,10 @@
   }, index === 0 && (waterCustomPreset || isMobileView) ? "★ " : "", ml, " ml")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-water-custom-open": "true",
-    onClick: configureWaterCustomPreset
-  }, uiText("Personalizar…", "Custom…", "Personalizar…"))), waterExpanded && /*#__PURE__*/React.createElement("div", {
+    "aria-haspopup": isMobileView ? "dialog" : undefined,
+    onClick: isMobileView ? () => props.setWaterAmountOpen(true) : configureWaterCustomPreset
+  }, uiText("Personalizar…", "Custom…", "Personalizar…"))),
+  waterExpanded && /*#__PURE__*/React.createElement("div", {
     "data-water-details": "true",
     style: {
       animation: "softIn 180ms ease-out both"
@@ -2317,8 +2387,8 @@
     key: "custom-water-preset",
     "data-water-quick": waterCustomPreset,
     onClick: () => addWater(waterCustomPreset),
-    onDoubleClick: configureWaterCustomPreset,
-    title: uiText("Medida personalizada. Clique duas vezes para editar.", "Custom bottle size. Double-click to edit.", "Medida personalizada. Haz doble clic para editar."),
+    onDoubleClick: isMobileView ? undefined : configureWaterCustomPreset,
+    title: isMobileView ? undefined : uiText("Medida personalizada. Clique duas vezes para editar.", "Custom bottle size. Double-click to edit.", "Medida personalizada. Haz doble clic para editar."),
     style: {
       background: "var(--btn-teal)",
       border: "1px solid var(--btn-teal-border)",
@@ -2329,7 +2399,7 @@
       cursor: "pointer",
       fontWeight: 700
     }
-  }, waterCustomPreset, "ml") : []).concat(/*#__PURE__*/React.createElement("button", {
+  }, isMobileView && "★ ", waterCustomPreset, "ml") : []).concat(/*#__PURE__*/React.createElement("button", {
     key: "configure-water-preset",
     "data-water-configure": "true",
     onClick: configureWaterCustomPreset,
@@ -2344,7 +2414,10 @@
       cursor: "pointer",
       fontWeight: 700
     }
-  }, "+"))), /*#__PURE__*/React.createElement("div", {
+  }, isMobileView ? uiText("Garrafa", "Bottle", "Botella") : "+"))), isMobileView ?
+    React.createElement("button", { type: "button", "data-water-custom-open": "true", "aria-haspopup": "dialog",
+      onClick: () => props.setWaterAmountOpen(true) }, uiText("Personalizar…", "Custom…", "Personalizar…")) :
+    /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       gap: 6
@@ -2488,110 +2561,11 @@
     }
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "+"), /*#__PURE__*/React.createElement("strong", null, uiText("Adicionar", "Add", "Agregar")))), createMenuOpen && renderCreateMenu(props), isMobileView
-    ? React.createElement(MobileTimeline, { diary: props, meals: visibleMealCategories, renderMeal, key: viewDate })
+  }, "+"), /*#__PURE__*/React.createElement("strong", null, uiText("Adicionar", "Add", "Agregar")))), createMenuOpen && renderCreateMenu(props),
+  isMobileView && isToday && renderLogActions(),
+  isMobileView ? React.createElement(MobileTimeline, { diary: props, meals: visibleMealCategories, renderMeal, key: viewDate })
     : visibleMealCategories.map(renderMeal), isMobileView && isToday && renderSuggestions(),
-  React.createElement(isMobileView ? "div" : React.Fragment, isMobileView ? { className: "log-actions" } : null,
-  React.createElement("div", {
-    "data-log-notes": isMobileView || undefined,
-    style: { marginTop: 20 }
-  },
-    /*#__PURE__*/React.createElement("button", {
-      "aria-expanded": notesOpen,
-      onClick: () => setNotesOpen(o => !o),
-      style: {
-        width: "100%", background: "none", border: "none",
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "6px 0", cursor: "pointer", fontFamily: "inherit"
-      }
-    },
-      isMobileView && diaryIcon("note"), React.createElement("span", { style: lbl }, text("notesTitle")),
-      !isMobileView && /*#__PURE__*/React.createElement("span", {
-        style: { color: "var(--muted)", fontSize: 14, transition: "transform 0.2s",
-          display: "inline-block", transform: notesOpen ? "rotate(180deg)" : "rotate(0deg)" }
-      }, "\u25BC")
-    ),
-    isMobileView && !notesOpen && (isToday ? todayNote : historyNote) &&
-      React.createElement("div", { className: "event-note" }, isToday ? todayNote : historyNote),
-    notesOpen && /*#__PURE__*/React.createElement("textarea", {
-      "aria-label": text("notesTitle"),
-      value: isToday ? todayNote : historyNote,
-      onChange: e => isToday ? setTodayNote(e.target.value) : setHistoryNote(e.target.value),
-      placeholder: text('notesPlaceholder'),
-      style: { ...inp, height: 72, resize: "vertical", marginTop: 4 }
-    })
-  ), (isMobileView || suppPantry.length > 0) && isToday && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 12
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    "data-log-supplement": true,
-    "aria-haspopup": isMobileView ? "dialog" : undefined,
-    "aria-label": text("suppRegister").trim(),
-    "aria-expanded": showSuppAdd,
-    onClick: () => setShowSuppAdd(s => !s),
-    style: {
-      ...btn,
-      background: "var(--btn-info)",
-      border: "1px solid var(--border-info)",
-      color: "var(--btn-info-text)",
-      fontSize: 14,
-      letterSpacing: 1,
-      marginTop: 0
-    }
-  }, isMobileView && diaryIcon("supplement"), isMobileView ? uiText("Suplemento", "Supplement dose", "Suplemento") : text('suppRegister')), showSuppAdd && (isMobileView ? React.createElement(SupplementSheet, { diary: props }) : /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 8,
-      display: "flex",
-      gap: 6,
-      alignItems: "flex-end"
-    }
-  }, /*#__PURE__*/React.createElement(SearchableChoiceField, {
-    id: "diary-supplement",
-    label: uiText("Suplemento", "Supplement", "Suplemento"),
-    value: suppAddId,
-    onChange: setSuppAddId,
-    options: suppPantry.map(s => ({
-      value: s.id,
-      label: s.name,
-      description: `${uiText("Dose padrão", "Default dose", "Dosis predeterminada")} · ${s.dose} ${s.unit}`
-    })),
-    placeholder: uiText("— selecione —", "— select —", "— seleccionar —"),
-    helperText: uiText("Busque nos suplementos cadastrados", "Search registered supplements", "Busca en los suplementos registrados"),
-    searchPlaceholder: uiText("Buscar suplemento", "Search supplement", "Buscar suplemento"),
-    resultsHint: uiText("Toque para selecionar", "Tap to select", "Toca para seleccionar"),
-    resultCountLabel: supplementResultCountLabel,
-    noResultsTitle: uiText("Nenhum suplemento encontrado", "No supplement found", "No se encontró ningún suplemento"),
-    noResultsMessage: uiText("Tente outro nome ou limpe a busca.", "Try another name or clear the search.", "Prueba otro nombre o borra la búsqueda."),
-    clearSearchLabel: uiText("Limpar busca", "Clear search", "Borrar búsqueda"),
-    closeLabel: uiText("Fechar seletor", "Close selector", "Cerrar selector"),
-    style: {
-      flex: 2,
-      minWidth: 0
-    }
-  }), /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    value: suppAddDose,
-    onChange: e => setSuppAddDose(e.target.value),
-    placeholder: "dose",
-    style: {
-      ...inp,
-      flex: 1,
-      marginTop: 0,
-      padding: "8px 10px"
-    }
-  }), /*#__PURE__*/React.createElement("button", {
-    onClick: () => logSupp(),
-    style: {
-      background: "var(--btn-ok)",
-      border: "1px solid var(--btn-ok-border)",
-      color: "var(--btn-ok-text)",
-      borderRadius: 6,
-      padding: "0 12px",
-      fontSize: 14,
-      cursor: "pointer"
-    }
-  }, "\u2713"))))), (!isMobileView || !isToday) && React.createElement("div", { style: { marginTop: 14 } }, renderAnalysis()), feedbackText && feedbackPeriod === "day" && /*#__PURE__*/React.createElement("div", {
+  (!isMobileView || !isToday) && renderLogActions(), (!isMobileView || !isToday) && React.createElement("div", { style: { marginTop: 14 } }, renderAnalysis()), feedbackText && feedbackPeriod === "day" && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 12,
       background: "var(--surface)",
@@ -2641,12 +2615,130 @@
   opaqueTrailingNode, renderDiaryEntryDetail(), renderMealEvaluationDetail()));
       return null;
 
+      function renderLogActions() {
+        return React.createElement(isMobileView ? "div" : React.Fragment, isMobileView ? { className: "log-actions" } : null,
+          React.createElement("div", {
+            "data-log-notes": isMobileView || undefined,
+            style: { marginTop: 20 }
+          },
+            /*#__PURE__*/React.createElement("button", {
+              "aria-expanded": notesOpen,
+              "aria-haspopup": isMobileView ? "dialog" : undefined,
+              disabled: isMobileView && !isToday && (props.summaryLoading || props.summaryUnavailable),
+              onClick: () => setNotesOpen(o => !o),
+              style: {
+                width: "100%", background: "none", border: "none",
+                display: "flex", alignItems: "center", justifyContent: "space-between",
+                padding: "6px 0", cursor: "pointer", fontFamily: "inherit"
+              }
+            },
+              isMobileView && diaryIcon("note"), React.createElement("span", { style: lbl }, text("notesTitle")),
+              !isMobileView && /*#__PURE__*/React.createElement("span", {
+                style: { color: "var(--muted)", fontSize: 14, transition: "transform 0.2s",
+                  display: "inline-block", transform: notesOpen ? "rotate(180deg)" : "rotate(0deg)" }
+              }, "\u25BC")
+            ),
+            isMobileView && !notesOpen && (isToday ? todayNote : historyNote) &&
+              React.createElement("div", { className: "event-note" }, isToday ? todayNote : historyNote),
+            notesOpen && isMobileView && React.createElement(NoteSheet, { diary: props, key: viewDate }),
+            notesOpen && !isMobileView && /*#__PURE__*/React.createElement("textarea", {
+              "aria-label": text("notesTitle"),
+              value: isToday ? todayNote : historyNote,
+              onChange: e => isToday ? setTodayNote(e.target.value) : setHistoryNote(e.target.value),
+              placeholder: text('notesPlaceholder'),
+              style: { ...inp, height: 72, resize: "vertical", marginTop: 4 }
+            })
+          ), (isMobileView || suppPantry.length > 0) && isToday && /*#__PURE__*/React.createElement("div", {
+            style: {
+              marginTop: 12
+            }
+          }, /*#__PURE__*/React.createElement("button", {
+            "data-log-supplement": true,
+            "aria-haspopup": isMobileView ? "dialog" : undefined,
+            "aria-label": text("suppRegister").trim(),
+            "aria-expanded": showSuppAdd,
+            onClick: () => setShowSuppAdd(s => !s),
+            style: {
+              ...btn,
+              background: "var(--btn-info)",
+              border: "1px solid var(--border-info)",
+              color: "var(--btn-info-text)",
+              fontSize: 14,
+              letterSpacing: 1,
+              marginTop: 0
+            }
+          }, isMobileView && diaryIcon("supplement"), isMobileView ? uiText("Suplemento", "Supplement dose", "Suplemento") : text('suppRegister')), showSuppAdd && (isMobileView ? React.createElement(SupplementSheet, { diary: props }) : /*#__PURE__*/React.createElement("div", {
+            style: {
+              marginTop: 8,
+              display: "flex",
+              gap: 6,
+              alignItems: "flex-end"
+            }
+          }, /*#__PURE__*/React.createElement(SearchableChoiceField, {
+            id: "diary-supplement",
+            label: uiText("Suplemento", "Supplement", "Suplemento"),
+            value: suppAddId,
+            onChange: setSuppAddId,
+            options: suppPantry.map(s => ({
+              value: s.id,
+              label: s.name,
+              description: `${uiText("Dose padrão", "Default dose", "Dosis predeterminada")} · ${s.dose} ${s.unit}`
+            })),
+            placeholder: uiText("— selecione —", "— select —", "— seleccionar —"),
+            helperText: uiText("Busque nos suplementos cadastrados", "Search registered supplements", "Busca en los suplementos registrados"),
+            searchPlaceholder: uiText("Buscar suplemento", "Search supplement", "Buscar suplemento"),
+            resultsHint: uiText("Toque para selecionar", "Tap to select", "Toca para seleccionar"),
+            resultCountLabel: supplementResultCountLabel,
+            noResultsTitle: uiText("Nenhum suplemento encontrado", "No supplement found", "No se encontró ningún suplemento"),
+            noResultsMessage: uiText("Tente outro nome ou limpe a busca.", "Try another name or clear the search.", "Prueba otro nombre o borra la búsqueda."),
+            clearSearchLabel: uiText("Limpar busca", "Clear search", "Borrar búsqueda"),
+            closeLabel: uiText("Fechar seletor", "Close selector", "Cerrar selector"),
+            style: {
+              flex: 2,
+              minWidth: 0
+            }
+          }), /*#__PURE__*/React.createElement("input", {
+            type: "number",
+            value: suppAddDose,
+            onChange: e => setSuppAddDose(e.target.value),
+            placeholder: "dose",
+            style: {
+              ...inp,
+              flex: 1,
+              marginTop: 0,
+              padding: "8px 10px"
+            }
+          }), /*#__PURE__*/React.createElement("button", {
+            onClick: () => logSupp(),
+            style: {
+              background: "var(--btn-ok)",
+              border: "1px solid var(--btn-ok-border)",
+              color: "var(--btn-ok-text)",
+              borderRadius: 6,
+              padding: "0 12px",
+              fontSize: 14,
+              cursor: "pointer"
+            }
+          }, "\u2713")))));
+      }
+
       function renderMeal(meal) {
         const entries = activeLog[meal] || [];
         const evaluationGroups = collectValidMealEvaluationGroups(entries);
         const mp = entries.reduce((s, e) => s + (e.protein ?? 0), 0);
         const mk = entries.reduce((s, e) => s + (e.kcal ?? 0), 0);
         const mealHasOpenMenu = entries.some(e => e.id === entryMenuId);
+        function quantityStep(entry, direction) {
+          if (!isMobileView || entry.unit !== "g") return null;
+          const step = entry.qty <= 20 ? 2 : 10;
+          const value = Number(editEntryQty);
+          return React.createElement("button", {
+            type: "button", className: "event-step",
+            "aria-label": (direction < 0 ? uiText("Diminuir", "Decrease", "Disminuir") : uiText("Aumentar", "Increase", "Aumentar")) + " " + step + " g",
+            disabled: !Number.isFinite(value) || (direction < 0 && value <= step),
+            onClick: () => setEditEntryQty(String(Math.max(step, value + direction * step)))
+          }, direction < 0 ? "−" : "+");
+        }
         const detail = /*#__PURE__*/React.createElement("div", {
           "data-diary-meal-items": "true",
           style: {
@@ -2674,7 +2766,15 @@
             flex: 1,
             minWidth: 0
           }
-        }, editEntryId === e.id ? /*#__PURE__*/React.createElement("div", {
+        }, isMobileView && editEntryId !== e.id ? React.createElement("div", { className: "event-food" },
+          React.createElement("span", null, e.name, e.time && React.createElement("small", null, e.time)),
+          React.createElement("button", {
+            type: "button", onClick: () => startEditEntry(meal, e),
+            "aria-label": uiText("Editar quantidade", "Edit quantity", "Editar cantidad") + " · " + e.name
+          }, e.qty, " ", e.unit),
+          React.createElement("strong", null, Math.round(e.kcal ?? 0),
+            React.createElement("small", null, "kcal"))
+        ) : editEntryId === e.id ? /*#__PURE__*/React.createElement("div", {
           "data-diary-entry-editor": e.id,
           style: {
             display: "flex",
@@ -2684,8 +2784,9 @@
             padding: "4px 0"
           }
         }, /*#__PURE__*/React.createElement("div", {
+          className: isMobileView ? "event-quantity" : undefined,
           style: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }
-        }, /*#__PURE__*/React.createElement("input", {
+        }, quantityStep(e, -1), /*#__PURE__*/React.createElement("input", {
           "aria-label": uiText("Quantidade", "Amount", "Cantidad"),
           type: "number",
           value: editEntryQty,
@@ -2703,7 +2804,7 @@
             fontSize: 14,
             color: "var(--muted)"
           }
-        }, e.unit)), /*#__PURE__*/React.createElement(ChoiceField, {
+        }, e.unit), quantityStep(e, 1)), /*#__PURE__*/React.createElement(ChoiceField, {
           id: `diary-entry-meal-${e.id}`,
           label: uiText("Tipo de refeição", "Meal type", "Tipo de comida"),
           value: editEntryMeal || meal,
@@ -2775,13 +2876,13 @@
             zIndex: entryMenuId === e.id ? 200 : 1,
             flexShrink: 0
           }
-        }, /*#__PURE__*/React.createElement("span", {
+        }, !isMobileView && /*#__PURE__*/React.createElement("span", {
           style: {
             fontSize: 13,
             color: proteinColor,
             fontWeight: 700
           }
-        }, Math.round(e.protein ?? 0), "g"), /*#__PURE__*/React.createElement("span", {
+        }, Math.round(e.protein ?? 0), "g"), !isMobileView && /*#__PURE__*/React.createElement("span", {
           style: {
             fontSize: 13,
             color: caloriesColor,
