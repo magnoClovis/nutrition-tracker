@@ -2857,6 +2857,7 @@
               protein: day.protein,
               proteinGoal: day.proteinGoal,
               metProtein: day.metProtein,
+              proteinCompletion: day.proteinCompletion,
               kcal: day.kcal,
               kcalGoal: day.kcalGoal,
               carbs: day.carbs,
@@ -4367,16 +4368,19 @@
         }
       }) : null;
       const filteredPantry = pantrySearch ? pantry.filter(f => f.name.toLowerCase().includes(pantrySearch.toLowerCase())) : pantry;
-      const sortedPantry = [...filteredPantry].sort((a, b) => (a.name || "").localeCompare(b.name || "", sortLocaleForLang(lang), { sensitivity: "base" }));
-      const sortedAllPantry = [...pantry].sort((a, b) => (a.name || "").localeCompare(b.name || "", sortLocaleForLang(lang), { sensitivity: "base" }));
+      const comparePantryName = (a, b) => (a.name || "").localeCompare(b.name || "", sortLocaleForLang(lang), { sensitivity: "base" });
+      const sortedAllPantry = [...pantry].sort(comparePantryName);
+      const sortedPantry = pantrySearch ? [...filteredPantry].sort(comparePantryName) : sortedAllPantry;
       const remainProtein = Math.max(0, Math.round(goals.protein - tot.protein));
       const remainKcal = Math.max(0, Math.round(goals.kcal - tot.kcal));
       const dayProteinPct = goals.protein ? Math.round(tot.protein / goals.protein * 100) : 0;
       const dayKcalPct = goals.kcal ? Math.round(tot.kcal / goals.kcal * 100) : 0;
+      const dayProteinPercentRaw = goals.protein ? tot.protein / goals.protein * 100 : 0;
+      const dayKcalPercentRaw = goals.kcal ? tot.kcal / goals.kcal * 100 : 0;
       const diaryStatusCode = classifyDiaryStatus({
         entryCount: allEntries.length,
-        proteinPercent: dayProteinPct,
-        kcalPercent: dayKcalPct
+        proteinPercent: dayProteinPercentRaw,
+        kcalPercent: dayKcalPercentRaw
       });
       const diaryStatus = (() => {
         if (diaryStatusCode === "empty") return {

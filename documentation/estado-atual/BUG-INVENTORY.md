@@ -1,6 +1,28 @@
 > **Cópia documental — inventário histórico e ativo.** Fonte: `/bug-inventory.txt`, capturada da `main` no commit `5c51fa5` em 31/08/2026 e convertida para Markdown sem mover o original. O corpo preserva o estado registrado em cada entrada; a seção final de resolvidos prevalece para itens já corrigidos. Entradas sem marca de resolução continuam riscos ou limitações catalogados, não prova automática de reprodução na versão atual.
 
+## Resolução — 17/12/2026
+
+### [BUG-BACKUP-APPEND-INTEGRITY] Importação Anexar — risco crítico de sobrescrever a despensa
+
+Uma leitura indisponível era confundida com ausência de dados e uma colisão podia substituir o item atual. A correção valida as leituras antes de escrever, preserva a identidade atual e inclui itens novos. Substituir permanece inalterado. PR #358 mesclado em 17/12/2026 às 08:02:21 UTC (`7841b71`); na main, preflight 50006117254 (30 s) e CI 50006117352 (1 h 0 min 41 s) verdes.
+
 ## Atualização ativa — 31/10/2026
+
+## Atualização ativa — 17/12/2026
+
+### [BUG-DAILY-STATUS-RAW-THRESHOLDS] Status do Diário decidia após arredondar
+
+- **Localização:** `nutrition-tracker-controller.js`, `daily-nutrition-model.js` e `week-aggregator.js`.
+- **Descrição/impacto:** 149,5 g de proteína em meta de 150 g e 2.308 kcal em meta de 2.000 kcal eram arredondados para 100% e 115% antes da classificação, permitindo a mensagem de estado positivo apesar de 99,666...% de proteína e 115,4% de calorias.
+- **Severidade:** MÉDIO — mensagem e leitura de progresso incorretas, sem escrita de meta ou perda de dados.
+- **Implementação local:** o estado ao vivo agora recebe percentuais brutos; toast continua em valor bruto no alvo. Para dados de semana, `proteinCompletion` registra `met-within-tolerance` apenas em data anterior a hoje entre 99% e menor que 100%; calorias não recebem tolerância. Preflight sem avisos, 1.598 unitários e build Vite passaram; PR/CI pendentes.
+
+### [PERF-PANTRY-SINGLE-SORT] Despensa ordenava duas cópias sem pesquisa
+
+- **Localização:** `nutrition-tracker-controller.js`.
+- **Descrição/impacto:** quando a busca era vazia, duas cópias idênticas da despensa eram ordenadas com comparador e locale iguais. A auditoria em 500 itens observou 7.638 comparações, cerca de metade redundantes, sem alegar lentidão em aparelho.
+- **Severidade:** BAIXO — custo redundante de CPU sem mudança visual conhecida.
+- **Implementação local:** a coleção completa é ordenada uma vez e reutilizada sem busca; com busca, a filtrada segue sendo ordenada separadamente. Preflight sem avisos, 1.598 unitários e build Vite passaram; PR/CI pendentes.
 
 ### [BUG-DISH-DESCRIPTION-BOUNDARY] Descrição longa/repetida de prato pode terminar como indisponibilidade genérica
 

@@ -1,36 +1,48 @@
 # Resumo de status do Trofia
 
-### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
+### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
-- **Data de início:** 16/12/2026.
+- **Data de início:** 17/12/2026.
 - **Data de conclusão:** não concluído.
+- **Propósito:** reduzir a espera por históricos longos sem perder dados do backup.
+- **O que se planeja fazer:** isolar o custo por data, limitar o paralelismo, testar integridade e falha, validar o ciclo completo nos dois navegadores do #359 e depois na main; registrar os resultados pós-merge.
+- **Recursos/arquivos principais envolvidos:** runtime Firebase modular, testes unitários e Playwright, BUG_DIARIO_DESPENSA_AUDITORIA.
+- **O que foi feito:** após downloads de 63,275 s e 64,123 s na tentativa 2, a exportação diária passou a usar lotes de seis datas. Simulação com saída idêntica, 1.602 unitários e build verdes; falta CI remota.
+
+### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 16/12/2026.
+- **Data de conclusão:** 17/12/2026.
 - **Propósito:** impedir que uma leitura indisponível durante a importação em modo Anexar seja interpretada como despensa vazia e possa substituir dados atuais com confirmação de sucesso.
 - **O que se planeja fazer:** preparar todas as leituras necessárias antes de qualquer escrita, abortar a importação em falha de leitura, preservar o item atual em colisões de identidade da despensa e cobrir erro, colisão, inclusão e Substituir com regressões UMD/ESM.
 - **Recursos/arquivos principais envolvidos:** `firebase-backup-internal.js`, `firebase-backup-merge-internal.js`, `tests/unit/firebase-backup-internal.test.js`, `tests/unit/firebase-backup-merge-internal.test.js` e `bug-inventory.txt`.
-- **O que foi feito:** a importação agora prepara todas as leituras Anexar antes de qualquer escrita e rejeita leitura indisponível com código sanitizado; colisão de identidade em `pantry_v2` preserva o item atual e ainda inclui itens novos. Passaram preflight sem avisos, 1.596 unitários, build Vite e contratos focados UMD/ESM; PR e CI autenticado pendentes.
-- **Alinhamento:** não aplicável até a conclusão.
+- **O que foi feito:** a importação agora prepara todas as leituras Anexar antes de qualquer escrita e rejeita leitura indisponível com código sanitizado; colisão de identidade em `pantry_v2` preserva o item atual e ainda inclui itens novos. Passaram preflight sem avisos, 1.596 unitários, build Vite e contratos focados UMD/ESM. PR #358 mesclado em 17/12/2026 às 08:02:21 UTC (`7841b71`); na main, preflight 50006117254 (30 s) e CI 50006117352 (1 h 0 min 41 s) verdes.
+- **Tempo decorrido:** 18 h 57 min 9 s
+- **Minutos de CI:** 59 min 8 s (32 s leve + 58 min 36 s pesado)
+- **Alinhamento:** integral no escopo Anexar; sem mudança em Substituir nem garantia de rollback de escritas.
 
 ### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status do Diário com limiares reais
 
-- **Status:** não iniciado — **Chat:** Trofia-Principal.
-- **Data de início:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
 - **Data de conclusão:** não iniciado.
-- **Propósito:** impedir que arredondamento de percentuais transforme proteína ainda abaixo da meta ou calorias acima do limite em mensagem tranquilizadora.
-- **O que se planeja fazer:** decidir o status com valores/percentuais não arredondados, preservar o arredondamento apenas visual e cobrir limites decimais de proteína e calorias.
-- **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `daily-nutrition-model.js` e `tests/unit/daily-nutrition-model.test.js`.
-- **O que foi feito:** auditoria local identificou a classificação atual a partir de percentuais arredondados; nenhuma alteração iniciada.
+- **Propósito:** impedir que arredondamento de percentuais transforme proteína ainda abaixo da meta ou calorias acima do limite em mensagem tranquilizadora, sem penalizar no histórico uma diferença proteica residual de medição.
+- **O que se planeja fazer:** decidir o status e os toasts ao vivo com valores não arredondados e estritos; registrar em semanas/metricas passadas proteína entre 99% e menor que 100% como cumprida dentro da tolerância de produto de 1%, sem alegar precisão clínica nem aplicar tolerância extra a calorias.
+- **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `daily-nutrition-model.js`, `week-aggregator.js`, testes unitários de diário/semana e `BUG_DIARIO_DESPENSA_AUDITORIA.md`.
+- **O que foi feito:** auditoria confirmou que o controlador arredonda antes de `classifyDiaryStatus`; o exemplo 149,5 g/150 g e 2.308/2.000 kcal chegava como 100%/115%. O classificador agora recebe percentuais brutos; toasts permanecem estritos. O agregador semanal marca 99% a menor que 100% como `met-within-tolerance` apenas fora do dia corrente. Preflight sem avisos, 1.598 unitários e build Vite passaram; PR/CI pendentes. A implementação foi isolada após conferir o PR UIUX C26-B: ele só acrescenta lembrete de água nas linhas iniciais do controlador e não altera modelo diário, agregador semanal nem o bloco de status.
 - **Alinhamento:** não aplicável até a conclusão.
 
 ### [PERF-PANTRY-SINGLE-SORT] - Eliminar ordenação redundante da despensa
 
-- **Status:** não iniciado — **Chat:** Trofia-Principal.
-- **Data de início:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Propósito:** evitar ordenar duas cópias idênticas da despensa quando não há busca, sem mudar ordem, locale ou consumidores.
 - **O que se planeja fazer:** reutilizar a coleção ordenada quando busca estiver vazia, manter coleções distintas somente quando necessário e provar equivalência funcional antes/depois.
 - **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `pantry-screen.js`, `add-screen.js` e testes unitários de despensa.
-- **O que foi feito:** auditoria contou duas ordenações equivalentes sem busca; não foi alegada lentidão perceptível nem iniciada alteração.
+- **O que foi feito:** auditoria contou duas ordenações equivalentes sem busca; não foi alegada lentidão perceptível. O controlador agora ordena a coleção completa uma vez e a reutiliza sem filtro; com busca, preserva a coleção filtrada e sua ordenação própria. Locale e comparador não mudaram. Preflight sem avisos, 1.598 unitários e build Vite passaram; PR/CI pendentes. A inspeção do PR UIUX C26-B não encontrou alteração no bloco de despensa.
 - **Alinhamento:** não aplicável até a conclusão.
 
 ### [DEDUP-A] - Comparação local de alimentos
