@@ -97,7 +97,81 @@
         .map(category => category.meal);
     }
 
-    function renderCreateMenu({ isMobileView, uiText, onCloseCreateMenu, onSelectCreateMode }) {
+    function renderMobileCreateMenu(props) {
+      const h = React.createElement;
+      const { uiText: t, MEALS = [], mealLabel = m => m, createMeal = MEALS[0], createTime = "",
+        onCreateMeal, onCreateTime, onCloseCreateMenu, onSelectCreateMode, recentMeals = [],
+        onRepeatFromMenu, mealRegistrationSaving: busy, TODAY } = props;
+      const icon = (path, circle, size = 22) => h("svg", {
+        width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+        strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true
+      }, h("path", { d: path }), circle && h("circle", circle));
+      const close = () => { if (!busy) onCloseCreateMenu(); };
+      const route = mode => ({ type: "button", "data-create-menu-option": mode,
+        disabled: busy, onClick: () => onSelectCreateMode(mode) });
+      function keyDown(event) {
+        if (event.defaultPrevented || event.target?.closest?.("[data-choice-field-overlay]")) return;
+        if (event.key === "Escape") { event.preventDefault(); close(); }
+        if (event.key !== "Tab") return;
+        const controls = event.currentTarget.querySelectorAll("button:enabled,input:enabled");
+        const first = controls[0], last = controls[controls.length - 1];
+        if (event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }
+      function recentCard(item) {
+        const when = item.date === TODAY ? t("Hoje", "Today", "Hoy")
+          : item.date === addDays(TODAY, -1) ? t("Ontem", "Yesterday", "Ayer")
+          : new Date(item.date + "T12:00:00").toLocaleDateString(localeForLang(props.lang), {day:"numeric", month:"short"});
+        const name = item.entries.map(e => e.name).join(", ");
+        return h("button", { key: item.date + item.meal, type: "button", disabled: busy,
+          onClick: () => onRepeatFromMenu(item), "aria-label": [when, mealLabel(item.meal), name, item.kcal + " kcal"].join(" · ") },
+          h("small", null, when, " · ", mealLabel(item.meal)),
+          h("strong", null, name), h("span", null, item.kcal, " kcal"));
+      }
+      const timeLabel = t("Horário", "Time", "Hora");
+      return h(React.Fragment, null,
+        h("div", { "data-create-menu-backdrop": "true", "aria-hidden": true, onClick: close }),
+        h("section", { id: "diary-create-menu", role: "dialog", "aria-modal": true, "data-diary-create-menu": "sheet",
+          "aria-labelledby": "diary-create-menu-title", "aria-busy": !!busy, onKeyDown: keyDown },
+          h("div", { className: "log-grip" }),
+          h("div", { className: "log-heading" },
+            h("h2", { id: "diary-create-menu-title" }, t("Registrar alimento", "Log food", "Registrar alimento")),
+            h("button", { type: "button", autoFocus: true, "data-create-menu-close": "true", disabled: busy,
+              "aria-label": t("Fechar", "Close", "Cerrar"), onClick: close }, icon("M6 6l12 12M18 6L6 18", null, 18))),
+          h("div", { className: "log-context" },
+            h(ChoiceField, {
+              id: "log-destination", value: createMeal, label: t("Para", "To", "Para"),
+              options: MEALS.map(value => ({ value, label: mealLabel(value) })),
+              onChange: onCreateMeal, disabled: busy || !MEALS.length,
+              closeLabel: t("Fechar seletor", "Close selector", "Cerrar selector")
+            }),
+            h("label", null, (createTime || props.lang === "en") && h("span", null, t("Às", "At", "A las")), createTime || t("Agora", "Now", "Ahora"), " ▾",
+              h("input", { type: "time", "aria-label": timeLabel, value: createTime, disabled: busy,
+                onClick: e => { if (e.isTrusted && e.currentTarget.showPicker) e.currentTarget.showPicker(); }, onChange: e => onCreateTime(e.target.value) })),
+            createTime && h("button", { type: "button", disabled: busy, onClick: () => onCreateTime("") }, t("Agora", "Now", "Ahora"))),
+          h("button", { ...route("image"), className: "log-photo" },
+            h("span", null, icon("M4 8h3l2-3h6l2 3h3v11H4z", { cx:12, cy:13, r:3.5 })),
+            h("span", null, t("Tirar uma foto", "Take a photo", "Tomar una foto"),
+              h("small", null, t("Estima alimentos e porções", "Estimates foods and portions", "Estima alimentos y porciones")))),
+          h("div", { className: "log-methods" },
+            h("button", route("manual"), icon("M20 20l-4.2-4.2", { cx:11, cy:11, r:6.5 }), t("Buscar", "Search", "Buscar")),
+            h("button", { ...route("barcode"), "aria-label": t("Código de barras", "Barcode", "Código de barras") }, icon("M4 6v12M7.5 6v12M11 6v12M14 6v12M17.5 6v12M20 6v12"), t("Código", "Barcode", "Código")),
+            h("button", route("describe"), icon("M4 20h4L19 9l-4-4L4 16z"), t("Descrever", "Describe", "Describir"))),
+          h("div", { className: "log-recent-heading" }, t("Repetir recentes", "Repeat recent", "Repetir recientes"),
+            recentMeals.length > 0 && h("small", null, t("Um toque registra de novo", "One tap logs it again", "Un toque vuelve a registrar"))),
+          h("div", { className: "log-recent" }, recentMeals.length ? recentMeals.slice(0, 8).map(recentCard)
+            : t("Sem refeições recentes.", "No recent meals.", "Sin comidas recientes.")),
+          h("button", { ...route("entry"), className: "log-manual" },
+            h("span", null, t("Entrada manual", "Manual entry", "Entrada manual")),
+            h("small", null, t("Digitar nutrientes", "Type the nutrients", "Escribir nutrientes")), icon("M9 6l6 6-6 6", null, 18))));
+    }
+
+
+    function renderCreateMenu(props) {
+      if (props.isMobileView) return renderMobileCreateMenu(props);
+      const { isMobileView, uiText, onCloseCreateMenu, onSelectCreateMode } = props;
       return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
         "data-create-menu-backdrop": "true",
         "aria-hidden": "true",
@@ -263,6 +337,7 @@
     function mobileMeal(props, meal, kind, entries, groups, kcal, detail, scoreBand) {
       const h = React.createElement;
       const { uiText, mealScoreLabel } = props;
+      const rating = (score, digits = 1) => score.toFixed(digits).replace(".", props.lang === "en" ? "." : ",");
       const macro = (key, label) => {
         if (!entries.every(item => Number.isFinite(item[key]))) return "— " + label;
         return Math.round(entries.reduce((sum, item) => sum + item[key], 0)) + " g " + label;
@@ -274,12 +349,12 @@
             h("span", { className: "event-title" }, props.mealLabel(meal),
               groups.map(group => h("button", {
                 key: group.evaluationId, type: "button", "data-meal-evaluation-badge": group.evaluationId,
-                "aria-label": props.mealLabel(meal) + " · " + group.snapshot.score.toFixed(2) + "/5",
+                "aria-label": props.mealLabel(meal) + " · " + rating(group.snapshot.score, 2) + "/5",
                 onClick: event => {
                   event.preventDefault();
                   props.setDiaryMealEvaluationDetail({ ...group, meal });
                 }
-              }, "★ ", group.snapshot.score.toFixed(1)))),
+              }, "★ ", rating(group.snapshot.score)))),
             h("span", { className: "event-count" }, entries.length, " ",
               entries.length === 1 ? uiText("item", "item", "elemento") : uiText("itens", "items", "elementos"),
               uiText(" · toque para fechar", " · tap to close", " · toca para cerrar")),
@@ -294,12 +369,12 @@
         ].join(" · ")),
         groups.map(group => h("div", { key: group.evaluationId, className: "event-score" },
           h("button", { type: "button", onClick: () => props.setDiaryMealEvaluationDetail({ ...group, meal }) },
-            uiText("Nota da refeição", "Meal score", "Puntuación"),
-            h("span", null, "★ ", group.snapshot.score.toFixed(1), " / 5 · ", scoreBand(group.snapshot.score))),
+            uiText("Nota", "Meal score", "Puntuación"),
+            h("span", null, "★ ", rating(group.snapshot.score), "/5 · ", scoreBand(group.snapshot.score))),
           Object.values(group.snapshot.components || {}).filter(c => c.available && Number.isFinite(c.score)).map(c =>
             h("div", { key: c.key }, h("span", null, mealScoreLabel(c.key)),
               h("i", { "aria-hidden": true }, h("b", { style: { width: Math.min(100, Math.max(0, c.score * 100)) + "%" } })),
-              h("span", null, (5 * c.score).toFixed(1)))))),
+              h("span", null, rating(5 * c.score)))))),
         h(MealActions, { key: props.viewDate, diary: props, meal, entries }));
     }
 
@@ -375,13 +450,13 @@
         if (!isToday) {
           if (!allEntries.length && totalWater == null) return uiText("Água indisponível", "Water unavailable", "Agua no disponible");
           if (!allEntries.length && !totalWater) return uiText("Sem registros neste dia", "Nothing logged this day", "Sin registros este día");
-          if (protein >= 1 && calories >= .85 && calories <= 1.15) return uiText("Metas atingidas neste dia", "Goals met this day", "Objetivos logrados este día");
+          if (protein >= 1 && calories >= .85 && calories <= 1.15) return uiText("Metas atingidas", "Goals met this day", "Objetivos logrados este día");
           return uiText("Dia registrado em parte", "Only part of this day was logged", "Día registrado en parte");
         }
         if (!allEntries.length && !totalWater) return uiText("Sem registros hoje", "Nothing logged yet", "Sin registros hoy");
-        if (calories > 1.05) return uiText("Acima da meta de calorias hoje", "A bit over today — keep supper light", "Hoy superaste la meta de calorías");
-        if (protein < calories - .15) return uiText("Falta proteína para acompanhar as calorias", "Protein is behind — aim high at dinner", "La proteína va por detrás de las calorías");
-        if (water < .4) return uiText("Lembre-se de beber água", "On track — remember to drink some water", "Recuerda beber agua");
+        if (calories > 1.05) return uiText("Calorias acima da meta", "A bit over today — keep supper light", "Hoy superaste la meta de calorías");
+        if (protein < calories - .15) return uiText("Priorize a proteína", "Protein is behind — aim high at dinner", "La proteína va por detrás de las calorías");
+        if (water < .4) return uiText("Hora de beber água", "On track — remember to drink some water", "Recuerda beber agua");
         return uiText("Você está no ritmo", "You're on the right track", "Vas por buen camino");
       }
       const number = value => Math.round(value).toLocaleString(locale);
@@ -2296,7 +2371,18 @@
     type: "button",
     "data-water-summary": "true",
     "aria-expanded": waterExpanded,
-    onClick: () => setWaterExpanded(expanded => !expanded),
+    onClick: event => {
+      const block = event?.currentTarget?.closest("[data-water-block]");
+      setWaterExpanded(expanded => !expanded);
+      if (isMobileView && !waterExpanded && block) {
+        requestAnimationFrame(() => {
+          const actions = block.closest("[data-mobile-log]")?.querySelector(".log-actions");
+          if (actions && block.querySelector("[data-water-details]")) {
+            actions.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }
+        });
+      }
+    },
     style: {
       width: "100%",
       display: "flex",

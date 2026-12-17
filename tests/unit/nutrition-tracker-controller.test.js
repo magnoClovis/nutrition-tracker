@@ -43,9 +43,9 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
   const { NutritionTracker } = createController(createNutritionTrackerController);
   const source = NutritionTracker.toString();
 
-  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 166);
-  assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 43);
-  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 30);
+  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 169);
+  assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 44);
+  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 31);
 });
 
 contractTest("routes every I4 creation path through the existing Add contracts", createNutritionTrackerController => {

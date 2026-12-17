@@ -46,11 +46,17 @@ test.describe('I4-A Diary creation menu', () => {
       await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
 
       const menu = await openCreateMenu(page);
-      await expect(menu.locator('[data-create-menu-option]')).toHaveCount(4);
-      await expect(menu.getByText('Tirar uma foto', { exact: true })).toBeVisible();
-      await expect(menu.getByText('Descrever a refeição', { exact: true })).toBeVisible();
-      await expect(menu.getByText('Montar manualmente', { exact: true })).toBeVisible();
-      await expect(menu.getByText('Usar refeição salva', { exact: true })).toBeVisible();
+      const mobile = page.viewportSize().width < 1024;
+      await expect(menu).toHaveAttribute('data-diary-create-menu', mobile ? 'sheet' : 'popover');
+      const labels = mobile
+        ? ['Tirar uma foto', 'Buscar', 'Código', 'Descrever', 'Entrada manual']
+        : ['Tirar uma foto', 'Descrever', 'Buscar', 'Salvas'];
+      const options = menu.locator('[data-create-menu-option]');
+      await expect(options).toHaveCount(labels.length);
+      for (const [i, label] of labels.entries()) {
+        await expect(options.nth(i)).toBeVisible();
+        await expect(options.nth(i)).toContainText(label);
+      }
 
       const layout = await menu.evaluate(node => {
         const style = getComputedStyle(node);
@@ -70,6 +76,14 @@ test.describe('I4-A Diary creation menu', () => {
       if (layout.variant === 'sheet') {
         expect(layout.variant).toBe('sheet');
         expect(layout.radius).toBe('28px');
+        const photo = menu.locator('[data-create-menu-option="image"]');
+        await expect(photo).toHaveCSS('background-color', theme === 'dark' ? 'rgb(120, 171, 60)' : 'rgb(99, 153, 34)');
+        await expect(photo).toHaveCSS('border-radius', '22px');
+        for (const route of ['manual', 'barcode', 'describe']) {
+          const card = menu.locator(`[data-create-menu-option="${route}"]`);
+          await expect(card).toHaveCSS('flex-direction', 'column');
+          await expect(card).toHaveCSS('border-radius', '20px');
+        }
         expect(Math.abs(layout.viewportHeight - layout.bottom)).toBeLessThanOrEqual(1);
       } else {
         expect(layout.variant).toBe('popover');
@@ -88,15 +102,15 @@ test.describe('I4-A Diary creation menu', () => {
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
     const languages = [
-      ['pt', 'O que você quer criar?', 'Montar manualmente'],
-      ['en', 'What do you want to create?', 'Build manually'],
-      ['es', '¿Qué quieres crear?', 'Montar manualmente'],
+      ['pt', 'O que você quer criar?', 'Registrar alimento', 'Buscar'],
+      ['en', 'What do you want to create?', 'Log food', 'Search'],
+      ['es', '¿Qué quieres crear?', 'Registrar alimento', 'Buscar'],
     ];
 
-    for (const [language, title, manualLabel] of languages) {
+    for (const [language, title, mobileTitle, manualLabel] of languages) {
       await setAppLanguage(page, language);
       const menu = await openCreateMenu(page);
-      await expect(menu.getByRole('heading', { name: title, exact: true })).toBeVisible();
+      await expect(menu.getByRole('heading', { name: page.viewportSize().width < 1024 ? mobileTitle : title, exact: true })).toBeVisible();
       await expect(menu.getByText(manualLabel, { exact: true })).toBeVisible();
       await menu.locator('[data-create-menu-option="manual"]').click();
       await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();

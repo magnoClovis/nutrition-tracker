@@ -496,3 +496,19 @@ contractTest("uses a seven-option localized supplement-unit ChoiceField", Pantry
     unit: "mg"
   });
 });
+
+contractTest("RV-09 embeds just the editor without opening a camera or duplicating the pantry", PantryScreen => {
+  for (const barcodeModalOpen of [false, true]) {
+    const calls = [];
+    const save = () => calls.push("save");
+    const view = PantryScreen(baseProps({
+      editorOnly: true, newFoodOpen: true, barcodeModalOpen,
+      startBarcodeScanner: () => calls.push("camera"), addFood: save
+    }));
+    assert.equal(findNodes(view, n => n.props?.["data-screen"] === "despensa").length, 0);
+    assert.equal(findNodes(view, n => n.props?.className === "phrona-barcode-modal").length, Number(barcodeModalOpen));
+    assert.deepEqual(calls, []);
+    findNodes(view, n => n.props?.onClick === save)[0].props.onClick();
+    assert.deepEqual(calls, ["save"]);
+  }
+});

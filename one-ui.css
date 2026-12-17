@@ -6009,7 +6009,9 @@ html[data-theme="dark"] .metrics-journey-screen {
 .event-macros { margin: 10px 14px 0; color: var(--text-secondary); font-size: .75rem; }
 .event-score { margin: 10px 12px 0; padding: 12px; border-radius: 14px; background: var(--log-inner); }
 [data-event] .event-score button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; min-height: 0; line-height: 1.24; font-size: .8125rem; width: 100%; background: transparent; padding: 0; border: none; color: inherit; text-align: left; font-weight: 600; }
-.event-score > div { display: grid; grid-template-columns: min(78px,40%) minmax(0,1fr) 28px; align-items: center; gap: 8px; font-size: .75rem; margin-top: 8px; overflow-wrap: anywhere; }
+.event-score > div { display: grid; grid-template-columns: min(78px,40%) minmax(0,1fr) 28px; align-items: center; gap: 8px; font-size: .75rem; line-height: 1.25; margin-top: 8px; overflow-wrap: anywhere; }
+.event-score > div:first-of-type:nth-last-child(n+5),
+.event-score > div:first-of-type:nth-last-child(n+5) ~ div { margin-top: 5px; }
 .event-score > div span:last-child { text-align: end; }
 .event-score i, .event-score b { display: block; height: 5px; border-radius: 5px; background: var(--log-line); }
 .event-score b { background: #854f0b; }
@@ -6059,11 +6061,11 @@ html[data-theme="dark"] .metrics-journey-screen {
   text-transform: none !important;
   letter-spacing: normal !important;
 }
-.log-actions { display: grid; gap: 8px; }
+.log-actions { scroll-margin-bottom: calc(96px + var(--app-safe-bottom)); display: grid; gap: 8px; }
 [data-water-block] ~ .log-actions { margin: -2px 0 12px; }
 [data-one-ui-root] dialog.diary-sheet[data-diary-note] textarea {
   width: 100%; min-height: 130px; box-sizing: border-box; padding: 14px; resize: none;
-  border: 0 !important; border-radius: 18px !important; background: var(--cal-inner) !important; color: var(--cal-text) !important; font: inherit;
+  border: 1.5px solid var(--cal-accent) !important; border-radius: 18px !important; background: var(--cal-inner) !important; color: var(--cal-text) !important; font: 400 1rem/1.5 "Diary Inter", system-ui, sans-serif;
 }
 .diary-sheet[data-diary-note] small { font-size: .75rem; color: var(--cal-muted); }
 .log-actions [data-log-supplement] svg { color: var(--log-purple); }
@@ -6369,3 +6371,110 @@ dialog.diary-sheet[data-diary-nutrients] {
   color: var(--cal-ink);
   font: 600 .875rem "Diary Inter", system-ui, sans-serif;
 }
+/* Keep each group label readable while its rows scroll under the sheet header. */
+.nut-scroll > .nut-card > :first-child {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--cal-inner);
+  box-shadow: 0 5px var(--cal-inner);
+}
+
+/* RV-09 • LogSheet.dc.html, mobile menu only. */
+body:has([data-diary-create-menu="sheet"]) { overflow: hidden; }
+[data-create-menu-backdrop]:has(+ [data-diary-create-menu="sheet"]) {
+  background: rgba(14,20,16,.38);
+  z-index: 912;
+}
+[data-theme="dark"] [data-create-menu-backdrop]:has(+ [data-diary-create-menu="sheet"]) { background: rgba(6,10,8,.58); }
+#diary-create-menu[data-diary-create-menu="sheet"] {
+  --log-bg: #fff; --log-surface: #f1efe8; --log-card: #faf9f6; --log-border: rgba(28,28,26,.08);
+  --log-text: #1c1c1a; --log-muted: #6b6a64; --log-handle: rgba(28,28,26,.22);
+  --log-primary: #639922; --log-contrast: #fff; --log-icon: #27500a; --log-kcal: #0f6e56;
+  --log-tint: rgba(255,255,255,.18);
+  position: fixed; inset: auto 0 0; z-index: 913; margin: auto;
+  width: 100%; max-width: 640px; max-height: min(92dvh, calc(100dvh - var(--app-safe-top) - 8px));
+  display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;
+  overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding: 10px calc(16px + var(--app-safe-right)) calc(22px + var(--app-safe-bottom)) calc(16px + var(--app-safe-left));
+  border: none; border-radius: 28px 28px 0 0; background: var(--log-bg);
+  box-shadow: 0 -18px 50px rgba(0,0,0,.4); color: var(--log-text);
+  font: 400 1rem/1.2 "Diary Inter", system-ui, sans-serif;
+  text-align: left; letter-spacing: normal;
+}
+[data-theme="dark"] #diary-create-menu[data-diary-create-menu="sheet"] {
+  --log-bg: #1c1c1a; --log-surface: #262624; --log-card: #22221f; --log-border: rgba(241,239,232,.08);
+  --log-text: #f1efe8; --log-muted: #a8a69e; --log-handle: rgba(241,239,232,.28);
+  --log-primary: #78ab3c; --log-contrast: #0c1a12; --log-icon: #97c459; --log-kcal: #9fe1cb;
+  --log-tint: rgba(12,26,18,.14);
+}
+#diary-create-menu[data-diary-create-menu="sheet"] > * { flex: none; min-width: 0; }
+#diary-create-menu[data-diary-create-menu="sheet"] button:where(:not([data-choice-field] button)),
+#diary-create-menu .log-context > label {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: flex-start;
+  font: inherit; color: inherit; text-align: left; letter-spacing: normal; text-transform: none;
+  background: var(--log-surface); border: none; border-radius: 20px !important; margin: 0; padding: 0;
+  box-shadow: none; cursor: pointer; min-width: 0; flex-direction: row; overflow-wrap: anywhere;
+  transform: none; gap: 0;
+}
+#diary-create-menu[data-diary-create-menu="sheet"] :is(button:focus-visible,label:focus-within) {
+  outline: 2px solid var(--log-icon); outline-offset: -3px;
+}
+#diary-create-menu .log-grip { margin: 0 auto; width: 38px; height: 4px; background: var(--log-handle); border-radius: 4px; }
+#diary-create-menu .log-heading, #diary-create-menu .log-recent-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+#diary-create-menu .log-heading h2 { margin: 0; letter-spacing: normal; font: 600 1.25rem/1.2 "Diary Inter", system-ui, sans-serif; color: inherit; }
+#diary-create-menu[data-diary-create-menu="sheet"] .log-heading button { width: 40px; height: 40px; min-height: 40px; flex: none; justify-content: center; color: var(--log-muted); }
+#diary-create-menu .log-context { display: flex; flex-wrap: wrap; gap: 8px; }
+#diary-create-menu[data-diary-create-menu="sheet"] .log-context > :is(button,label) {
+  gap: 6px; min-height: 40px; padding: 0 14px; font-size: .84375rem; font-weight: 500;
+  position: relative; overflow: hidden;
+}
+#diary-create-menu .log-context > label span { color: var(--log-muted); }
+#diary-create-menu .log-context [data-choice-field] {
+  position: relative; width: auto; max-width: 100%; display: flex; align-items: center; background: var(--log-surface); border-radius: 20px;
+  font-size: .84375rem; font-weight: 500;
+}
+#diary-create-menu .log-context [data-choice-field-label] {
+  margin: 0 6px 0 14px; color: var(--log-muted); font: inherit; cursor: pointer;
+}
+#diary-create-menu .log-context [data-choice-field-trigger] {
+  width: auto; gap: 6px; min-height: 40px !important; color: var(--log-text) !important;
+  padding: 0 14px 0 0 !important; border: 0 !important; border-radius: 20px !important;
+  background: var(--log-surface) !important;
+}
+#diary-create-menu .log-context [data-choice-field-chevron] { width: 9px; color: currentColor; }
+#diary-create-menu .log-context [data-choice-field-chevron] svg { display: none; }
+#diary-create-menu .log-context [data-choice-field-chevron]::after { content: "▾"; }
+#diary-create-menu .log-context input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+#diary-create-menu[data-diary-create-menu="sheet"] .log-photo {
+  background: var(--log-primary); color: var(--log-contrast); min-height: 76px;
+  padding: 0 16px; gap: 14px; border-radius: 22px !important; font-weight: 600;
+}
+#diary-create-menu .log-photo > span:first-child { width: 44px; height: 44px; display: grid; place-items: center; background: var(--log-tint); flex: none; border-radius: 14px; }
+#diary-create-menu .log-photo > span:nth-child(2) { display: block; }
+#diary-create-menu .log-photo small { display: block; margin-top: 3px; font-size: .78125rem; font-weight: 400; color: inherit; opacity: .82; }
+#diary-create-menu .log-methods { display: grid; gap: 8px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+#diary-create-menu[data-diary-create-menu="sheet"] .log-methods button {
+  min-height: 84px; flex-direction: column; align-items: flex-start; justify-content: space-between;
+  padding: 12px; gap: 6px; font-size: .84375rem; font-weight: 600;
+}
+#diary-create-menu .log-methods svg { color: var(--log-icon); }
+#diary-create-menu .log-recent-heading { align-items: baseline; padding: 4px 2px 0; font-size: .875rem; font-weight: 600; }
+#diary-create-menu .log-recent-heading small { font-size: .75rem; color: var(--log-muted); font-weight: 400; text-align: right; }
+#diary-create-menu .log-recent { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; font-size: .875rem; color: var(--log-muted); }
+#diary-create-menu[data-diary-create-menu="sheet"] .log-recent button {
+  flex: 0 0 150px; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 92px;
+  padding: 12px; border: 1px solid var(--log-border); background: var(--log-card); color: var(--log-text);
+}
+#diary-create-menu .log-recent small { font-size: .71875rem; color: var(--log-muted); font-weight: 500; }
+#diary-create-menu .log-recent strong { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#diary-create-menu .log-recent span { margin-top: auto; font-size: .8125rem; font-weight: 600; color: var(--log-kcal); }
+#diary-create-menu[data-diary-create-menu="sheet"] .log-manual {
+  padding: 0 4px; min-height: 52px; border-radius: 0 !important; border-top: 1px solid var(--log-border);
+  background: transparent; gap: 12px; font-weight: 500; font-size: .875rem;
+}
+#diary-create-menu .log-manual span { flex: 1; }
+#diary-create-menu .log-manual small { display: block; font-size: .78125rem; font-weight: 400; color: var(--log-muted); max-width: 50%; }
+#diary-create-menu .log-manual svg { color: var(--log-muted); flex: none; }

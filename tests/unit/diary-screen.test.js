@@ -1280,3 +1280,25 @@ contractTest("steps gram drafts using the original portion without saving or cha
     assert.deepEqual(changes, expected);
   }
 });
+
+contractTest("RV-09 keeps context, routes and recent actions distinct on mobile", DiaryScreen => {
+  const calls = [];
+  const record = value => calls.push(value);
+  const recent = { date: "2026-10-10", meal: "Lunch", entries: [{name:"Rice"}], kcal: 215 };
+  const render = overrides => DiaryScreen(baseProps({
+    section: "create-menu", isMobileView: true, MEALS: ["Lunch", "Dinner"], createMeal: "Lunch",
+    TODAY: recent.date, mealLabel: m => m, recentMeals: [recent],
+    onCreateMeal: record, onCreateTime: record, onRepeatFromMenu: record, onSelectCreateMode: record,
+    ...overrides
+  }));
+  const menu = render();
+  const options = findNodes(menu, n => n.props?.["data-create-menu-option"]);
+  findNodes(menu, n => n.props?.id === "log-destination")[0].props.onChange("Dinner");
+  findNodes(menu, n => n.props?.type === "time")[0].props.onChange({target:{value:"12:30"}});
+  options.forEach(n => n.props.onClick());
+  const cards = view => findNodes(view, n => n.props?.className === "log-recent");
+  findNodes(cards(menu)[0], n => n.type === "button")[0].props.onClick();
+  assert.deepEqual(calls, ["Dinner", "12:30", "image", "manual", "barcode", "describe", "entry", recent]);
+  assert.equal(findNodes(cards(render({recentMeals: []}))[0], n => n.type === "button").length, 0);
+  assert.ok(findNodes(render({mealRegistrationSaving: true}), n => n.type === "button").every(n => n.props.disabled));
+});

@@ -1059,6 +1059,10 @@
       const [log, setLog] = useState({});
       const [tab, setTab] = useState("diario");
       const [createMenuOpen, setCreateMenuOpen] = useState(false);
+      const [createMeal, setCreateMeal] = useState(MEALS[0]);
+      const menuDateRef = useRef(null);
+      const [createTime, setCreateTime] = useState("");
+      const [addingFood, setAddingFood] = useState(false);
       const tabHistoryRef = useRef([]);
       const mealRegistrationOriginRef = useRef(null);
       const pendingScrollRestoreRef = useRef(null);
@@ -1156,12 +1160,30 @@
           setBatchMode(true);
         }
       }
+      function openCreateMenu() {
+        if (menuDateRef.current !== viewDate) {
+          setCreateMeal(staged.items.length ? staged.meal : MEALS[0]);
+          setCreateTime("");
+          menuDateRef.current = viewDate;
+        }
+        setCreateMenuOpen(true);
+      }
       function selectCreateMode(mode) {
         setCreateMenuOpen(false);
-        openAddForMeal(MEALS[0]);
+        if (isMobileView) openAddForMeal(createMeal);
+        else openAddForMeal(MEALS[0]);
+        if (isMobileView && createTime) setSelectedMealTime(createTime);
+        if (mode === "barcode" || mode === "entry") {
+          setAddingFood(true);
+          setBarcodeMessage("");
+          setBarcodeInput("");
+          setBarcodeModalOpen(mode === "barcode");
+          return;
+        }
         selectAddMode(mode);
       }
       function closeCreateMenu() {
+        if (mealRegistrationSavingRef.current) return;
         setCreateMenuOpen(false);
         if (typeof document === "undefined") return;
         const restoreFocus = () => document
@@ -1806,7 +1828,7 @@
         if (tab === "metricas" && loaded) {
           loadWeekData();
         }
-        if (tab === "adicionar" && loaded) loadRecentMeals();
+
       }, [tab, loaded, log, trainingByDate, goalHistory, weightHistory, customGoals, nutritionPrefs, historyRevision]);
       async function loadWeekData() {
         const days = await loadWeekRows({
@@ -1829,10 +1851,18 @@
         const avgs = await loadMealAnalysisData({ today: TODAY, mealKeys: MEALS });
         setMealAverages(avgs);
       }
-      async function loadRecentMeals() {
-        const dailyLogs = await loadRecentMealDays({today: TODAY, todayLog: log});
-        setRecentMeals(aggregateRecentMeals({dailyLogs, mealKeys: MEALS}));
-      }
+      const showRegistration = tab === "adicionar" || (createMenuOpen && isMobileView);
+      useEffect(() => {
+        if (!loaded || !showRegistration) return;
+        let active = true;
+        setRecentMeals([]);
+        loadRecentMealDays({today: TODAY, todayLog: log}).then(dailyLogs => {
+          if (active) setRecentMeals(aggregateRecentMeals({dailyLogs, mealKeys: MEALS}));
+        }).catch(() => {
+          if (active) notify(uiText("Recentes indisponíveis.", "Recent meals unavailable.", "Recientes no disponibles."));
+        });
+        return () => { active = false; };
+      }, [loaded, showRegistration, log, historyRevision, TODAY]);
       function notify(msg, duration = 3000) {
         const activeTimer = notificationTimers.get(setNotification);
         if (activeTimer) clearTimeout(activeTimer);
@@ -2324,10 +2354,10 @@
           if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
         });
       }, [imageMealOpen, imageMealState?.phase, imageMealState?.error]);
-      function applySelectedMealTime(items) {
+      function applySelectedMealTime(items, control = mealTimeControl) {
         return applyMealRegistrationTime(
           items,
-          resolveMealRegistrationTime(mealTimeControl)
+          resolveMealRegistrationTime(control)
         );
       }
       async function estimateMealDescription() {
@@ -3249,6 +3279,10 @@
       }
       async function closeMealRegistration() {
         if (mealRegistrationSavingRef.current) return false;
+        if (addingFood) {
+          closeBarcodeModal();
+          setAddingFood(false);
+        }
         closeImageMealMode();
         const history = tabHistoryRef.current;
         const fallbackTab = history.length ? history[history.length - 1] : "diario";
@@ -3270,6 +3304,10 @@
           }
         }
         if (history[history.length - 1] === origin.tab) history.pop();
+        if (isMobileView && menuDateRef.current === viewDate) {
+          setCreateMeal(staged.meal);
+          setCreateTime(mealTimeControl.open ? mealTimeControl.value : "");
+        }
         pendingScrollRestoreRef.current = origin.scrollY;
         mealRegistrationOriginRef.current = null;
         setManualMealResult(null);
@@ -3292,6 +3330,7 @@
           } else {
             await persistMealRegistration({storage, key: "log_v2_" + viewDate, nextLog});
           }
+          menuDateRef.current = null;
           hydratedStorageKeysRef.current.add("log_v2_" + viewDate);
           return setActiveLog(previous => window.DailyEntryModel.applyMealLogMutation(
             previous,
@@ -3347,6 +3386,13 @@
         setPantry(p => [...p, food]);
         setForm(emptyFood());
         setNewFoodOpen(false);
+        if (addingFood) {
+          closeBarcodeModal();
+          setAddingFood(false);
+          setDescribeMode(false);
+          setBatchMode(true);
+          setAddEntry(current => ({ ...current, foodSearch: food.name, foodId: food.id }));
+        }
         notify(convertUnitFrom100g
           ? uiText(
             "Alimento salvo por unidade usando o peso médio informado.",
@@ -3740,19 +3786,20 @@
           `"${recentMeal.meal}" de ${recentMeal.date} cargada. Ajusta y registra.`
         ));
       }
-      async function repeatRecentMeal(recentMeal) {
+      async function repeatRecentMeal(recentMeal, fromMenu) {
         if (!recentMeal || mealRegistrationSavingRef.current) return;
-        const meal = staged.meal || recentMeal.meal;
+        const meal = fromMenu?.meal || staged.meal || recentMeal.meal;
         const items = applySelectedMealTime((recentMeal.entries || []).map(entry => ({
           ...window.MealScore.stripMealEvaluationMetadata(entry),
           id: window.DailyEntryModel.createIdempotentEntryId()
-        })));
+        })), fromMenu ? { open: !!fromMenu.time, value: fromMenu.time } : mealTimeControl);
         if (!items.length) return;
         const savedLog = await saveMealRegistration(meal, items);
         if (!savedLog) return;
         const registrationDate = viewDate;
         resetMealTimeControl();
-        await closeMealRegistration();
+        if (fromMenu) closeCreateMenu();
+        else await closeMealRegistration();
         notifyWithAction(
           uiText("Refeição repetida no Diário.", "Meal logged again.", "Comida repetida en el Diario."),
           uiText("Desfazer", "Undo", "Deshacer"),
@@ -5294,7 +5341,7 @@
           showExportPanel,
           exportResult,
           showRecentMeals,
-          newFoodOpen,
+          newFoodOpen: !addingFood && newFoodOpen,
           pantryItemsOpen,
           mealTemplatesOpen,
           suppPantryOpen,
@@ -5653,7 +5700,10 @@
         openAddForMeal,
         createMenuOpen,
         hasNavigationAdd: true,
-        onOpenCreateMenu: () => setCreateMenuOpen(true),
+        onOpenCreateMenu: openCreateMenu,
+        createMeal, createTime, onCreateMeal: setCreateMeal, onCreateTime: setCreateTime,
+        recentMeals, mealRegistrationSaving,
+        onRepeatFromMenu: item => repeatRecentMeal(item, { meal: createMeal, time: createTime }),
         onCloseCreateMenu: closeCreateMenu,
         onSelectCreateMode: selectCreateMode,
         setEntryMenuId,
@@ -5842,7 +5892,7 @@
         onOpenTab: nextTab => openTab(nextTab, {
           resetHistory: normalizeTabKey(nextTab) === "diario"
         }),
-        onOpenAdd: () => setCreateMenuOpen(true),
+        onOpenAdd: openCreateMenu,
         addLabel: uiText("Adicionar alimento", "Add food", "Añadir alimento"),
         isAddOpen: createMenuOpen,
         miniProgressItems,
@@ -6212,10 +6262,10 @@
           fontSize: 14,
           cursor: "pointer"
         }
-      }, "\xD7"))))) }), tab === "adicionar" && /*#__PURE__*/React.createElement(AddScreen, {
+      }, "\xD7"))))) }), tab === "adicionar" && !addingFood && /*#__PURE__*/React.createElement(AddScreen, {
         ...addScreenProps,
         section: "recent"
-      }), tab === "adicionar" && /*#__PURE__*/React.createElement(AddScreen, {
+      }), tab === "adicionar" && !addingFood && /*#__PURE__*/React.createElement(AddScreen, {
         ...addScreenProps,
         section: "content",
         legacyTransferPanel: /*#__PURE__*/React.createElement("div", {
@@ -6703,7 +6753,8 @@
           color: "var(--muted)"
         }
       }, exportResult.filename)))))
-      }), tab === "despensa" && /*#__PURE__*/React.createElement(PantryScreen, {
+      }), (tab === "despensa" || (tab === "adicionar" && addingFood)) && /*#__PURE__*/React.createElement(PantryScreen, {
+        editorOnly: tab === "adicionar",
         titleInHeader,
         lang,
         isMobileView,
@@ -6749,8 +6800,8 @@
         setPantryItemsOpen,
         mealTemplatesOpen,
         setMealTemplatesOpen,
-        newFoodOpen,
-        setNewFoodOpen,
+        newFoodOpen: addingFood || newFoodOpen,
+        setNewFoodOpen: addingFood ? closeMealRegistration : setNewFoodOpen,
         expandedTemplateIds,
         expandedPantryIds,
         setExpandedPantryIds,

@@ -281,83 +281,8 @@
         }));
       }
 
-      return /*#__PURE__*/React.createElement("div", {
-    "data-screen": "despensa",
-    className: "pantry-library-screen",
-    "data-pantry-view": displayView,
-    "data-pantry-search-mode": pantrySearch.trim() ? "true" : "false"
-  }, /*#__PURE__*/React.createElement("header", {
-    className: "pantry-library-header"
-  }, /*#__PURE__*/React.createElement("div", null, !props.titleInHeader && /*#__PURE__*/React.createElement("h1", {
-    className: "pantry-library-title"
-  }, uiText("Alimentos", "Foods", "Alimentos")), /*#__PURE__*/React.createElement("p", {
-    className: "pantry-library-summary"
-  }, uiText(
-    `${pantry.length} ${pantry.length === 1 ? "alimento" : "alimentos"} · ${mealTemplates.length} ${mealTemplates.length === 1 ? "refeição" : "refeições"} · ${suppPantry.length} ${suppPantry.length === 1 ? "suplemento" : "suplementos"}`,
-    `${pantry.length} ${pantry.length === 1 ? "food" : "foods"} · ${mealTemplates.length} ${mealTemplates.length === 1 ? "meal" : "meals"} · ${suppPantry.length} ${suppPantry.length === 1 ? "supplement" : "supplements"}`,
-    `${pantry.length} ${pantry.length === 1 ? "alimento" : "alimentos"} · ${mealTemplates.length} ${mealTemplates.length === 1 ? "comida" : "comidas"} · ${suppPantry.length} ${suppPantry.length === 1 ? "suplemento" : "suplementos"}`
-  ))), /*#__PURE__*/React.createElement("button", {
-    className: "pantry-library-new-button",
-    onClick: () => setNewFoodOpen(v => !v),
-    "aria-expanded": !!newFoodOpen
-  }, newFoodOpen ? uiText("Fechar", "Close", "Cerrar") : uiText("+ Novo", "+ New", "+ Nuevo"))), /*#__PURE__*/React.createElement("div", {
-    className: `pantry-library-search${pantrySearch ? " is-active" : ""}`
-  }, /*#__PURE__*/React.createElement("input", {
-    value: pantrySearch,
-    onChange: e => setPantrySearch(e.target.value),
-    placeholder: uiText("Buscar seus alimentos e a base", "Search your foods and the database", "Buscar tus alimentos y la base"),
-    "aria-label": uiText("Buscar seus alimentos e a base", "Search your foods and the database", "Buscar tus alimentos y la base")
-  }), pantrySearch && /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "pantry-library-search-clear",
-    onClick: () => setPantrySearch(""),
-    "aria-label": uiText("Limpar busca", "Clear search", "Borrar búsqueda")
-  }, "×"), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "pantry-library-barcode-button",
-    onClick: () => {
-      setNewFoodOpen(true);
-      setBarcodeModalOpen(true);
-      setBarcodeMessage("");
-    },
-    "aria-label": uiText("Ler código de barras", "Scan barcode", "Escanear código de barras")
-  }, "▥")), !pantrySearch.trim() && /*#__PURE__*/React.createElement("div", {
-    className: "pantry-library-tabs",
-    role: "tablist",
-    "aria-label": uiText("Seções de alimentos", "Food sections", "Secciones de alimentos")
-  }, [
-    ["foods", uiText("Alimentos", "Foods", "Alimentos")],
-    ["meals", uiText("Refeições", "Meals", "Comidas")],
-    ["supplements", uiText("Suplementos", "Supps", "Supl.")],
-    ["categories", uiText("Categorias", "Categories", "Categorías")]
-  ].map(([viewId, label]) => /*#__PURE__*/React.createElement("button", {
-    key: viewId,
-    type: "button",
-    role: "tab",
-    "aria-selected": activeView === viewId,
-    className: activeView === viewId ? "is-active" : "",
-    onClick: () => switchView(viewId)
-  }, label))), !pantrySearch.trim() && activeView === "foods" && /*#__PURE__*/React.createElement("div", {
-    className: "pantry-library-filters",
-    "aria-label": uiText("Filtros de alimentos", "Food filters", "Filtros de alimentos")
-  }, [
-    ["all", uiText("Todos", "All", "Todos")],
-    ["favorites", uiText("★ Favoritos", "★ Favorites", "★ Favoritos")],
-    ["custom", uiText("Personalizados", "Custom", "Personalizados")],
-    ["scanned", uiText("Escaneados", "Scanned", "Escaneados")]
-  ].map(([filterId, label]) => /*#__PURE__*/React.createElement("button", {
-    key: filterId,
-    type: "button",
-    "data-pantry-filter": filterId,
-    "aria-pressed": pantryFilter === filterId,
-    className: pantryFilter === filterId ? "is-active" : "",
-    onClick: () => typeof setPantryFilter === "function" && setPantryFilter(filterId)
-  }, label))), newFoodOpen && /*#__PURE__*/React.createElement("div", {
-    onClick: () => setNewFoodOpen(false),
-    style: {
-      display: "none"
-    }
-  }), newFoodOpen && /*#__PURE__*/React.createElement("div", {
+      function renderFoodEditor() {
+        return newFoodOpen && /*#__PURE__*/React.createElement("div", {
     style: {
       position: "relative",
       width: "100%",
@@ -726,7 +651,87 @@
     "data-tutorial": "pantry-save-button",
     onClick: addFood,
     style: btn
-  }, text('savePantry'))), displayView === "categories" && /*#__PURE__*/React.createElement("section", {
+  }, text('savePantry')));
+      }
+      if (props.editorOnly) return renderFoodEditor();
+
+      return /*#__PURE__*/React.createElement("div", {
+    "data-screen": "despensa",
+    className: "pantry-library-screen",
+    "data-pantry-view": displayView,
+    "data-pantry-search-mode": pantrySearch.trim() ? "true" : "false"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "pantry-library-header"
+  }, /*#__PURE__*/React.createElement("div", null, !props.titleInHeader && /*#__PURE__*/React.createElement("h1", {
+    className: "pantry-library-title"
+  }, uiText("Alimentos", "Foods", "Alimentos")), /*#__PURE__*/React.createElement("p", {
+    className: "pantry-library-summary"
+  }, uiText(
+    `${pantry.length} ${pantry.length === 1 ? "alimento" : "alimentos"} · ${mealTemplates.length} ${mealTemplates.length === 1 ? "refeição" : "refeições"} · ${suppPantry.length} ${suppPantry.length === 1 ? "suplemento" : "suplementos"}`,
+    `${pantry.length} ${pantry.length === 1 ? "food" : "foods"} · ${mealTemplates.length} ${mealTemplates.length === 1 ? "meal" : "meals"} · ${suppPantry.length} ${suppPantry.length === 1 ? "supplement" : "supplements"}`,
+    `${pantry.length} ${pantry.length === 1 ? "alimento" : "alimentos"} · ${mealTemplates.length} ${mealTemplates.length === 1 ? "comida" : "comidas"} · ${suppPantry.length} ${suppPantry.length === 1 ? "suplemento" : "suplementos"}`
+  ))), /*#__PURE__*/React.createElement("button", {
+    className: "pantry-library-new-button",
+    onClick: () => setNewFoodOpen(v => !v),
+    "aria-expanded": !!newFoodOpen
+  }, newFoodOpen ? uiText("Fechar", "Close", "Cerrar") : uiText("+ Novo", "+ New", "+ Nuevo"))), /*#__PURE__*/React.createElement("div", {
+    className: `pantry-library-search${pantrySearch ? " is-active" : ""}`
+  }, /*#__PURE__*/React.createElement("input", {
+    value: pantrySearch,
+    onChange: e => setPantrySearch(e.target.value),
+    placeholder: uiText("Buscar seus alimentos e a base", "Search your foods and the database", "Buscar tus alimentos y la base"),
+    "aria-label": uiText("Buscar seus alimentos e a base", "Search your foods and the database", "Buscar tus alimentos y la base")
+  }), pantrySearch && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "pantry-library-search-clear",
+    onClick: () => setPantrySearch(""),
+    "aria-label": uiText("Limpar busca", "Clear search", "Borrar búsqueda")
+  }, "×"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "pantry-library-barcode-button",
+    onClick: () => {
+      setNewFoodOpen(true);
+      setBarcodeModalOpen(true);
+      setBarcodeMessage("");
+    },
+    "aria-label": uiText("Ler código de barras", "Scan barcode", "Escanear código de barras")
+  }, "▥")), !pantrySearch.trim() && /*#__PURE__*/React.createElement("div", {
+    className: "pantry-library-tabs",
+    role: "tablist",
+    "aria-label": uiText("Seções de alimentos", "Food sections", "Secciones de alimentos")
+  }, [
+    ["foods", uiText("Alimentos", "Foods", "Alimentos")],
+    ["meals", uiText("Refeições", "Meals", "Comidas")],
+    ["supplements", uiText("Suplementos", "Supps", "Supl.")],
+    ["categories", uiText("Categorias", "Categories", "Categorías")]
+  ].map(([viewId, label]) => /*#__PURE__*/React.createElement("button", {
+    key: viewId,
+    type: "button",
+    role: "tab",
+    "aria-selected": activeView === viewId,
+    className: activeView === viewId ? "is-active" : "",
+    onClick: () => switchView(viewId)
+  }, label))), !pantrySearch.trim() && activeView === "foods" && /*#__PURE__*/React.createElement("div", {
+    className: "pantry-library-filters",
+    "aria-label": uiText("Filtros de alimentos", "Food filters", "Filtros de alimentos")
+  }, [
+    ["all", uiText("Todos", "All", "Todos")],
+    ["favorites", uiText("★ Favoritos", "★ Favorites", "★ Favoritos")],
+    ["custom", uiText("Personalizados", "Custom", "Personalizados")],
+    ["scanned", uiText("Escaneados", "Scanned", "Escaneados")]
+  ].map(([filterId, label]) => /*#__PURE__*/React.createElement("button", {
+    key: filterId,
+    type: "button",
+    "data-pantry-filter": filterId,
+    "aria-pressed": pantryFilter === filterId,
+    className: pantryFilter === filterId ? "is-active" : "",
+    onClick: () => typeof setPantryFilter === "function" && setPantryFilter(filterId)
+  }, label))), newFoodOpen && /*#__PURE__*/React.createElement("div", {
+    onClick: () => setNewFoodOpen(false),
+    style: {
+      display: "none"
+    }
+  }), renderFoodEditor(), displayView === "categories" && /*#__PURE__*/React.createElement("section", {
     className: "pantry-category-section",
     "data-pantry-categories": true
   }, pantryCategory ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
