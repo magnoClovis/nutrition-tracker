@@ -2420,7 +2420,7 @@ Plano aprovado de Trofia-UIUX. Ver [critérios por bloco](UI-VISUALS-FATIAMENTO.
 - **O que se planeja fazer:** Separar registro e cadastro, dose, unidade, hora e última tomada. Reusar só o comportamento já validado da folha.
 - **Recursos/arquivos principais envolvidos:** diary-screen.js, nutrition-tracker-controller.js, pantry-screen.js, one-ui.css, android-back-navigation.js, DiaryTimelineV3.dc.html e PNGs 04-log-supplement-dose.
 - **O que foi feito:** Folha de doses separada do cadastro, com hora, última tomada, edição da dose, busca em listas longas e unidade UI. Chromium isolado com 336 cenários da folha e 36 do cadastro. Passaram 370 testes focados e 1.636/1.636 unitários em instalação isolada. Próxima revisão no Android antes de RV-09.
-- **Prova Android RV-00 a RV-08:** AAB de teste assinada em 17/12/2026 a partir de `89d339c`, versão `0.11.0-beta`, código 32. Teste interno instalado pela Play Store. Prova física em 17/12/2026 com 18 estados em claro e escuro, 36 PNGs distintos e 148 comparações de regiões. Relatório local em UI_visuals/auditoria-device/2026-12-17-v32-RV00-08/Trofia-v32-auditoria-Android.pdf (76 páginas). Configurações restauradas e conferidas. Pendências de revisão incluem avisos na troca de dia, áreas do sistema durante a rolagem, ajuda isolada, detalhes da refeição, água, notas e horário da dose. Comparações parciais identificadas no relatório. Sem alteração do aplicativo. RV-09 não iniciado.
+- **Prova Android RV-00 a RV-08:** AAB de teste assinada em 17/12/2026 a partir de `89d339c`, versão `0.11.0-beta`, código 32. Teste interno instalado pela Play Store. Prova física em 17/12/2026 com 18 estados em claro e escuro, 36 PNGs distintos e 148 comparações de regiões. Relatório local em UI_visuals/auditoria-device/2026-12-17-v32-RV00-08/Trofia-v32-auditoria-Android.pdf (76 páginas). Configurações restauradas e conferidas. Pendências de revisão incluem avisos na troca de dia, áreas do sistema durante a rolagem, ajuda isolada, detalhes da refeição, água, notas e horário da dose. Comparações parciais identificadas no relatório. Sem alteração do aplicativo. Na data dessa captura, RV-09 ainda não havia começado.
 
 ### [RV-00–08 Android] - Revisão após a AAB 32
 
@@ -2444,60 +2444,78 @@ Plano aprovado de Trofia-UIUX. Ver [critérios por bloco](UI-VISUALS-FATIAMENTO.
 - **AAB para prova física.** Em 17/12/2026 foi gerada `trofia-0.11.0-beta-v33-RV00-08.aab` a partir do commit `6b952ad` em cópia isolada, com versionCode 33 aplicado apenas nessa cópia. Pacote com.hermegas.trofia, versão 0.11.0-beta, 22.825.230 bytes, SHA-256 `de83d27088ccc2f3a7e3da387b92b7d2ca57ea61ed6e645ca90b6ace05af0af1`. Build Vite com 852 módulos, sync Capacitor, Gradle release e verificações de segurança aprovados. Certificado igual ao da v32 e 16 arquivos web idênticos aos validados.
 - **Distribuição interna.** O Play Console confirmou a versão 33 (0.11.0-beta) disponível para testadores internos em 17/12/2026 às 14h20. Notas enviadas em en-US, pt-BR e es-ES. Dois avisos sem bloqueio pela ausência do arquivo de desofuscação e dos símbolos de depuração nativa. Produção inalterada.
 - **Prova física da versão 33 em 17/12/2026.** Confirmados no Android o código 33, a versão 0.11.0-beta e o instalador da Play Store. Capturados 18 estados em cada tema, 36 PNGs distintos de 1.440 × 3.120. Relatório local em UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Trofia-v33-auditoria-Android.pdf, com 112 páginas, 200 comparações de regiões e índices Pares.csv, Medidas.csv e Achados.csv. Fontes e capturas verificadas por SHA-256. Pares parciais identificados. Tema claro, Não Perturbe desligado e tela em 30 segundos restaurados e conferidos. Nenhuma escrita em registros de alimentação.
-- **Pendências da revisão.** Seleção semanal próxima do modelo nos dois temas. Rever quebra do resumo, visibilidade dos atalhos ao expandir água, borda de Notas e recorte do título ao fim de Nutrientes. Notas permanecem por dia. A prova visual não valida teclado aberto, gestos do sistema ou todas as transições de avisos. Desvios do menu de foto e das demais abas documentados para blocos posteriores. RV-09 não iniciado.
+- **Pendências da revisão.** Seleção semanal próxima do modelo nos dois temas. Rever quebra do resumo, visibilidade dos atalhos ao expandir água, borda de Notas e recorte do título ao fim de Nutrientes. Notas permanecem por dia. A prova visual não valida teclado aberto, gestos do sistema ou todas as transições de avisos. Desvios do menu de foto e das demais abas documentados para blocos posteriores. Na data dessa captura, RV-09 ainda não havia começado.
 
 ### [RV-08.1] - Resumo do Diário
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Reduzir o deslocamento das metas na tradução.
 - **O que se planeja fazer:** Comparar mensagens curtas e longas e preservar o controle de treino. Comparar claro e escuro no Chromium antes de avançar. Aceitar variações subpixel sem impacto visual.
 - **Recursos/arquivos principais envolvidos:** DiaryTimeline 4a e 4b, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
+- **O que foi feito:** Resumo com mensagens em português mais curtas. Em 396 × 878, o cartão passou de 199 para 178 px, como na referência. Texto de 42 para 21 px, sem reduzir a fonte. Chromium em 16 cenários com duas datas e quatro larguras.
+- **Evidência local:** `UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Revisao-Chromium-RV08-09/RV-08.1` nos dois temas. Validação física pendente.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, sem execução remota nesta revisão.
+- **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 
 ### [RV-08.2] - Refeição aberta
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Aproximar a composição da nota do desenho.
 - **O que se planeja fazer:** Compactar a avaliação sem remover componentes, ações ou confirmações. Comparar claro e escuro no Chromium antes de avançar. Aceitar variações subpixel sem impacto visual.
 - **Recursos/arquivos principais envolvidos:** DiaryTimelineV3 e 02-meal-detail-expanded, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
+- **O que foi feito:** Nota compacta com decimal localizado. A avaliação aberta passou de 202,22 para 160,11 px. O modelo de 132 px mostra quatro barras. A implementação preserva as seis disponíveis na amostra. Conferidos abertura da nota e ajuste de quantidade no Chromium.
+- **Evidência local:** `UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Revisao-Chromium-RV08-09/RV-08.2` nos dois temas. Validação física pendente.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, sem execução remota nesta revisão.
+- **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 
 ### [RV-08.3] - Água e notas
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Evitar a sobreposição e recuperar o contorno do editor.
 - **O que se planeja fazer:** Revelar os atalhos ao expandir e conferir campo e foco. Comparar claro e escuro no Chromium antes de avançar. Aceitar variações subpixel sem impacto visual.
 - **Recursos/arquivos principais envolvidos:** DiaryTimelineV3 e estados 07 e 08 da auditoria, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
+- **O que foi feito:** Ao expandir Água, rolar apenas o necessário para exibir as ações acima da navegação. Folga de 11,7 a 12,1 px em seis cenários. Campo de Notas com 130 px, raio de 18 px e borda verde de 1,5 px no CSS, conforme DiaryTimelineV3. Chromium computou 1 px de borda. A referência de Notas é o código, sem PNG idêntico.
+- **Evidência local:** `UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Revisao-Chromium-RV08-09/RV-08.3` nos dois temas. Validação física pendente.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, sem execução remota nesta revisão.
+- **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 
 ### [RV-08.4] - Rolagem dos nutrientes
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Manter os títulos legíveis.
 - **O que se planeja fazer:** Verificar o fim da rolagem sem perder conteúdo nem reduzir a legibilidade. Comparar claro e escuro no Chromium antes de avançar. Aceitar variações subpixel sem impacto visual.
 - **Recursos/arquivos principais envolvidos:** 03-all-nutrients, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
+- **O que foi feito:** Fixar o título de cada grupo enquanto o conteúdo rola. Em oito cenários, o texto permanece visível inclusive com 22 px de deslocamento. Regressão no Chromium com 252 combinações de Nutrientes e 336 de suplementos, incluindo interações de retorno.
+- **Evidência local:** `UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Revisao-Chromium-RV08-09/RV-08.4` nos dois temas. Validação física pendente.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, sem execução remota nesta revisão.
+- **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 
 ### [RV-09] - Adicionar · Menu inicial
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Definir o contexto antes de escolher o método de entrada.
 - **O que se planeja fazer:** Destino, horário, foto, ordem dos atalhos, recentes e entrada manual.
 - **Recursos/arquivos principais envolvidos:** diary-screen.js, add-screen.js, one-ui.css, LogSheet.dc.html e PNGs dos dois temas.
+- **O que foi feito:** Menu móvel reorganizado conforme LogSheet.dc.html e 05-add-sheet.png. Contexto de refeição e hora, foto, busca, código de barras, descrição, recentes e entrada manual. Salvas via busca. O editor existente da Despensa permite cadastrar antes de ajustar a porção. Corrigida a interferência de bordas globais. Em 396 × 878, início em 303,44 contra 304 px, foto 364 × 76 e atalhos 116 × 84 px. Testados 72 cenários em PT, EN e ES com e sem recentes. Retorno de cinco rotas, mudança de dia e salvamento com dependências simuladas no Chromium. Permissão negada coberta em unitários.
+- **Integração:** nutrition-tracker-controller.js, pantry-screen.js e testes do Diário, controlador, Despensa e menu I4. Validação local de b54a2f5 em claro e escuro, com dados de demonstração. Preflight sem avisos, 1.648/1.648 unitários após aplicar o postinstall da câmera, Vite 852 módulos e 16 arquivos permitidos. Avisos de anotação e tamanho de pacote no build. Pendentes prova autenticada, câmera, teclado e Android físico. Sem nova AAB, push ou CI.
+- **Evidência local:** `UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Revisao-Chromium-RV08-09/RV-09` nos dois temas. Validação física pendente.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, sem execução remota nesta revisão.
+- **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 
 ### [RV-10] - Adicionar · Busca e bandeja
 
