@@ -1,5 +1,15 @@
 # Resumo de status do Trofia
 
+### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir a espera por históricos longos sem perder dados do backup.
+- **O que se planeja fazer:** isolar o custo por data, limitar o paralelismo, testar integridade e falha, validar o ciclo completo nos dois navegadores do #359 e depois na main; registrar os resultados pós-merge.
+- **Recursos/arquivos principais envolvidos:** runtime Firebase modular, testes unitários e Playwright, BUG_DIARIO_DESPENSA_AUDITORIA.
+- **O que foi feito:** após downloads de 63,275 s e 64,123 s na tentativa 2, a exportação diária passou a usar lotes de seis datas. Simulação com saída idêntica, 1.602 unitários e build verdes; falta CI remota.
+
 ### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

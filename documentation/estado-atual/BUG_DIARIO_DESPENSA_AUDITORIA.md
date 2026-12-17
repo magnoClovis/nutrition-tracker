@@ -1,5 +1,13 @@
 # Auditoria — status do Diário e ordenação da Despensa
 
+## Incidente do gate — PERF-BACKUP-EXPORT (#359)
+
+Nas [duas tentativas do CI](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50017830285/attempts/2), 203 de 205 cenários Vite passaram. Na segunda, o relatório HTML registrou 63,275 s (desktop) e 64,123 s (mobile) aguardando download. O marcador exportado foi validado. Após selecionar o arquivo, restaram só 10,937 s e 9,636 s de espera pela prévia antes do limite global de 90 s. O fechamento da página impediu a restauração da nota de teste; não se presume limpeza bem-sucedida. Não houve confirmação da importação nesses casos.
+
+O runtime modular aguardava cada data antes de iniciar a próxima. Agora lê até seis datas simultâneas (três categorias por dia), aguarda o lote e monta as chaves na ordem original, omitindo categorias vazias. Falha de leitura ou mudança de conta detectada aborta a exportação sem entregar arquivo parcial. Não muda o esquema, a prévia, a confirmação, a quantidade planejada de leituras nem o timeout.
+
+Em simulação local com 147 datas e atraso solicitado de 10 ms por data, o trecho diário passou de 2.433 para 416 ms, com 147 chamadas em ambos e JSON idêntico. Não é uma medição de latência do Firestore nem prova de redução de custo. O teste cobre ordem, conteúdo, limite, falha e troca de conta. A CI deve validar o ciclo completo em desktop e mobile; a diferença de leituras entre runs não prova regressão no Diário.
+
 ## Escopo e decisão aprovada
 
 Este documento registra dois achados locais confirmados no commit `d087019` e

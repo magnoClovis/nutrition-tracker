@@ -1,5 +1,19 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
+
+- **Status:** em andamento.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado para a correção de desempenho.
+- **Propósito:** impedir que a soma das esperas por dia consuma a janela do ciclo de backup.
+- **O que se planeja fazer:** limitar a concorrência, preservar a saída, validar falhas e medir o ciclo real no PR e na main.
+- **Recursos/arquivos principais envolvidos:** src/firebase/firebase-sdk-runtime.js, tests/unit/firebase-sdk-runtime.test.js, Playwright Vite.
+- **O que foi feito:** o relatório HTML registrou a espera pela prévia após download válido nos dois projetos. Lotes de seis datas preservam a ordem e rejeitam falhas e troca de conta detectada. Simulação com 147 datas: 2.433 ms em série e 416 ms em lotes, mesma saída. 38 testes focados e 1.602 unitários passaram; build Vite válido.
+- **Alinhamento:** validação remota pendente, sem relaxar o teste.
+- **PRs/commits relacionados:** #359, 702bc9a, run 50017830285 (tentativas 1 e 2 anteriores à otimização).
+
 ### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status real ao vivo e tolerância histórica de proteína
 
 - **Status:** em andamento.
