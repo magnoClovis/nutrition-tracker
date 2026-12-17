@@ -2064,3 +2064,475 @@ Durante essa prova foi percebida uma demora entre o toque no obturador e a fotog
 | [#187](https://github.com/magnoClovis/nutrition-tracker/pull/187) | 2 h 23 min | 44 min (1 leve + 43 pesado) | Trofia-UIUX |
 | [#190](https://github.com/magnoClovis/nutrition-tracker/pull/190) | 1 h 32 min | 62 min (1 leve + 61 pesado) | Trofia-UIUX |
 | [#192](https://github.com/magnoClovis/nutrition-tracker/pull/192) | 1 h 1 min | 33 min (1 leve + 32 pesado) | Trofia-UIUX |
+
+## Revisão visual Android · RV-00 a RV-35
+
+Chat: Trofia-UIUX. Sequência aprovada em 17/12/2026. A base auditada é 6a3b0f6. Aprovação do plano não autoriza publicação.
+
+### [RV-00] - Preservar a versão auditada
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Evitar perder os sete commits visuais ou medir uma versão diferente.
+- **O que se planeja fazer:** Isolar o commit auditado, conferir a árvore e verificar referências e inventário.
+- **Recursos/arquivos principais envolvidos:** Inventario.csv, Matriz-blocos.csv, Trofia-auditoria-integral.pdf, Git e Android.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Validar os hashes de cada par, a cobertura documental e a reprodução da navegação antes da edição.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-01] - Navegação inferior e botão +
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Liberar o conteúdo coberto pelo botão e identificar cada destino por ícone e legenda.
+- **O que se planeja fazer:** Recompor a barra com quatro ícones e legendas, seleção, centro e área de gesto. Tirar o + de cima do conteúdo.
+- **Recursos/arquivos principais envolvidos:** app-header-navigation.js, nutrition-tracker-controller.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Abrir as quatro abas, tocar no centro e rolar até o fim. Nenhuma seta, ação ou campo coberto. Fechar a folha e voltar à aba de origem.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-02] - Conteúdo próprio de cada aba
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Evitar que um resumo de outra aba desloque o início da tela.
+- **O que se planeja fazer:** Isolar o resumo e a saudação do Diário. Definir o início da rolagem em Alimentos, Semana e Métricas sem refazer seus cartões.
+- **Recursos/arquivos principais envolvidos:** app-header-navigation.js, nutrition-tracker-controller.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Abrir cada aba a frio, sair e voltar. Distinguir rolagem preservada de conteúdo indevido. Conferir título, barra de sistema e ajuda.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-03] - Diário · Cabeçalho e semana
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Tornar inequívoco o dia escolhido e recuperar os sete dias visíveis.
+- **O que se planeja fazer:** Título, data, avatar, Hoje, semana antes do resumo, desenho do marcador, cor da letra, número e ponto. Preparar o encaixe do treino no resumo.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Conferir hoje, dia anterior, futuro e dia de dois dígitos. Sete dias e duas setas visíveis. Mudar data por toque e gesto. O treino continua acessível uma vez.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-04] - Diário · Resumo e treino
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Concentrar o balanço numa só leitura com indicadores alinhados.
+- **O que se planeja fazer:** Integrar treino, retirar a saudação duplicada, alinhar os três cartões, unidades e barras. Separar estado histórico e sugestão.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Comparar zero, parcial e excesso. Trocar treino e data, validar totais e conferir que o bloco 03 não se moveu.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-05] - Diário · Água e linha do tempo
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Garantir leitura cronológica e acesso às últimas ações sem sobreposição.
+- **O que se planeja fazer:** Gota, saldo, volumes, notas, estado vazio, horários, eixo, refeições e ação de análise. Reservar o acesso ao suplemento.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Verificar dia vazio e preenchido, nomes longos e último comando. Comprovar que o + não cobre suplemento ou análise.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-06] - Calendário e primeira folha inferior
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Distinguir seleção, situação diária e retorno ao dia atual.
+- **O que se planeja fazer:** Ajustar moldura, alça, mês, setas, células, indicadores, legenda e Hoje. Validar o comportamento da folha localmente antes de reutilizá-lo.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Abrir mês de seis linhas, selecionar dia anterior e voltar a hoje. Fundo sem interação, foco restaurado e nenhuma aba sobreposta.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-07] - Nutrientes do dia
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Expor o progresso por nutriente e evitar confundir ausência com zero.
+- **O que se planeja fazer:** Cabeçalho com data, fechamento independente, agrupamento, barras, subtipos, micronutrientes e explicação de dados ausentes.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimelineV3.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Abrir com dia vazio e com dados. Verificar legibilidade no escuro, recuos e diferença entre zero e desconhecido.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-08] - Dose de suplemento
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Separar tomada, cadastro e análise alimentar.
+- **O que se planeja fazer:** Separar registro e cadastro, dose, unidade, hora e última tomada. Reusar só o comportamento já validado da folha.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimelineV3.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Cancelar sem alteração e registrar uma vez em dados de teste. Conferir g, mg e UI, retorno e notas.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-09] - Adicionar · Menu inicial
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Definir o contexto antes de escolher o método de entrada.
+- **O que se planeja fazer:** Destino, horário, foto, ordem dos atalhos, recentes e entrada manual.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, add-screen.js, one-ui.css, LogSheet.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Voltar de cada rota com o destino preservado. Conferir com e sem recentes e sem permissão de câmera.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-10] - Adicionar · Busca e bandeja
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Permitir revisar vários itens sem perder seleção.
+- **O que se planeja fazer:** Priorizar busca, filtros, resultados, seleção múltipla e revisão. Eliminar seletor repetido.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, add-screen.js, one-ui.css, LogSheet.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Passar de zero para dois itens e voltar a zero. Verificar totais e teclado aberto sem registrar por engano.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-11] - Descrição livre
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Preservar o rascunho e deixar clara a ação principal.
+- **O que se planeja fazer:** Folha própria, retorno, exemplo, sugestões e ação de estimativa.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, add-screen.js, one-ui.css, LogSheet.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Testar vazio, preenchido, texto longo e retorno sem perder o rascunho.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-12] - Teclado de quantidade
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Distinguir confirmação do campo e confirmação do registro.
+- **O que se planeja fazer:** Acertar visor, formatos das teclas, decimal, apagar e confirmar. Resolver o empilhamento de duas folhas no fluxo de porção.
+- **Recursos/arquivos principais envolvidos:** temporal-field.js, one-ui.css, SearchScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Digitar 2,5, apagar e cancelar. Voltar fecha apenas o teclado. Não alterar ainda os campos de Métricas.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-13] - Resultado e porção
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Manter origem, porção, ingredientes e totais legíveis na revisão.
+- **O que se planeja fazer:** Conferir origem, miniatura, selo, quantidade, quatro nutrientes, ingredientes e destino. Testar separadamente resultado salvo e por foto.
+- **Recursos/arquivos principais envolvidos:** meal-result-sheet.js, temporal-field.js, one-ui.css, ResultCard.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Conferir três ingredientes, refeição longa e valores ausentes. Validar o recálculo e comparar as duas origens sem trocar os selos.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-14] - Câmera · Enquadramento
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Evitar obstruir a cena e recuperar acessos laterais.
+- **O que se planeja fazer:** Prévia, foco, fechar, flash, galeria, obturador e leitor. Distinguir guias de interface das anotações do protótipo.
+- **Recursos/arquivos principais envolvidos:** image-meal-screen.js, image-meal-analysis-screen.js, one-ui.css, CameraScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** No Android real, alternar flash, cancelar e voltar. Conferir fundos claros e escuros, com e sem permissão.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-15] - Câmera · Disparo e análise
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Dar retorno de processamento correspondente ao estado real.
+- **O que se planeja fazer:** Separar feedback de toque, captura, processamento e cancelamento. Preservar a imagem e a informação de progresso verdadeira.
+- **Recursos/arquivos principais envolvidos:** image-meal-screen.js, image-meal-analysis-screen.js, one-ui.css, FlowScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Comparar antes, durante e depois do toque. Cancelar sem resultado tardio. Conferir novamente o resultado do bloco 13.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-16] - Alimentos · Estrutura
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Manter acessíveis todas as categorias de navegação em português.
+- **O que se planeja fazer:** Ajustar título, contagens, Novo, lupa, leitor, abas e filtros. Preservar espaço dos nomes em português.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Percorrer abas e filtros até o último. Testar contagens grandes e ampliação de texto sem perder o filtro.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-17] - Alimentos · Lista e favoritos
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Recuperar densidade e separar consulta de edição destrutiva.
+- **O que se planeja fazer:** Densidade, estrela, macros, expansão, porção, estado vazio e separação das ações destrutivas.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Favoritar, abrir, alterar porção e cancelar sem mudar o cadastro. Conferir antes e depois com lista preenchida.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-18] - Alimentos · Busca
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Distinguir dados próprios, externos e falha de consulta.
+- **O que se planeja fazer:** Consulta, limpar, distinção de origens e mensagens de vazio.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Comparar resultado local e externo, zero real e erro de rede. Não confundir indisponibilidade com lista vazia.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-19] - Alimentos · Refeições salvas
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Recalcular múltiplas porções sem modificar a receita salva.
+- **O que se planeja fazer:** Resumo, selo de quantidade, expansão, multiplicador, ingredientes e edição.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, saved-meal-card.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Duplicar porção, cancelar e conferir valores originais. Testar nome longo e comandos de edição.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-20] - Alimentos · Suplementos
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Distinguir dose prevista de dose tomada.
+- **O que se planeja fazer:** Cartão por item, dose, unidade, última tomada e acesso ao detalhe.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Conferir nunca tomado, hoje e ontem. Cruzar com a informação de registro do bloco 08.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-21] - Alimentos · Categorias
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Organizar famílias sem ocultar nomes e quantidades.
+- **O que se planeja fazer:** Grade, cores por família, retorno, total e lista por categoria.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Conferir uma, duas e sete categorias. Verificar alinhamento e restauração da rolagem.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-22] - Semana · Visão geral
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Explicitar a base de dias usados no saldo.
+- **O que se planeja fazer:** Completar o saldo e o selo identificados no bloco 02, médias, cumprimento e acesso diário.
+- **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, WeekScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Comparar semana vazia, parcial e completa. Conferir dias sem dado e dias com zero. Não presumir regra de saldo.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-23] - Semana · Gráficos
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Distinguir falta de registro, zero e progresso parcial.
+- **O que se planeja fazer:** Barras, metas, cores, iniciais, médias e espaço para o quadro seguinte.
+- **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, WeekScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Conferir sete dias, um vazio e um zero real. Ver uma e duas séries e o acesso ao detalhe.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-24] - Semana · Comparações e refeições
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Permitir comparar tipos de dia e contribuição das refeições.
+- **O que se planeja fazer:** Treino e descanso, participação por refeição e ação de análise no fim da rolagem.
+- **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, WeekScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Testar apenas treino, apenas descanso e semana mista. Conferir o último cartão sem duplicar a ação existente.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-25] - Métricas · Progresso
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Exibir evolução e entrada de peso sem competir com o resumo diário.
+- **O que se planeja fazer:** Completar o topo do bloco 02, peso, progresso, ação de pesagem, indicadores e períodos do gráfico.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Testar ganho, perda e tendência insuficiente. Alternar períodos sem mudar a última medição.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-26] - Métricas · Composição
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Relacionar composição e alvo corporal sem inventar medidas.
+- **O que se planeja fazer:** Ordem dos blocos, grade de composição, alvo e meta de gordura.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Comparar com e sem dados e histórico longo. Obter evidência própria da composição expandida no escuro.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-27] - Métricas · Previsão
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Distinguir tendência, aderência e explicação.
+- **O que se planeja fazer:** Entrada, quatro indicadores, aderência, escala e texto de ajuda.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Capturar previsão separada da composição. Conferir ajuda aberta e fechada, 0%, dentro e acima da faixa.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-28] - Métricas · Histórico e relatórios
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Dar acesso cronológico a medidas e identificar indisponibilidade.
+- **O que se planeja fazer:** Sequência, lista completa, datas, variações, expansão e indisponibilidade dos relatórios.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Abrir lista longa e voltar. Conferir linhas com e sem medidas. Relatório indisponível não pode parecer acionável.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-29] - Pesagem · Inclusão e erro
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Preservar rascunho e validar o campo certo antes de salvar.
+- **O que se planeja fazer:** Data, rascunho, peso, teclado, unidade, valor anterior e ação de salvar. Reutilizar somente a grade validada em 12.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, temporal-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Distinguir vazio, válido e inválido. Testar peso zero e gordura em 75% separadamente. Confirmar campo não deve gravar o registro.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-30] - Pesagem · Medidas e edição
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Evitar sobrescrever medidas ou excluir o registro errado.
+- **O que se planeja fazer:** Medidas opcionais, altura existente, edição histórica, cancelar, salvar e exclusão protegida.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, temporal-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Conferir valores parciais e data antiga. Cancelar edição e exclusão. Verificar que nenhum dado estranho à edição foi sobrescrito.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-31] - Metas · Perfil
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Mostrar efeitos do perfil nos dois tipos de dia.
+- **O que se planeja fazer:** Separar metas de treino e descanso e resumir campos de perfil, mantendo regras condicionais.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Conferir ganho, manutenção e perda, comparando os totais com o Diário do mesmo perfil.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-32] - Metas · Seletores
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Tornar a escolha única visível e acessível.
+- **O que se planeja fazer:** Atividade e objetivo em folhas inferiores, rádio, recuos e fechamento.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, choice-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Testar todas as opções e a última linha com fonte maior. Confirmar seleção única, retorno e posição do fundo.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-33] - Metas · Nutrientes
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Tornar explícita a origem de cada meta.
+- **O que se planeja fazer:** Sete linhas com unidade, estado automático ou personalizado, ajuda e semântica de salvar.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Conferir valores ausentes, zero e manual. Checar quando cada alteração é persistida.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-34] - Metas · Entrada numérica
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Evitar troca de unidades e teclados simultâneos.
+- **O que se planeja fazer:** Multiplicador e meta individual, unidade, teclado e retorno ao automático.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, temporal-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Alternar proteína por kg, proteína diária, energia e água. Validar decimal e cancelamento sem teclado duplicado.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-35] - Revisão integrada
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Detectar regressões entre fluxos e temas antes de qualquer recomendação.
+- **O que se planeja fazer:** Repassar as 90 comparações e os percursos completos no dispositivo. Reabrir divergências na origem.
+- **Recursos/arquivos principais envolvidos:** Inventario.csv, Matriz-blocos.csv, Trofia-auditoria-integral.pdf, Git e Android.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Prova de saída:** Conferir os 308 apontamentos, as adaptações aprovadas e as lacunas de captura separadamente antes de recomendar versão de teste.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
