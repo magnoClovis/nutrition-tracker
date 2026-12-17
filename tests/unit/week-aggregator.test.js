@@ -115,6 +115,7 @@ contractTest("aggregates complete and missing week days with the existing roundi
     fiberGoal: 30,
     saltGoal: 5,
     proteinGoal: 100,
+    proteinCompletion: "not-met",
     kcalGoal: 2000,
     baseCalories: 2200,
     adjustment: -200,
@@ -139,9 +140,27 @@ contractTest("aggregates complete and missing week days with the existing roundi
   assert.equal(rows[1].day, 21);
   assert.equal(rows[2].metProtein, true);
   assert.equal(rows[2].metKcal, true);
+  assert.equal(rows[2].proteinCompletion, "met");
   assert.equal(calls[0].dayIsTraining, false);
   assert.equal(calls[1].dayIsTraining, true);
   assert.deepEqual(calls[0].frozenGoal, { protein: 95 });
+});
+
+contractTest("records the one-percent protein tolerance only after a day closes", ({ createAggregator }) => {
+  const { aggregateWeekRows } = createAggregator();
+  const rows = aggregateWeekRows(weekSnapshot({
+    logsByDate: {
+      "2026-07-20": { Outro: [{ protein: 99, kcal: 1800 }] },
+      "2026-07-21": { Outro: [{ protein: 98.99, kcal: 1800 }] },
+      "2026-07-22": { Outro: [{ protein: 99, kcal: 1800 }] }
+    }
+  }));
+
+  assert.deepEqual(rows.map(row => [row.metProtein, row.proteinCompletion]), [
+    [true, "met-within-tolerance"],
+    [false, "not-met"],
+    [false, "not-met"]
+  ]);
 });
 
 contractTest("creates the special dashed segment only between yesterday and today", ({ createAggregator }) => {

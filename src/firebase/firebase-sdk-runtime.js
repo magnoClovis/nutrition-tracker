@@ -26,6 +26,36 @@ const storedBackupValue = value => {
   return empty ? null : {value: JSON.stringify(value)};
 };
 
+// Each date fans out to three independent category reads. Keep at most
+// 18 category reads in flight and drain the batch before propagating errors.
+async function exportDailyBackupData(client, getUid) {
+  const uid = getUid();
+  const checkAccount = () => {
+    if (!uid || getUid() !== uid) throw new Error('Backup account changed');
+  };
+  checkAccount();
+  const dates = await client.fbListDailyDates3();
+  checkAccount();
+  const data = {};
+  const batchSize = 6;
+  for (let i = 0; i < dates.length; i += batchSize) {
+    const batch = dates.slice(i, i + batchSize);
+    const results = await Promise.allSettled(batch.map(async date =>
+      client.fbReadDailyStateCompatible3(date)
+    ));
+    checkAccount();
+    results.forEach((result, index) => {
+      if (result.status === 'rejected') throw result.reason;
+      const state = result.value;
+      const date = batch[index];
+      if (Object.keys(state.log).length) data[`log_v2_${date}`] = state.log;
+      if (state.waterIntake.length) data[`waterIntake_${date}`] = state.waterIntake;
+      if (state.supplementLog.length) data[`suppLog_${date}`] = state.supplementLog;
+    });
+  }
+  return data;
+}
+
 function createPreviewBackupValueReader({readStorageValue, readDailyState}) {
   const dailyStatePromises = new Map();
   return async key => {
@@ -89,17 +119,7 @@ function createModularFirebaseRuntime({
       readStorageValue: firestoreRuntime.client.fbGet3,
       readDailyState: firestoreRuntime.client.fbReadDailyStateCompatible3,
     }),
-    exportDailyData: async () => {
-      const data = {};
-      const dates = await firestoreRuntime.client.fbListDailyDates3();
-      for (const date of dates) {
-        const state = await firestoreRuntime.client.fbReadDailyStateCompatible3(date);
-        if (Object.keys(state.log).length) data[`log_v2_${date}`] = state.log;
-        if (state.waterIntake.length) data[`waterIntake_${date}`] = state.waterIntake;
-        if (state.supplementLog.length) data[`suppLog_${date}`] = state.supplementLog;
-      }
-      return data;
-    },
+    exportDailyData: () => exportDailyBackupData(firestoreRuntime.client, authClient.getUid),
     restoreDailyValue: async (key, value) => {
       const descriptor = dailyBackupDescriptor(key);
       if (!descriptor) throw new TypeError('Invalid daily backup key');
@@ -139,4 +159,4 @@ function createModularFirebaseRuntime({
   });
 }
 
-export { createModularFirebaseRuntime, createPreviewBackupValueReader };
+export { createModularFirebaseRuntime, createPreviewBackupValueReader, exportDailyBackupData };
