@@ -3585,18 +3585,11 @@
         notify(uiText("Registro duplicado.", "Entry duplicated.", "Registro duplicado."));
       }
 
-      // Templates
-      function openSaveTemplateModal() {
-        if (!staged.items.length) return;
-        setTemplateName("");
-        setShowSaveTemplateModal(true);
-      }
-      function saveTemplate() {
-        if (!templateName.trim() || !staged.items.length) return;
+      function storeMealTemplate(name, entries) {
         const t = {
-          id: Date.now().toString(),
-          name: templateName.trim(),
-          items: staged.items.map(e => ({
+          id: window.DailyEntryModel.createIdempotentEntryId(),
+          name: name.trim(),
+          items: entries.map(e => ({
             foodId: e.foodId,
             name: e.name,
             qty: e.qty,
@@ -3611,6 +3604,55 @@
           }))
         };
         setMealTemplates(mt => [...mt, t]);
+      }
+
+      // A card covers one category on the displayed day, including mixed times.
+      function applyMealAction(meal, entries, action, value) {
+        const previous = dailyLogSnapshotsRef.current.get(viewDate) || activeLog;
+        const current = previous?.[meal];
+        if (!MEALS.includes(meal) || !current?.length || current !== entries) {
+          notify(uiText("A refeição mudou. Confira os itens.", "Meal changed. Check its items.", "La comida cambió. Revisa los elementos."));
+          return false;
+        }
+        if (action === "save") {
+          if (!value?.trim()) return false;
+          storeMealTemplate(value, current);
+          notify(uiText("Modelo salvo.", "Meal template saved.", "Modelo guardado."));
+          return true;
+        }
+
+        let next;
+        if (action === "time" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+          // A score calculated for the old occurrence no longer describes this meal.
+          if (current.every(item => item.time === value)) return true;
+          next = { ...previous, [meal]: current.map(item => ({
+            ...window.MealScore.stripMealEvaluationMetadata(item), time: value
+          })) };
+        } else if (action === "move" && value !== meal && MEALS.includes(value)) {
+          const target = previous[value] || [];
+          const ids = new Set(target.map(item => item.id));
+          if (current.some(item => ids.has(item.id))) {
+            notify(uiText("Há itens duplicados no destino.", "Duplicate entries at destination.", "Hay elementos duplicados en el destino."));
+            return false;
+          }
+          next = { ...previous, [meal]: [], [value]: [...target, ...current] };
+        } else if (action === "delete") {
+          next = { ...previous, [meal]: [] };
+        } else return false;
+        setActiveLog(next);
+        setEntryMenuId(null);
+        return true;
+      }
+
+      // Templates
+      function openSaveTemplateModal() {
+        if (!staged.items.length) return;
+        setTemplateName("");
+        setShowSaveTemplateModal(true);
+      }
+      function saveTemplate() {
+        if (!templateName.trim() || !staged.items.length) return;
+        storeMealTemplate(templateName, staged.items);
         setTemplateName("");
         setShowSaveTemplateModal(false);
         notify(uiText("Modelo salvo.", "Meal template saved.", "Modelo guardado."));
@@ -5622,6 +5664,7 @@
         startEditEntry,
         duplicateEntry,
         removeEntry,
+        applyMealAction,
         notesOpen,
         setNotesOpen,
         todayNote,

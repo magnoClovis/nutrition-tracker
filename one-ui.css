@@ -3355,6 +3355,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   top: 1px;
 }
 
+[data-diary-top] [data-diary-week-day] > [data-diary-weekday-label] { top: 2px; }
+
 [data-diary-top] [data-diary-week-day] > i {
   position: static;
   background: transparent;
@@ -5912,34 +5914,108 @@ html[data-theme="dark"] .metrics-journey-screen {
 }
 .event-energy { text-align: right; }
 .event-energy small { display: block; font-size: .6875rem; font-weight: 400; color: var(--text-secondary); }
-[data-event] [data-diary-meal-items] { padding: 0 12px 12px; box-sizing: border-box; overflow-wrap: anywhere; }
+[data-event] [data-diary-meal-items] { padding: 0 12px; box-sizing: border-box; overflow-wrap: anywhere; }
 [data-event] [data-diary-meal-items] > div > div { flex-wrap: wrap; }
-[data-event] details[open] { display: flow-root; outline: 1px solid var(--log-ring); }
+[data-event] details[open] { display: flow-root; outline: 1.5px solid var(--log-ring); }
 .event-count, [data-event] details[open] .event-items { display: none; }
-[data-event] details[open] .event-count { overflow-wrap: anywhere; display: block; font-size: .75rem; color: var(--text-secondary); }
+[data-event] details[open] .event-count { margin-top: 3px; overflow-wrap: anywhere; display: block; font-size: .78125rem; font-weight: 400; color: var(--text-secondary); }
 [data-event] [data-diary-meal-items] > div > div:has(.event-food) {
-  padding: 5px 6px 5px 10px !important;
+  min-height: 54px; box-sizing: border-box; padding: 4px 2px 4px 12px !important;
   margin-bottom: 4px;
   background: var(--log-inner);
   border: none !important;
   border-radius: 14px;
-  gap: 4px !important;
+  gap: 6px !important;
 }
-.event-food { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: .8125rem; }
-.event-food > span { flex: 1 1 60px; }
+[data-event] [data-diary-meal-items] > div:last-child > div:has(.event-food) { margin-bottom: 0; }
+[data-event] [data-diary-meal-items] button[data-entry-options] {
+  background: transparent !important; border: 0 !important; min-height: 30px; padding: 0;
+}
+.event-food { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .8125rem; }
+.event-food > span { flex: 1 1 60px; line-height: 1.3; }
 .event-quantity { border: 1.5px solid var(--log-ring); border-radius: 22px; padding: 3px; justify-content: center; }
 .event-quantity button.event-step { width: 40px; min-height: 40px; background: var(--log-inner); color: inherit; border: 0; border-radius: 999px; }
 .event-quantity input { text-align: center; max-width: 100%; }
 .event-quantity button:disabled { opacity: .4; }
 .event-food small { display: block; color: var(--text-secondary); font-size: .6875rem; }
-.event-food strong { color: var(--log-green); font-size: .75rem; text-align: end; }
-.event-food button { border-radius: 999px; background: var(--log-card); padding: 4px 10px; color: inherit; border: 0; min-height: 36px; max-width: 100%; }
-.event-macros { margin: -6px 12px 0; padding-bottom: 12px; color: var(--text-secondary); font-size: .75rem; }
-.event-score { margin: 0 12px 12px; padding: 10px; border-radius: 14px; background: var(--log-inner); }
-.event-score button { font-size: .875rem; width: 100%; background: transparent; padding: 0; border: none; color: inherit; text-align: left; font-weight: 600; }
-.event-score > div { display: grid; grid-template-columns: 2fr 3fr auto; align-items: center; gap: 8px; font-size: .75rem; margin-top: 5px; }
+.event-energy, .event-food button, .event-food strong, .event-macros, .event-score, [data-event] > span {
+  font-variant-numeric: tabular-nums;
+}
+.event-food strong { min-width: 34px; color: #0f5a46; font-size: .78125rem; font-weight: 600; text-align: end; }
+[data-theme="dark"] .event-food strong { color: #9fe1cb; }
+[data-event] .event-food button { font: 500 .8125rem "Diary Inter", system-ui, sans-serif; border-radius: 999px; background: var(--log-card); padding: 0 10px; color: inherit; border: 0; min-height: 32px; max-width: 100%; }
+.meal-actions {
+  scroll-margin-block: 90px 130px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 14px;
+}
+[data-event] .meal-actions button {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--log-inner);
+  color: inherit;
+  font: 500 .8125rem "Diary Inter", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.meal-actions button:disabled { opacity: .5; cursor: default; }
+.meal-actions [data-meal-form] {
+  scroll-margin-block: 90px 130px;
+  flex: 1 0 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--log-inner);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
+.meal-actions form > span { flex-basis: 100%; color: var(--text-secondary); }
+.meal-actions :is(select, input) {
+  min-width: 0;
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+  font-size: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--log-ring);
+  background: var(--log-card);
+  color: inherit;
+}
+[data-event] .meal-actions form button { background: var(--log-card); }
+[data-event] .meal-actions button:is([aria-expanded="true"], [type="submit"]) {
+  background: var(--accent-action-bg);
+  color: var(--accent-action-text);
+}
+[data-event] .meal-actions :is(button[data-meal-action="delete"], [data-meal-form="delete"] button[type="submit"]) {
+  font-weight: 600;
+  color: #a32d2d;
+  background: #fcebeb;
+}
+[data-theme="dark"] [data-event] .meal-actions :is(button[data-meal-action="delete"], [data-meal-form="delete"] button[type="submit"]) {
+  color: #f4a3a3;
+  background: #3a1616;
+}
+.event-macros { margin: 10px 14px 0; color: var(--text-secondary); font-size: .75rem; }
+.event-score { margin: 10px 12px 0; padding: 12px; border-radius: 14px; background: var(--log-inner); }
+[data-event] .event-score button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; min-height: 0; line-height: 1.24; font-size: .8125rem; width: 100%; background: transparent; padding: 0; border: none; color: inherit; text-align: left; font-weight: 600; }
+.event-score > div { display: grid; grid-template-columns: min(78px,40%) minmax(0,1fr) 28px; align-items: center; gap: 8px; font-size: .75rem; margin-top: 8px; overflow-wrap: anywhere; }
+.event-score > div span:last-child { text-align: end; }
 .event-score i, .event-score b { display: block; height: 5px; border-radius: 5px; background: var(--log-line); }
-.event-score b { background: var(--accent-protein-fill); }
+.event-score b { background: #854f0b; }
+.event-score button span { color: #854f0b; }
+[data-theme="dark"] .event-score b { background: #fac775; }
+[data-theme="dark"] .event-score button span { color: #fac775; }
 [data-event]:has([style*="z-index: 300"]) { z-index: 1; }
 [data-mobile-log] :is([data-log-notes] > button, [data-log-supplement], [data-action-insight]) {
   min-height: 48px;
@@ -6171,6 +6247,7 @@ dialog.diary-sheet[data-diary-nutrients] {
   height: calc((100dvh - var(--app-safe-top) - var(--app-safe-bottom)) * .92 + var(--app-safe-bottom));
   padding-bottom: var(--app-safe-bottom) !important;
 }
+.diary-sheet[data-diary-nutrients] .sheet-heading { padding-top: 1px; margin-bottom: -1px; }
 .diary-sheet .nut-scroll::-webkit-scrollbar { display: none; width: 0; }
 .diary-sheet .nut-scroll {
   display: flex;
@@ -6195,10 +6272,11 @@ dialog.diary-sheet[data-diary-nutrients] {
   background: var(--cal-inner);
   border-radius: 20px;
   font-size: .8125rem;
-  line-height: .985rem;
+  line-height: .9875rem;
 }
 .nut-card strong { font-weight: 600; }
-.nut-card > .nut-line:first-child { line-height: .96rem; }
+.nut-card > .nut-line:first-child { align-items: center; }
+.nut-card [data-micro].nut-low { margin-right: -2px; }
 .diary-sheet .nut-card .nut-line button { min-height: 0; color: var(--cal-muted); font: inherit; font-size: .71875rem; position: relative; }
 .nut-line button::after { content: ""; position: absolute; inset: -8px 0; }
 .nut-sub { padding-left: 14px; }
@@ -6209,11 +6287,11 @@ dialog.diary-sheet[data-diary-nutrients] {
 .nut-line + .nut-track { margin-top: 5px; }
 .nut-card [data-micro] {
   display: grid;
-  grid-template-columns: min(104px,36%) minmax(0,1fr) minmax(62px,auto);
+  grid-template-columns: min(104px,36%) minmax(0,1fr) minmax(3.875rem,auto);
   align-items: center;
   gap: 10px;
 }
-.nut-card [data-micro] > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.nut-card [data-micro] > :last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .nut-low > :last-child { color: var(--nut-low); font-weight: 600; }
 .nut-note { padding: 0 4px; font-size: .75rem; line-height: 1.5; color: var(--cal-muted); }
 

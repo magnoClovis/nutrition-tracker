@@ -191,7 +191,76 @@
         React.createElement("path", { d: paths[kind] || paths.snack }));
     }
 
-    function mobileMeal(props, meal, kind, entries, groups, kcal, detail) {
+    function MealActions({ diary, meal, entries }) {
+      const h = React.createElement;
+      const { uiText, mealLabel, MEALS, applyMealAction, editEntryId } = diary;
+      const [draft, setDraft] = React.useState(null);
+      const opener = React.useRef(null);
+      const editor = React.useRef(null);
+      const names = {
+        time: uiText("Horário", "Time", "Hora"),
+        move: uiText("Mover para", "Move to", "Mover a"),
+        save: uiText("Salvar como refeição", "Save as meal", "Guardar como comida"),
+        delete: uiText("Excluir", "Delete", "Eliminar")
+      };
+      const minute = entries.map(e => mealEntryTimeMinutes(e.time)).filter(n => n != null);
+      const first = Math.min(...minute);
+      const time = minute.length ? [Math.floor(first / 60), first % 60].map(n => String(n).padStart(2, "0")).join(":") : "";
+      const action = draft?.entries === entries && !editEntryId ? draft?.action : null;
+      React.useEffect(() => {
+        if (!action) {
+          setDraft(null);
+          return;
+        }
+        const form = editor.current.form;
+        const card = form.closest("details");
+        const reset = () => { if (!card.open) setDraft(null); };
+        card.addEventListener("toggle", reset);
+        editor.current.focus({ preventScroll: true });
+        form.scrollIntoView({ block: "nearest" });
+        return () => card.removeEventListener("toggle", reset);
+      }, [action]);
+      function close() {
+        setDraft(null);
+        opener.current?.focus();
+      }
+      function submit(event) {
+        event.preventDefault();
+        if (action && applyMealAction(meal, entries, action, draft.value)) close();
+      }
+      const field = {
+        ref: editor, required: true, "aria-label": names[action], value: draft?.value || "",
+        onChange: e => setDraft({ ...draft, value: e.target.value })
+      };
+      const confirm = uiText("Confirmar", "Confirm", "Confirmar");
+      const remove = action === "delete";
+      return h("div", { className: "meal-actions", role: "group", "aria-label": mealLabel(meal) },
+        Object.keys(names).map(key => h("button", {
+          type: "button", key, "data-meal-action": key, "aria-expanded": key === action,
+          disabled: !!editEntryId, "aria-label": names[key] + " · " + mealLabel(meal) + (key === "time" && time ? " " + time : ""),
+          onClick: event => {
+            if (key === action) return close();
+            opener.current = event.currentTarget;
+            diary.setEntryMenuId(null);
+            setDraft({ action: key, entries, value: key === "time" ? time : key === "save" ? mealLabel(meal) : "" });
+          }
+        }, key === "time" && time ? time : names[key], (key === "move" || key === "time") && " ▾")),
+        action && h("form", { key: action, "data-meal-form": action, onSubmit: submit,
+          onKeyDown: e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }
+        },
+          h("strong", null, remove ? uiText("Excluir a refeição inteira?", "Delete entire meal?", "¿Eliminar toda la comida?") : names[action]),
+          h("span", null, mealLabel(meal), " · ", entries.length, " ",
+            entries.length === 1 ? uiText("item", "item", "elemento") : uiText("itens", "items", "elementos")),
+          action === "time" && h("input", { ...field, type: "time" }),
+          action === "move" && h("select", field,
+            h("option", { value: "", disabled: true }, names.move),
+            MEALS.filter(m => m !== meal).map(m => h("option", { key: m, value: m }, mealLabel(m)))),
+          action === "save" && h("input", { ...field, type: "text" }),
+          h("button", { type: "button", ref: remove ? editor : undefined, onClick: close }, uiText("Cancelar", "Cancel", "Cancelar")),
+          h("button", { type: "submit", disabled: !remove && !draft.value.trim() }, remove ? names.delete : confirm)));
+    }
+
+    function mobileMeal(props, meal, kind, entries, groups, kcal, detail, scoreBand) {
       const h = React.createElement;
       const { uiText, mealScoreLabel } = props;
       const macro = (key, label) => {
@@ -225,11 +294,13 @@
         ].join(" · ")),
         groups.map(group => h("div", { key: group.evaluationId, className: "event-score" },
           h("button", { type: "button", onClick: () => props.setDiaryMealEvaluationDetail({ ...group, meal }) },
-            uiText("Nota da refeição", "Meal score", "Puntuación"), "  ★ ", group.snapshot.score.toFixed(1), " / 5"),
+            uiText("Nota da refeição", "Meal score", "Puntuación"),
+            h("span", null, "★ ", group.snapshot.score.toFixed(1), " / 5 · ", scoreBand(group.snapshot.score))),
           Object.values(group.snapshot.components || {}).filter(c => c.available && Number.isFinite(c.score)).map(c =>
             h("div", { key: c.key }, h("span", null, mealScoreLabel(c.key)),
               h("i", { "aria-hidden": true }, h("b", { style: { width: Math.min(100, Math.max(0, c.score * 100)) + "%" } })),
-              h("span", null, (5 * c.score).toFixed(1)))))));
+              h("span", null, (5 * c.score).toFixed(1)))))),
+        h(MealActions, { key: props.viewDate, diary: props, meal, entries }));
     }
 
     function MobileTimeline({ diary, meals, renderMeal }) {
@@ -278,7 +349,7 @@
           h("strong", null, uiText("Linha do tempo", "Timeline", "Cronología")),
           h("span", null, Math.round(tot.kcal).toLocaleString(localeForLang(lang)), " kcal · ", count, " ", unit)),
         events.length ? h("div", { className: "timeline-events" }, events.map(({ kind, key, minutes, body }) =>
-          h("div", { key: kind + key, "data-event": kind },
+          h("div", { key: viewDate + kind + key, "data-event": kind },
             h("span", null, minutes == null ? "—" : [Math.floor(minutes / 60), minutes % 60].map(n => String(n).padStart(2, "0")).join(":")),
             h("i", { "aria-hidden": true }), h("div", null, body))))
           : h("div", { className: "timeline-empty" },
@@ -2767,7 +2838,7 @@
             minWidth: 0
           }
         }, isMobileView && editEntryId !== e.id ? React.createElement("div", { className: "event-food" },
-          React.createElement("span", null, e.name, e.time && React.createElement("small", null, e.time)),
+          React.createElement("span", null, e.name, e.time && entries.some(other => other.time !== e.time) && React.createElement("small", null, e.time)),
           React.createElement("button", {
             type: "button", onClick: () => startEditEntry(meal, e),
             "aria-label": uiText("Editar quantidade", "Edit quantity", "Editar cantidad") + " · " + e.name
@@ -2889,6 +2960,8 @@
             fontWeight: 700
           }
         }, Math.round(e.kcal ?? 0), "kcal"), /*#__PURE__*/React.createElement("button", {
+          "data-entry-options": isMobileView || undefined,
+          "aria-label": uiText("Opções", "Options", "Opciones") + " · " + e.name,
           onClick: () => setEntryMenuId(entryMenuId === e.id ? null : e.id),
           style: {
             background: "var(--btn-inactive)",
@@ -2938,7 +3011,7 @@
             fontSize: 13
           }
         }, label))))))));
-        if (isMobileView) return mobileMeal(props, meal, mealVisualKind(meal), entries, evaluationGroups, mk, detail);
+        if (isMobileView) return mobileMeal(props, meal, mealVisualKind(meal), entries, evaluationGroups, mk, detail, scoreBand);
         return /*#__PURE__*/React.createElement("div", {
           key: meal,
           "data-diary-meal-card": "true",

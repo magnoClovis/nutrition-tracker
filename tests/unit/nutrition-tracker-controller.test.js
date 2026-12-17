@@ -1009,3 +1009,49 @@ contractTest("only queues milestones for the active current day and marks them s
   assert.match(show, /localStorage.setItem/);
   assert.match(src, /if \(date !== viewDateRef.current\) \{\s*clearGoalToasts\(\)/);
 });
+
+contractTest("meal actions protect the selected day, existing entries and reusable templates", create => {
+  const { NutritionTracker } = createController(create);
+  const source = NutritionTracker.toString();
+  const start = source.indexOf("function storeMealTemplate");
+  const block = source.slice(start, source.indexOf("// Templates", start));
+  const make = new Function("window", "viewDate", "dailyLogSnapshotsRef", "setActiveLog",
+    "setMealTemplates", "setEntryMenuId", "notify", "uiText", "MEALS", block + ";return applyMealAction;");
+  const first = { id: "1", name: "Rice", time: "12:30", qty: 100, mealEvaluationId: "lunch",
+    mealScoreSnapshot: { score: 4 }, foodSnapshot: { unit: "g" } };
+  const lunch = [first, { id: "2", name: "Beans", qty: 50, time: "12:45" }];
+  const other = {id: "3", name: "Tea"};
+  const original = {Lunch: lunch, Dinner: [other], Breakfast: []};
+  const day = "2026-10-10";
+  const ref = { current: new Map([[day, original]]) };
+  const writes = [];
+  let templates = [];
+  const noop = () => {};
+  const run = make({ DailyEntryModel: require("../../daily-entry-model.js"), MealScore: require("../../meal-score.js") },
+    day, ref, log => { writes.push(log); ref.current.set(day, log); },
+    update => { templates = update(templates); }, noop, noop, pt => pt, Object.keys(original));
+  assert.equal(run("Lunch", lunch, "save", "  "), false);
+  assert.equal(run("Lunch", lunch, "save", "  Menu  "), true);
+  assert.equal(templates[0].name, "Menu");
+  assert.deepEqual(templates[0].items.map(e => e.qty), [100, 50]);
+  assert.notEqual(templates[0].items[0].foodSnapshot, first.foodSnapshot);
+  assert.equal("mealScoreSnapshot" in templates[0].items[0], false);
+  assert.equal(run("Lunch", lunch, "move", "Lunch"), false);
+  assert.equal(run("Lunch", lunch, "move", "Unknown"), false);
+  assert.equal(run("Lunch", lunch, "time", "24:01"), false);
+  assert.equal(writes.length, 0);
+  assert.equal(run("Lunch", lunch, "time", "09:20"), true);
+  assert.deepEqual(writes[0].Lunch.map(e => e.time), ["09:20", "09:20"]);
+  assert.equal(writes[0].Lunch[0].mealScoreSnapshot, undefined);
+  assert.equal(first.time, "12:30");
+  assert.equal(run("Lunch", lunch, "delete"), false);
+  assert.equal(run("Lunch", writes[0].Lunch, "move", "Dinner"), true);
+  assert.deepEqual(writes[1].Dinner.map(e => e.id), ["3", "1", "2"]);
+  assert.deepEqual(writes[1].Lunch, []);
+  assert.equal(run("Dinner", writes[1].Dinner, "delete"), true);
+  assert.deepEqual(writes[2].Dinner, []);
+  assert.equal(writes[2].Breakfast, original.Breakfast);
+  ref.current.set(day, {...original, Dinner: [first]});
+  assert.equal(run("Lunch", lunch, "move", "Dinner"), false);
+  assert.equal(writes.length, 3);
+});
