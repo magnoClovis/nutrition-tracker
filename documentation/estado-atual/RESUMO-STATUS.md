@@ -2,14 +2,16 @@
 
 ### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 16/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 17/12/2026.
 - **Propósito:** impedir que uma leitura indisponível durante a importação em modo Anexar seja interpretada como despensa vazia e possa substituir dados atuais com confirmação de sucesso.
 - **O que se planeja fazer:** preparar todas as leituras necessárias antes de qualquer escrita, abortar a importação em falha de leitura, preservar o item atual em colisões de identidade da despensa e cobrir erro, colisão, inclusão e Substituir com regressões UMD/ESM.
 - **Recursos/arquivos principais envolvidos:** `firebase-backup-internal.js`, `firebase-backup-merge-internal.js`, `tests/unit/firebase-backup-internal.test.js`, `tests/unit/firebase-backup-merge-internal.test.js` e `bug-inventory.txt`.
-- **O que foi feito:** a importação agora prepara todas as leituras Anexar antes de qualquer escrita e rejeita leitura indisponível com código sanitizado; colisão de identidade em `pantry_v2` preserva o item atual e ainda inclui itens novos. Passaram preflight sem avisos, 1.596 unitários, build Vite e contratos focados UMD/ESM; PR e CI autenticado pendentes.
-- **Alinhamento:** não aplicável até a conclusão.
+- **O que foi feito:** a importação agora prepara todas as leituras Anexar antes de qualquer escrita e rejeita leitura indisponível com código sanitizado; colisão de identidade em `pantry_v2` preserva o item atual e ainda inclui itens novos. Passaram preflight sem avisos, 1.596 unitários, build Vite e contratos focados UMD/ESM. PR #358 mesclado em 17/12/2026 às 08:02:21 UTC (`7841b71`); na main, preflight 50006117254 (30 s) e CI 50006117352 (1 h 0 min 41 s) verdes.
+- **Tempo decorrido:** 18 h 57 min 9 s
+- **Minutos de CI:** 59 min 8 s (32 s leve + 58 min 36 s pesado)
+- **Alinhamento:** integral no escopo Anexar; sem mudança em Substituir nem garantia de rollback de escritas.
 
 ### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status do Diário com limiares reais
 
