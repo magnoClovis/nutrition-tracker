@@ -1227,3 +1227,11 @@ contractTest("mounts a single mobile calendar only while open in the Diary", Dia
   assert.equal(sheets(render({tab: "semana"})).length, 0);
   assert.equal(sheets(render({isMobileView: false})).length, 0);
 });
+
+contractTest("mounts the mobile nutrient dialog only on demand and keeps a tutorial target", DiaryScreen => {
+  const render = expandMicros => DiaryScreen(baseProps({ section: "summary", isMobileView: true, expandMicros }));
+  const sheets = view => findNodes(view, node => node.type?.name === "NutrientSheet");
+  assert.equal(sheets(render(false)).length, 0);
+  assert.equal(sheets(render(true)).length, 1);
+  assert.equal(findNodes(render(false), node => node.props?.["data-tutorial"] === "microLabel").length, 1);
+});

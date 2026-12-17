@@ -2403,12 +2403,13 @@ Plano aprovado de Trofia-UIUX. Ver [critérios por bloco](UI-VISUALS-FATIAMENTO.
 
 ### [RV-07] - Nutrientes do dia
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Expor o progresso por nutriente e evitar confundir ausência com zero.
 - **O que se planeja fazer:** Cabeçalho com data, fechamento independente, agrupamento, barras, subtipos, micronutrientes e explicação de dados ausentes.
-- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimelineV3.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, one-ui.css, nutrition-tracker-controller.js, android-back-navigation.js, DiaryTimelineV3.dc.html e PNGs 03-all-nutrients.
+- **O que foi feito:** Folha de nutrientes no Diário móvel, com data, fechamento independente, barras, subtipos e distinção entre zero e ausência. Chromium isolado com 252 cenários de layout e 366/366 testes focados verdes. Prova física após RV-08.
 
 ### [RV-08] - Dose de suplemento
 

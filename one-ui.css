@@ -2886,7 +2886,7 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   overflow: hidden;
 }
 
-[data-diary-nutrients="true"] {
+div[data-diary-nutrients="true"] {
   margin: 14px 0 0 !important;
   padding: 14px 18px !important;
   background: var(--focus-surface) !important;
@@ -4729,7 +4729,7 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 
   [data-one-ui-root] button:active { transform: none !important; }
 
-  [data-one-ui-root] :is(button, [role="button"], [data-diary-meal-items] > div > div):hover:not(.diary-month button) {
+  [data-one-ui-root] :is(button, [role="button"], [data-diary-meal-items] > div > div):hover:not(.diary-month button, .diary-sheet button) {
     background-color: var(--surface-block-alt) !important;
   }
 
@@ -5964,8 +5964,8 @@ html[data-theme="dark"] .metrics-journey-screen {
 .log-actions button[data-log-supplement] { padding-inline: 8px !important; }
 
 /* Diário móvel · calendário 4c e seleção de mês 4d. */
-html:has(dialog.diary-month[open]), body:has(dialog.diary-month[open]) { overflow: hidden; }
-dialog.diary-month[data-diary-calendar-sheet] {
+html:has(dialog:is(.diary-month, .diary-sheet)[open]), body:has(dialog:is(.diary-month, .diary-sheet)[open]) { overflow: hidden; }
+dialog:is(.diary-month[data-diary-calendar-sheet], .diary-sheet) {
   --cal-card: #fff;
   --cal-inner: #f1efe8;
   --cal-off: #faf9f7;
@@ -5996,11 +5996,11 @@ dialog.diary-month[data-diary-calendar-sheet] {
   font: 400 1rem "Diary Inter", system-ui, sans-serif;
   scrollbar-width: none;
 }
-dialog.diary-month[open] { display: flex; flex-direction: column; gap: 12px; }
-dialog.diary-month::before { display: none; }
-dialog.diary-month::backdrop { background: rgba(14,20,16,.38); }
-[data-theme="dark"] dialog.diary-month::backdrop { background: rgba(6,10,8,.58); }
-[data-theme="dark"] dialog.diary-month[data-diary-calendar-sheet] {
+dialog:is(.diary-month, .diary-sheet)[open] { display: flex; flex-direction: column; gap: 12px; }
+dialog:is(.diary-month, .diary-sheet)::before { display: none; }
+dialog:is(.diary-month, .diary-sheet)::backdrop { background: rgba(14,20,16,.38); }
+[data-theme="dark"] dialog:is(.diary-month, .diary-sheet)::backdrop { background: rgba(6,10,8,.58); }
+[data-theme="dark"] dialog:is(.diary-month[data-diary-calendar-sheet], .diary-sheet) {
   --cal-card: #1c1c1a;
   --cal-inner: #262624;
   --cal-off: #1f1f1e;
@@ -6015,9 +6015,9 @@ dialog.diary-month::backdrop { background: rgba(14,20,16,.38); }
   --cal-met: #5dcaa5;
   --cal-partial: #fac775;
 }
-.diary-month > * { flex: none; }
-.diary-month .cal-handle { width: 38px; height: 4px; background: var(--cal-line); border-radius: 999px; margin: 0 auto; }
-.diary-month button {
+:is(.diary-month, .diary-sheet) > * { flex: none; }
+:is(.diary-month, .diary-sheet) .cal-handle { width: 38px; height: 4px; background: var(--cal-line); border-radius: 999px; margin: 0 auto; }
+:is(.diary-month, .diary-sheet) button {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -6029,10 +6029,10 @@ dialog.diary-month::backdrop { background: rgba(14,20,16,.38); }
   color: inherit;
   cursor: pointer;
 }
-.diary-month button:disabled { cursor: default; }
+:is(.diary-month, .diary-sheet) button:disabled { cursor: default; }
 [data-diary-top] button[data-diary-calendar-trigger] { -webkit-tap-highlight-color: transparent; }
-.diary-month button:focus-visible { outline: 2px solid var(--cal-ink); outline-offset: -2px; }
-.diary-month svg { flex: none; }
+:is(.diary-month, .diary-sheet) button:focus-visible { outline: 2px solid var(--cal-ink); outline-offset: -2px; }
+:is(.diary-month, .diary-sheet) svg { flex: none; }
 .cal-heading, .cal-year { display: flex; align-items: center; gap: 6px; font-size: 1.1875rem; font-weight: 600; }
 .diary-month button[data-cal-title] {
   flex: 1;
@@ -6086,3 +6086,69 @@ dialog.diary-month::backdrop { background: rgba(14,20,16,.38); }
 @media (prefers-reduced-motion: reduce) {
   dialog.diary-month[data-diary-calendar-sheet] { animation: none; }
 }
+
+/* Diary detail sheets share the calendar surface and the native modal layer. */
+dialog.diary-sheet {
+  position: fixed;
+  box-sizing: border-box;
+  overflow: auto;
+  border: none;
+  --nut-track: rgba(28,28,26,.08);
+  --nut-carb: #3a64b0;
+  --nut-low: #7a4a0b;
+}
+[data-theme="dark"] dialog.diary-sheet {
+  --nut-track: rgba(241,239,232,.10);
+  --nut-carb: #85b7eb;
+  --nut-low: #fac775;
+}
+.sheet-heading, .nut-line { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.sheet-heading { align-items: center; font-size: 1.1875rem; font-weight: 600; }
+.diary-sheet .sheet-heading button[data-sheet-close] { min-height: 40px; width: 40px; height: 40px; flex: none; color: var(--cal-muted); }
+dialog.diary-sheet[data-diary-nutrients] {
+  height: calc((100dvh - var(--app-safe-top) - var(--app-safe-bottom)) * .92 + var(--app-safe-bottom));
+  padding-bottom: var(--app-safe-bottom) !important;
+}
+.diary-sheet .nut-scroll {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 20px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.nut-card {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 10px;
+  padding: 14px;
+  background: var(--cal-inner);
+  border-radius: 20px;
+  font-size: .8125rem;
+  line-height: .985rem;
+}
+.nut-card strong { font-weight: 600; }
+.nut-card > .nut-line:first-child { line-height: .96rem; }
+.diary-sheet .nut-card .nut-line button { min-height: 0; color: var(--cal-muted); font: inherit; font-size: .71875rem; position: relative; }
+.nut-line button::after { content: ""; position: absolute; inset: -8px 0; }
+.nut-sub { padding-left: 14px; }
+.nut-sub .nut-line > :first-child { color: var(--cal-muted); }
+.nut-line > :last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nut-track { height: 5px; background: var(--nut-track); border-radius: 999px; overflow: hidden; }
+.nut-track > div { height: 100%; border-radius: inherit; }
+.nut-line + .nut-track { margin-top: 5px; }
+.nut-card [data-micro] {
+  display: grid;
+  grid-template-columns: min(104px,36%) minmax(0,1fr) minmax(62px,auto);
+  align-items: center;
+  gap: 10px;
+}
+.nut-card [data-micro] > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.nut-low > :last-child { color: var(--nut-low); font-weight: 600; }
+.nut-note { padding: 0 4px; font-size: .75rem; line-height: 1.5; color: var(--cal-muted); }

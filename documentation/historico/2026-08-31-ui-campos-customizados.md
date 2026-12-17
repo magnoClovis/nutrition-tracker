@@ -2182,12 +2182,16 @@ Chat: Trofia-UIUX. Sequência aprovada em 17/12/2026. A base auditada é 6a3b0f6
 
 ### [RV-07] - Nutrientes do dia
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Expor o progresso por nutriente e evitar confundir ausência com zero.
 - **O que se planeja fazer:** Cabeçalho com data, fechamento independente, agrupamento, barras, subtipos, micronutrientes e explicação de dados ausentes.
-- **Recursos/arquivos principais envolvidos:** diary-screen.js, app-header-navigation.js, one-ui.css, DiaryTimelineV3.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, one-ui.css, nutrition-tracker-controller.js, android-back-navigation.js, DiaryTimelineV3.dc.html e PNGs 03-all-nutrients.
+- **O que foi feito:** Folha de nutrientes no Diário móvel, com data, fechamento independente, barras, subtipos e distinção entre zero e ausência. Chromium isolado com 252 cenários de layout e 366/366 testes focados verdes. Prova física após RV-08.
+- **Comparação visual:** páginas 276–278 e 285–287. Chromium em 396 × 878 px, escala 2, áreas de 40 e 26 px. Folha em y=105, cartões em y=183 e 491 com 364 px de largura, recuo de 14 px nos subtipos, barras de 5 px e fechamento de 40 px. Corrigidas alturas herdadas dos botões e das linhas. Em Auditoria-integral/RV-07, coincidência RGB no recorte da folha até y=852 de 92,497% no claro e 94,494% no escuro. Permanecem diferenças subpixel, fonte e nota ampliada.
+- **Dados:** amostra com metas do desenho apenas na comparação. Sem meta de açúcar, o app mostra a quantidade sem proporção. Saturadas conservam o limite existente. Referências de rotulagem para adultos do [anexo XIII, Regulamento UE 1169/2011](https://eur-lex.europa.eu/legal-content/PT/TXT/?uri=CELEX:32011R1169), sem gravar metas pessoais. O realce abaixo de 50% segue o protótipo. Toque no percentual alterna quantidades. Niacina e fósforo aparecem se informados.
+- **Validação:** claro e escuro, três idiomas, sete larguras de 320 a 1023 px, fontes 16 e 20 px, dados completos, vazios e parciais. Testados zero, ausência, 112%, data histórica, Escape, Tab, Shift+Tab, toque externo, foco e retorno. Regressão do resumo e calendário. Vite 852 módulos e 16 arquivos permitidos. Sem autenticação nem aparelho físico.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Abrir com dia vazio e com dados. Verificar legibilidade no escuro, recuos e diferença entre zero e desconhecido.

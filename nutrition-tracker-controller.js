@@ -5194,6 +5194,7 @@
           mealReview,
           diaryMealEvaluationDetail,
           detailFood,
+          expandMicros: isMobileView && expandMicros,
           calendarOpen,
           notesOpen,
           backupOpen,
@@ -5244,6 +5245,7 @@
             break;
           case "closeDiaryMealEvaluationDetail": setDiaryMealEvaluationDetail(null); break;
           case "closeFoodDetail": setDetailFood(null); break;
+          case "closeNutrients": setExpandMicros(false); break;
           case "closeCalendar": setCalendarOpen(false); break;
           case "closeNotes": setNotesOpen(false); break;
           case "closeBackup": setBackupOpen(false); break;

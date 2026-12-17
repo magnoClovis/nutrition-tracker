@@ -300,7 +300,7 @@
         const amount = unavailable ? "—" : value;
         const goal = uiText("de ", "of ", "de ") + target;
         return h("button", {
-          type: "button", "data-metric-category": key,
+          type: "button", "data-metric-category": key, "data-tutorial": key === "protein" ? "microLabel" : undefined,
           "aria-label": [label, amount, goal, uiText("Todos os nutrientes", "All nutrients", "Todos los nutrientes")].join(" "),
           "aria-haspopup": "dialog", disabled: unavailable, onClick: () => setExpandMicros(true)
         }, h("span", { className: "diary-balance-label" }, label),
@@ -341,11 +341,111 @@
       return { data, met, partial, status };
     }
 
+    function useDiaryDialog(close, trigger) {
+      const dialog = React.useRef(null);
+      React.useLayoutEffect(() => {
+        const node = dialog.current;
+        const opener = document.activeElement?.matches(trigger) ? document.activeElement : document.querySelector(trigger);
+        node.showModal();
+        return () => {
+          node.close();
+          opener?.focus({ preventScroll: true });
+        };
+      }, [trigger]);
+      const events = {
+        onCancel: event => { event.preventDefault(); close(); },
+        onKeyDown: event => {
+          if (event.key !== "Tab") return;
+          const controls = event.currentTarget.querySelectorAll("button:enabled, input:enabled");
+          const first = controls[0], last = controls[controls.length - 1];
+          if (event.target === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          }
+        },
+        onClick: event => {
+          if (event.target !== event.currentTarget) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          if (event.clientY < rect.top || event.clientX < rect.left || event.clientX > rect.right) close();
+        }
+      };
+      return { dialog, events };
+    }
+
+    function DiarySheet({ close, trigger, title, uiText, kind, children }) {
+      const h = React.createElement;
+      const { dialog, events } = useDiaryDialog(close, trigger);
+      return h("dialog", { ...events, ref: dialog, className: "diary-sheet", role: "dialog",
+        ["data-diary-" + kind]: "true", "aria-modal": true, "aria-label": title },
+        h("div", { className: "cal-handle", "aria-hidden": true }),
+        h("div", { className: "sheet-heading" }, h("span", null, title),
+          h("button", { type: "button", "data-sheet-close": true, onClick: close,
+            "aria-label": uiText("Fechar", "Close", "Cerrar") },
+            h("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+              strokeWidth: 2, strokeLinecap: "round", "aria-hidden": true }, h("path", { d: "M6 6l12 12M18 6L6 18" })))),
+        children);
+    }
+
+    // Adult label reference values, EU 1169/2011 Annex XIII, in the units of food-entry.js.
+    const referenceIntakes = { b12_: 2.5, vitd: 5, calcium: 800, iron: 14, potassium: 2000,
+      magnesium: 375, zinc: 10, vitc: 80, niacin: 16, phosphorus: 700 };
+
+    function NutrientSheet({ diary }) {
+      const { uiText, text, lang, viewDate, TODAY, dailyMicros, allEntries, goals, tot, setExpandMicros } = diary;
+      const h = React.createElement;
+      const [amounts, setAmounts] = React.useState(false);
+      const locale = localeForLang(lang);
+      const date = new Date(viewDate + "T12:00:00").toLocaleDateString(locale, {
+        day: "numeric", month: "short", year: viewDate.slice(0, 4) === TODAY.slice(0, 4) ? undefined : "numeric"
+      });
+      const format = value => value.toLocaleString(locale, { maximumFractionDigits: 2 });
+      const known = key => allEntries.some(entry => entry[key] != null && entry[key] !== "" && Number.isFinite(Number(entry[key])));
+      const bar = (pct, tone) => h("div", { className: "nut-track", "aria-hidden": true },
+        h("div", { style: { background: tone, width: Math.min(100, Math.max(0, pct)) + "%" } }));
+      function macro(key) {
+        const sub = key === "sugars" || key === "satfat";
+        const goal = goals[key] ?? (key === "satfat" ? 20 : null);
+        const value = known(key) && Number.isFinite(tot[key]) ? tot[key] : null;
+        const tone = { protein: "var(--cal-partial)", carbs: "var(--nut-carb)", fat: "#e07a6b" }[key] || "var(--cal-muted)";
+        return h("div", { key, "data-macro": key, className: sub ? "nut-sub" : undefined },
+          h("div", { className: "nut-line" }, h("span", null, key === "fat" && lang === "en" ? "Fat" : text(key)),
+            h("span", null, (value == null ? "—" : format(value)) + (goal > 0 ? " / " + format(goal) : "") + " g")),
+          bar(goal > 0 && value != null ? value / goal * 100 : 0, tone));
+      }
+      function micro(key) {
+        const field = dailyMicros.find(f => f.key === key + "100");
+        const present = known(key);
+        if (!field || (!present && (key === "niacin" || key === "phosphorus"))) return null;
+        const pct = Math.round(field.value / referenceIntakes[key] * 100);
+        const low = present && pct < 50;
+        const value = amounts ? format(field.value) + " " + field.unit
+          : pct + "%" + (low ? uiText(" · baixo", " · low", " · bajo") : "");
+        return h("div", { key, "data-micro": key, className: low ? "nut-low" : undefined },
+          h("span", null, field.label), bar(present ? pct : 0, low ? "var(--cal-partial)" : "var(--cal-met)"),
+          h("span", null, present ? value : "—"));
+      }
+      return h(DiarySheet, { close: () => setExpandMicros(false), trigger: "[data-metric-category]",
+        title: uiText("Nutrientes", "Nutrients", "Nutrientes") + " · " + date, kind: "nutrients", uiText },
+        h("div", { className: "nut-scroll" },
+          h("div", { className: "nut-card" },
+            h("strong", null, uiText("Macronutrientes", "Macronutrients", "Macronutrientes")),
+            ["protein", "carbs", "sugars", "fat", "satfat", "fiber", "salt"].map(macro)),
+          h("div", { className: "nut-card" },
+            h("div", { className: "nut-line" }, h("strong", null, uiText("Micronutrientes", "Micronutrients", "Micronutrientes")),
+              h("button", { type: "button", "aria-pressed": amounts, onClick: () => setAmounts(v => !v),
+                "aria-label": uiText("Mostrar quantidades", "Show amounts", "Mostrar cantidades") },
+                amounts ? uiText("Quantidade", "Amount", "Cantidad") : uiText("% da ref. diária", "% of daily need", "% de ref. diaria"))),
+            Object.keys(referenceIntakes).map(micro)),
+          h("div", { className: "nut-note" }, uiText(
+            "Só contam os alimentos com dados. Estimativas podem subestimar o total. — indica dado ausente. Referência de rotulagem da UE para adultos. Toque em % para ver quantidades.",
+            "Micronutrients only count foods that have them on file. Estimated meals may under-report. — means unknown. EU adult label references. Tap % for amounts.",
+            "Solo se cuentan alimentos con datos. Las estimaciones pueden subestimar el total. — indica datos ausentes. Referencias de etiquetado de la UE para adultos. Toca % para ver cantidades."))));
+    }
+
     function MobileCalendar({ diary }) {
       const { calendarMonth, setCalendarMonth, calendarData, calendarLoading, setCalendarOpen,
         changeViewDate, viewDate, TODAY, lang, uiText } = diary;
       const h = React.createElement;
-      const dialog = React.useRef(null);
       const [year, setYear] = React.useState(null);
       const jumping = year !== null;
       const locale = localeForLang(lang);
@@ -353,20 +453,12 @@
       // The date model uses four-digit years. The prototype's sample start date is not a user limit.
       const minYear = 1000;
       const close = () => setCalendarOpen(false);
+      const { dialog, events } = useDiaryDialog(close, "[data-diary-calendar-trigger]");
       const choose = date => {
         if (date > TODAY) return;
         changeViewDate(date);
         close();
       };
-      React.useLayoutEffect(() => {
-        const node = dialog.current;
-        const opener = document.querySelector("[data-diary-calendar-trigger]");
-        node.showModal();
-        return () => {
-          node.close();
-          opener?.focus({ preventScroll: true });
-        };
-      }, []);
       React.useLayoutEffect(() => {
         dialog.current.querySelector("[data-cal-title], [data-cal-back]")?.focus({ preventScroll: true });
         dialog.current.scrollTop = 0;
@@ -449,21 +541,7 @@
       }
       return h("dialog", { ref: dialog, "data-diary-calendar-sheet": "true", className: "diary-month",
         "aria-label": uiText("Calendário do Diário", "Diary calendar", "Calendario del Diario"),
-        onCancel: event => { event.preventDefault(); close(); },
-        onKeyDown: event => {
-          if (event.key !== "Tab") return;
-          const controls = event.currentTarget.querySelectorAll("button:enabled");
-          const first = controls[0], last = controls[controls.length - 1];
-          if (event.target === (event.shiftKey ? first : last)) {
-            event.preventDefault();
-            (event.shiftKey ? last : first).focus();
-          }
-        },
-        onClick: event => {
-          if (event.target !== event.currentTarget) return;
-          const rect = event.currentTarget.getBoundingClientRect();
-          if (event.clientY < rect.top || event.clientX < rect.left || event.clientX > rect.right) close();
-        }
+        ...events
       }, h("div", { className: "cal-handle", "aria-hidden": true }), jumping ? renderPicker() : renderMonth());
     }
 
@@ -1583,7 +1661,7 @@
     }
   }, /*#__PURE__*/React.createElement("span", null, dayProteinPct, "% ", uiText("proteína", "protein", "proteína")), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "·"), /*#__PURE__*/React.createElement("span", null, dayKcalPct, "% kcal"))), renderSuggestions()), /*#__PURE__*/React.createElement("div", {
+  }, "·"), /*#__PURE__*/React.createElement("span", null, dayKcalPct, "% kcal"))), renderSuggestions()), isMobileView ? expandMicros && React.createElement(NutrientSheet, { diary: props }) : /*#__PURE__*/React.createElement("div", {
     "data-diary-nutrients": "true",
     "data-expanded": expandMicros ? "true" : "false",
   role: expandMicros ? "dialog" : undefined,
