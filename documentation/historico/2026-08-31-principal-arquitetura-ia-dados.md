@@ -1,5 +1,33 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status real ao vivo e tolerância histórica de proteína
+
+- **Status:** em andamento.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar uma mensagem de Diário incompatível com os valores reais, ao mesmo tempo em que a leitura histórica de adesão não penaliza uma diferença proteica residual de medição.
+- **O que se planeja fazer:** classificar o Diário e qualquer toast apenas com razão bruta, sem arredondar a decisão; manter `>= 100%` como única condição para notificação imediata; para dias já encerrados, usar uma tolerância explícita de produto de 1% somente na marca histórica de proteína, distinguindo-a da meta exatamente atingida e mantendo calorias estritas.
+- **Recursos/arquivos principais envolvidos:** `daily-nutrition-model.js`, `nutrition-tracker-controller.js`, `week-aggregator.js`, `tests/unit/daily-nutrition-model.test.js`, `tests/unit/week-aggregator.test.js` e `documentation/estado-atual/BUG_DIARIO_DESPENSA_AUDITORIA.md`.
+- **O que foi feito:** em `d087019`, a auditoria reproduziu 149,5 g de proteína para meta de 150 g e 2.308 kcal para meta de 2.000 kcal. `Math.round` convertia 99,666...%/115,4% em 100%/115%, satisfazendo indevidamente a ramificação `on-target`. A implementação passa percentuais brutos a `classifyDiaryStatus`; portanto 99,666...% e 115,4% resultam em aviso de calorias altas, sem mudar os números arredondados apenas visuais. `getReachedGoalMetrics` já compara valores brutos e continua exigindo 100% para toast. No agregador semanal, `proteinCompletion` distingue `met`, `met-within-tolerance` e `not-met`; somente data anterior a hoje e razão de pelo menos 99% recebe a tolerância. A tolerância não representa margem clínica e não se aplica a calorias. O reuso da ordenação faz `sortedPantry` apontar para `sortedAllPantry` quando não há busca; quando há busca, a coleção filtrada segue ordenada separadamente. Regressões UMD/ESM cobriram os limiares decimais e os três resultados de fechamento. Preflight sem avisos, 1.598/1.598 unitários e build Vite (852 módulos; allowlist 15) passaram. A inspeção versionada de `origin/codex/c26-b-local-reminders` confirmou que a UIUX acrescenta somente hidratação/lembrete em linhas distintas de `nutrition-tracker-controller.js`; não há conflito semântico com este recorte.
+- **Alinhamento:** pendente de implementação e validação.
+- **PRs/commits relacionados:** auditoria local em `d087019`; PR pendente. — **Chat:** Trofia-Principal.
+
+### [PERF-PANTRY-SINGLE-SORT] - Reuso da ordenação sem busca
+
+- **Status:** em andamento.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** retirar trabalho redundante de ordenação da Despensa sem modificar resultado, locale ou interfaces.
+- **O que se planeja fazer:** ordenar uma vez a coleção completa quando não houver busca e usá-la tanto para a tela quanto para consumidores existentes; quando existir busca, manter a coleção filtrada e ordenada separadamente.
+- **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, telas consumidoras, testes de controlador/Despensa e `documentation/estado-atual/BUG_DIARIO_DESPENSA_AUDITORIA.md`.
+- **O que foi feito:** a auditoria encontrou `sortedPantry` e `sortedAllPantry` como duas cópias ordenadas de `pantry` na ausência de pesquisa. Em fixture de 500 itens, houve 7.638 comparações, cerca de metade redundantes. A implementação introduziu um comparador único preservando `sortLocaleForLang(lang)` e reutiliza a coleção completa já ordenada quando não há pesquisa; com pesquisa, continua clonando/ordenando a lista filtrada. Não foi medida lentidão em aparelho e não se promete ganho perceptível. Preflight sem avisos, 1.598/1.598 unitários e build Vite passaram. O diff atual da C26-B não altera este bloco.
+- **Alinhamento:** pendente de implementação e validação.
+- **PRs/commits relacionados:** auditoria local em `d087019`; PR pendente. — **Chat:** Trofia-Principal.
+
 ### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
 
 - **Status:** em andamento.

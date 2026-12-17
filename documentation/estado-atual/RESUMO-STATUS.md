@@ -13,24 +13,24 @@
 
 ### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status do Diário com limiares reais
 
-- **Status:** não iniciado — **Chat:** Trofia-Principal.
-- **Data de início:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
 - **Data de conclusão:** não iniciado.
-- **Propósito:** impedir que arredondamento de percentuais transforme proteína ainda abaixo da meta ou calorias acima do limite em mensagem tranquilizadora.
-- **O que se planeja fazer:** decidir o status com valores/percentuais não arredondados, preservar o arredondamento apenas visual e cobrir limites decimais de proteína e calorias.
-- **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `daily-nutrition-model.js` e `tests/unit/daily-nutrition-model.test.js`.
-- **O que foi feito:** auditoria local identificou a classificação atual a partir de percentuais arredondados; nenhuma alteração iniciada.
+- **Propósito:** impedir que arredondamento de percentuais transforme proteína ainda abaixo da meta ou calorias acima do limite em mensagem tranquilizadora, sem penalizar no histórico uma diferença proteica residual de medição.
+- **O que se planeja fazer:** decidir o status e os toasts ao vivo com valores não arredondados e estritos; registrar em semanas/metricas passadas proteína entre 99% e menor que 100% como cumprida dentro da tolerância de produto de 1%, sem alegar precisão clínica nem aplicar tolerância extra a calorias.
+- **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `daily-nutrition-model.js`, `week-aggregator.js`, testes unitários de diário/semana e `BUG_DIARIO_DESPENSA_AUDITORIA.md`.
+- **O que foi feito:** auditoria confirmou que o controlador arredonda antes de `classifyDiaryStatus`; o exemplo 149,5 g/150 g e 2.308/2.000 kcal chegava como 100%/115%. O classificador agora recebe percentuais brutos; toasts permanecem estritos. O agregador semanal marca 99% a menor que 100% como `met-within-tolerance` apenas fora do dia corrente. Preflight sem avisos, 1.598 unitários e build Vite passaram; PR/CI pendentes. A implementação foi isolada após conferir o PR UIUX C26-B: ele só acrescenta lembrete de água nas linhas iniciais do controlador e não altera modelo diário, agregador semanal nem o bloco de status.
 - **Alinhamento:** não aplicável até a conclusão.
 
 ### [PERF-PANTRY-SINGLE-SORT] - Eliminar ordenação redundante da despensa
 
-- **Status:** não iniciado — **Chat:** Trofia-Principal.
-- **Data de início:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
 - **Data de conclusão:** não iniciado.
 - **Propósito:** evitar ordenar duas cópias idênticas da despensa quando não há busca, sem mudar ordem, locale ou consumidores.
 - **O que se planeja fazer:** reutilizar a coleção ordenada quando busca estiver vazia, manter coleções distintas somente quando necessário e provar equivalência funcional antes/depois.
 - **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `pantry-screen.js`, `add-screen.js` e testes unitários de despensa.
-- **O que foi feito:** auditoria contou duas ordenações equivalentes sem busca; não foi alegada lentidão perceptível nem iniciada alteração.
+- **O que foi feito:** auditoria contou duas ordenações equivalentes sem busca; não foi alegada lentidão perceptível. O controlador agora ordena a coleção completa uma vez e a reutiliza sem filtro; com busca, preserva a coleção filtrada e sua ordenação própria. Locale e comparador não mudaram. Preflight sem avisos, 1.598 unitários e build Vite passaram; PR/CI pendentes. A inspeção do PR UIUX C26-B não encontrou alteração no bloco de despensa.
 - **Alinhamento:** não aplicável até a conclusão.
 
 ### [C14-F2-DEPLOY-DEPENDENCIAS] - Publicação controlada do lockfile já aprovado

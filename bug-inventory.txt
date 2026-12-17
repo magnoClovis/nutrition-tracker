@@ -27,6 +27,33 @@ Risco de corrigir: alto; a mudança toca compatibilidade de backups, merges e
 ordem de escrita. Não alterar Substituir nem introduzir timeout/retry implícito.
 Rastreio: fatia `BUG-BACKUP-APPEND-INTEGRITY` em andamento pela Trofia-Principal.
 
+[BUG-DAILY-STATUS-RAW-THRESHOLDS] Status do Diário arredonda antes da decisão
+Localização: nutrition-tracker-controller.js:4338-4343;
+daily-nutrition-model.js:150-155.
+Descrição/impacto: percentuais de proteína e calorias eram arredondados antes
+da classificação. Assim, 149,5 g em meta de 150 g e 2.308 kcal em meta de
+2.000 kcal chegavam como 100% e 115%, produzindo uma mensagem de caminho bom
+embora os valores brutos sejam 99,666...% e 115,4%.
+Severidade: MÉDIO — orientação nutricional de tela pode ser tranquilizadora
+indevidamente; não há escrita, alteração de meta ou perda de dados.
+Implementação local: status recebe percentuais brutos, e `proteinCompletion`
+distingue meta exata, tolerância histórica e não cumprimento. Toast continua
+exigindo valor bruto no alvo. Preflight sem avisos, 1.598 unitários e build
+Vite passaram; PR/CI pendentes.
+Rastreio: `BUG-DAILY-STATUS-RAW-THRESHOLDS` em andamento pela Trofia-Principal.
+
+[PERF-PANTRY-SINGLE-SORT] Despensa ordena duas cópias idênticas sem busca
+Localização: nutrition-tracker-controller.js:4333-4335.
+Descrição/impacto: sem texto de busca, a coleção completa é clonada e ordenada
+duas vezes com o mesmo comparador e locale. Em fixture local de 500 itens,
+foram observadas 7.638 comparações, cerca de metade redundantes.
+Severidade: BAIXO — custo de CPU redundante sem lentidão perceptível medida.
+Implementação local: a lista completa é ordenada uma vez e reutilizada sem
+busca; a filtrada mantém ordenação própria. Comparador e locale foram
+preservados. Preflight sem avisos, 1.598 unitários e build Vite passaram;
+PR/CI pendentes.
+Rastreio: `PERF-PANTRY-SINGLE-SORT` em andamento pela Trofia-Principal.
+
 [BUG-DISH-DESCRIPTION-BOUNDARY] Descrição longa/repetida de prato pode terminar
 como indisponibilidade genérica
 Localização em investigação: worker/src/structured-estimates.js,
