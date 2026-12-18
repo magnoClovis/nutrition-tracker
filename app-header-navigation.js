@@ -404,14 +404,14 @@
             marginBottom: 2
           }
         }, title),
-        h("div", {
+        props.desktopDateNode || h("div", {
           style: { fontSize: 12.5, color: "var(--text3)", fontStyle: "italic" }
         }, dateText)
       ), h("div", {
         style: { position: "relative", display: "flex", alignItems: "center", gap: 6 }
       }, date && !date.isToday && h("button", {
         type: "button", "data-diary-today": "true", onClick: date.goToday
-      }, date.todayLabel), section && props.helpNode, h("button", {
+      }, date.todayLabel), props.helpNode, h("button", {
         onClick: onToggleMenu,
         "data-tutorial": "menu-settings",
         "data-diary-profile": activeTab === "diario" ? "true" : undefined,
@@ -528,7 +528,7 @@
         }, h("span", { style: { fontSize: 16 } }, ""), h("span", null, darkModeLabel)),
         menuActions.map(renderMenuAction)
         )
-      ))), props.weekNode, !date && !section && h("div", {
+      ))), isMobileView && props.weekNode, !date && !section && h("div", {
         "data-header-status-chip": "true",
         style: {
           display: "flex",
@@ -584,7 +584,7 @@
           letterSpacing: 1,
           color: isTraining ? "var(--toggle-train-text)" : "var(--toggle-rest-text)"
         }
-      }, isTraining ? trainingLabel : restLabel)), currentWeight && h("button", {
+      }, isTraining ? trainingLabel : restLabel)), !isMobileView && props.weekNode, currentWeight && h("button", {
         onClick: onOpenMetrics,
         title: metricsTitle,
         "data-profile-stats": !isMobileView || undefined,
@@ -612,7 +612,7 @@
         isAddOpen,
         diaryPlacement: true
       }),
-      !date && !section && h("div", {
+      !date && !section && miniProgressItems.length > 0 && h("div", {
         style: {
           display: activeTab === "diario" ? "none" : "flex",
           gap: isMobileView ? 10 : 18,

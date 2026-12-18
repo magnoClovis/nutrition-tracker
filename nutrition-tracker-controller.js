@@ -5796,10 +5796,13 @@
             setCalendarOpen(true);
           }
         } : null,
-        weekNode: mobileDiary && React.createElement(DiaryScreen, { ...diaryScreenProps, section: "week" }),
+        weekNode: tab === "diario" && React.createElement(DiaryScreen, { ...diaryScreenProps, section: "week" }),
+        desktopDateNode: !isMobileView && tab === "diario" && React.createElement(DiaryScreen, {
+          ...diaryScreenProps, section: "desktop-date", headerDate: dateStr
+        }),
         titleInHeader,
         settingsLabel: text("settings"),
-        helpNode: titleInHeader ? renderContextualHelpButton() : null,
+        helpNode: (titleInHeader || (tab === "diario" && !isMobileView)) ? renderContextualHelpButton() : null,
         menuOpen,
         languageMenuOpen: headerLanguageMenuOpen,
         onToggleMenu: () => setMenuOpen(m => !m),
@@ -5971,7 +5974,7 @@
       }, tab === "adicionar" && /*#__PURE__*/React.createElement(AddScreen, {
         ...addScreenProps,
         section: "header"
-      }), tab !== "adicionar" && !mobileDiary && !titleInHeader && /*#__PURE__*/React.createElement("div", {
+      }), tab !== "adicionar" && tab !== "diario" && !titleInHeader && /*#__PURE__*/React.createElement("div", {
         "data-contextual-help-row": "true",
         style: {
           display: "flex",

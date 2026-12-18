@@ -43,16 +43,20 @@ test('D2 expands only the Diary desktop shell and aligns its standalone navigati
   assert.match(diaryNav, /width:\s*calc\(100%\s*-\s*64px\)/);
 });
 
-test('D2 keeps the date selector full-width and places meals before the contextual rail', () => {
-  const desktopStart = css.indexOf('@media (min-width: 1024px)');
-  const desktopCss = css.slice(desktopStart);
+test('D2 puts date and week in the header and keeps the two columns independent', () => {
+  const desktopCss = css.slice(css.indexOf('@media (min-width: 1024px)'));
   const stack = ruleBody(desktopCss, '[data-screen="diario"] > [data-diary-content-stack="true"]');
-  const date = ruleBody(desktopCss, '[data-diary-content-stack="true"] > [data-diary-date-primary="true"]');
-  const meal = ruleBody(desktopCss, '[data-diary-content-stack="true"] > [data-diary-meal-card="true"],\n  [data-diary-content-stack="true"] > [data-diary-global-add]');
-  const status = ruleBody(desktopCss, '[data-screen="diario"] > [data-day-progress-summary]');
+  const date = ruleBody(desktopCss, '[data-app-header] .desktop-date');
+  const week = ruleBody(desktopCss, '[data-header-status-chip] [data-diary-week-strip]');
+  const meal = ruleBody(desktopCss, '[data-diary-content-stack="true"] > .desktop-log');
+  const status = ruleBody(desktopCss, '[data-diary-content-stack="true"] > :not(.desktop-log)');
+  const rail = ruleBody(desktopCss, '.desktop-rail');
 
   assert.match(stack, /grid-template-columns:\s*minmax\(0,\s*1\.7fr\)\s+minmax\(280px,\s*\.76fr\)/);
-  assert.match(date, /grid-column:\s*1\s*\/\s*-1/);
+  assert.match(date, /display:\s*flex/);
+  assert.match(week, /grid-area:\s*1 \/ 3 \/ 3 \/ 4/);
+  assert.match(meal, /gap:\s*18px/);
+  assert.match(rail, /gap:\s*14px/);
   assert.match(meal, /grid-column:\s*1/);
   assert.match(status, /grid-column:\s*2/);
 });

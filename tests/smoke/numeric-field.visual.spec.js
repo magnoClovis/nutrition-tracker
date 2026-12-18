@@ -63,8 +63,8 @@ test.describe('authenticated NumericField visual contract', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   }
 
-  test('RV-10 searches, selects and reviews without committing in both themes', async ({page}) => {
-    await page.setViewportSize({width:396, height:878});
+  test('RV-10 searches, selects and reviews without committing in both themes', async ({page}, testInfo) => {
+    await page.setViewportSize(testInfo.project.name === 'desktop-chromium' ? {width:1440, height:900} : {width:396, height:878});
     await installPantryFixture(page, [
       {...food, id:'rv-rice', name:'Arroz', portionSize:150, kcal100:130, protein100:4 / 1.5},
       {...food, id:'rv-chicken', name:'Frango', portionSize:120, kcal100:165, protein100:30},

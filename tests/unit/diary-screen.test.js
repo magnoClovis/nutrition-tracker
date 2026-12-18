@@ -872,25 +872,20 @@ contractTest("historical navigation remains callback-driven and keeps current su
     changeViewDate: value => dates.push(value)
   }));
 
-  const primaryRow = findNodes(view, node => node.props?.["data-diary-date-primary"] === "true")[0];
-  const previous = findNodes(primaryRow, node => node.type === "button" && textContent(node) === "‹")[0];
-  const next = findNodes(primaryRow, node => node.type === "button" && textContent(node) === "›")[0];
-  const todayRow = findNodes(view, node => node.props?.["data-diary-today-row"] === "true")[0];
-  const todayButton = findNodes(todayRow, node => node.type === "button" && textContent(node) === "Today")[0];
-
-  assert.equal(primaryRow.props.style.display, "grid");
-  assert.equal(primaryRow.props.style.gridTemplateColumns, "36px minmax(0, 1fr) 36px");
-  assert.equal(todayRow.props.style.display, "flex");
-  assert.equal(todayRow.props.style.justifyContent, "center");
-  previous.props.onClick();
-  next.props.onClick();
+  const dateView = DiaryScreen(baseProps({ section: "desktop-date", isToday: false, viewDate: "2026-07-20", changeViewDate: value => dates.push(value) }));
+  const todayButton = findNodes(dateView, node => node.type === "button" && textContent(node) === "Today")[0];
+  const week = DiaryScreen(baseProps({ section: "week", isToday: false, viewDate: "2026-07-20", changeViewDate: value => dates.push(value) }));
+  for (const date of ["2026-07-19", "2026-07-21"]) {
+    const day = findNodes(week, node => node.props?.["data-diary-date"] === date)[0];
+    day.props.onClick();
+  }
   todayButton.props.onClick();
-
   assert.deepEqual(dates, ["2026-07-19", "2026-07-21", "2026-07-23"]);
+  assert.equal(findNodes(view, node => node.props?.["data-diary-date-primary"]).length, 0);
   assert.match(textContent(view), /Creatine/);
   assert.doesNotMatch(textContent(view), /500ml/);
 
-  const todayView = DiaryScreen(baseProps());
+  const todayView = DiaryScreen(baseProps({ section: "desktop-date" }));
   assert.equal(findNodes(todayView, node => node.props?.["data-diary-today-row"] === "true").length, 0);
 });
 
@@ -899,7 +894,7 @@ contractTest("renders the seven-day timeline strip with status, selection, and w
   const view = DiaryScreen(baseProps({
     isToday: false,
     viewDate: "2026-07-20",
-    allEntries: [{ id: "logged" }],
+    section: "week", allEntries: [{ id: "logged" }],
     dayProteinPct: 100,
     dayKcalPct: 100,
     changeViewDate: value => dates.push(value)
@@ -944,6 +939,7 @@ contractTest("the mobile week browses without changing the log and blocks future
 contractTest("desktop opens the shared calendar at the viewed month", DiaryScreen => {
   const events = [];
   const render = calendarOpen => DiaryScreen(baseProps({
+    section: calendarOpen ? "content" : "desktop-date",
     isMobileView: false, calendarOpen, viewDate: "2026-07-20", isToday: false,
     setCalendarMonth: month => events.push(month), setCalendarOpen: open => events.push(open)
   }));

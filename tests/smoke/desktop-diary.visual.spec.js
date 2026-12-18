@@ -112,8 +112,8 @@ test.describe('D2 desktop Diary composition', () => {
     }
 
     const diaryStack = page.locator('[data-diary-content-stack="true"]');
-    const dateArea = diaryStack.locator('[data-diary-date-primary="true"]');
-    const calendarToggle = dateArea.locator('button').nth(1);
+    const dateArea = page.locator('[data-diary-date-primary="true"]');
+    const calendarToggle = dateArea.locator('[data-diary-calendar-trigger]');
     await expect(calendarToggle).toBeVisible();
     await expect(calendarToggle).toBeEnabled();
     await calendarToggle.click();
@@ -140,9 +140,9 @@ test.describe('D2 desktop Diary composition', () => {
     await expect(targetDayButton).toBeVisible();
     await expect(targetDayButton).toBeEnabled();
     await targetDayButton.evaluate(button => button.click());
-    await expect(calendarToggle).toHaveText(
-      targetDate.split('-').reverse().join('-')
-    );
+    await expect(calendar).toBeHidden();
+    await expect(page.locator('[data-diary-week-day="selected"]')).toHaveAttribute('data-diary-date', targetDate);
+    await expect(calendarToggle).toBeFocused();
   }
 
   async function showControlledDiaryState(page, state, dates) {
@@ -198,7 +198,8 @@ test.describe('D2 desktop Diary composition', () => {
       const metricRect = metrics?.getBoundingClientRect();
       const navRect = navigation?.getBoundingClientRect();
       const mealRect = document.querySelector('[data-diary-meal-card="true"]')?.getBoundingClientRect();
-      const waterRect = document.querySelector('[data-water-block="true"]')?.getBoundingClientRect();
+      const sideRect = document.querySelector('[data-day-progress-summary]').getBoundingClientRect();
+      const mealsRect = document.querySelector('.desktop-meals').getBoundingClientRect();
       return {
         keys: rects.map(item => item.key),
         icons: rects.every(item => item.icon),
@@ -209,7 +210,9 @@ test.describe('D2 desktop Diary composition', () => {
         navBottom: navRect?.bottom,
         metricsTop: metricRect?.top,
         mealLeft: mealRect?.left ?? null,
-        waterLeft: waterRect?.left ?? null,
+        sideLeft: sideRect.left,
+        panelOffset: mealsRect.top - metricRect.bottom,
+        columnOffset: mealsRect.top - sideRect.top,
         viewportWidth: document.documentElement.clientWidth,
         scrollWidth: document.documentElement.scrollWidth,
       };
@@ -223,8 +226,10 @@ test.describe('D2 desktop Diary composition', () => {
     expect(geometry.screenColumns).not.toBe('none');
     expect(geometry.metricsTop).toBeGreaterThanOrEqual(geometry.navBottom);
     expect(geometry.scrollWidth).toBe(geometry.viewportWidth);
-    if (state === 'filled' && geometry.mealLeft != null && geometry.waterLeft != null) {
-      expect(geometry.mealLeft).toBeLessThan(geometry.waterLeft);
+    expect(geometry.panelOffset).toBeCloseTo(18, 0);
+    expect(geometry.columnOffset).toBeCloseTo(0, 0);
+    if (state === 'filled') {
+      expect(geometry.mealLeft).toBeLessThan(geometry.sideLeft);
     }
   }
 

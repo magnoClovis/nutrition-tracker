@@ -874,6 +874,18 @@
       if (props.section === "create-menu") return renderCreateMenu(props);
       const { section, tab, lang, isMobileView, darkMode, text, uiText, tickerPhase, tickerDirection, safeTickerIndex, activeTickerSlide, tickerTimerReset, handleTickerPointerDown, handleTickerPointerMove, finishTickerPointer, tickerToneColor, tickerDragOffset, tickerSlides, setTickerTimerReset, moveTicker, greetingText, greetingLine, tot, goals, remainProtein, remainKcal, allEntries, dayProteinPct, dayKcalPct, openMealSuggestions, gaRunning, suggestLoading, showGA, setShowGA, gaTolerance, setGATolerance, gaTargetMeal, setGATargetMeal, MEALS, mealLabel, gaUseAll, setGAUseAll, runGASafely, gaProgress, gaResults, gaHasSearched, expandMicros, setExpandMicros, dailyMicros, hasMicros, getAutomaticMealSuggestionLimits, gaKcalMin, setGAKcalMin, gaProtMin, setGAProtMin, gaKcalMax, setGAKcalMax, gaProtMax, setGAProtMax, gaFoodSearch, setGAFoodSearch, pantry, gaSelIds, setGASelIds, gaAdvancedOpen, setGAAdvancedOpen, gaGlobalMax, setGAGlobalMax, gaUseProtTol, setGAUseProtTol, gaProtTolerance, setGAProtTolerance, activeLog, evaluateMealItems, mealScoreBrief, mealScoreEvaluationText, mealScoreLabel, addGAResultToDiary, TODAY, diaryStatus, dateLabel, viewDate, calendarOpen, setCalendarOpen, changeViewDate, setCalendarMonth, calendarMonth, calendarData, calendarLoading, isToday, viewWeight, isTraining, totalWater, waterExpanded, setWaterExpanded, editWaterGoal, setEditWaterGoal, waterGoalInput, setWaterGoalInput, setWaterGoal, addWater, waterCustomPreset, configureWaterCustomPreset, waterInput, setWaterInput, waterIntake, removeWater, suppLog, removeSuppLog, entryMenuId, editEntryId, editEntryQty, editEntryMeal, setEditEntryQty, setEditEntryMeal, saveEntryEdit, cancelEntryEdit, openAddForMeal, createMenuOpen, onOpenCreateMenu, onCloseCreateMenu, onSelectCreateMode, setEntryMenuId, detailFood, setDetailFood, diaryMealEvaluationDetail, setDiaryMealEvaluationDetail, startEditEntry, duplicateEntry, removeEntry, notesOpen, setNotesOpen, todayNote, historyNote, setTodayNote, setHistoryNote, suppPantry, showSuppAdd, setShowSuppAdd, suppAddId, setSuppAddId, suppAddDose, setSuppAddDose, logSupp, feedbackLoading, feedbackPeriod, generateFeedback, feedbackText, feedbackSaved, saveFeedbackAsNote, setTab, opaqueTrailingNode, hasNavigationAdd = false } = props;
       const visibleMealCategories = getVisibleMealCategories(MEALS, activeLog);
+      if (section === "desktop-date") {
+        return h("div", { className: "desktop-date" },
+          h("div", { "data-diary-date-primary": "true" },
+            h("button", {
+              type: "button", "data-diary-calendar-trigger": true,
+              "aria-haspopup": "dialog", "aria-expanded": calendarOpen,
+              onClick: () => { setCalendarMonth(viewDate.slice(0, 7)); setCalendarOpen(true); }
+            }, props.headerDate || dateLabel(viewDate, lang))),
+          !isToday && h("div", { "data-diary-today-row": "true" },
+            h("button", { type: "button", onClick: () => changeViewDate(TODAY) },
+              uiText("Hoje", "Today", "Hoy"))));
+      }
       if (section === "week") return renderDiaryWeek(props);
       const mealVisualKind = meal => {
         const normalized = String(meal || "").toLocaleLowerCase();
@@ -1840,113 +1852,9 @@
       borderRadius: 8,
       padding: "8px 12px"
     }
-  }, !isMobileView && renderDiaryWeek(props), !isMobileView && /*#__PURE__*/React.createElement("div", {
-    "data-diary-date-primary": "true",
-    style: {
-      display: "grid",
-      gridTemplateColumns: "36px minmax(0, 1fr) 36px",
-      alignItems: "center",
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: () => changeViewDate(addDays(viewDate, -1)),
-    style: {
-      background: "none",
-      border: "none",
-      color: "var(--muted)",
-      cursor: "pointer",
-      fontSize: 18,
-      padding: "0 8px"
-    }
-  }, "\u2039"), /*#__PURE__*/React.createElement("button", {
-    "data-diary-calendar-trigger": true,
-    "aria-haspopup": "dialog",
-    "aria-expanded": calendarOpen,
-    onClick: () => { setCalendarMonth(viewDate.slice(0, 7)); setCalendarOpen(true); },
-    style: {
-      background: "none",
-      border: "none",
-      textAlign: "center",
-      cursor: "pointer",
-      fontFamily: "inherit",
-      width: "100%",
-      minWidth: 0
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: isToday ? "#c8a96e" : "#c9bfb0"
-    }
-  }, dateLabel(viewDate, lang))), /*#__PURE__*/React.createElement("button", {
-    onClick: () => {
-      if (viewDate < TODAY) changeViewDate(addDays(viewDate, 1));
-    },
-    style: {
-      background: "none",
-      border: "none",
-      color: viewDate >= TODAY ? "var(--faint)" : "var(--muted)",
-      cursor: viewDate >= TODAY ? "default" : "pointer",
-      fontSize: 18,
-      padding: "0 8px"
-    }
-  }, "\u203A")), !isMobileView && !isToday && /*#__PURE__*/React.createElement("div", {
-    "data-diary-today-row": "true",
-    style: {
-      display: "flex",
-      justifyContent: "center",
-      marginTop: 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: () => changeViewDate(TODAY),
-    style: {
-      ...sBtn("var(--btn-info)", "var(--btn-info-border)", "var(--btn-info-text)"),
-      display: "inline-flex",
-      justifyContent: "center",
-      cursor: "pointer"
-    }
-  }, uiText("Hoje", "Today", "Hoy"))), calendarOpen && React.createElement(DiaryCalendar, { diary: props }), !isMobileView && !isToday && (() => {
-    const entries = Object.values(activeLog).flat();
-    const p = entries.reduce((s, e) => s + (e.protein ?? 0), 0);
-    const k = entries.reduce((s, e) => s + (e.kcal ?? 0), 0);
-    if (!entries.length) return /*#__PURE__*/React.createElement("div", {
-      style: {
-        textAlign: "center",
-        color: "var(--faint)",
-        fontSize: 14,
-        fontStyle: "italic",
-        marginBottom: 12
-      }
-    }, text('noRecords'));
-    return /*#__PURE__*/React.createElement("div", {
-      style: {
-        background: "var(--surface)",
-        borderRadius: 6,
-        padding: "10px 14px",
-        marginBottom: 14,
-        display: "flex",
-        gap: 20,
-        fontSize: 12
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: "#c8a96e"
-      }
-    }, Math.round(p), text('proteinUnit')), /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: "#8ec8c8"
-      }
-    }, Math.round(k), " kcal"));
-  })(), isToday && isMobileView && props.waterAmountOpen && React.createElement(WaterAmountSheet, { diary: props }),
-  !isMobileView && h("div", { "data-day-progress-summary": allEntries.length ? "progress" : "empty" },
-    h("h2", null, uiText("Seu dia", "Your day", "Tu día")),
-    h("div", { className: "desktop-score" },
-      h("div", { className: "desktop-ring", style: { "--progress": Math.min(100, Math.max(0, dayKcalPct)) + "%" } },
-        h("span", null, dayKcalPct + "%", h("small", null, "kcal"))),
-      h("div", null, h("strong", { className: diaryStatus.tone === "warn" ? "warn" : undefined }, diaryStatus.title),
-        h("p", null, dayProteinPct, "% ", uiText("proteína", "protein", "proteína")),
-        !isToday && h("p", null, diaryStatus.text))),
-    renderLogActions()),
-  !isMobileView && isToday && renderSuggestions(),
+  }, calendarOpen && React.createElement(DiaryCalendar, { diary: props }), isToday && isMobileView && props.waterAmountOpen && React.createElement(WaterAmountSheet, { diary: props }),
+  h(isMobileView ? React.Fragment : "div", isMobileView ? null : { className: "desktop-log" },
+  !isMobileView && h("section", { className: "desktop-meals" }, renderAddAction(), visibleMealCategories.map(renderMeal)),
   isToday && /*#__PURE__*/React.createElement("div", {
     "data-water-block": "true",
     style: {
@@ -2283,12 +2191,24 @@
       cursor: "pointer",
       fontSize: 16
     }
-  }, "\xD7")))), isMobileView ? renderAddAction() : React.createElement("section", { className: "desktop-meals" },
-    renderAddAction(), visibleMealCategories.map(renderMeal)), createMenuOpen && renderCreateMenu(props),
+  }, "\xD7"))))),
+  !isMobileView && h("aside", { className: "desktop-rail" },
+  h("div", { "data-day-progress-summary": allEntries.length ? "progress" : "empty" },
+    h("h2", null, uiText("Seu dia", "Your day", "Tu día")),
+    h("div", { className: "desktop-score" },
+      h("div", { className: "desktop-ring", style: { "--progress": Math.min(100, Math.max(0, dayKcalPct)) + "%" } },
+        h("span", null, dayKcalPct + "%", h("small", null, "kcal"))),
+      h("div", null, h("strong", { className: diaryStatus.tone === "warn" ? "warn" : undefined }, diaryStatus.title),
+        h("p", null, dayProteinPct, "% ", uiText("proteína", "protein", "proteína")),
+        !isToday && h("p", null, diaryStatus.text))),
+    renderLogActions()),
+  isToday && renderSuggestions(),
+  renderAnalysis()),
+  isMobileView && renderAddAction(), createMenuOpen && renderCreateMenu(props),
   isMobileView && isToday && renderLogActions(),
   isMobileView ? React.createElement(MobileTimeline, { diary: props, meals: visibleMealCategories, renderMeal, key: viewDate })
     : null, isMobileView && isToday && renderSuggestions(),
-  isMobileView && !isToday && renderLogActions(), (!isMobileView || !isToday) && React.createElement("div", { style: { marginTop: 14 } }, renderAnalysis()), feedbackText && feedbackPeriod === "day" && /*#__PURE__*/React.createElement("div", {
+  isMobileView && !isToday && renderLogActions(), isMobileView && !isToday && React.createElement("div", { style: { marginTop: 14 } }, renderAnalysis()), feedbackText && feedbackPeriod === "day" && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 12,
       background: "var(--surface)",

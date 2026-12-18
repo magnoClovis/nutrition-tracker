@@ -172,12 +172,11 @@ test.describe('I4-B Add sheet orchestration', () => {
   });
 
   test('RV-09 persists destination and time in a fresh session', async ({ browser }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile-chromium', 'The creation sheet is mobile only.');
     test.setTimeout(90000);
-    await exerciseRecentMeal(browser, testInfo.project.use.baseURL, true);
+    await exerciseRecentMeal(browser, testInfo.project.use.baseURL, true, testInfo.project.name === 'mobile-chromium');
   });
 
-  async function exerciseRecentMeal(browser, baseURL, mobile) {
+  async function exerciseRecentMeal(browser, baseURL, verifyPersistence, mobile = false) {
     const snapshotReader = await openIsolatedApp(browser, baseURL);
     const dates = await snapshotReader.page.evaluate(() => {
       const today = window.DateUtils.localToday();
@@ -185,14 +184,14 @@ test.describe('I4-B Add sheet orchestration', () => {
     });
     let sourceDate, targetDate, previousSource, previousTarget;
     try {
-      if (mobile) {
+      if (verifyPersistence) {
         const empty = [];
         for (const date of dates) {
           const log = await readDailyLog(snapshotReader.page, date);
           if (!Object.values(log).flat().length) empty.push([date, log]);
           if (empty.length === 2) break;
         }
-        expect(empty.length, 'Two unused dates required for the mobile fixture').toBe(2);
+        expect(empty.length, 'Two unused dates required for the persistence fixture').toBe(2);
         [[sourceDate, previousSource], [targetDate, previousTarget]] = empty;
       } else {
         sourceDate = dates[10];
@@ -254,7 +253,7 @@ test.describe('I4-B Add sheet orchestration', () => {
         timeout: 30000,
       }).toBe(1);
 
-      if (mobile) {
+      if (verifyPersistence) {
         const reader = await openIsolatedApp(browser, baseURL);
         try {
           const persisted = await readDailyLog(reader.page, targetDate);
