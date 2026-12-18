@@ -264,7 +264,7 @@ function contractTest(name, callback) {
         React,
         pickLang: (lang, pt, en, es) => lang === "en" ? en : lang === "es" ? es : pt,
         sortLocaleForLang: () => "en",
-        localeForLang: () => "en-US",
+        localeForLang: lang => ({ pt: "pt-BR", es: "es-ES", en: "en-US" })[lang] || "en-US",
         addDays: (date, amount) => {
           const value = new Date(date + "T12:00:00");
           value.setDate(value.getDate() + amount);
@@ -575,6 +575,18 @@ contractTest("renders one accepted-assessment badge per valid evaluation group",
     { id: "b", name: "Beans", qty: 100, unit: "g", protein: 8, kcal: 120, mealEvaluationId: "review-1", mealScoreSnapshot: snapshot },
     { id: "c", name: "Salad", qty: 80, unit: "g", protein: 1, kcal: 30 }
   ];
+  const boundary = { ...snapshot, score: 2.05 };
+  const mobileEntries = entries.slice(0, 2).map(entry => ({ ...entry, mealScoreSnapshot: boundary }));
+  for (const [lang, rounded, precise] of [["pt", "2,1", "2,05"], ["en", "2.1", "2.05"], ["es", "2,1", "2,05"]]) {
+    const mobile = DiaryScreen(baseProps({
+      lang, isMobileView: true, activeLog: { Lunch: mobileEntries }, allEntries: mobileEntries
+    }));
+    const { renderMeal } = findNodes(mobile, node => node.props?.renderMeal)[0].props;
+    const badge = findNodes(renderMeal("Lunch"), node => node.props?.["data-meal-evaluation-badge"])[0];
+    assert.equal(textContent(badge), "★ " + rounded);
+    assert.ok(badge.props["aria-label"].endsWith(precise + "/5"));
+    assert.equal(boundary.score, 2.05);
+  }
   let opened = null;
   const view = DiaryScreen(baseProps({
     activeLog: { Lunch: entries },

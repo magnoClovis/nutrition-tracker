@@ -261,7 +261,9 @@
     function mobileMeal(props, meal, kind, entries, groups, kcal, detail, scoreBand) {
       const h = React.createElement;
       const { uiText, mealScoreLabel } = props;
-      const rating = (score, digits = 1) => score.toFixed(digits).replace(".", props.lang === "en" ? "." : ",");
+      const rating = (score, digits = 1) => score.toLocaleString(localeForLang(props.lang), {
+        minimumFractionDigits: digits, maximumFractionDigits: digits
+      });
       const macro = (key, label) => {
         if (!entries.every(item => Number.isFinite(item[key]))) return "— " + label;
         return Math.round(entries.reduce((sum, item) => sum + item[key], 0)) + " g " + label;
