@@ -2393,7 +2393,7 @@
             minWidth: 0
           }
         }, isMobileView && editEntryId !== e.id ? React.createElement("div", { className: "event-food" },
-          React.createElement("span", null, e.name, e.time && entries.some(other => other.time !== e.time) && React.createElement("small", null, e.time)),
+          React.createElement("span", null, React.createElement("span", { className:"event-name", title:e.name }, e.name), e.time && entries.some(other => other.time !== e.time) && React.createElement("small", null, e.time)),
           React.createElement("button", {
             type: "button", onClick: () => startEditEntry(meal, e),
             "aria-label": uiText("Editar quantidade", "Edit quantity", "Editar cantidad") + " · " + e.name

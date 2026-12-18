@@ -353,7 +353,7 @@
         });
       }
 
-      function renderHeader() {
+      function renderHeader(compact = false) {
         const destinationField = React.createElement(ChoiceField, {
           id: "meal-registration-destination",
           label: uiText("Destino", "Destination", "Destino"),
@@ -396,7 +396,7 @@
           }
         }, React.createElement("div", {
           style: {display: "flex", alignItems: "center", gap: 12}
-        }, React.createElement("div", {
+        }, compact ? React.createElement("strong", null, uiText("Destino e horário", "Destination and time", "Destino y hora")) : React.createElement("div", {
           style: {flex: "1 1 auto", minWidth: 0}
         }, React.createElement("div", {
           style: {fontSize: 20, fontWeight: 650, color: "var(--text)", marginBottom: 3}
@@ -530,9 +530,7 @@
 
       function renderStagedPortion(item, idx) {
         const h = React.createElement;
-        return h("div", {key: item.id, "data-tutorial":"pantry-food-name", "data-staged-portion":true},
-          h("strong", null, item.name),
-          h(NumericField, {
+        const quantity = h(NumericField, {
             label: uiText("Quantidade", "Quantity", "Cantidad") + " · " + item.name,
             unit: item.unit, value: String(item.qty), disabled: mealRegistrationSaving,
             quantityPad: true, minValue: 0.01, maxDecimals: 2,
@@ -546,19 +544,49 @@
               invalid: uiText("Digite uma quantidade válida.", "Enter a valid amount.", "Introduce una cantidad válida.")
             },
             onChange: value => saveEditStaged(item.id, value)
-          }),
+          });
+        const remove = h("button", {type:"button", disabled:mealRegistrationSaving,
+            "aria-label":uiText("Remover ", "Remove ", "Quitar ") + item.name,
+            onClick:()=>removeFromStaged(idx)}, "×");
+        if (props.mobileSearch && staged.items.length === 1) {
+          const step = /^(g|ml)$/i.test(item.unit) ? 10 : 1;
+          const amount = Number(item.qty);
+          function adjust(direction) {
+            saveEditStaged(item.id, Math.max(1, Math.round((amount + direction * step) * 100) / 100));
+          }
+          function metric(key, label) {
+            const value = Number.isFinite(item[key]) ? Math.round(item[key] * 10) / 10 : "—";
+            return h("div", {"data-meal-result-metric":key, "data-wide-value":String(value).length > 4 || undefined,
+              "data-meal-result-highlight":key === "kcal" || undefined}, h("strong",null,value), h("span",null,label));
+          }
+          return h("div", {"data-staged-single":true, "data-tutorial":"pantry-food-name", key:item.id},
+            h("div", {className:"staged-heading"}, h("strong",null,item.name), remove),
+            h("div", {"data-meal-result-portion":true},
+              h("span",null,uiText("Porção","Portion","Porción")),
+              h("div",null,quantity,
+                h("button",{type:"button",disabled:mealRegistrationSaving || amount <= 1,
+                  "aria-label":uiText("Diminuir porção","Decrease portion","Reducir porción"),onClick:()=>adjust(-1)},"−"),
+                h("button",{type:"button",disabled:mealRegistrationSaving,
+                  "aria-label":uiText("Aumentar porção","Increase portion","Aumentar porción"),onClick:()=>adjust(1)},"+"))),
+            h("div",{"data-meal-result-metrics":true},metric("kcal","kcal"),
+              metric("carbs",uiText("Carb. g","carbs g","Carb. g")),
+              metric("protein",uiText("Proteína g","protein g","Proteína g")),
+              metric("fat",uiText("Gordura g","fat g","Grasa g"))));
+        }
+        return h("div", {key: item.id, "data-tutorial":"pantry-food-name", "data-staged-portion":true},
+          h("strong", null, item.name),
+          quantity,
           h("span", null, Math.round(item.protein ?? 0), " g"),
           h("span", null, Math.round(item.kcal ?? 0), " kcal"),
-          h("button", {type:"button", disabled:mealRegistrationSaving,
-            "aria-label":uiText("Remover ", "Remove ", "Quitar ") + item.name,
-            onClick:()=>removeFromStaged(idx)}, "×"));
+          remove);
       }
 
-      function renderStaged() {
+      function renderStaged(header = null) {
+        const single = props.mobileSearch && staged.items.length === 1;
         return React.createElement("div", {
     "data-add-staged-meal": "true",
     style: { marginTop: 14 }
-  }, staged.items.length === 0 ? /*#__PURE__*/React.createElement("div", {
+  }, staged.items.length === 0 && header, staged.items.length === 0 ? /*#__PURE__*/React.createElement("div", {
     style: {
       color: "var(--faint)",
       fontSize: 14,
@@ -566,7 +594,7 @@
       textAlign: "center",
       marginTop: 8
     }
-  }, uiText("Selecione alimentos e vá adicionando.", "Select foods and add them one by one.", "Selecciona alimentos y agrégalos uno por uno.")) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, uiText("Selecione alimentos e vá adicionando.", "Select foods and add them one by one.", "Selecciona alimentos y agrégalos uno por uno.")) : /*#__PURE__*/React.createElement(React.Fragment, null, !single && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 14,
       letterSpacing: 1,
@@ -574,7 +602,7 @@
       textTransform: "uppercase",
       marginBottom: 8
     }
-  }, uiText("Na refeição — ", "In meal — ", "En la comida — "), mealLabel(staged.meal)), staged.items.map(renderStagedPortion), React.createElement("div", {
+  }, uiText("Na refeição — ", "In meal — ", "En la comida — "), mealLabel(staged.meal)), staged.items.map(renderStagedPortion), header, !single && React.createElement("div", {
     "data-staged-totals": true
   }, React.createElement("span", null, "Total:"),
      React.createElement("span", null, Math.round(stagedTot.protein), " g prot"),
@@ -587,6 +615,7 @@
       marginTop: 8
     }
   }, /*#__PURE__*/React.createElement("button", {
+    "data-staged-confirm":true,
     onClick: commitStaged,
     disabled: mealRegistrationSaving,
     style: {
@@ -610,6 +639,7 @@
     }
   }, uiText("Avaliar refeição", "Evaluate meal", "Evaluar comida"))),
   /*#__PURE__*/React.createElement("button", {
+    "data-staged-save":true,
     onClick: openSaveTemplateModal,
     disabled: !staged.items.length,
     style: {
@@ -620,7 +650,7 @@
       color: "var(--btn-info-text)",
       opacity: staged.items.length ? 1 : 0.4
     }
-  }, uiText("\uD83D\uDCBE Salvar como refeição", "\uD83D\uDCBE Save as meal template", "\uD83D\uDCBE Guardar como comida")), !props.mobileSearch && pantry.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }, uiText("Salvar como refeição", "Save as meal template", "Guardar como comida")), !props.mobileSearch && pantry.length === 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 16,
       color: "var(--faint)",
@@ -1081,7 +1111,7 @@
           return React.createElement("div", {"data-tray-review": true},
             React.createElement("button", {type:"button", "data-return-search":true,
               onClick:()=>setAddEntry(a=>({...a, review:false}))}, uiText("← Voltar à busca","← Back to search","← Volver a buscar")),
-            renderHeader(), renderStaged(), showSaveTemplateModal && renderSave(), legacyTransferPanel);
+            renderStaged(renderHeader(true)), showSaveTemplateModal && renderSave(), legacyTransferPanel);
         }
         return React.createElement(SearchTray, {model:props, renderSaved, renderPortion, openPortion:openManualMealResult});
       }

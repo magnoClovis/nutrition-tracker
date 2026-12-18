@@ -281,7 +281,94 @@
         }));
       }
 
+      function renderLookup() {
+        return barcodeModalOpen && renderBarcodeModal(/*#__PURE__*/React.createElement("div", {
+    className: "phrona-barcode-modal",
+    style: {
+      background: "var(--surface)",
+      border: "1px solid var(--border)",
+      borderRadius: 8,
+      padding: 12,
+      marginBottom: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "phrona-barcode-modal-header",
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      color: "var(--text2)",
+      fontWeight: 600
+    }
+  }, uiText("Buscar por código de barras", "Barcode lookup", "Buscar por código de barras")), /*#__PURE__*/React.createElement("button", {
+    "aria-label": uiText("Fechar leitor", "Close scanner", "Cerrar lector"),
+    onClick: closeBarcodeModal,
+    style: {
+      background: "none",
+      border: "none",
+      color: "var(--muted)",
+      cursor: "pointer",
+      fontSize: 18
+    }
+  }, "\xD7")), scannerVideoElement, /*#__PURE__*/React.createElement("button", {
+    className: "phrona-barcode-camera-button",
+    onClick: barcodeScanning ? stopBarcodeScanner : startBarcodeScanner,
+    disabled: barcodeLoading,
+    style: {
+      ...sBtn(barcodeScanning ? "var(--btn-warn)" : "var(--btn-ok)", barcodeScanning ? "var(--btn-warn-border)" : "var(--btn-ok-border)", barcodeScanning ? "var(--btn-warn-text)" : "var(--btn-ok-text)"),
+      width: "100%",
+      marginBottom: 8
+    }
+  }, barcodeScanning ? uiText("Parar câmera", "Stop camera", "Detener cámara") : uiText("Usar câmera", "Use camera", "Usar cámara")), barcodeScanning && barcodeTorchAvailable && /*#__PURE__*/React.createElement("button", {
+    className: "phrona-barcode-torch-button",
+    onClick: toggleBarcodeTorch,
+    style: {
+      ...sBtn("var(--btn-info)", "var(--btn-info-border)", "var(--btn-info-text)"),
+      width: "100%",
+      marginBottom: 8
+    }
+  }, barcodeTorchEnabled ? uiText("Desligar lanterna", "Turn flashlight off", "Apagar linterna") : uiText("Ligar lanterna", "Turn flashlight on", "Encender linterna")), /*#__PURE__*/React.createElement("div", {
+    className: "phrona-barcode-manual-controls",
+    style: {
+      display: "flex",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    value: barcodeInput,
+    onChange: e => setBarcodeInput(e.target.value.replace(/\D/g, "")),
+    inputMode: "numeric",
+    "aria-label": uiText("Número do código", "Barcode number", "Número del código"),
+    placeholder: uiText("Número do código", "Barcode number", "Número del código"),
+    style: {
+      ...inp,
+      flex: 1,
+      marginTop: 0
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: () => fetchBarcodeProduct(),
+    disabled: barcodeLoading,
+    style: {
+      ...sBtn("var(--btn-teal)", "var(--btn-teal-border)", "var(--btn-teal-text)"),
+      minWidth: 86
+    }
+  }, barcodeLoading ? uiText("Buscando", "Searching", "Buscando") : uiText("Buscar", "Search", "Buscar"))), barcodeMessage && /*#__PURE__*/React.createElement("div", {
+    className: "phrona-barcode-message", role: "status",
+    style: {
+      marginTop: 8,
+      fontSize: 12,
+      color: "var(--muted)",
+      lineHeight: 1.45
+    }
+  }, barcodeMessage)));
+      }
+
       function renderFoodEditor() {
+        const lookupFirst = props.editorOnly && barcodeModalOpen;
         return newFoodOpen && /*#__PURE__*/React.createElement("div", {
     style: {
       position: "relative",
@@ -299,7 +386,8 @@
       boxSizing: "border-box",
       animation: "softIn 220ms ease-out both"
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, lookupFirst && React.createElement("div", {"data-diary-barcode": true}, renderLookup()),
+  /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       justifyContent: "space-between",
@@ -403,7 +491,7 @@
   ))), /*#__PURE__*/React.createElement("button", {
     onClick: () => setForm(f => ({...f, unit: "un"})),
     style: sBtn(form.unit === "un" ? "transparent" : "var(--btn-info)", form.unit === "un" ? "var(--btn-ok-border)" : "var(--btn-info-border)", form.unit === "un" ? "var(--btn-ok-text)" : "var(--btn-info-text)")
-  }, form.unit === "un" ? uiText("Ativo", "Active", "Activo") : uiText("Usar unidades", "Use units", "Usar unidades"))), /*#__PURE__*/React.createElement("button", {
+  }, form.unit === "un" ? uiText("Ativo", "Active", "Activo") : uiText("Usar unidades", "Use units", "Usar unidades"))), !lookupFirst && /*#__PURE__*/React.createElement("button", {
     "data-tutorial": "barcode-scan-button",
     onClick: () => {
       setBarcodeModalOpen(true);
@@ -423,87 +511,7 @@
       fontFamily: "inherit",
       marginBottom: 8
     }
-  }, uiText("Ler código de barras", "Scan barcode", "Leer código de barras")), barcodeModalOpen && renderBarcodeModal(/*#__PURE__*/React.createElement("div", {
-    className: "phrona-barcode-modal",
-    style: {
-      background: "var(--surface)",
-      border: "1px solid var(--border)",
-      borderRadius: 8,
-      padding: 12,
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "phrona-barcode-modal-header",
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--text2)",
-      fontWeight: 600
-    }
-  }, uiText("Buscar por código de barras", "Barcode lookup", "Buscar por código de barras")), /*#__PURE__*/React.createElement("button", {
-    onClick: closeBarcodeModal,
-    style: {
-      background: "none",
-      border: "none",
-      color: "var(--muted)",
-      cursor: "pointer",
-      fontSize: 18
-    }
-  }, "\xD7")), scannerVideoElement, /*#__PURE__*/React.createElement("button", {
-    className: "phrona-barcode-camera-button",
-    onClick: barcodeScanning ? stopBarcodeScanner : startBarcodeScanner,
-    disabled: barcodeLoading,
-    style: {
-      ...sBtn(barcodeScanning ? "var(--btn-warn)" : "var(--btn-ok)", barcodeScanning ? "var(--btn-warn-border)" : "var(--btn-ok-border)", barcodeScanning ? "var(--btn-warn-text)" : "var(--btn-ok-text)"),
-      width: "100%",
-      marginBottom: 8
-    }
-  }, barcodeScanning ? uiText("Parar câmera", "Stop camera", "Detener cámara") : uiText("Usar câmera", "Use camera", "Usar cámara")), barcodeScanning && barcodeTorchAvailable && /*#__PURE__*/React.createElement("button", {
-    className: "phrona-barcode-torch-button",
-    onClick: toggleBarcodeTorch,
-    style: {
-      ...sBtn("var(--btn-info)", "var(--btn-info-border)", "var(--btn-info-text)"),
-      width: "100%",
-      marginBottom: 8
-    }
-  }, barcodeTorchEnabled ? uiText("Desligar lanterna", "Turn flashlight off", "Apagar linterna") : uiText("Ligar lanterna", "Turn flashlight on", "Encender linterna")), /*#__PURE__*/React.createElement("div", {
-    className: "phrona-barcode-manual-controls",
-    style: {
-      display: "flex",
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("input", {
-    value: barcodeInput,
-    onChange: e => setBarcodeInput(e.target.value.replace(/\D/g, "")),
-    inputMode: "numeric",
-    placeholder: uiText("Número do código", "Barcode number", "Número del código"),
-    style: {
-      ...inp,
-      flex: 1,
-      marginTop: 0
-    }
-  }), /*#__PURE__*/React.createElement("button", {
-    onClick: () => fetchBarcodeProduct(),
-    disabled: barcodeLoading,
-    style: {
-      ...sBtn("var(--btn-teal)", "var(--btn-teal-border)", "var(--btn-teal-text)"),
-      minWidth: 86
-    }
-  }, barcodeLoading ? uiText("Buscando", "Searching", "Buscando") : uiText("Buscar", "Search", "Buscar"))), barcodeMessage && /*#__PURE__*/React.createElement("div", {
-    className: "phrona-barcode-message",
-    style: {
-      marginTop: 8,
-      fontSize: 12,
-      color: "var(--muted)",
-      lineHeight: 1.45
-    }
-  }, barcodeMessage))), /*#__PURE__*/React.createElement("button", {
+  }, uiText("Ler código de barras", "Scan barcode", "Leer código de barras")), !lookupFirst && renderLookup(), /*#__PURE__*/React.createElement("button", {
     onClick: searchFoodDatabase,
     disabled: foodDbLoading,
     style: {

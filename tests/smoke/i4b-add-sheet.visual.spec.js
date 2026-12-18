@@ -105,6 +105,7 @@ test.describe('I4-B Add sheet orchestration', () => {
       await page.reload({ waitUntil: 'domcontentloaded' });
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       const sheet = await openManualAdd(page, 'describe');
+      await expect(page.locator('[data-app-header][data-active-tab="diario"][inert]')).toHaveCount(1);
       const draft = sheet.locator('#dish-description');
       await expect(draft).toHaveValue('');
       await expect(draft).toHaveCSS('height', '120px');

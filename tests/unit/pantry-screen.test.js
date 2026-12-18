@@ -512,3 +512,14 @@ contractTest("RV-09 embeds just the editor without opening a camera or duplicati
     assert.deepEqual(calls, ["save"]);
   }
 });
+
+contractTest("Diary barcode entry prioritizes the scanner and restores the editor after lookup", PantryScreen => {
+  const props = baseProps({editorOnly:true,newFoodOpen:true,barcodeModalOpen:true});
+  const lookup = PantryScreen(props);
+  assert.equal(findNodes(lookup, node => node.props?.className === "phrona-barcode-camera-button").length, 1);
+  assert.equal(findNodes(lookup, node => node.props?.inputMode === "numeric").length, 1);
+  assert.equal(findNodes(lookup, node => node.props?.["data-tutorial"] === "barcode-scan-button").length, 0);
+  assert.equal(React.Children.toArray(lookup.props.children)[0].props["data-diary-barcode"], true);
+  assert.match(textContent(lookup), /New food/);
+  assert.match(textContent(PantryScreen({...props,barcodeModalOpen:false})), /New food/);
+});

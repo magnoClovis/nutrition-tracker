@@ -5616,12 +5616,16 @@
         evaluateStagedMeal,
         openSaveTemplateModal
       };
-      const mobileDiary = isMobileView && tab === "diario";
+      // Only the visual background follows the origin. Navigation and persistence
+      // still belong to Add until the user exits the description.
+      const diaryBehindDescription = descriptionOpen && mealRegistrationOriginRef.current?.tab === "diario";
+      const headerTab = diaryBehindDescription ? "diario" : tab;
+      const mobileDiary = isMobileView && headerTab === "diario";
       const diaryScreenProps = {
         weekStart,
         weekGestureRef,
         onBrowseWeek: setBrowsedWeek,
-        weekMarkers: tab === "diario" ? {
+        weekMarkers: headerTab === "diario" ? {
           ...weekMarkers, [TODAY]: calendarMarkerFor(log, dayGoalForDate(TODAY))
         } : undefined,
         tab,
@@ -5800,7 +5804,8 @@
           ...THEME
         }
       }, /*#__PURE__*/React.createElement(AppHeaderNavigation, {
-        activeTab: tab,
+        activeTab: headerTab,
+        backgroundOnly: diaryBehindDescription,
         isMobileView,
         title: mobileDiary ? uiText("Diário", "Diary", "Diario") : text('appTitle'),
         dateText: mobileDiary && viewDate.slice(0, 4) !== TODAY.slice(0, 4)
@@ -5818,8 +5823,8 @@
             setCalendarOpen(true);
           }
         } : null,
-        weekNode: tab === "diario" && React.createElement(DiaryScreen, { ...diaryScreenProps, section: "week" }),
-        desktopDateNode: !isMobileView && tab === "diario" && React.createElement(DiaryScreen, {
+        weekNode: headerTab === "diario" && React.createElement(DiaryScreen, { ...diaryScreenProps, section: "week" }),
+        desktopDateNode: !isMobileView && headerTab === "diario" && React.createElement(DiaryScreen, {
           ...diaryScreenProps, section: "desktop-date", headerDate: dateStr
         }),
         titleInHeader,
@@ -5949,7 +5954,10 @@
         addLabel: uiText("Adicionar alimento", "Add food", "Añadir alimento"),
         isAddOpen: createMenuOpen,
         miniProgressItems,
-        summaryNode: /*#__PURE__*/React.createElement(DiaryScreen, { ...diaryScreenProps, section: "summary" }),
+        summaryNode: diaryBehindDescription
+          ? React.createElement("div", { inert: "", "aria-hidden": true, style: { display: "contents" } },
+              React.createElement(DiaryScreen, { ...diaryScreenProps, tab: "diario", section: "summary" }))
+          : React.createElement(DiaryScreen, { ...diaryScreenProps, section: "summary" }),
         goalToast: isToday && goalToast?.date === viewDate ? goalToast : null,
         notification
       }), tab !== "diario" && createMenuOpen && React.createElement(DiaryScreen, {

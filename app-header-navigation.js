@@ -363,6 +363,8 @@
         "data-diary-top": date ? "true" : undefined,
         "data-section-header": section ? "true" : undefined,
         "data-app-header": "true",
+        inert: props.backgroundOnly ? "" : undefined,
+        "aria-hidden": props.backgroundOnly || undefined,
         "data-active-tab": activeTab,
         style: {
           background: "var(--surface)",
@@ -602,7 +604,7 @@
         : h(React.Fragment, null,
           h("span", null, props.weightLabel, h("strong", null, currentWeight, " kg")),
           bmi && h("span", null, bmiLabel, h("strong", null, bmi)))))),
-      activeTab === "diario" && renderNavigation({
+      !props.backgroundOnly && activeTab === "diario" && renderNavigation({
         activeTab,
         isMobileView,
         navItems,

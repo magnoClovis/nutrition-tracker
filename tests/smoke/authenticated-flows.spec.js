@@ -413,6 +413,10 @@ test.describe('authenticated critical data flows', () => {
 
     const stagedItem = stagedMeal.locator('[data-tutorial="pantry-food-name"]').filter({ hasText: fixture.name });
     const amount = stagedItem.locator('[data-numeric-field-trigger]');
+    await expect(stagedItem.locator('[data-meal-result-metric]')).toHaveCount(4);
+    await stagedItem.getByRole('button', {name:'Aumentar porção'}).click();
+    await expect(amount).toHaveText(/110\s*g/);
+    await stagedItem.getByRole('button', {name:'Diminuir porção'}).click();
     await expect(amount).toHaveText(/100\s*g/);
     await amount.click();
     const keypad = stagedItem.locator('[data-quantity-pad]');
@@ -426,6 +430,8 @@ test.describe('authenticated critical data flows', () => {
     for (const digit of '200') await keypad.getByRole('button', { name: digit, exact: true }).click();
     await keypad.locator('[data-numeric-keypad-confirm]').click();
     await expect(amount).toHaveText(/200\s*g/);
+    await expect(stagedItem.locator('[data-meal-result-metric="kcal"] strong')).toHaveText('360');
+    await expect(stagedItem.locator('[data-meal-result-metric="protein"] strong')).toHaveText('50');
     await stagedMeal.getByRole('button', { name: /Avaliar refeição/i }).click();
 
     await expect(modal).toBeVisible();

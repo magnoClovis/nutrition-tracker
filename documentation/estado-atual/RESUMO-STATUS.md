@@ -2821,6 +2821,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que se planeja fazer:** Conferir porção individual e lote, quantidade, espaços e ações nos dois temas.
 - **Recursos/arquivos principais envolvidos:** add-screen, meal-result-sheet, Diário e referências.
 - **O que foi feito:** A bandeja usa o teclado de quantidade compartilhado e preserva destino, horário, avaliação e modelo. No Diário móvel, várias notas passam a exibir contagem e botões individuais. Uma nota mantém o painel detalhado.
+- **Segunda rodada local de 18/12/2026.** A revisão de um alimento exibe porção ajustável e quatro indicadores. O lote mantém edição por item. Retirar o último alimento preserva cabeçalho e retorno à busca. Ajustados nomes e ações das refeições salvas, espaço para energia no Diário, setas e rótulos do menu, fundo da descrição e prioridade do leitor na entrada por código. Mantidos horário, destino, modelo e digitação manual.
+- **Validação local.** Chromium móvel e desktop nos temas claro e escuro, 48 cenários de revisão individual e lote e 24 de revisão vazia em PT/EN/ES. Recorte Vite autenticado com 11 aprovações incluindo preparação, lock e quatro portas liberados. O ajuste posterior do cabeçalho vazio foi conferido no Chromium e nos unitários. Total de 1.678/1.678 unitários e preflight sem avisos. Sem publicação. A contraprova no aparelho pertence ao RV-15.34.4.
 
 ### [RV-15.34.4] - Contraprova física
 

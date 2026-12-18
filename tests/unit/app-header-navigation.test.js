@@ -308,3 +308,13 @@ contractTest("RV-01 renders a single labelled action and four destination icons 
   const add = Header(baseProps({activeTab: "adicionar", onOpenAdd: noOp}));
   assert.equal(findNodes(add, n => n.props?.["data-diary-nav-add"]).length, 0);
 });
+
+contractTest("description backdrop keeps the Diary identity without interactive navigation", AppHeaderNavigation => {
+  for (const isMobileView of [true, false]) {
+    const view = AppHeaderNavigation(baseProps({isMobileView, activeTab:"diario", backgroundOnly:true}));
+    const header = findNodes(view, node => node.props?.["data-app-header"])[0];
+    assert.equal(header.props.inert, "");
+    assert.equal(header.props["aria-hidden"], true);
+    assert.equal(findNodes(view, node => node.props?.["data-app-nav"]).length, 0);
+  }
+});

@@ -140,6 +140,7 @@
       const proteinPct = pctOf(totals.protein, goals.protein);
       const kcalPct = pctOf(totals.kcal, goals.kcal);
       const cardHeader = React.createElement("div", {
+        "data-saved-meal-heading": context === "add" ? "add" : undefined,
         style: { display: "flex", alignItems: "center", gap: 8 }
       }, React.createElement("button", {
         onClick: () => onToggleExpanded(template.id),
@@ -152,7 +153,7 @@
         style: { flex: 1, minWidth: 0 }
       }, React.createElement("div", {
         style: {
-          fontSize: 14, color: "var(--text2)", marginBottom: 4, whiteSpace: "nowrap",
+          fontSize: 14, color: "var(--text2)", marginBottom: 4, whiteSpace: context === "add" ? "normal" : "nowrap",
           overflow: "hidden", textOverflow: "ellipsis"
         }
       }, template.name), React.createElement("div", {

@@ -653,4 +653,18 @@ contractTest("staged portions edit by entry identity through the shared quantity
   assert.equal(field.props.maxDecimals, 2);
   field.props.onChange("225.5");
   assert.deepEqual(calls, [["entry-1","225.5"]]);
+  const portion = findNodes(view, node => node.props?.["data-meal-result-portion"])[0];
+  const steps = findNodes(portion, node => node.type === "button");
+  steps.forEach(step => step.props.onClick());
+  assert.deepEqual(calls.slice(1), [["entry-1",90],["entry-1",110]]);
+  const metrics = findNodes(view, node => node.props?.["data-meal-result-metric"]);
+  assert.deepEqual(metrics.map(node => node.props["data-meal-result-metric"]), ["kcal","carbs","protein","fat"]);
+  const empty = AddScreen(baseProps({mobileSearch:true,addEntry:{review:true},staged:{...baseProps().staged,items:[]}}));
+  assert.equal(findNodes(empty, node => node.props?.["data-add-orchestration-header"]).length,1);
+  assert.equal(findNodes(empty, node => node.props?.quantityPad).length,0);
+  const duplicate = baseProps().staged;
+  duplicate.items.push({...duplicate.items[0],id:"second"});
+  const batch = AddScreen(baseProps({mobileSearch:true,addEntry:{review:true},staged:duplicate}));
+  assert.equal(findNodes(batch, node => node.props?.quantityPad).length,2);
+  assert.equal(findNodes(batch, node => node.props?.["data-add-orchestration-header"]).length,1);
 });
