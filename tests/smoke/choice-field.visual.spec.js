@@ -23,7 +23,8 @@ test.describe('authenticated ChoiceField visual contract', () => {
     await addButton.evaluate(button => button.click());
     const createMenu = page.locator('[data-diary-create-menu]:visible');
     await expect(createMenu).toBeVisible();
-    await createMenu.locator('[data-create-menu-option="manual"]').click();
+    const route = page.viewportSize().width < 1024 ? 'describe' : 'manual';
+    await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
   }
 
@@ -49,7 +50,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
       await setTheme(page, theme);
       await openAddScreen(page);
 
-      const trigger = page.locator('#manual-meal-choice-trigger');
+      const trigger = page.locator('#manual-meal-choice-trigger, #describe-meal-choice-trigger');
       await expect(trigger).toBeVisible();
       await expect(page.locator('[data-app-main="adicionar"] select:visible')).toHaveCount(0);
       await trigger.click();
@@ -61,7 +62,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
       await expect(page.getByRole('option', { name: 'Almoço' })).toBeVisible();
 
       const styles = await page.evaluate(() => {
-        const triggerNode = document.querySelector('#manual-meal-choice-trigger');
+        const triggerNode = document.querySelector('#manual-meal-choice-trigger, #describe-meal-choice-trigger');
         const sheetNode = document.querySelector('[data-choice-field-sheet="true"]');
         const selectedNode = document.querySelector('[data-choice-field-option="true"][aria-selected="true"]');
         const overlayNode = document.querySelector('[data-choice-field-overlay="true"]');
@@ -175,7 +176,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
     for (const [language, heading, selectedOption] of languages) {
       await setAppLanguage(page, language);
       await openAddScreen(page);
-      await page.locator('#manual-meal-choice-trigger').click();
+      await page.locator('#manual-meal-choice-trigger, #describe-meal-choice-trigger').click();
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
       await expect(page.getByRole('option', { name: selectedOption, exact: true })).toBeVisible();
       await page.locator('[data-choice-field-close]').click();
