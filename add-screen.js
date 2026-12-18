@@ -104,18 +104,7 @@
     };
     const caloriesColor = "var(--calories)";
 
-    // The local query and filter never modify the registration or the pantry.
-    function SearchTray({ model, renderSaved, renderPortion, openPortion }) {
-      const h = React.createElement;
-      const { lang, sortedAllPantry, staged, stagedTot, mealLabel, mealTemplates, onBackToMenu,
-        toggleFood, searchDatabase, setAddEntry, addEntry, mealRegistrationSaving } = model;
-      const t = (pt, en, es) => pickLang(lang, pt, en, es);
-      const filter = addEntry.filter || (model.addTemplatesOpen ? "saved" : "all");
-      const [remote, setRemote] = React.useState({ rows: [] });
-      const tray = React.useRef(null);
-      const query = addEntry.foodSearch || "";
-      const term = query.trim();
-      const database = filter === "database";
+    function useTrayViewport(tray) {
       React.useEffect(() => {
         const viewport = window.visualViewport;
         if (!viewport) return;
@@ -134,6 +123,45 @@
           panel.style.removeProperty("--tray-offset");
         };
       }, []);
+    }
+
+    function DescriptionSheet({ children, onBack, busy }) {
+      const tray = React.useRef(null);
+      useTrayViewport(tray);
+      React.useEffect(() => { tray.current.focus({ preventScroll: true }); }, []);
+      return React.createElement("section", {
+        ref: tray, tabIndex: -1, "data-description-sheet": true, role: "dialog", "aria-modal": true,
+        "aria-labelledby": "description-title", "aria-busy": busy,
+        onKeyDown(event) {
+          if (event.nativeEvent.isComposing || event.defaultPrevented) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            onBack();
+          }
+          if (event.key !== "Tab") return;
+          const controls = tray.current.querySelectorAll("button:enabled,textarea:enabled");
+          const first = controls[0], last = controls[controls.length - 1];
+          if (event.target === tray.current || event.target === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          }
+        }
+      }, children);
+    }
+
+    // The local query and filter never modify the registration or the pantry.
+    function SearchTray({ model, renderSaved, renderPortion, openPortion }) {
+      const h = React.createElement;
+      const { lang, sortedAllPantry, staged, stagedTot, mealLabel, mealTemplates, onBackToMenu,
+        toggleFood, searchDatabase, setAddEntry, addEntry, mealRegistrationSaving } = model;
+      const t = (pt, en, es) => pickLang(lang, pt, en, es);
+      const filter = addEntry.filter || (model.addTemplatesOpen ? "saved" : "all");
+      const [remote, setRemote] = React.useState({ rows: [] });
+      const tray = React.useRef(null);
+      const query = addEntry.foodSearch || "";
+      const term = query.trim();
+      const database = filter === "database";
+      useTrayViewport(tray);
       React.useEffect(() => {
         if (!database || term.length < 2) return;
         let active = true;
@@ -763,6 +791,41 @@
     });
       }
 
+      function renderDescription() {
+        const h = React.createElement;
+        const t = uiText;
+        const suggestions = [
+          [t("tamanho da porção", "portion size", "tamaño de la porción"), t("cerca de 1 prato", "about 1 plate", "aprox. 1 plato")],
+          [t("modo de preparo", "how it was cooked", "preparación"), t("grelhado, sem empanar", "grilled, no breading", "a la plancha, sin empanar")],
+          [t("molhos ou óleo", "sauces or oil", "salsas o aceite"), t("1 colher de chá de azeite", "1 tsp olive oil", "1 cucharadita de aceite de oliva")]
+        ];
+        function append(value) {
+          const draft = mealDescription.trimEnd();
+          setMealDescription(draft + (draft ? ", " : "") + value);
+        }
+        return h(DescriptionSheet, { onBack: props.onBackToMenu, busy: describeLoading },
+          h("div", { className: "tray-grip", "aria-hidden": true }),
+          h("header", null,
+            h("button", { type: "button", "data-add-close": true,
+              "aria-label": t("Voltar", "Back", "Volver"), onClick: props.onBackToMenu },
+              h("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+                strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true },
+                h("path", { d: "M19 12H5M11 6l-6 6 6 6" }))),
+            h("label", { id: "description-title", htmlFor: "dish-description" },
+              t("Descreva o prato", "Describe the dish", "Describe el plato"))),
+          h("textarea", { id: "dish-description", value: mealDescription, readOnly: describeLoading,
+            "aria-describedby": "description-help", onChange: e => setMealDescription(e.target.value),
+            placeholder: t("Ex.: frango grelhado com arroz e salada", "e.g. grilled chicken with rice and salad", "Ej.: pollo a la plancha con arroz y ensalada") }),
+          h("div", { className: "description-hints" }, suggestions.map(([label, value]) =>
+            h("button", { type: "button", key: label, disabled: describeLoading, onClick: () => append(value) }, "+ " + label))),
+          h("div", { id: "description-help" }, t(
+            "Mais detalhes melhoram a estimativa. Você revisa tudo antes de registrar.",
+            "More detail gives a closer estimate. You'll review everything before it's logged.",
+            "Más detalles mejoran la estimación. Revisarás todo antes de registrarlo.")),
+          h("button", { type: "button", className: "description-estimate", disabled: describeLoading,
+            onClick: estimateMealDescription }, describeLoading ? text("estimating") : t("Estimar", "Estimate", "Estimar")));
+      }
+
       function renderContent() {
         return React.createElement(React.Fragment, null, showSaveTemplateModal && renderSave(), /*#__PURE__*/React.createElement("div", {
     "data-tutorial": "add-modes",
@@ -846,43 +909,9 @@
     id: "describe-meal-choice",
     value: describeMeal,
     onChange: setDescribeMeal
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement("label", {
-    style: lbl
-  }, text('describeDish')), /*#__PURE__*/React.createElement("textarea", {
-    value: mealDescription,
-    onChange: e => setMealDescription(e.target.value),
-    placeholder: "Ex: Frango grelhado com arroz branco e feijão, porção normal de refeitório. Tinha salada de alface com tomate e um fio de azeite. Sobremesa: uma laranja.",
-    style: {
-      ...inp,
-      height: 100,
-      resize: "vertical",
-      marginTop: 4,
-      fontSize: 13
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--dim)",
-      marginTop: 4
-    }
-  }, uiText(
-    "Descreva o que comeu e, se souber, as quantidades aproximadas. Caso contrário, indique apenas o contexto (refeitório, restaurante, caseiro, etc.).",
-    "Describe what you ate and approximate amounts. Otherwise describe the context (restaurant, homemade, cafeteria, etc.).",
-    "Describe lo que comiste y, si puedes, las cantidades aproximadas. Si no, indica el contexto (restaurante, casero, comedor, etc.)."
-  ))), /*#__PURE__*/React.createElement("button", {
-    onClick: estimateMealDescription,
-    disabled: describeLoading,
-    style: {
-      ...btn,
-      ...aiButtonStyle,
-      background: describeLoading ? "var(--btn-inactive)" : aiButtonStyle.background,
-      color: describeLoading ? "var(--muted)" : aiButtonStyle.color
-    }
-  }, describeLoading ? text('estimating') : uiText("Estimar valores nutricionais", "Estimate nutritional values", "Estimar valores nutricionales")), describeResult && /*#__PURE__*/React.createElement("div", {
+  })), /*#__PURE__*/React.createElement("button", {
+    type: "button", disabled: mealRegistrationSaving, onClick: () => setDescribeResult(null)
+  }, uiText("Editar descrição", "Edit description", "Editar descripción")), describeResult && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 14,
       background: "var(--surface)",
@@ -1126,6 +1155,9 @@
   }, uiText('+ Adicionar à refeição', '+ Add to meal', '+ Agregar a la comida')), manualMealResult && renderPortion(), batchMode && renderStaged(), legacyTransferPanel)));
       }
 
+      if (describeMode && !imageMealOpen && !describeResult) {
+        return section === "content" ? renderDescription() : null;
+      }
       if (props.mobileSearch) {
         if (section !== "content") return null;
         if (addEntry.review) {

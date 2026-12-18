@@ -217,6 +217,7 @@ contractTest("uses the reusable ChoiceField for controlled meal selection", AddS
   let describedMeal = null;
   const describeView = AddScreen(baseProps({
     describeMode: true,
+    describeResult: { dishName: "Rice", items: [] },
     setDescribeMeal: value => { describedMeal = value; }
   }));
   const describeChoice = findNodes(
@@ -310,6 +311,28 @@ contractTest("passes saved-template state and edit callback to SavedMealCard", A
   assert.equal(cards[0].props.template, template);
   cards[0].props.onEdit(template);
   assert.equal(edited, template);
+});
+
+contractTest("keeps the description separate from registration until review", AddScreen => {
+  for (const [lang, text, portion] of [["pt", "Estimar", "cerca de 1 prato"], ["en", "Estimate", "about 1 plate"], ["es", "Estimar", "aprox. 1 plato"]]) {
+    let draft = "Rice  ", back = 0, sent = 0;
+    const props = baseProps({ describeMode: true, batchMode: false, lang, mealDescription: draft,
+      onBackToMenu: () => back++, setMealDescription: value => { draft = value; },
+      estimateMealDescription: () => sent++ });
+    for (const section of ["header", "recent"]) assert.equal(AddScreen({ ...props, section }), null);
+    const sheet = AddScreen(props);
+    assert.equal(findNodes(sheet, node => node.type === "textarea")[0].props.value, draft);
+    const buttons = findNodes(sheet, node => node.type === "button");
+    assert.equal(buttons.length, 5);
+    buttons[1].props.onClick();
+    assert.equal(draft, "Rice, " + portion);
+    buttons[0].props.onClick();
+    assert.equal(back, 1);
+    assert.equal(sent, 0);
+    assert.equal(textContent(buttons[4]), text);
+    buttons[4].props.onClick();
+    assert.equal(sent, 1);
+  }
 });
 
 contractTest("renders dish-description loading/result states and delegates actions", AddScreen => {

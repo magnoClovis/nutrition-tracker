@@ -5,6 +5,7 @@ const {
   missingCredentialsMessage,
 } = require('./test-credentials');
 const {
+  reviewDishDescription,
   dismissTutorialIfVisible,
   expectNoCriticalErrors,
   interceptOptionalExternalApis,
@@ -26,6 +27,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
     const route = 'describe';
     await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
+    await reviewDishDescription(page);
   }
 
   async function setTheme(page, theme) {

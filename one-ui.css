@@ -6999,3 +6999,57 @@ body:has([data-diary-create-menu]) { overflow: hidden; }
   }
 
 }
+
+/* RV-11 · LogSheet, description step */
+[data-add-meal-backdrop]:has(+ [data-describing]) {
+  background: rgba(14,20,16,.38) !important;
+  backdrop-filter: none !important;
+}
+[data-theme="dark"] [data-add-meal-backdrop]:has(+ [data-describing]) {
+  background: rgba(6,10,8,.58) !important;
+}
+[data-description-sheet] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: calc(var(--tray-view, 100dvh) - var(--app-safe-top));
+  padding: 10px calc(16px + var(--app-safe-right)) calc(22px + var(--app-safe-bottom)) calc(16px + var(--app-safe-left));
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--tray-text);
+  outline: none;
+  font: 400 16px/normal "Diary Inter", system-ui, sans-serif;
+  letter-spacing: normal;
+}
+[data-description-sheet] > * { flex: none; }
+[data-description-sheet] .tray-grip {
+  width: 38px; height: 4px; background: var(--tray-grip); border-radius: 999px; margin: 0 auto;
+}
+[data-description-sheet] header { display: flex; align-items: center; gap: 8px; }
+[data-description-sheet] label { font: 600 19px "Diary Inter", system-ui, sans-serif; }
+[data-one-ui-root] [data-description-sheet] button {
+  display: grid; place-items: center; padding: 0; border: 0; background: var(--tray-inner);
+  color: inherit; border-radius: 999px; cursor: pointer; font-family: inherit;
+}
+[data-description-sheet] header button { width: 44px; height: 44px; flex: none; }
+[data-one-ui-root] [data-description-sheet] #dish-description {
+  width: 100%; height: 120px; min-height: 120px; resize: none; padding: 14px;
+  border-radius: 18px !important; border: 1.5px solid var(--tray-accent) !important;
+  background: var(--tray-inner) !important; color: var(--tray-text) !important;
+  font: 400 16px/1.5 "Diary Inter", system-ui, sans-serif;
+  box-shadow: none !important; box-sizing: border-box;
+}
+[data-description-sheet] button:focus-visible { outline: 2px solid var(--tray-ink); outline-offset: 2px; }
+[data-description-sheet] .description-hints { display: flex; flex-wrap: wrap; gap: 6px; }
+[data-one-ui-root] [data-description-sheet] .description-hints button {
+  min-height: 36px; padding: 0 13px; font-size: 12.5px; font-weight: 500;
+}
+[data-description-sheet] #description-help { font-size: 12px; line-height: 1.5; color: var(--tray-secondary); }
+[data-one-ui-root] [data-description-sheet] .description-estimate {
+  min-height: 52px; background: var(--tray-accent); color: var(--tray-on); font-size: 15px; font-weight: 600;
+}
+@media (min-width: 1024px) {
+  [data-description-sheet] { max-height: calc(var(--tray-view, 100dvh) - 48px); padding-top: 18px; }
+  [data-description-sheet] .tray-grip { display: none; }
+}

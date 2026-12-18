@@ -403,7 +403,28 @@ async function selectEarlierDiaryDate(page, targetDate) {
   await expect(day).toHaveAttribute('aria-current', 'date');
 }
 
+// The destination and time controls belong to review, after the description sheet.
+async function reviewDishDescription(page) {
+  const panel = page.locator('[data-description-sheet]');
+  await expect(panel).toBeVisible();
+  const endpoint = '**/v1/ai/dish-estimate';
+  const reply = route => route.fulfill({ json: { estimate: {
+    status: 'identified', dishName: 'Rice', overallConfidence: 'medium', assumptions: [],
+    items: [{name: 'Rice', quantity: 120, unit: 'g', estimatedGrams: 120, protein: 3, kcal: 156,
+      carbs: 34, fat: 0.4, fiber: null, salt: null, sugars: null, satfat: null, confidence: 'medium'}]
+  }}});
+  await page.route(endpoint, reply);
+  try {
+    await panel.locator('textarea').fill('Rice 120 g');
+    await panel.locator('.description-estimate').click();
+    await expect(page.locator('#describe-meal-choice-trigger')).toBeVisible();
+  } finally {
+    await page.unroute(endpoint, reply);
+  }
+}
+
 module.exports = {
+  reviewDishDescription,
   selectEarlierDiaryDate,
   clickByTutorialKeyOrText,
   clickFirstButtonMatching,

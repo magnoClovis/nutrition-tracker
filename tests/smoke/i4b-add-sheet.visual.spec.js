@@ -9,6 +9,7 @@ const {
   missingCredentialsMessage,
 } = require('./test-credentials');
 const {
+  reviewDishDescription,
   dismissTutorialIfVisible,
   expectNoCriticalErrors,
   selectEarlierDiaryDate,
@@ -91,6 +92,40 @@ test.describe('I4-B Add sheet orchestration', () => {
     }
   }
 
+  test('RV-11 keeps the draft on return and reviews the estimate before logging', async ({ page }) => {
+    await interceptOptionalExternalApis(page);
+    const errors = await openApp(page);
+    await setAppLanguage(page, 'pt');
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(value => {
+        localStorage.setItem('appDarkMode', String(value === 'dark'));
+        localStorage.setItem('appThemePolicyVersion', '2');
+        localStorage.setItem('appThemePreference', value);
+      }, theme);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const sheet = await openManualAdd(page, 'describe');
+      const draft = sheet.locator('#dish-description');
+      await expect(draft).toHaveValue('');
+      await expect(draft).toHaveCSS('height', '120px');
+      await expect(sheet.locator('[data-add-orchestration-header]')).toHaveCount(0);
+      await draft.fill('Arroz '.repeat(80));
+      await sheet.locator('.description-hints button').first().click();
+      const value = 'Arroz '.repeat(80).trim() + ', cerca de 1 prato';
+      await expect(draft).toHaveValue(value);
+      await sheet.locator('[data-add-close]').click();
+      await page.locator('[data-create-menu-option="describe"]').click();
+      await expect(draft).toHaveValue(value);
+      await reviewDishDescription(page);
+      await expect(sheet.locator('[data-estimate-field="dishName"]')).toHaveValue('Rice');
+      await sheet.getByRole('button', { name: 'Editar descrição', exact: true }).click();
+      await expect(draft).toHaveValue('Rice 120 g');
+      await draft.press('Escape');
+      await page.locator('[data-create-menu-close]').click();
+    }
+    await expectNoCriticalErrors(errors);
+  });
+
   test('keeps destination, time, repeat and manual entry in the approved sheet hierarchy', async ({ page }) => {
     test.setTimeout(90000);
     await interceptOptionalExternalApis(page);
@@ -103,6 +138,7 @@ test.describe('I4-B Add sheet orchestration', () => {
     ]) {
       await setAppLanguage(page, language);
       const sheet = await openManualAdd(page, 'describe');
+      await reviewDishDescription(page);
       const header = sheet.locator('[data-add-orchestration-header]');
       await expect(header).toBeVisible();
       await expect(header).toContainText(copy[0]);

@@ -45,7 +45,32 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
 
   assert.equal((source.match(/\buseState\s*\(/g) || []).length, 169);
   assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 43);
-  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 31);
+  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 32);
+});
+
+contractTest("ignores duplicate requests and stale dish estimates after returning to the menu", async createControllerModule => {
+  const { NutritionTracker } = createController(createControllerModule);
+  const source = NutritionTracker.toString();
+  const estimate = source.slice(source.indexOf("async function estimateMealDescription"), source.indexOf("function currentDescribedEntries"));
+  const close = source.slice(source.indexOf("async function closeMealRegistration"), source.indexOf("async function saveMealRegistration"));
+  assert.match(close, /descriptionRequestRef.current = null/);
+  const request = {current: null}, replies = [], results = [], loading = [];
+  const submit = new Function("descriptionRequestRef", "requestDishEstimate", "setDescribeResult", "setDescribeLoading",
+    'const mealDescription = "Rice", lang = "en"; ' + estimate + "return estimateMealDescription;")(
+    request, () => new Promise(resolve => replies.push(resolve)), result => results.push(result), state => loading.push(state));
+  const pending = submit();
+  await submit();
+  assert.equal(replies.length, 1);
+  request.current = null;
+  const next = submit();
+  replies[0]({status: "success", result: "stale"});
+  await pending;
+  assert.deepEqual(results, [null, null]);
+  assert.equal(loading.at(-1), true);
+  replies[1]({status: "success", result: "current"});
+  await next;
+  assert.deepEqual(results, [null, null, "current"]);
+  assert.equal(loading.at(-1), false);
 });
 
 contractTest("reuses the complete pantry ordering when search is empty", createNutritionTrackerController => {

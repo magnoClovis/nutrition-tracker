@@ -1229,6 +1229,7 @@
       const [describeMeal, setDescribeMeal] = useState("Almoço");
       const [describeResult, setDescribeResult] = useState(null);
       const [describeLoading, setDescribeLoading] = useState(false);
+      const descriptionRequestRef = useRef(null);
       const [feedbackLoading, setFeedbackLoading] = useState(false);
       const [feedbackText, setFeedbackText] = useState("");
       const [feedbackPeriod, setFeedbackPeriod] = useState(null);
@@ -1851,6 +1852,7 @@
         setMealAverages(avgs);
       }
       const mobileSearch = tab === "adicionar" && !addingFood && batchMode && !imageMealOpen && !describeMode;
+      const descriptionOpen = tab === "adicionar" && !addingFood && describeMode && !imageMealOpen && !describeResult;
       const showRegistration = tab === "adicionar" || createMenuOpen;
       useEffect(() => {
         if (!loaded || !showRegistration) return;
@@ -2365,12 +2367,15 @@
           notify(pickLang(lang, "Descreva o prato primeiro.", "Describe the dish first.", "Describe el plato primero."));
           return;
         }
+        if (descriptionRequestRef.current) return;
+        const request = {};
+        descriptionRequestRef.current = request;
         setDescribeLoading(true);
         setDescribeResult(null);
         const dishDescription = mealDescription.trim();
-        const estimateRequest = requestDishEstimate({ description: dishDescription, lang });
         try {
-          const estimate = await estimateRequest;
+          const estimate = await requestDishEstimate({ description: dishDescription, lang });
+          if (descriptionRequestRef.current !== request) return;
           if (estimate.status === "success") {
             setDescribeResult(estimate.result);
           } else if (estimate.status === "not-identifiable") {
@@ -2381,9 +2386,14 @@
             ), 7000);
           }
         } catch (_) {
+          if (descriptionRequestRef.current !== request) return;
           notify(pickLang(lang, "Erro: ", "Error: ", "Error: ") + (_.message || pickLang(lang, "Não foi possível estimar.", "Could not estimate.", "No fue posible estimar.")), 8000);
+        } finally {
+          if (descriptionRequestRef.current === request) {
+            descriptionRequestRef.current = null;
+            setDescribeLoading(false);
+          }
         }
-        setDescribeLoading(false);
       }
       function currentDescribedEntries() {
         try {
@@ -3311,6 +3321,10 @@
           setCreateMeal(staged.meal);
           setCreateTime(mealTimeControl.open ? mealTimeControl.value : "");
         }
+        // A late estimate must not replace the draft on the next visit.
+        descriptionRequestRef.current = null;
+        setDescribeLoading(false);
+        setDescribeResult(null);
         pendingScrollRestoreRef.current = origin.scrollY;
         mealRegistrationOriginRef.current = null;
         setManualMealResult(null);
@@ -5418,7 +5432,7 @@
           case "cancelImageMealCamera": void imageMealFlowRef.current?.cancelEmbeddedCamera(); break;
           case "returnToToday": changeViewDate(TODAY); break;
           case "leaveAddScreen": {
-            if (mobileSearch) backToCreateMenu();
+            if (mobileSearch || descriptionOpen) backToCreateMenu();
             else closeMealRegistration();
             break;
           }
@@ -5947,7 +5961,8 @@
       }), /*#__PURE__*/React.createElement("div", {
         key: tab,
         "data-app-main": tab,
-        "data-tray-open": mobileSearch && !addEntry.review || undefined,
+        "data-tray-open": descriptionOpen || (mobileSearch && !addEntry.review) || undefined,
+        "data-describing": descriptionOpen || undefined,
         style: {
           padding: tab === "adicionar" ? (isMobileView ? "18px calc(18px + var(--app-safe-right)) calc(22px + var(--app-safe-bottom)) calc(18px + var(--app-safe-left))" : "22px 24px 26px") : (tab === "metricas" && isMobileView ? "14px 10px calc(90px + var(--app-safe-bottom))" : "20px clamp(18px, 3vw, 34px) 32px"),
           order: 9,

@@ -288,7 +288,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-08.4 | Rolagem dos nutrientes | D6 · rodapé acessível ao rolar nutrientes | em andamento |
 | RV-09 | Adicionar · Menu inicial | D6 · LogSheet, hierarquia e fechamento | em andamento |
 | RV-10 | Adicionar · Busca e bandeja | D6 · LogSheet e SearchScreen, resultados e bandeja | em andamento |
-| RV-11 | Descrição livre | D6 · FlowScreen, campo e envio | não iniciado |
+| RV-11 | Descrição livre | D6 · LogSheet, campo e envio | em andamento |
 | RV-12 | Teclado de quantidade | D6 · teclado físico e quantidade | não iniciado |
 | RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | não iniciado |
 | RV-14 | Câmera · Enquadramento | D6 · CameraScreen, enquadramento e alternativa sem câmera | não iniciado |
@@ -551,13 +551,19 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-11] - Descrição livre
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 18/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
 - **Propósito:** Preservar o rascunho e deixar clara a ação principal.
 - **O que se planeja fazer:** Folha própria, retorno, exemplo, sugestões e ação de estimativa.
-- **Recursos/arquivos principais envolvidos:** diary-screen.js, add-screen.js, one-ui.css, LogSheet.dc.html e PNGs dos dois temas.
-- **Prova de saída:** Testar vazio, preenchido, texto longo e retorno sem perder o rascunho.
+- **Recursos/arquivos principais envolvidos:** add-screen.js, nutrition-tracker-controller.js, one-ui.css, LogSheet.dc.html, 07-add-describe.png e 5c-describe.png. As duas cópias de LogSheet são idênticas. FlowScreen não contém o formulário de descrição. No desktop aplicar a moldura central do RV-10.
+- **Prova de saída:** Testar vazio, preenchido, texto longo e retorno sem perder o rascunho. Conferir os dois temas no Chromium, teclado, sugestões, envio e revisão antes do registro.
+- **O que foi feito:** folha de descrição separada do formulário de registro. A seta e Escape devolvem ao menu com o rascunho mantido na sessão. Sugestões acrescentam porção, preparo ou molho. A estimativa abre a revisão, com edição da descrição e sem registro automático. A resposta de um pedido anterior é ignorada após sair. Testes de destino, horário e escolha mantêm as verificações na revisão, com estimativa simulada.
+- **Comparação visual:** Chromium isolado com LogSheet, Inter local, texto original em inglês e dados simulados. Em 320, 390, 396, 768, 1024, 1280, 1440 e 1920 px, nos dois temas, os 12 elementos por recorte coincidiram em posição e tamanho com o modelo usado. A altura do campo passou de 100 a 120 px e a fonte de 13 a 16 px com entrelinha de 24 px. Retorno de 44 px, sugestões de 36 px e ação de 52 px. Em 396 px a folha mede 396 × 436 px. A partir de 1024 px a adaptação central de 640 × 366 px segue RV-10, sem alça. Não há arte desktop independente desta folha. Há pequenas diferenças de rasterização nas bordas e sombras. Evidências locais em RV-11/index.html e RV-11/medidas.json.
+- **Validação:** 48 combinações isoladas em PT, EN e ES com vazio, preenchido, texto longo, teclado, retorno e envio simulado. 1.666/1.666 unitários após disponibilizar as dependências do Worker e atualizar a contagem de referências do controlador com teste de resposta tardia. Build Vite com 852 módulos e allowlist de 16 arquivos. Pendentes a prova autenticada serial no app integrado e a validação física. Sem publicação.
+- **PRs/commits relacionados:** branch codex/rv-11-descricao a partir de 5e4bdf5, sem PR.
 
 ### [RV-12] - Teclado de quantidade
 
