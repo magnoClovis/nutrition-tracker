@@ -2411,6 +2411,17 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 - **Persistência autenticada RV-09 em 17/12/2026.** Após liberação da CI, 2/2 no Vite móvel (autenticação e prova). Repetição pelo menu com destino Almoço e 12h35, leitura em outro contexto com quantidade, calorias e identificador novo. Restauração dos dois dias conferida em contexto independente. Lock e quatro portas livres. Lista de recentes sem corte adicional de oito cartões. 72 cenários locais do menu passaram. A prova de repetição não cobre câmera, aparelho físico ou demais rotas.
 
+### [RV-MET] - Sessão no teste do teclado de Métricas
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 18/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** separar restauração de sessão da abertura de Métricas. A execução 50271326569 de main passou 208/209 Vite. O snapshot da falha mostra Entrar em português, sem navegação autenticada. Não comprova por que a sessão estava ausente.
+- **Recursos e validação:** tests/smoke/metrics-numeric-field.visual.spec.js. Verificar a sessão exposta antes das preferências e antes da navegação após recargas. Manter asserções, limites, Auth e dados intactos. Prova Vite proporcional em série após liberação da CI e dos recursos locais.
+- **Evidência local:** em Chromium com sessão simulada inicialmente ausente, o openTracking anterior chamou a navegação com zero abas de Métricas e o corrigido aguardou a restauração e encontrou uma. A prova isola a ordem das ações, sem identificar o motivo da tela de login da CI. Sintaxe válida e preflight sem avisos. Validação autenticada pendente na branch codex/rv-metrics-session sobre 5e4bdf5, sem publicação.
+
 ### [RV-10] - Adicionar · Busca e bandeja
 
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
