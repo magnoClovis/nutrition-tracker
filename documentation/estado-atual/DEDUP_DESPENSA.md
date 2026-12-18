@@ -10,7 +10,9 @@ Comparar por 100 g ou 100 ml, nunca entre massa e volume. Unidade sem peso só a
 
 ## B — Decisão
 
-Cadastro manual, foto de rótulo, busca e código convergem no salvamento. A edição exclui o próprio ID. O diálogo segue o padrão combinado com UIUX: 390 px no máximo, temas claro/escuro, ações empilhadas, teclado e retorno Android. Os três primeiros candidatos têm prioridade; os demais podem ser expandidos. O usuário pode voltar sem gravar, descartar a nova entrada ou manter ambas. Na edição, manter descarta apenas a alteração, não apaga o registro editado. Dados antigos sem código continuam comparáveis. Não altera o Diário nem o histórico de consumo.
+Cadastro manual, foto de rótulo, busca e código convergem no salvamento. A edição exclui o próprio ID. O diálogo segue o padrão combinado com UIUX: 390 px no máximo, temas claro/escuro, ações empilhadas, teclado e retorno Android. Os três primeiros candidatos têm prioridade; os demais podem ser expandidos. Dados antigos sem código continuam comparáveis. Não altera o Diário nem o histórico de consumo.
+
+A ação intermediária explicita o que será descartado: “Descartar novo cadastro” não grava o novo alimento; “Descartar alterações” encerra a edição sem apagar o original; “Pular este item” ignora somente o candidato atual de CSV ou backup e continua a revisão do lote.
 
 ## C — Lotes
 
@@ -24,7 +26,7 @@ D: auditoria sob demanda dos pares já salvos, sem excluir automaticamente. E: l
 
 ## Integração com RV-09 — 18/12/2026
 
-No editor aberto pelo registro da refeição, voltar preserva o formulário; manter o existente não cria nem seleciona um ID novo; salvar mesmo assim devolve o alimento criado à busca da UIUX. A importação CSV só aparece no editor vazio da biblioteca. O contrato UMD/ESM testa essa separação.
+No editor aberto pelo registro da refeição, voltar preserva o formulário; descartar o novo cadastro não cria nem seleciona um ID novo; salvar mesmo assim devolve o alimento criado à busca da UIUX. A importação CSV só aparece no editor vazio da biblioteca. O contrato UMD/ESM testa essa separação.
 
 No #361, a CI 50140411643 falhou em três cenários de backup antes da otimização do #359; a 50169889509 passou em f5cc971 (205/205 Vite). A integração com b0a6e4e exige nova CI. Em Chromium isolado com dados fictícios, o diálogo em PT (390 px, claro/escuro), ES (320 px) e EN (360 px) não apresentou rolagem horizontal; em ES houve rolagem vertical interna. As três ações foram exercitadas. Isso não substitui aprovação visual nem prova em Android.
 

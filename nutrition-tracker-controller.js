@@ -3388,7 +3388,7 @@
       }
 
       // Pantry
-      function reviewPantry(existing, incoming) {
+      function reviewPantry(existing, incoming, context = "import") {
         const h = React.createElement;
         const reasons = {
           barcode: uiText("Mesmo código de barras", "Same barcode", "Mismo código de barras"),
@@ -3423,7 +3423,11 @@
                 h("summary", null, uiText("Ver mais", "Show more", "Ver más") + " (" + (matches.length - 3) + ")"),
                 matches.slice(3).map((match, i) => compare(match, i + 3)))),
             cancelLabel: uiText("Voltar e revisar", "Go back and review", "Volver y revisar"),
-            keepLabel: uiText("Manter existente", "Keep existing", "Mantener existente"),
+            keepLabel: context === "create"
+              ? uiText("Descartar novo cadastro", "Discard new food", "Descartar nuevo alimento")
+              : context === "edit"
+                ? uiText("Descartar alterações", "Discard changes", "Descartar cambios")
+                : uiText("Pular este item", "Skip this item", "Omitir este elemento"),
             confirmLabel: uiText("Salvar mesmo assim", "Save anyway", "Guardar igualmente")
           });
         });
@@ -3447,7 +3451,7 @@
           const raw = scale(form[f.key]);
           food[f.key] = raw === "" || raw == null ? null : parseFloat(raw);
         });
-        const accepted = await reviewPantry(pantry, [food]);
+        const accepted = await reviewPantry(pantry, [food], "create");
         if (!accepted) return;
         if (accepted.length) setPantry(p => [...p, food]);
         setForm(emptyFood());
@@ -3489,7 +3493,7 @@
           u[f.key] = editForm[f.key] === "" ? null : parseFloat(editForm[f.key]);
         });
         u.name = editForm.name.trim();
-        const accepted = await reviewPantry(pantry.filter(food => food.id !== editingId), [u]);
+        const accepted = await reviewPantry(pantry.filter(food => food.id !== editingId), [u], "edit");
         if (!accepted) return;
         if (accepted.length) setPantry(p => p.map(food => food.id === editingId ? u : food));
         setEditingId(null);

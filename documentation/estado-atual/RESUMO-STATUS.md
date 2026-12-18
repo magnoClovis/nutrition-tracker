@@ -62,7 +62,7 @@
 - **Data de início:** 17/12/2026.
 - **Data de conclusão:** não concluído.
 - **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
-- **O que se planeja fazer:** Mostrar diferenças em PT/EN/ES no cadastro manual, foto, pesquisa e leitura de código; permitir revisar, manter ou salvar.
+- **O que se planeja fazer:** Mostrar diferenças em PT/EN/ES e distinguir revisar, descartar o novo cadastro ou as alterações, pular um item de importação e salvar mesmo assim.
 - **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
 - **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. O editor RV-09 volta ao registro sem selecionar um ID descartado. #361: CI verde em f5cc971; nova validação pendente após integrar a main.
 
