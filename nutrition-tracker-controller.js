@@ -3554,11 +3554,13 @@
         notify(uiText(`${resolved.food.name} adicionado.`, `${resolved.food.name} added.`, `${resolved.food.name} añadido.`));
         await closeMealRegistration();
       }
-      function stageManualMealResult(estimate) {
+      function stageManualMealResult(estimate, destination) {
         const resolved = resolveManualResultEntry(estimate);
         if (!resolved) return;
+        setBatchMode(true);
         setStaged(current => ({
           ...current,
+          meal: destination || current.meal,
           items: [...current.items, resolved.entry]
         }));
         setManualMealResult(null);
@@ -5470,6 +5472,7 @@
       }
       const imageMealNode = imageMealOpen && imageMealState && imageMealFeature?.ImageMealScreen
         ? /*#__PURE__*/React.createElement(imageMealFeature.ImageMealScreen, {
+            registerBackHandler, backHandlerPriority,
             state: imageMealState,
             lang,
             isMobileView,

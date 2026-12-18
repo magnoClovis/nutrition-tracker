@@ -782,7 +782,7 @@ contractTest("routes the saved-food result through existing persistence and revi
   assert.match(source, /const \[manualMealResult, setManualMealResult\] = useState\(null\)/);
   assert.match(source, /function resolveManualResultEntry\(estimate\)[\s\S]*?buildEntry\(food, quantity\)/);
   assert.match(source, /async function confirmManualMealResult\(estimate, meal\)[\s\S]*?saveMealRegistration\(meal, \[entry\]\)/);
-  assert.match(source, /function stageManualMealResult\(estimate\)[\s\S]*?items: \[\.\.\.current\.items, resolved\.entry\]/);
+  assert.match(source, /function stageManualMealResult\(estimate, destination\)[\s\S]*?setBatchMode\(true\)[\s\S]*?meal: destination \|\| current\.meal,[\s\S]*?items: \[\.\.\.current\.items, resolved\.entry\]/);
   assert.match(source, /function reviewManualMealResult\(estimate, meal\)[\s\S]*?openMealReview\(meal, \[resolved\.entry\], "manual"\)/);
   assert.match(source, /mealReview\.source === "manual"[\s\S]*?setManualMealResult\(null\)/);
 });

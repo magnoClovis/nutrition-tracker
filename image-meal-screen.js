@@ -26,6 +26,7 @@
     };
 
     function ImageMealScreen({
+      registerBackHandler, backHandlerPriority,
       state,
       lang,
       isMobileView,
@@ -364,6 +365,7 @@
         });
       } else if (phase === "result" || phase === "confirming") {
         content = React.createElement(MealResultSheet, {
+          registerBackHandler, backHandlerPriority,
           estimate: state.estimate,
           photoUrl: state.photo?.previewUrl,
           lang,

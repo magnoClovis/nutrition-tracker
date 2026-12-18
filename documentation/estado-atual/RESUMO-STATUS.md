@@ -2451,7 +2451,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-10 | Adicionar · Busca e bandeja | D6 · LogSheet e SearchScreen, resultados e bandeja | em andamento |
 | RV-11 | Descrição livre | D6 · LogSheet, campo e envio | em andamento |
 | RV-12 | Teclado de quantidade | D6 · teclado físico e quantidade | em andamento |
-| RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | não iniciado |
+| RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | em andamento |
 | RV-14 | Câmera · Enquadramento | D6 · CameraScreen, enquadramento e alternativa sem câmera | não iniciado |
 | RV-15 | Câmera · Disparo e análise | D6 · CameraScreen, foto e análise | não iniciado |
 | RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | não iniciado |
@@ -2712,12 +2712,18 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-13] - Resultado e porção
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 18/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
 - **Propósito:** Manter origem, porção, ingredientes e totais legíveis na revisão.
 - **O que se planeja fazer:** Conferir origem, miniatura, selo, quantidade, quatro nutrientes, ingredientes e destino. Testar separadamente resultado salvo e por foto.
-- **Recursos/arquivos principais envolvidos:** meal-result-sheet.js, temporal-field.js, one-ui.css, ResultCard.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** meal-result-sheet.js, add-screen.js, image-meal-screen.js, nutrition-tracker-controller.js, temporal-field.js, one-ui.css, ResultCard.dc.html, SearchScreen.dc.html, FlowScreen.dc.html e 5d-portion-review.png e 6e-photo-result.png nos dois temas.
+- **O que foi feito:** revisão de alimento salvo e resultado por foto com cabeçalho fixo, miniatura, selo, origem, porção, quatro cartões, nutrientes adicionais, ingredientes e destino. Alturas compactas de 70% e 68% respectivamente. Área interna rolável, ações secundárias preservadas e confirmação de 48 px. O botão de adicionar alimento salvo leva a porção à bandeja com o destino escolhido. Para foto, o novo ingrediente só entra após nome, peso, kcal e proteína. As hipóteses vêm da estimativa. O teclado RV-12 atende também à foto. Toque e arrasto da alça foram separados após detectar alternância indevida em tela baixa.
+- **Comparação local:** 32 cenários de Chromium com dados simulados em inglês, incluindo duas origens, claro e escuro e larguras de 320, 390, 396, 768, 1024, 1280, 1440 e 1920 px. Nas 1.312 comparações dos elementos comuns com o HTML original renderizado, a maior diferença em posição ou tamanho foi 0,015625 px. Não mede a tela de fundo ou ações extras. Sem arte independente de desktop, a moldura central de 640 × 620 px usa a largura do RV-11 e a altura de prévia do ResultCard, limitada à janela. Em telas baixas prioriza espaço útil. As ações auxiliares e o formulário de inclusão são adaptações do aplicativo. Galeria local em RV-13/index.html e RV-13/medidas.json.
+- **Validação:** 36 cenários de interação PT, EN e ES com teclado, alteração de porção, destino, expansão e inclusão. O validador real aceitou o ingrediente da foto. Regressão RV-12 em 18 cenários. 16 provas Playwright isoladas em dois formatos com CSS local, sem inicialização autenticada. Dois contratos do controlador foram ajustados para exigir a passagem do destino e a manutenção da bandeja. Resultado final de 1.666/1.666 unitários, build Vite com 852 módulos, allowlist de 16 arquivos, preflight sem avisos e diff sem erros. Pendentes a integração autenticada serial, a persistência e o Android físico.
+- **PRs/commits relacionados:** branch local codex/rv-13-resultado sobre 98b1966 do RV-12. Sem PR ou publicação.
 
 ### [RV-14] - Câmera · Enquadramento
 

@@ -520,6 +520,7 @@
       ? setStaged(current => ({ ...current, meal: value }))
       : setAddEntry(current => ({ ...current, meal: value })),
     onChange: setManualMealResult,
+    onAddFood: () => stageManualMealResult(manualMealResult, batchMode ? staged.meal : addEntry.meal),
     onConfirm: () => batchMode
       ? stageManualMealResult(manualMealResult)
       : confirmManualMealResult(manualMealResult, addEntry.meal),

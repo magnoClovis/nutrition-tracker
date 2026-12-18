@@ -541,9 +541,13 @@ contractTest("opens the shared result sheet from a saved-food search result", Ad
   const directView = AddScreen(baseProps({
     batchMode: false,
     manualMealResult: openedEstimate,
+    stageManualMealResult: (estimate, meal) => { staged = { estimate, meal }; },
     confirmManualMealResult: (estimate, meal) => { confirmed = { estimate, meal }; }
   }));
   const directSheet = findNodes(directView, node => node.type === MealResultSheet)[0];
+  directSheet.props.onAddFood();
+  assert.deepEqual(staged, { estimate: openedEstimate, meal: "Café da manhã" });
+  assert.equal(confirmed, null);
   directSheet.props.onConfirm();
   assert.equal(confirmed.estimate, openedEstimate);
   assert.equal(confirmed.meal, "Café da manhã");
