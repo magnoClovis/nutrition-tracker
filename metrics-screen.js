@@ -128,6 +128,7 @@
      * @returns {Object} React element for the Metrics screen.
      */
     function MetricsScreen({
+      titleInHeader,
       lang,
       isMobileView,
       metricsSection,
@@ -403,7 +404,7 @@
     "data-screen": "metricas",
     className: "metrics-journey-screen"
   }, /*#__PURE__*/React.createElement("header", { className: "metrics-journey-header" },
-    /*#__PURE__*/React.createElement("h1", null, uiText("Métricas", "Metrics", "Métricas")),
+    !titleInHeader && /*#__PURE__*/React.createElement("h1", null, uiText("Métricas", "Metrics", "Métricas")),
     /*#__PURE__*/React.createElement("p", null, metricsSection === "tracking" ? `${entryCountLabel} · ${lastEntryLabel}` : uiText("Metas e perfil", "Targets and profile", "Metas y perfil"))
   ), /*#__PURE__*/React.createElement("div", {
     className: "metrics-journey-tabs",

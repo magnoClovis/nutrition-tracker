@@ -11,6 +11,7 @@ const {
   clickFirstButtonMatching,
   dismissTutorialIfVisible,
   expectNoCriticalErrors,
+  selectEarlierDiaryDate,
   interceptOptionalExternalApis,
   openApp,
   restoreFixtureActions,
@@ -151,6 +152,12 @@ test.describe('authenticated critical data flows', () => {
     return previous;
   }
 
+  function compactScore(entry, language, digits) {
+    return entry.mealScoreSnapshot.score.toLocaleString(language, {
+      minimumFractionDigits: digits, maximumFractionDigits: digits
+    });
+  }
+
   async function addPantryFoodToStagedMeal(page, foodName, quantity) {
     const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
     const foodSearch = stagedMeal.locator([
@@ -173,9 +180,13 @@ test.describe('authenticated critical data flows', () => {
     await page.locator('[data-numeric-keypad-confirm="true"]').click();
     await resultSheet.getByRole('button', { name: /Adicionar à refeição|Add to meal|Agregar a la comida/i }).click();
     await expect(resultSheet).toHaveCount(0);
+    if (page.viewportSize().width < 1024) {
+      await stagedMeal.locator('.tray-foot button').click();
+      await expect(stagedMeal.locator('[data-tray-review]')).toBeVisible();
+    }
   }
 
-  async function openStagedMeal(page) {
+  async function openStagedMeal(page, route = 'manual') {
     await dismissTutorialIfVisible(page);
     await expect(page.locator('[data-tutorial-overlay="true"]:visible')).toHaveCount(0);
     const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
@@ -185,7 +196,7 @@ test.describe('authenticated critical data flows', () => {
     await addButton.evaluate(button => button.click());
     const createMenu = page.locator('[data-diary-create-menu]:visible');
     await expect(createMenu).toBeVisible();
-    await createMenu.locator('[data-create-menu-option="manual"]').click();
+    await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
   }
 
@@ -195,10 +206,10 @@ test.describe('authenticated critical data flows', () => {
     const usesFrozenLegacyLoader = await page.locator('script[src*="app.js"]').count() > 0;
     test.skip(usesFrozenLegacyLoader, 'C24 is composed only by the production Vite runtime');
     await setAppLanguage(page, 'pt');
-    await openStagedMeal(page);
+    await openStagedMeal(page, "image");
 
     const addModal = page.locator('[data-app-main="adicionar"]:visible');
-    await addModal.locator('[data-add-mode="image"]').click();
+
 
     const imageScreen = addModal.locator('[data-image-meal-screen="true"]');
     await expect(imageScreen).toBeVisible();
@@ -296,8 +307,7 @@ test.describe('authenticated critical data flows', () => {
     const previousPantry = await replacePantry(page, [fixture]);
 
     try {
-      const diary = page.locator('[data-screen="diario"]');
-      await diary.getByRole('button', { name: '‹', exact: true }).evaluate(button => button.click());
+      await selectEarlierDiaryDate(page, yesterday);
       await expect(page.getByRole('button', { name: 'Hoje', exact: true })).toBeVisible();
       await openStagedMeal(page);
       await addPantryFoodToStagedMeal(page, fixture.name, 100);
@@ -315,7 +325,7 @@ test.describe('authenticated critical data flows', () => {
       const yesterdayCard = page.locator('[data-tutorial="week-days"] > div').filter({ hasText: yesterdayLabel }).first();
       await expect(yesterdayCard).toBeVisible({ timeout: 15000 });
       await yesterdayCard.click();
-      await expect(page.getByText(fixture.name, { exact: true })).toBeVisible();
+      await expect(page.getByText(fixture.name, { exact: true }).filter({ visible: true })).toBeVisible();
       await expectNoCriticalErrors(errors);
     } finally {
       await replaceDailyLog(page, yesterday, previousLog);
@@ -374,12 +384,14 @@ test.describe('authenticated critical data flows', () => {
       }, { timeout: 30000 }).toContain(fixture.name);
       await expect(stagedMeal).toBeHidden();
       await dismissTutorialIfVisible(page);
-      await expect(page.getByText(fixture.name, { exact: true })).toBeVisible();
+      await expect(page.getByText(fixture.name, { exact: true }).filter({ visible: true })).toBeVisible();
       const storedLog = await readDailyLog(page, today);
       const storedEntry = Object.values(storedLog).flat().find(item => item.name === fixture.name);
       const diaryEntryRow = page.locator('[data-diary-meal-items="true"] > div')
         .filter({hasText: fixture.name}).first();
-      await diaryEntryRow.getByRole('button', {name: '⋯', exact: true}).click();
+      const mobileMeal = page.locator('details[data-diary-meal-card]:not([open])').filter({ hasText: fixture.name });
+      if (await mobileMeal.count()) await mobileMeal.locator('summary .event-items').click();
+      await diaryEntryRow.getByRole('button', {name: `Opções · ${fixture.name}`, exact: true}).click();
       await diaryEntryRow.getByRole('button', {name: 'Detalhes', exact: true}).click();
       const entryDetail = page.locator('[data-diary-entry-detail-modal="true"]');
       await expect(entryDetail).toBeVisible();
@@ -402,7 +414,12 @@ test.describe('authenticated critical data flows', () => {
       expect(storedEntry.mealEvaluationId).toBeTruthy();
       const evaluationBadge = page.locator(`[data-meal-evaluation-badge="${storedEntry.mealEvaluationId}"]`);
       await expect(evaluationBadge).toHaveCount(1);
-      await expect(evaluationBadge).toContainText(`${storedEntry.mealScoreSnapshot.score.toFixed(2)}/5`);
+      if (await evaluationBadge.evaluate(node => Boolean(node.closest("summary")))) {
+        await expect(evaluationBadge).toContainText(compactScore(storedEntry, 'pt', 1));
+        await expect(evaluationBadge).toHaveAccessibleName(new RegExp(compactScore(storedEntry, 'pt', 2).replace(".", "[.]") + "/5$"));
+      } else {
+        await expect(evaluationBadge).toContainText(`${storedEntry.mealScoreSnapshot.score.toFixed(2)}/5`);
+      }
       await evaluationBadge.click();
       const savedEvaluation = page.locator('[data-diary-meal-evaluation-modal="true"]');
       await expect(savedEvaluation).toBeVisible();
@@ -414,7 +431,7 @@ test.describe('authenticated critical data flows', () => {
       await savedEvaluation.getByRole('button', { name: 'Fechar', exact: true }).first().click();
       await expect(savedEvaluation).toBeHidden();
 
-      await diaryEntryRow.getByRole('button', {name: '⋯', exact: true}).click();
+      await diaryEntryRow.getByRole('button', {name: `Opções · ${fixture.name}`, exact: true}).click();
       await diaryEntryRow.getByRole('button', {name: 'Editar', exact: true}).click();
       const entryEditor = page.locator(`[data-diary-entry-editor="${storedEntry.id}"]`);
       await expect(entryEditor).toBeVisible();
@@ -553,7 +570,12 @@ test.describe('authenticated critical data flows', () => {
 
         const evaluationBadge = page.locator(`[data-meal-evaluation-badge="${acceptedEntry.mealEvaluationId}"]`);
         await expect(evaluationBadge).toHaveCount(1);
-        await expect(evaluationBadge).toContainText(`${acceptedEntry.mealScoreSnapshot.score.toFixed(2)}/5`);
+        if (await evaluationBadge.evaluate(node => Boolean(node.closest("summary")))) {
+          await expect(evaluationBadge).toContainText(compactScore(acceptedEntry, copy.language, 1));
+          await expect(evaluationBadge).toHaveAccessibleName(new RegExp(compactScore(acceptedEntry, copy.language, 2).replace(".", "[.]") + "/5$"));
+        } else {
+          await expect(evaluationBadge).toContainText(`${acceptedEntry.mealScoreSnapshot.score.toFixed(2)}/5`);
+        }
         await evaluationBadge.click();
 
         const savedEvaluation = page.locator('[data-diary-meal-evaluation-modal="true"]');

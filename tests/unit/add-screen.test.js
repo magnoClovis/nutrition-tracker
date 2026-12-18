@@ -582,3 +582,25 @@ contractTest("recent meals and header remain controlled sections", AddScreen => 
   assert.equal(helped, 1);
   assert.equal(closed, 1);
 });
+
+contractTest("RV-10 isolates mobile search and opens review without committing", AddScreen => {
+  let commits = 0;
+  let entry = {foodSearch: "Aveia", filter: "all"};
+  const render = section => AddScreen(baseProps({
+    mobileSearch: true, isMobileView: true, section, addEntry: entry,
+    setAddEntry: change => { entry = change(entry); }, commitStaged: () => { commits++; }
+  }));
+  assert.equal(render("header"), null);
+  assert.equal(render("recent"), null);
+  const search = render("content");
+  assert.equal(search.type.name, "SearchTray");
+  entry = {...entry, review: true};
+  const review = render("content");
+  assert.equal(findNodes(review, n => n.props?.["data-add-staged-meal"]).length, 1);
+  assert.equal(findNodes(review, n => n.props?.id === "meal-registration-destination").length, 1);
+  assert.equal(findNodes(review, n => n.props?.id === "manual-meal-choice").length, 0);
+  assert.equal(findNodes(review, n => n.props?.["data-legacy-transfer"]).length, 1);
+  findNodes(review, n => n.props?.["data-return-search"])[0].props.onClick();
+  assert.deepEqual(entry, {foodSearch:"Aveia", filter:"all", review:false});
+  assert.equal(commits, 0);
+});

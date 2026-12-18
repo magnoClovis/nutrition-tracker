@@ -34,7 +34,8 @@ test.describe('authenticated TemporalField visual contract', () => {
     await addButton.evaluate(button => button.click());
     const createMenu = page.locator('[data-diary-create-menu]:visible');
     await expect(createMenu).toBeVisible();
-    await createMenu.locator('[data-create-menu-option="manual"]').click();
+    const route = page.viewportSize().width < 1024 ? 'describe' : 'manual';
+    await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
     await page.locator('[data-add-time-chip]').click();
     const trigger = page.locator('#meal-registration-time-trigger');
