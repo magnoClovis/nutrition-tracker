@@ -2144,8 +2144,9 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-11 | Descrição livre | D6 · LogSheet, campo e envio | em andamento |
 | RV-12 | Teclado de quantidade | D6 · teclado físico e quantidade | em andamento |
 | RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | em andamento |
-| RV-14 | Câmera · Enquadramento | D6 · CameraScreen, enquadramento e alternativa sem câmera | não iniciado |
+| RV-14 | Câmera · Enquadramento | D6 · CameraScreen, enquadramento e alternativa sem câmera | em andamento |
 | RV-15 | Câmera · Disparo e análise | D6 · CameraScreen, foto e análise | não iniciado |
+| RV-15 Android | Segunda rodada física | Após RV-15, antes de RV-16 · AAB interna e auditoria Android | não iniciado |
 | RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | não iniciado |
 | RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | não iniciado |
 | RV-18 | Alimentos · Busca | D3 · FoodsScreen, filtros e resultados | não iniciado |
@@ -2489,16 +2490,22 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-14] - Câmera · Enquadramento
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 18/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
 - **Propósito:** Evitar obstruir a cena e recuperar acessos laterais.
 - **O que se planeja fazer:** Prévia, foco, fechar, flash, galeria, obturador e leitor. Distinguir guias de interface das anotações do protótipo.
-- **Recursos/arquivos principais envolvidos:** image-meal-screen.js, image-meal-analysis-screen.js, one-ui.css, CameraScreen.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** image-meal-screen.js, nutrition-tracker-controller.js, one-ui.css, CameraScreen.dc.html, LogSheet.dc.html e PNGs dos dois temas.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** No Android real, alternar flash, cancelar e voltar. Conferir fundos claros e escuros, com e sem permissão.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+- **Implementação local:** moldura transparente com raio de 30 px, duas saídas distintas, flash de 46 px de altura, atalhos laterais de 54 px e obturador de 80 px com centro de 56 px. A galeria aguarda a parada da prévia. O leitor aguarda o encerramento do reconhecimento. Tab e Shift+Tab circulam no diálogo e Escape cancela a câmera. Entrada e recuperação reutilizam o seletor do sistema na web e o desenho do ícone de LogSheet.
+- **Comparação local:** 6a e 6b, HTML original renderizado em inglês sem as anotações, claro e escuro, flash ligado e desligado, larguras de 320, 390, 396, 768, 1024, 1280, 1440 e 1920 px. Para 396 × 780, a prévia passou de 372 × 514,8 em (12, 74,6) para 368 × 516 em (14, 88). Maior diferença entre modelo e implementação nas posições e dimensões dos dez elementos em 32 combinações de Chromium de 0,0078125 px CSS. Medida geométrica com cena simulada, sem aferição do sensor, do fundo externo uniforme ou dos pixels do raio vetorial. Desktop adaptado em coluna central de 640 px por falta de arte independente. A prévia simulada no desktop não substitui o seletor de arquivos real. Galeria RV-14/index.html e RV-14/medidas.json.
+- **Validação:** corrigidas as máscaras dos cantos, a largura do flash e a interferência da regra desktop na altura mínima. 24 cenários simulados de interação PT, EN e ES com áreas reservadas, retrato e paisagem, teclado, ações, ausência de flash e recuperação. 16 provas visuais Playwright isoladas com CSS local nos dois temas, 1.668/1.668 unitários, build Vite de 852 módulos, allowlist de 16 arquivos e preflight sem avisos. Pendentes a integração autenticada serial e a prova física do marco RV-15 Android.
+- **PRs/commits relacionados:** branch local codex/rv-14-camera sobre e65b667 do RV-13. Sem PR ou publicação.
 
 ### [RV-15] - Câmera · Disparo e análise
 
@@ -2512,6 +2519,18 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Comparar antes, durante e depois do toque. Cancelar sem resultado tardio. Conferir novamente o resultado do bloco 13.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+
+### [RV-15 Android] - Segunda rodada física antes de Alimentos
+
+- **Status:** não iniciado — **Chat:** Trofia-UIUX.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** conferir no Android real as correções posteriores à versão 33 e todo o fluxo de inclusão antes de iniciar RV-16.
+- **O que se planeja fazer:** após RV-15 e validações integradas, gerar AAB assinada de teste interno, confirmar versão instalada e commit, repetir a conferência do Diário com RV-08.1 a RV-08.4 e capturar os estados RV-09 a RV-15 em claro e escuro. Verificar teclado, gestos, gravação e reabertura, câmera com e sem permissão, flash, cancelamento, galeria, leitor e resultado. Organizar por tela, estado e tema. Registrar impedimentos e restaurar e conferir as configurações originais do aparelho ao terminar.
+- **Recursos/arquivos principais envolvidos:** Android USB, ADB, Play Console interno, referências originais, auditoria da versão 33, capturas e novo relatório comparativo com medidas, causas e correções.
+- **Prova de saída:** corrigir e revalidar as divergências da rodada no Chromium e no aparelho antes do RV-16. Registrar pendências sem presumir equivalência entre navegador e hardware.
 
 ### [RV-16] - Alimentos · Estrutura
 

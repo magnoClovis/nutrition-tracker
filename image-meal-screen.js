@@ -42,6 +42,7 @@
       canOpenCameraSettings,
       onOpenCameraSettings,
       onChoose,
+      onBarcode,
       onProcess,
       onCancelProcessing,
       onDismissError,
@@ -171,6 +172,7 @@
           callback?.();
           return;
         }
+        if (overlay.dataset.cameraStageClosing) return;
         overlay.dataset.cameraStageClosing = "true";
         view.setTimeout(() => callback?.(), 220);
       }
@@ -198,12 +200,22 @@
         : null;
 
       let content;
+      function barcodeAction() {
+        return onBarcode ? action(text("Ler código de barras", "Scan barcode", "Escanear código de barras"), onBarcode, false, {
+          props: { "data-image-meal-barcode": "true" }
+        }) : null;
+      }
+
       if (phase === "empty") {
         content = React.createElement("div", {
           "data-image-meal-state": "empty",
           style: { textAlign: "center", padding: "28px 12px" }
         },
-        React.createElement("div", { style: { fontSize: 42, marginBottom: 10 } }, "📷"),
+        React.createElement("svg", {
+          width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+          strokeWidth: 1.9, strokeLinejoin: "round", "aria-hidden": "true"
+        }, React.createElement("path", { d: "M4 8h3l2-3h6l2 3h3v11H4z" }),
+        React.createElement("circle", { cx: 12, cy: 13, r: 3.5 })),
         React.createElement("p", { style: { color: "var(--muted)", lineHeight: 1.5 } }, text(
           "Fotografe a refeição ou escolha uma imagem para estimar alimentos e nutrientes.",
           "Photograph the meal or choose an image to estimate foods and nutrients.",
@@ -215,7 +227,7 @@
           }),
           action(text("Escolher da galeria", "Choose from gallery", "Elegir de la galería"), onChoose, false, {
             props: { "data-image-meal-choose-gallery": "true" }
-          })));
+          }), barcodeAction()));
       } else if (liveCameraVisible) {
         const cameraReady = phase === "camera-active";
         content = React.createElement("div", {
@@ -223,6 +235,20 @@
           "data-camera-stage-overlay": "true",
           role: "dialog",
           "aria-modal": "true",
+          onKeyDown: event => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              closeCameraWithMotion(event);
+            } else if (event.key === "Tab") {
+              const keys = event.currentTarget.querySelectorAll("button:not(:disabled)");
+              const first = keys[0], last = keys[keys.length - 1];
+              if (first && event.target === (event.shiftKey ? first : last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+              }
+            }
+          },
           "aria-label": text("Câmera de refeição", "Meal camera", "Cámara de comida")
         },
         React.createElement("div", { "aria-hidden": "true", "data-camera-backdrop-pane": "top" }),
@@ -245,12 +271,11 @@
           ref: onCameraSurface,
           "data-embedded-camera-surface": "true",
           "aria-hidden": "true"
-        },
+        }),
         React.createElement("span", { "data-camera-corner": "top-left" }),
         React.createElement("span", { "data-camera-corner": "top-right" }),
         React.createElement("span", { "data-camera-corner": "bottom-left" }),
         React.createElement("span", { "data-camera-corner": "bottom-right" }),
-        React.createElement("div", { "data-camera-focus-frame": "true" })),
         cameraFlashAvailable && action(React.createElement(React.Fragment, null,
           React.createElement("svg", {
             "aria-hidden": "true",
@@ -285,7 +310,15 @@
             ? text("Segure firme", "Hold still", "Mantén firme")
             : text("Enquadre o prato", "Frame the plate", "Encuadra el plato"))),
         React.createElement("div", { "data-camera-controls": "true" },
-          action("", onEmbeddedCapture, true, {
+          action("IMG", onChoose, false, {
+            allowWhileBusy: true,
+            props: {
+              "data-camera-gallery": "true",
+              "aria-label": text("Escolher da galeria", "Choose from gallery", "Elegir de la galería"),
+              disabled: !cameraReady || !onChoose
+            }
+          }),
+          action(React.createElement("span", { "aria-hidden": "true" }), onEmbeddedCapture, true, {
             allowWhileBusy: true,
             props: {
               "data-camera-shutter": "true",
@@ -293,6 +326,14 @@
               disabled: !cameraReady
             },
             style: { opacity: cameraReady ? 1 : .5 }
+          }),
+          action("▥", onBarcode, false, {
+            allowWhileBusy: true,
+            props: {
+              "data-camera-barcode": "true",
+              "aria-label": text("Ler código de barras", "Scan barcode", "Escanear código de barras"),
+              disabled: !cameraReady || !onBarcode
+            }
           })));
       } else if (phase === "camera-frozen") {
         content = React.createElement("div", {
@@ -450,11 +491,14 @@
             action(text("Escolher da galeria", "Choose from gallery", "Elegir de la galería"), onChoose, false, {
               props: { "data-image-meal-choose-gallery": "true" }
             }),
+            !state.photo && (permissionDenied || state.error === "camera-unavailable") ? barcodeAction() : null,
             state.photo ? action(text("Descartar", "Discard", "Descartar"), onDiscard, false) : null));
       }
 
       return React.createElement("section", {
         "data-image-meal-screen": "true",
+        "data-camera-picker": phase === "empty" || (phase === "error" && !state.photo &&
+          (state.error === "permission-denied" || state.error === "camera-unavailable")) ? "true" : undefined,
         "data-camera-native-active": cameraSessionOpen ? "true" : undefined,
         "data-camera-geometry-locked": phase === "camera-active" || phase === "camera-capturing" || phase === "camera-frozen" ? "true" : undefined,
         style: {

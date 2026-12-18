@@ -5495,8 +5495,19 @@
             canOpenCameraSettings: Boolean(imageMealFeature.canOpenCameraSettings?.()),
             onOpenCameraSettings: () => imageMealFeature.openCameraSettings?.(),
             onChoose: async () => {
-              const next = await imageMealFlowRef.current?.chooseFromGallery();
-              if (next?.phase === "photo") await imageMealFlowRef.current?.process(lang);
+              const flow = imageMealFlowRef.current;
+              if (!flow) return;
+              if (imageMealState.phase === "camera-active") await flow.cancelEmbeddedCamera();
+              if (flow !== imageMealFlowRef.current) return;
+              const next = await flow.chooseFromGallery();
+              if (flow === imageMealFlowRef.current && next?.phase === "photo") await flow.process(lang);
+            },
+            onBarcode: async () => {
+              await closeImageMealMode();
+              setAddingFood(true);
+              setBarcodeMessage("");
+              setBarcodeInput("");
+              setBarcodeModalOpen(true);
             },
             onProcess: () => imageMealFlowRef.current?.process(lang),
             onCancelProcessing: () => imageMealFlowRef.current?.cancelProcessing(),
