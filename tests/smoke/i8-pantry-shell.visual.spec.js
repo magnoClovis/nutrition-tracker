@@ -54,7 +54,8 @@ test.describe('I8-A Foods shell visual contract', () => {
       const screen = page.locator('[data-screen="despensa"]');
       const search = screen.locator('.pantry-library-search');
       const tabs = screen.locator('[role="tab"]');
-      await expect(screen.getByRole('heading', { name: 'Foods', exact: true })).toBeVisible();
+      const titleArea = page.viewportSize().width < 1024 ? page.locator('[data-app-header]') : screen;
+      await expect(titleArea.getByRole('heading', { name: 'Foods', exact: true })).toBeVisible();
       await expect(screen.getByRole('button', { name: '+ New', exact: true })).toBeVisible();
       await expect(search).toBeVisible();
       await expect(tabs).toHaveCount(4);
@@ -116,7 +117,8 @@ test.describe('I8-A Foods shell visual contract', () => {
       await setAppLanguage(page, language.code);
       await openFoods(page);
       const screen = page.locator('[data-screen="despensa"]');
-      await expect(screen.getByRole('heading', { name: language.title, exact: true })).toBeVisible();
+      const titleArea = page.viewportSize().width < 1024 ? page.locator('[data-app-header]') : screen;
+      await expect(titleArea.getByRole('heading', { name: language.title, exact: true })).toBeVisible();
       await expect(screen.getByRole('tab', { name: language.meals, exact: true })).toBeVisible();
       await expect(screen.getByRole('tab', { name: language.categories, exact: true })).toBeVisible();
       await expect(screen.getByRole('button', { name: language.all, exact: true })).toBeVisible();

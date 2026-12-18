@@ -116,11 +116,9 @@ test.describe('D2 desktop Diary composition', () => {
     const calendarToggle = dateArea.locator('button').nth(1);
     await expect(calendarToggle).toBeVisible();
     await expect(calendarToggle).toBeEnabled();
-    const previousButtons = diaryStack.getByRole('button', { name: '‹', exact: true });
-    if (await previousButtons.count() === 1) {
-      await calendarToggle.evaluate(button => button.click());
-      await expect(previousButtons).toHaveCount(2);
-    }
+    const calendar = diaryStack.locator('[data-diary-calendar-sheet]');
+    if (!await calendar.isVisible()) await calendarToggle.click();
+    await expect(calendar).toBeVisible();
 
     const [todayDate, targetYear, targetMonth, targetDay] = await page.evaluate(civilDate => {
       const localToday = window.DateUtils.localToday();
@@ -131,14 +129,14 @@ test.describe('D2 desktop Diary composition', () => {
     const monthsBack = (todayYear - targetYear) * 12 + (todayMonth - targetMonth);
     expect(monthsBack).toBeGreaterThanOrEqual(0);
 
-    const previousMonth = previousButtons.last();
+    const previousMonth = calendar.locator('[data-diary-calendar-month-shift="previous"]');
     for (let step = 0; step < monthsBack; step += 1) {
       await expect(previousMonth).toBeVisible();
       await expect(previousMonth).toBeEnabled();
       await previousMonth.evaluate(button => button.click());
     }
 
-    const targetDayButton = diaryStack.getByRole('button', { name: String(targetDay), exact: true });
+    const targetDayButton = calendar.locator('[data-diary-calendar-grid]').getByRole('button', { name: String(targetDay), exact: true });
     await expect(targetDayButton).toBeVisible();
     await expect(targetDayButton).toBeEnabled();
     await targetDayButton.evaluate(button => button.click());
@@ -150,7 +148,7 @@ test.describe('D2 desktop Diary composition', () => {
   async function showControlledDiaryState(page, state, dates) {
     if (state === 'empty') {
       await navigateDirectlyToDate(page, dates.empty);
-      await expect(page.locator('[data-diary-global-add="empty-day"]:visible')).toHaveCount(1);
+      await expect(page.locator('[data-app-nav-placement="standalone"] [data-diary-nav-add="true"]:visible')).toHaveCount(1);
       await expect(page.locator('[data-diary-meal-card="true"]:visible')).toHaveCount(0);
       return;
     }

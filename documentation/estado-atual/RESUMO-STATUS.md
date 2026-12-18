@@ -2382,12 +2382,18 @@ Plano aprovado de Trofia-UIUX. Ver [critérios por bloco](UI-VISUALS-FATIAMENTO.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
 - **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min de CI do PR nesta abertura, antes do envio.
+- **Minutos de CI:** 27 min 19 s parciais em 435e046 (leve 50181940742, 53 s, e pesado 50181940747, 26 min 26 s, de criação a atualização final).
 - **Propósito:** impedir que a revisão avance no celular enquanto o desktop mantém controles e estados antigos.
 - **O que se planeja fazer:** publicar o acumulado até RV-10, recuperar as pendências desktop desses mesmos blocos antes do RV-11 e depois validar cada bloco nas duas larguras e nos dois temas antes de avançar.
 - **Recursos/arquivos principais envolvidos:** UI_visuals, Matriz-blocos.csv, one-ui.css, telas JS, Chromium, Capacitor Android, CI e GitHub Pages.
 - **O que foi feito:** incorporada a main 72b3a3f na branch visual, com 1.660/1.660 unitários locais aprovados. Inventariadas referências e separado o acompanhamento desktop abaixo. A publicação do código existente não comprova a adaptação desktop.
-- **PRs/commits relacionados:** RV-10 em 0426494 e 416af75. Publicação pela main após validações e merge autorizado.
+- **PRs/commits relacionados:** PR #362 em 435e046. RV-10 em 0426494 e 416af75. Publicação pela main após validações e merge autorizado.
+
+#### RV-WEB · Validação proporcional do PR #362 em 18/12/2026
+
+- A prova autenticada RV-10 passou em 2/2. Na CI de 435e046 o legado teve 187 aprovados, 11 falhas e 11 pulados. A etapa Vite ficou sem execução.
+- Ajustadas quatro especificações de teste para localizar títulos conforme a largura, selecionar o dia dentro do calendário, encontrar Adicionar na navegação do Diário vazio, abrir a refeição sem acionar a nota, localizar Opções pelo nome acessível e verificar as casas decimais no idioma ativo.
+- O primeiro recorte legado deixou três casos pendentes. Os três passaram após o segundo ajuste, com 4 aprovações contando a preparação autenticada. Sem repetição da prova RV-10. A nova CI e a publicação pelo Pages seguem pendentes. A revisão desktop permanece separada.
 
 #### Sequência e critérios comuns
 
