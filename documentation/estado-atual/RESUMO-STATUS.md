@@ -2,13 +2,14 @@
 
 ### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 17/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 17/12/2026.
 - **Propósito:** reduzir a espera por históricos longos sem perder dados do backup.
 - **O que se planeja fazer:** isolar o custo por data, limitar o paralelismo, testar integridade e falha, validar o ciclo completo nos dois navegadores do #359 e depois na main; registrar os resultados pós-merge.
 - **Recursos/arquivos principais envolvidos:** runtime Firebase modular, testes unitários e Playwright, BUG_DIARIO_DESPENSA_AUDITORIA.
-- **O que foi feito:** após downloads de 63,275 s e 64,123 s na tentativa 2, a exportação diária passou a usar lotes de seis datas. Simulação com saída idêntica, 1.602 unitários e build verdes; falta CI remota.
+- **O que foi feito:** após downloads de 63,275 s e 64,123 s na tentativa 2, a exportação diária passou a usar lotes de seis datas. Simulação com saída idêntica, 1.602 unitários e build verdes.
+- **Alinhamento:** escopo aprovado atendido. #359 (72b3a3f), total compartilhado: 11 h 51 min 47 s; CI do PR: 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
 
 ### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
 
@@ -25,25 +26,25 @@
 
 ### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status do Diário com limiares reais
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 17/12/2026.
-- **Data de conclusão:** não iniciado.
+- **Data de conclusão:** 17/12/2026.
 - **Propósito:** impedir que arredondamento de percentuais transforme proteína ainda abaixo da meta ou calorias acima do limite em mensagem tranquilizadora, sem penalizar no histórico uma diferença proteica residual de medição.
 - **O que se planeja fazer:** decidir o status e os toasts ao vivo com valores não arredondados e estritos; registrar em semanas/metricas passadas proteína entre 99% e menor que 100% como cumprida dentro da tolerância de produto de 1%, sem alegar precisão clínica nem aplicar tolerância extra a calorias.
 - **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `daily-nutrition-model.js`, `week-aggregator.js`, testes unitários de diário/semana e `BUG_DIARIO_DESPENSA_AUDITORIA.md`.
-- **O que foi feito:** auditoria confirmou que o controlador arredonda antes de `classifyDiaryStatus`; o exemplo 149,5 g/150 g e 2.308/2.000 kcal chegava como 100%/115%. O classificador agora recebe percentuais brutos; toasts permanecem estritos. O agregador semanal marca 99% a menor que 100% como `met-within-tolerance` apenas fora do dia corrente. Preflight sem avisos, 1.598 unitários e build Vite passaram; PR/CI pendentes. A implementação foi isolada após conferir o PR UIUX C26-B: ele só acrescenta lembrete de água nas linhas iniciais do controlador e não altera modelo diário, agregador semanal nem o bloco de status.
-- **Alinhamento:** não aplicável até a conclusão.
+- **O que foi feito:** auditoria confirmou que o controlador arredonda antes de `classifyDiaryStatus`; o exemplo 149,5 g/150 g e 2.308/2.000 kcal chegava como 100%/115%. O classificador agora recebe percentuais brutos; toasts permanecem estritos. O agregador semanal marca 99% a menor que 100% como `met-within-tolerance` apenas fora do dia corrente. Preflight sem avisos, 1.598 unitários e build Vite passaram. A implementação foi isolada após conferir o PR UIUX C26-B: ele só acrescenta lembrete de água nas linhas iniciais do controlador e não altera modelo diário, agregador semanal nem o bloco de status.
+- **Alinhamento:** escopo aprovado atendido. #359 (72b3a3f), total compartilhado: 11 h 51 min 47 s; CI do PR: 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
 
 ### [PERF-PANTRY-SINGLE-SORT] - Eliminar ordenação redundante da despensa
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 17/12/2026.
-- **Data de conclusão:** não iniciado.
+- **Data de conclusão:** 17/12/2026.
 - **Propósito:** evitar ordenar duas cópias idênticas da despensa quando não há busca, sem mudar ordem, locale ou consumidores.
 - **O que se planeja fazer:** reutilizar a coleção ordenada quando busca estiver vazia, manter coleções distintas somente quando necessário e provar equivalência funcional antes/depois.
 - **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `pantry-screen.js`, `add-screen.js` e testes unitários de despensa.
-- **O que foi feito:** auditoria contou duas ordenações equivalentes sem busca; não foi alegada lentidão perceptível. O controlador agora ordena a coleção completa uma vez e a reutiliza sem filtro; com busca, preserva a coleção filtrada e sua ordenação própria. Locale e comparador não mudaram. Preflight sem avisos, 1.598 unitários e build Vite passaram; PR/CI pendentes. A inspeção do PR UIUX C26-B não encontrou alteração no bloco de despensa.
-- **Alinhamento:** não aplicável até a conclusão.
+- **O que foi feito:** auditoria contou duas ordenações equivalentes sem busca; não foi alegada lentidão perceptível. O controlador agora ordena a coleção completa uma vez e a reutiliza sem filtro; com busca, preserva a coleção filtrada e sua ordenação própria. Locale e comparador não mudaram. Preflight sem avisos, 1.598 unitários e build Vite passaram. A inspeção do PR UIUX C26-B não encontrou alteração no bloco de despensa.
+- **Alinhamento:** escopo aprovado atendido. #359 (72b3a3f), total compartilhado: 11 h 51 min 47 s; CI do PR: 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
 
 ### [C14-F2-DEPLOY-DEPENDENCIAS] - Publicação controlada do lockfile já aprovado
 
