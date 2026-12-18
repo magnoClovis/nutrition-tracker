@@ -129,12 +129,15 @@ contractTest("returns warning levels and ordered health guardrails at existing b
   assert.deepEqual(fastGain.healthGuardrailCodes, ["fast-gain"]);
 });
 
-contractTest("classifies every diary-status branch with the original strict thresholds", ({ model }) => {
+contractTest("classifies every diary-status branch with unrounded strict thresholds", ({ model }) => {
   assert.equal(model.classifyDiaryStatus({ entryCount: 0, proteinPercent: 100, kcalPercent: 100 }), "empty");
   assert.equal(model.classifyDiaryStatus({ entryCount: 1, proteinPercent: 100, kcalPercent: 116 }), "calories-high");
   assert.equal(model.classifyDiaryStatus({ entryCount: 1, proteinPercent: 59, kcalPercent: 61 }), "protein-lagging");
   assert.equal(model.classifyDiaryStatus({ entryCount: 1, proteinPercent: 100, kcalPercent: 115 }), "on-target");
   assert.equal(model.classifyDiaryStatus({ entryCount: 1, proteinPercent: 60, kcalPercent: 60 }), "in-progress");
+  assert.equal(model.classifyDiaryStatus({ entryCount: 1, proteinPercent: 99.6666667, kcalPercent: 114.9 }), "in-progress");
+  assert.equal(model.classifyDiaryStatus({ entryCount: 1, proteinPercent: 99.6666667, kcalPercent: 115.4 }), "calories-high");
+  assert.equal(model.classifyDiaryStatus({ entryCount: 1, proteinPercent: 100, kcalPercent: 115.0001 }), "calories-high");
 });
 
 contractTest("selects reached goal metrics in the existing order and adds water only for today", ({ model }) => {

@@ -204,6 +204,14 @@ test("keeps the approved 40px pantry tabs above the compact desktop button rule"
   assert.match(rule[1], /min-height:\s*40px/);
 });
 
+contractTest("avoids a second heading when the mobile shell supplies the title", PantryScreen => {
+  for (const titleInHeader of [false, true]) {
+    const view = PantryScreen(baseProps({ isMobileView: true, titleInHeader }));
+    assert.equal(findNodes(view, node => node.type === "h1").length, titleInHeader ? 0 : 1);
+    assert.ok(findNodes(view, node => node.type === "p").length);
+  }
+});
+
 contractTest("renders empty and populated pantry states", PantryScreen => {
   const empty = PantryScreen(baseProps());
   assert.match(textContent(empty), /Pantry empty/);
@@ -399,7 +407,7 @@ contractTest("portals active native controls directly to the injected viewport s
   }
 });
 
-contractTest("preserves the hidden required supplement dose and orphan body-composition block", PantryScreen => {
+contractTest("shows the required supplement dose without exposing body-composition controls", PantryScreen => {
   const view = PantryScreen(baseProps({
     pantryView: "supplements",
     suppPantryOpen: true,
@@ -407,7 +415,8 @@ contractTest("preserves the hidden required supplement dose and orphan body-comp
   }));
   const hiddenBlocks = findNodes(view, node => node.props && node.props.style
     && node.props.style.display === "none");
-  assert.equal(hiddenBlocks.some(node => /Dose/.test(textContent(node))), true);
+  assert.equal(hiddenBlocks.some(node => /Dose/.test(textContent(node))), false);
+  assert.equal(findNodes(view, node => node.type === "input" && node.props["aria-label"] === "Dose").length, 1);
   assert.equal(hiddenBlocks.some(node => /Body fat/.test(textContent(node))), true);
 });
 
@@ -459,7 +468,7 @@ contractTest("uses inline food-unit ChoiceFields for registration and editing", 
   assert.deepEqual(editUpdates[0]({ ...food }), { ...food, unit: "ml" });
 });
 
-contractTest("uses a six-option localized supplement-unit ChoiceField", PantryScreen => {
+contractTest("uses a seven-option localized supplement-unit ChoiceField", PantryScreen => {
   const updates = [];
   const view = PantryScreen(baseProps({
     lang: "es",
@@ -475,8 +484,8 @@ contractTest("uses a six-option localized supplement-unit ChoiceField", PantrySc
     node.type === ChoiceField && node.props.id === "pantry-supplement-unit"
   ))[0];
   assert.ok(field);
-  assert.deepEqual(field.props.options.map(option => option.value), ["g", "mg", "µg", "ml", "un", "cáps"]);
-  assert.deepEqual(field.props.options.map(option => option.label), ["g", "mg", "µg", "ml", "ud", "cáps"]);
+  assert.deepEqual(field.props.options.map(option => option.value), ["g", "mg", "UI", "µg", "ml", "un", "cáps"]);
+  assert.deepEqual(field.props.options.map(option => option.label), ["g", "mg", "UI", "µg", "ml", "ud", "cáps"]);
   assert.equal(field.props.options.some(option => option.description), false);
   assert.equal(field.props.closeLabel, "Cerrar");
   assert.equal(findNodes(view, node => node.type === "select").length, 0);
@@ -486,4 +495,20 @@ contractTest("uses a six-option localized supplement-unit ChoiceField", PantrySc
     name: "Creatina",
     unit: "mg"
   });
+});
+
+contractTest("RV-09 embeds just the editor without opening a camera or duplicating the pantry", PantryScreen => {
+  for (const barcodeModalOpen of [false, true]) {
+    const calls = [];
+    const save = () => calls.push("save");
+    const view = PantryScreen(baseProps({
+      editorOnly: true, newFoodOpen: true, barcodeModalOpen,
+      startBarcodeScanner: () => calls.push("camera"), addFood: save
+    }));
+    assert.equal(findNodes(view, n => n.props?.["data-screen"] === "despensa").length, 0);
+    assert.equal(findNodes(view, n => n.props?.className === "phrona-barcode-modal").length, Number(barcodeModalOpen));
+    assert.deepEqual(calls, []);
+    findNodes(view, n => n.props?.onClick === save)[0].props.onClick();
+    assert.deepEqual(calls, ["save"]);
+  }
 });

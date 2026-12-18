@@ -165,10 +165,12 @@ contractTest("keeps both ephemeral menu states controlled and delegates resolved
   ]);
 });
 
-contractTest("renders non-diary progress, notifications, and the alternate navigation placement", AppHeaderNavigation => {
+contractTest("keeps notifications and navigation without diary progress on mobile metrics", AppHeaderNavigation => {
   const view = AppHeaderNavigation(baseProps({
     activeTab: "metricas",
+    titleInHeader: true,
     isMobileView: true,
+    isAddOpen: true,
     currentWeight: null,
     goalToast: {
       tone: "warning",
@@ -182,7 +184,7 @@ contractTest("renders non-diary progress, notifications, and the alternate navig
   const navigation = findNodes(view, node => node.props && node.props["data-app-nav"])[0];
   assert.equal(findNodes(view, node => node.props && node.props["data-app-nav"]).length, 1);
   assert.equal(navigation.props["data-app-nav-placement"], "header");
-  assert.match(textContent(view), /Protein50 \/ 100g/);
+  assert.doesNotMatch(textContent(view), /Protein50 \/ 100g/);
   assert.match(textContent(view), /Goal reached/);
   assert.match(textContent(view), /Error loading data/);
   const goalToast = findNodes(view, node => node.props?.["data-goal-toast"] === "true")[0];
@@ -190,6 +192,41 @@ contractTest("renders non-diary progress, notifications, and the alternate navig
   assert.equal(goalToast.props.role, "status");
   assert.equal(goalToast.props["aria-live"], "polite");
   assert.equal(findNodes(view, node => node.type === "button" && node.props.title === "Open metrics").length, 0);
+});
+
+contractTest("places one week before the integrated summary with calendar and Today actions", AppHeaderNavigation => {
+  const events = [];
+  const props = baseProps({
+    isMobileView: true,
+    diaryDate: { isToday: false, todayLabel: "Today", goToday: () => events.push("today"),
+      openCalendar: () => events.push("calendar"), calendarOpen: false },
+    weekNode: React.createElement("div", null, "Week range")
+  });
+  const view = AppHeaderNavigation(props);
+  assert.match(textContent(view), /Week range.*Summary/);
+  assert.doesNotMatch(textContent(view), /Ticker|Training/);
+  assert.equal(findNodes(view, node => node.props?.["data-tutorial"] === "day-type").length, 0);
+  findNodes(view, node => node.props?.["data-diary-calendar-trigger"])[0].props.onClick();
+  findNodes(view, node => node.props?.["data-diary-today"])[0].props.onClick();
+  assert.deepEqual(events, ["calendar", "today"]);
+  const today = AppHeaderNavigation({ ...props, diaryDate: { ...props.diaryDate, isToday: true } });
+  assert.equal(findNodes(today, node => node.props?.["data-diary-today"]).length, 0);
+});
+
+contractTest("isolates each mobile tab heading and retains help and settings", AppHeaderNavigation => {
+  for (const { key, label } of baseProps().navItems.slice(1)) {
+    const helpNode = React.createElement("button", { "data-contextual-help": key }, "Help");
+    const view = AppHeaderNavigation(baseProps({ activeTab: key, isMobileView: true, titleInHeader: true, helpNode, settingsLabel: "Settings" }));
+    const heading = findNodes(view, node => node.type === "h1");
+    assert.equal(heading.length, 1);
+    assert.equal(textContent(heading[0]), label);
+    assert.doesNotMatch(textContent(view), /Ticker|Summary|Nutrition diary|Saturday|Protein|Training/);
+    assert.equal(findNodes(view, node => node.props?.["data-contextual-help"] === key).length, 1);
+    assert.equal(findNodes(view, node => node.props?.["aria-label"] === "Settings").length, 1);
+    const desktop = AppHeaderNavigation(baseProps({ activeTab: key }));
+    assert.match(textContent(desktop), /Protein50 \/ 100g/);
+    assert.match(textContent(desktop), /Summary/);
+  }
 });
 
 contractTest("renders an optional accessible notification action without changing string notifications", AppHeaderNavigation => {
@@ -222,4 +259,52 @@ contractTest("keeps Add as a pseudo-tab absent from the primary navigation", App
     "tab-metricas"
   ]);
   assert.equal(tabButtons.some(node => node.props.style.borderBottom === "2px solid #c8a96e"), false);
+});
+
+contractTest("places the Diary creation action at the centre of the bottom dock", AppHeaderNavigation => {
+  let opened = 0;
+  const view = AppHeaderNavigation(baseProps({
+    isMobileView: true,
+    isAddOpen: true,
+    onOpenAdd: () => { opened += 1; }
+  }));
+  const navigation = findNodes(view, node => node.props?.["data-app-nav-placement"] === "standalone")[0];
+  const addButton = findNodes(view, node => node.props?.["data-diary-nav-add"] === "true")[0];
+
+  assert.ok(addButton);
+  assert.equal(
+    React.Children.toArray(navigation.props.children)[2].props["data-diary-nav-add"],
+    "true"
+  );
+  assert.equal(addButton.props["data-tutorial"], "open-log-sheet");
+  assert.equal(addButton.props["aria-expanded"], true);
+  addButton.props.onClick();
+  assert.equal(opened, 1);
+});
+
+contractTest("RV-01 renders a single labelled action and four destination icons on every primary tab", Header => {
+  for (const {key} of baseProps().navItems) {
+    let calls = 0;
+    const view = Header(baseProps({
+      activeTab: key, isMobileView: true, addLabel: "Añadir alimento",
+      onOpenAdd: () => { calls += 1; }
+    }));
+    const dock = findNodes(view, n => n.props?.["data-app-nav"])[0];
+    const buttons = React.Children.toArray(dock.props.children);
+    assert.equal(buttons.length, 5);
+    assert.equal(buttons[2].props["aria-label"], "Añadir alimento");
+    assert.equal(buttons[2].props["aria-controls"], "diary-create-menu");
+    assert.deepEqual(buttons.filter(b => b.props["aria-current"] === "page")
+      .map(b => b.props["data-tutorial"]), ["tab-" + key]);
+    buttons.forEach((button, index) => {
+      const icons = findNodes(button, n => n.type === "svg");
+      assert.equal(icons.length, 1);
+      assert.equal(icons[0].props["aria-hidden"], "true");
+      assert.equal(icons[0].props.width, index === 2 ? 24 : 20);
+    });
+    buttons[2].props.onClick();
+    assert.equal(calls, 1);
+  }
+  const add = Header(baseProps({activeTab: "adicionar", onOpenAdd: noOp}));
+  assert.equal(findNodes(add, n => n.props?.["data-diary-nav-add"]).length, 0);
 });

@@ -216,6 +216,14 @@ function contractTest(name, callback) {
   });
 }
 
+contractTest("avoids a second heading when the mobile shell supplies the title", MetricsScreen => {
+  for (const titleInHeader of [false, true]) {
+    const view = MetricsScreen(baseProps({ isMobileView: true, titleInHeader }));
+    assert.equal(findNodes(view, node => node.type === "h1").length, titleInHeader ? 0 : 1);
+    assert.ok(findNodes(view, node => node.type === "p").length);
+  }
+});
+
 contractTest("renders complete goal profile and delegates profile decisions", MetricsScreen => {
   const saved = [];
   let height;

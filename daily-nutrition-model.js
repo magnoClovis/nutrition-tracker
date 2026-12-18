@@ -143,8 +143,8 @@
      *
      * @param {Object} snapshot Explicit diary-progress snapshot.
      * @param {number} snapshot.entryCount Number of logged food entries.
-     * @param {number} snapshot.proteinPercent Protein progress percentage.
-     * @param {number} snapshot.kcalPercent Calorie progress percentage.
+     * @param {number} snapshot.proteinPercent Unrounded protein progress percentage.
+     * @param {number} snapshot.kcalPercent Unrounded calorie progress percentage.
      * @returns {"empty"|"calories-high"|"protein-lagging"|"on-target"|"in-progress"} Existing diary-status branch code.
      */
     function classifyDiaryStatus({ entryCount, proteinPercent, kcalPercent }) {

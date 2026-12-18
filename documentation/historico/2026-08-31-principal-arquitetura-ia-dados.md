@@ -1,5 +1,61 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
+
+- **Status:** concluído.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** 17/12/2026.
+- **Tempo decorrido:** 11 h 51 min 47 s.
+- **Minutos de CI:** 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado).
+- **Propósito:** impedir que a soma das esperas por dia consuma a janela do ciclo de backup.
+- **O que se planeja fazer:** limitar a concorrência, preservar a saída, validar falhas e medir o ciclo real no PR e na main.
+- **Recursos/arquivos principais envolvidos:** src/firebase/firebase-sdk-runtime.js, tests/unit/firebase-sdk-runtime.test.js, Playwright Vite.
+- **O que foi feito:** o relatório HTML registrou a espera pela prévia após download válido nos dois projetos. Lotes de seis datas preservam a ordem e rejeitam falhas e troca de conta detectada. Simulação com 147 datas: 2.433 ms em série e 416 ms em lotes, mesma saída. 38 testes focados e 1.602 unitários passaram; build Vite válido.
+- **Alinhamento:** escopo aprovado atendido. Métricas compartilhadas do #359, não cumulativas entre achados.
+- **PRs/commits relacionados:** #359, 702bc9a → 4248b85 → 72b3a3f. Leves 50017830353 e 50125993897; pesados 50017830285 (duas tentativas) e 50125993877 (verde, 205/205 Vite). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
+
+### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status real ao vivo e tolerância histórica de proteína
+
+- **Status:** concluído.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** 17/12/2026.
+- **Tempo decorrido:** 11 h 51 min 47 s.
+- **Minutos de CI:** 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado).
+- **Propósito:** evitar uma mensagem de Diário incompatível com os valores reais, ao mesmo tempo em que a leitura histórica de adesão não penaliza uma diferença proteica residual de medição.
+- **O que se planeja fazer:** classificar o Diário e qualquer toast apenas com razão bruta, sem arredondar a decisão; manter `>= 100%` como única condição para notificação imediata; para dias já encerrados, usar uma tolerância explícita de produto de 1% somente na marca histórica de proteína, distinguindo-a da meta exatamente atingida e mantendo calorias estritas.
+- **Recursos/arquivos principais envolvidos:** `daily-nutrition-model.js`, `nutrition-tracker-controller.js`, `week-aggregator.js`, `tests/unit/daily-nutrition-model.test.js`, `tests/unit/week-aggregator.test.js` e `documentation/estado-atual/BUG_DIARIO_DESPENSA_AUDITORIA.md`.
+- **O que foi feito:** em `d087019`, a auditoria reproduziu 149,5 g de proteína para meta de 150 g e 2.308 kcal para meta de 2.000 kcal. `Math.round` convertia 99,666...%/115,4% em 100%/115%, satisfazendo indevidamente a ramificação `on-target`. A implementação passa percentuais brutos a `classifyDiaryStatus`; portanto 99,666...% e 115,4% resultam em aviso de calorias altas, sem mudar os números arredondados apenas visuais. `getReachedGoalMetrics` já compara valores brutos e continua exigindo 100% para toast. No agregador semanal, `proteinCompletion` distingue `met`, `met-within-tolerance` e `not-met`; somente data anterior a hoje e razão de pelo menos 99% recebe a tolerância. A tolerância não representa margem clínica e não se aplica a calorias. O reuso da ordenação faz `sortedPantry` apontar para `sortedAllPantry` quando não há busca; quando há busca, a coleção filtrada segue ordenada separadamente. Regressões UMD/ESM cobriram os limiares decimais e os três resultados de fechamento. Preflight sem avisos, 1.598/1.598 unitários e build Vite (852 módulos; allowlist 15) passaram. A inspeção versionada de `origin/codex/c26-b-local-reminders` confirmou que a UIUX acrescenta somente hidratação/lembrete em linhas distintas de `nutrition-tracker-controller.js`; não há conflito semântico com este recorte.
+- **Alinhamento:** escopo aprovado atendido. Métricas compartilhadas do #359, não cumulativas entre achados.
+- **PRs/commits relacionados:** #359, 702bc9a → 4248b85 → 72b3a3f. Leves 50017830353 e 50125993897; pesados 50017830285 (duas tentativas) e 50125993877 (verde, 205/205 Vite). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
+
+### [PERF-PANTRY-SINGLE-SORT] - Reuso da ordenação sem busca
+
+- **Status:** concluído.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** 17/12/2026.
+- **Tempo decorrido:** 11 h 51 min 47 s.
+- **Minutos de CI:** 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado).
+- **Propósito:** retirar trabalho redundante de ordenação da Despensa sem modificar resultado, locale ou interfaces.
+- **O que se planeja fazer:** ordenar uma vez a coleção completa quando não houver busca e usá-la tanto para a tela quanto para consumidores existentes; quando existir busca, manter a coleção filtrada e ordenada separadamente.
+- **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, telas consumidoras, testes de controlador/Despensa e `documentation/estado-atual/BUG_DIARIO_DESPENSA_AUDITORIA.md`.
+- **O que foi feito:** a auditoria encontrou `sortedPantry` e `sortedAllPantry` como duas cópias ordenadas de `pantry` na ausência de pesquisa. Em fixture de 500 itens, houve 7.638 comparações, cerca de metade redundantes. A implementação introduziu um comparador único preservando `sortLocaleForLang(lang)` e reutiliza a coleção completa já ordenada quando não há pesquisa; com pesquisa, continua clonando/ordenando a lista filtrada. Não foi medida lentidão em aparelho e não se promete ganho perceptível. Preflight sem avisos, 1.598/1.598 unitários e build Vite passaram. O diff atual da C26-B não altera este bloco.
+- **Alinhamento:** escopo aprovado atendido. Métricas compartilhadas do #359, não cumulativas entre achados.
+- **PRs/commits relacionados:** #359, 702bc9a → 4248b85 → 72b3a3f. Leves 50017830353 e 50125993897; pesados 50017830285 (duas tentativas) e 50125993877 (verde, 205/205 Vite). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
+
+### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
+
+- **Status:** concluído.
+- **Data de início:** 16/12/2026.
+- **Data de conclusão:** 17/12/2026.
+- **Tempo decorrido:** 18 h 57 min 9 s
+- **Minutos de CI:** 59 min 8 s (32 s leve + 58 min 36 s pesado)
+- **Propósito:** eliminar a possibilidade de uma falha de leitura ser confundida com ausência de despensa durante uma restauração Anexar.
+- **O que se planeja fazer:** separar preparação/leitura de escrita, falhar fechado antes de qualquer gravação Anexar, manter o valor atual quando houver colisão de identidade de despensa e comprovar os contratos em UMD/ESM sem mudar Substituir.
+- **Recursos/arquivos principais envolvidos:** `firebase-backup-internal.js`, `firebase-backup-merge-internal.js`, testes unitários de backup e `bug-inventory.txt`.
+- **O que foi feito:** a auditoria de `d087019` verificou que `readBackupValue(...).catch(() => null)` conflui erro e inexistência, e que o merge de arrays aceita o item recebido quando sua riqueza é igual ou superior. A implementação passou a concluir todas as leituras Anexar antes da primeira escrita, propaga `backup-import-read-failed` sem patch de schema, e usa merge preservador para `pantry_v2`: identidade já existente permanece atual, identidade nova entra. Regressões UMD/ESM cobrem falha mesmo quando há uma entrada Substituir selecionada, colisão de ID e item novo. Preflight sem avisos, 1.596 unitários e build Vite passaram localmente. PR #358 mesclado em 17/12/2026 às 08:02:21 UTC (`7841b71`); na main, preflight 50006117254 (30 s) e CI 50006117352 (1 h 0 min 41 s) verdes.
+- **Alinhamento:** integral no escopo Anexar; sem mudança em Substituir nem garantia de rollback de escritas.
+- **PRs/commits relacionados:** auditoria local em `d087019`; PR #358, `105132d`, runs 49803476023 (32 s de workflow, 28 s de job) e 49803475606; merge `7841b71`. — **Chat:** Trofia-Principal.
+
 ### [TEST-CI-1] - Evitar repetição de CI por evidência documental em PR técnico
 
 - **Status:** concluído.
@@ -914,6 +970,7 @@ O merge local `194367e` integrou a `main` após I4-A (#332); `npm test` foi repe
 - **Bloqueio do gate final, 12/10/2026:** o delta `b62d2dc..711a31f` altera somente três documentos, mas o CI autenticado `38159135337` falhou em ambas as tentativas no teste visual mobile `searchable-choice-field.visual.spec.js`. Na tentativa 1, o sheet desapareceu antes de `fill` no legado; na tentativa 2, no Vite, uma opção foi desanexada do DOM durante clique e outro cenário não encontrou o combobox (185 esperados, 2 inesperados). O recorte autenticado legado mobile passou isoladamente com 2 esperados e 0 inesperados, o que não comprova ausência de falha no gate longo. Artefatos de ambas as tentativas foram preservados localmente; não houve terceira reexecução, aumento de timeout, correção especulativa nem merge. A causa ainda não está estabelecida e não foi atribuída às notificações.
 - **Integração diagnóstica local, 12/10/2026:** screenshots das duas tentativas mostram o formulário de edição montado e o sheet fechado sem seleção, mas não revelam o gatilho. A branch incorporou `origin/main` até `804fdd4` no merge local `1bac3bf`, sem conflito nem push. O teste visual e o componente do seletor não mudaram nessa integração; preflight passou com 0 avisos e unitários integrados 1.559/1.559 passaram. Isso não é gate autenticado nem autoriza mesclar #329.
 - **Retomada sobre a main atual, 03/11/2026:** o candidato foi rebaseado limpo sobre a `origin/main` atual, substituindo a integração diagnóstica não publicada. A única resolução incidiu em expectativas do teste de controlador: 162 estados, 44 efeitos e 31 refs, correspondentes à composição da base atual; não houve mudança de runtime em lembretes, Android, permissões ou no seletor que falhara. Preflight sem avisos e 1.591/1.591 unitários passaram. O recorte autenticado dos dois cenários visuais foi iniciado, porém o setup encerrou antes de executar casos pela ausência local do segredo de depuração do App Check. O segredo não foi exposto nem contornado; o gate autoritativo continuará no CI do novo SHA. A causa do incidente histórico permanece não atribuída à C26-B, e #329 continua draft.
+- **18/12/2026 — integração local:** no SHA `a523181`, o [run 42192069453](https://github.com/magnoClovis/nutrition-tracker/actions/runs/42192069453) falhou na repetição de refeição I4-B em desktop e mobile (193 aprovados). A main `5e4bdf5` já traz uma revisão desse cenário. Preservada a cobertura da ordenação da Despensa e ajustado o contrato do controlador para os 169 estados da base, 45 efeitos e 33 refs (dois efeitos e duas refs dos lembretes). Reaplicado o postinstall local da câmera. 117 testes focados e 1.672/1.672 unitários passaram, preflight sem avisos e build Vite com 17 arquivos autorizados. Sem repetição autenticada nem prova física nesta etapa.
 - **Alinhamento:** Tarefa 0 documental entregue; C26-B funcional não concluída, com validação e revisão pendentes.
 - **PRs/commits relacionados:** planejamento aprovado em 25/09/2026; Tarefa 0 PR #328 (`41a981d` → `e17c5e7`), run 38151576799; PR draft funcional #329 (`b62d2dc`, runs verdes 38155092286/38155092279; SHA documental `711a31f`, preflight 38159135350 verde e CI 38159135337 falho nas tentativas 1 e 2). — **Chat:** Trofia-Principal.
 

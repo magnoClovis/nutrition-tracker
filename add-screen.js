@@ -104,6 +104,108 @@
     };
     const caloriesColor = "var(--calories)";
 
+    // The local query and filter never modify the registration or the pantry.
+    function SearchTray({ model, renderSaved, renderPortion, openPortion }) {
+      const h = React.createElement;
+      const { lang, sortedAllPantry, staged, stagedTot, mealLabel, mealTemplates, onBackToMenu,
+        toggleFood, searchDatabase, setAddEntry, addEntry, mealRegistrationSaving } = model;
+      const t = (pt, en, es) => pickLang(lang, pt, en, es);
+      const filter = addEntry.filter || (model.addTemplatesOpen ? "saved" : "all");
+      const [remote, setRemote] = React.useState({ rows: [] });
+      const tray = React.useRef(null);
+      const query = addEntry.foodSearch || "";
+      const term = query.trim();
+      const database = filter === "database";
+      React.useEffect(() => {
+        const viewport = window.visualViewport;
+        if (!viewport) return;
+        const panel = tray.current.parentElement;
+        const resize = () => {
+          panel.style.setProperty("--tray-view", viewport.height + "px");
+          panel.style.setProperty("--tray-offset", Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) + "px");
+        };
+        resize();
+        viewport.addEventListener("resize", resize);
+        viewport.addEventListener("scroll", resize);
+        return () => {
+          viewport.removeEventListener("resize", resize);
+          viewport.removeEventListener("scroll", resize);
+          panel.style.removeProperty("--tray-view");
+          panel.style.removeProperty("--tray-offset");
+        };
+      }, []);
+      React.useEffect(() => {
+        if (!database || term.length < 2) return;
+        let active = true;
+        setRemote({ rows: [] });
+        const timer = setTimeout(async () => {
+          try {
+            const rows = await searchDatabase(term);
+            if (active) setRemote({ term, rows });
+          } catch {
+            if (active) setRemote({ term, rows: [], error: true });
+          }
+        }, 350);
+        return () => { active = false; clearTimeout(timer); };
+      }, [database, term, searchDatabase]);
+      const normalized = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const matches = f => normalized(f.name).includes(normalized(term));
+      const saved = mealTemplates.filter(matches);
+      const rows = database ? (term.length >= 2 && remote.term === term ? remote.rows : []) : sortedAllPantry.filter(matches);
+      const count = staged.items.length;
+      const placeholder = t("Pesquisar alimentos", "Search foods", "Buscar alimentos");
+      const icon = (path, size = 20, circle = false) => h("svg", {
+        width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+        strokeWidth: size === 18 ? 1.9 : 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true
+      }, circle && h("circle", {cx:11, cy:11, r:6.5}), h("path", {d:path}));
+      function row(food) {
+        const item = staged.items.find(e => e.foodId === food.id);
+        const qty = item?.qty ?? defaultManualQuantity(food);
+        const amount = key => {
+          const value = item ? item[key.replace("100", "")] : food[key] == null ? null : food[key] * qty / divisor(food.unit);
+          return value == null ? "—" : Math.round(value);
+        };
+        const kind = food.kind || (food.kcal100 != null && food.kcal100 < 50 ? "veg"
+          : food.fat100 > Math.max(food.protein100 || 0, food.carbs100 || 0) ? "fat"
+          : food.protein100 > (food.carbs100 || 0) ? "prot" : "carb");
+        const label = item ? t("Remover", "Remove", "Quitar") : t("Adicionar", "Add", "Agregar");
+        return h("div", {key:food.id, className:"tray-row", "data-picked":!!item},
+          h("i", {"data-kind":kind, "aria-hidden":true}),
+          h("button", {type:"button", className:"tray-name", onClick:()=>openPortion(food)},
+            h("strong", null, food.name),
+            h("small", null, qty, " ", food.unit, " · ", h("b", null, amount("kcal100"), " kcal"), " · ", amount("protein100"), " g prot")),
+          h("button", {type:"button", className:"tray-toggle", "aria-label":label + " " + food.name,
+            "aria-pressed":!!item, disabled:mealRegistrationSaving, onClick:()=>toggleFood(food, qty)},
+            icon(item ? "M5 12.5l4.5 4.5L19 7" : "M12 5v14M5 12h14")));
+      }
+      const empty = database && term.length < 2 ? t("Digite ao menos 2 caracteres para consultar Open Food Facts.", "Type at least 2 characters to search Open Food Facts.", "Escribe al menos 2 caracteres para buscar en Open Food Facts.")
+        : database && remote.term !== term ? t("Buscando…", "Searching…", "Buscando…")
+        : database && remote.error ? t("Base indisponível.", "Database unavailable.", "Base no disponible.")
+        : t("Nenhum alimento encontrado. Tente Descrever ou Código.", "No foods found. Try Describe or Barcode.", "Sin resultados. Prueba Describir o Código.");
+      const filters = [["all",t("Todos","All","Todos")],["saved",t("Salvas","Saved","Guardadas")],["database",t("Base de dados","Database","Base de datos")]];
+      return h("section", { "data-search-tray":true, "aria-label":placeholder,
+        ref:tray },
+        h("div",{className:"tray-head"},
+          h("div",{className:"tray-grip"}),
+          h("div",{className:"tray-bar"},
+            h("button",{type:"button","data-add-close":true,"aria-label":t("Voltar","Back","Volver"),onClick:onBackToMenu},icon("M19 12H5M11 6l-6 6 6 6")),
+            h("label",null,icon("M20 20l-4.2-4.2",18,true),
+              h("input",{type:"search",value:query,placeholder,"aria-label":placeholder,
+                onChange:e=>{const value=e.target.value;setAddEntry(a=>({...a,foodSearch:value,foodId:""}));}}))),
+          h("div",{className:"tray-filters"},filters.map(([id,label])=>h("button",{key:id,type:"button",
+            "aria-pressed":filter===id,onClick:()=>setAddEntry(a=>({...a,filter:id}))},label)))),
+        h("div",{className:"tray-list",key:filter+term},
+          filter==="saved" ? (saved.length ? saved.map(renderSaved) : h("p",{role:"status"},t("Nenhuma refeição salva encontrada.","No saved meals found.","No se encontraron comidas guardadas.")))
+            : rows.length ? rows.map(row) : h("p",{role:"status"},empty)),
+        h("div",{className:"tray-foot"},
+          h("div",{"aria-live":"polite"},
+            h("strong",null,mealLabel(staged.meal)," · ",count," ", count===1?t("item","item","elemento"):t("itens","items","elementos")),
+            h("small",null,Math.round(stagedTot.kcal)," kcal · ",Math.round(stagedTot.protein),t(" g proteína"," g protein"," g proteína"))),
+          h("button",{type:"button",disabled:!count || mealRegistrationSaving,onClick:()=>setAddEntry(a=>({...a,review:true}))},t("Revisar","Review","Revisar"))),
+        renderPortion());
+    }
+
+
     /**
      * Renders one of the three existing non-contiguous Add-screen regions.
      * The section split preserves the original DOM ordering around shared
@@ -208,7 +310,8 @@
         setAddEntry(current => ({
           ...current,
           foodId: food.id,
-          foodSearch: food.name,
+          foodSearch: props.mobileSearch ? current.foodSearch : food.name,
+          ...(props.mobileSearch ? {searchFood:food} : {}),
           qty: String(quantity)
         }));
         setManualMealResult(createManualMealEstimate(food, quantity));
@@ -373,8 +476,223 @@
   }, /*#__PURE__*/React.createElement("span", {"aria-hidden": "true"}, "+"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", null, uiText("Entrada manual", "Manual entry", "Entrada manual")), /*#__PURE__*/React.createElement("small", null, uiText("Busque um alimento e ajuste a porção", "Find a food and adjust the serving", "Busca un alimento y ajusta la porción"))), /*#__PURE__*/React.createElement("i", {"aria-hidden": "true"}, "›")));
       }
 
-      function renderContent() {
-        return React.createElement(React.Fragment, null, showSaveTemplateModal && /*#__PURE__*/React.createElement("div", {
+      function renderPortion() {
+        if (!manualMealResult) return null;
+        return /*#__PURE__*/React.createElement(MealResultSheet, {
+    estimate: manualMealResult,
+    photoUrl: "",
+    lang,
+    disabled: mealRegistrationSaving,
+    errors: [],
+    mealValue: batchMode ? staged.meal : addEntry.meal,
+    mealOptions: MEALS.map(meal => ({ value: meal, label: mealLabel(meal) })),
+    onMealChange: value => batchMode
+      ? setStaged(current => ({ ...current, meal: value }))
+      : setAddEntry(current => ({ ...current, meal: value })),
+    onChange: setManualMealResult,
+    onConfirm: () => batchMode
+      ? stageManualMealResult(manualMealResult)
+      : confirmManualMealResult(manualMealResult, addEntry.meal),
+    confirmLabel: batchMode
+      ? uiText("Adicionar à refeição", "Add to meal", "Agregar a la comida")
+      : uiText("Registrar refeição", "Log meal", "Registrar comida"),
+    onReview: () => reviewManualMealResult(manualMealResult, batchMode ? staged.meal : addEntry.meal),
+    onDiscard: () => setManualMealResult(null)
+  });
+      }
+
+      function renderStaged() {
+        return React.createElement("div", {
+    "data-add-staged-meal": "true",
+    style: {
+      marginTop: 14
+    }
+  }, staged.items.length === 0 ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      color: "var(--faint)",
+      fontSize: 14,
+      fontStyle: "italic",
+      textAlign: "center",
+      marginTop: 8
+    }
+  }, uiText("Selecione alimentos e vá adicionando.", "Select foods and add them one by one.", "Selecciona alimentos y agrégalos uno por uno.")) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      letterSpacing: 1,
+      color: "var(--muted)",
+      textTransform: "uppercase",
+      marginBottom: 8
+    }
+  }, uiText("Na refeição — ", "In meal — ", "En la comida — "), mealLabel(staged.meal)), staged.items.map((item, idx) => /*#__PURE__*/React.createElement("div", {
+    key: item.id,
+    style: {
+      padding: "6px 0",
+      borderBottom: "1px solid var(--border3)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    "data-tutorial": "pantry-food-name",
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14,
+      color: "var(--text2)",
+      flex: 1
+    }
+  }, item.name), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 6,
+      alignItems: "center"
+    }
+  }, editStagedIdx === idx ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    value: editStagedQty,
+    onChange: e => setEditStagedQty(e.target.value),
+    style: {
+      ...inp,
+      width: 70,
+      marginTop: 0,
+      padding: "3px 8px",
+      fontSize: 12
+    },
+    autoFocus: true
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14,
+      color: "var(--muted)"
+    }
+  }, item.unit), /*#__PURE__*/React.createElement("button", {
+    onClick: saveEditStaged,
+    style: {
+      background: "var(--btn-ok)",
+      border: "1px solid var(--btn-ok-border)",
+      color: "var(--btn-ok-text)",
+      borderRadius: 4,
+      padding: "2px 7px",
+      fontSize: 14,
+      cursor: "pointer"
+    }
+  }, "\u2713"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setEditStagedIdx(null),
+    style: {
+      background: "none",
+      border: "none",
+      color: "var(--muted)",
+      cursor: "pointer",
+      fontSize: 13
+    }
+  }, "\u2715")) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+    onClick: () => {
+      setEditStagedIdx(idx);
+      setEditStagedQty(String(item.qty));
+    },
+    style: {
+      fontSize: 14,
+      color: "var(--muted)",
+      cursor: "pointer",
+      borderBottom: "1px dashed #333"
+    }
+  }, item.qty, item.unit), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14,
+      color: "#c8a96e"
+    }
+  }, Math.round(item.protein ?? 0), "g"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 14,
+      color: "#8ec8c8"
+    }
+  }, Math.round(item.kcal ?? 0), "kcal"), /*#__PURE__*/React.createElement("button", {
+    onClick: () => removeFromStaged(idx),
+    style: {
+      background: "none",
+      border: "none",
+      color: "var(--dim)",
+      cursor: "pointer",
+      fontSize: 16
+    }
+  }, "\xD7")))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 16,
+      padding: "7px 0",
+      borderTop: "1px solid var(--border2)",
+      fontSize: 12
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "var(--muted)"
+    }
+  }, "Total:"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "#c8a96e"
+    }
+  }, Math.round(stagedTot.protein), "g prot"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "#8ec8c8"
+    }
+  }, Math.round(stagedTot.kcal), " kcal"), stagedTot.carbs > 0 && /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: "#a96ec8"
+    }
+  }, Math.round(stagedTot.carbs), "g carbs")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+      gap: 8,
+      marginTop: 8
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: commitStaged,
+    disabled: mealRegistrationSaving,
+    style: {
+      ...btn,
+      marginTop: 0,
+      background: "var(--btn-ok)",
+      border: "1px solid var(--btn-ok-border)",
+      color: "var(--btn-ok-text)",
+      opacity: mealRegistrationSaving ? 0.65 : 1,
+      cursor: mealRegistrationSaving ? "wait" : "pointer"
+    }
+  }, uiText("Registrar", "Log meal", "Registrar")), /*#__PURE__*/React.createElement("button", {
+    onClick: evaluateStagedMeal,
+    "data-action-insight": "true",
+    style: {
+      ...btn,
+      marginTop: 0,
+      background: "var(--btn-info)",
+      border: "1px solid var(--btn-info-border)",
+      color: "var(--btn-info-text)"
+    }
+  }, uiText("Avaliar refeição", "Evaluate meal", "Evaluar comida"))),
+  /*#__PURE__*/React.createElement("button", {
+    onClick: openSaveTemplateModal,
+    disabled: !staged.items.length,
+    style: {
+      ...btn,
+      marginTop: 6,
+      background: "var(--btn-info)",
+      border: "1px solid var(--btn-info-border)",
+      color: "var(--btn-info-text)",
+      opacity: staged.items.length ? 1 : 0.4
+    }
+  }, uiText("\uD83D\uDCBE Salvar como refeição", "\uD83D\uDCBE Save as meal template", "\uD83D\uDCBE Guardar como comida")), !props.mobileSearch && pantry.length === 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 16,
+      color: "var(--faint)",
+      fontSize: 14,
+      textAlign: "center",
+      fontStyle: "italic"
+    }
+  }, text('pantryEmpty'))));
+      }
+
+      function renderSave() {
+        return /*#__PURE__*/React.createElement("div", {
     "data-safe-area-dialog":"16",
     style:{position:"fixed",inset:0,zIndex:100003,background:"rgba(0,0,0,0.6)",backdropFilter:"blur(3px)",
       display:"flex",alignItems:"center",justifyContent:"center",padding:16},
@@ -417,7 +735,36 @@
         }, uiText("Salvar", "Save", "Guardar"))
       )
     )
-  ), /*#__PURE__*/React.createElement("div", {
+  );
+      }
+
+      function renderSaved(tmpl) {
+        return React.createElement(SavedMealCard, {
+      key: tmpl.id,
+      template: tmpl,
+      context: "add",
+      goals,
+      lang,
+      expanded: !!expandedTemplateIds[tmpl.id],
+      isMobileView,
+      isEditing: editingTemplateId === tmpl.id,
+      editDraft: templateEditDraft,
+      pantryFoods: sortedAllPantry,
+      onToggleExpanded: toggleTemplateExpanded,
+      onAppend: appendTemplateToStaged,
+      onEdit: beginTemplateEdit,
+      onDelete: deleteTemplate,
+      onEditDraftChange: setTemplateEditDraft,
+      onUpdateItem: updateTemplateDraftItem,
+      onRemoveItem: removeTemplateDraftItem,
+      onAddItem: addTemplateDraftItem,
+      onCancelEdit: cancelTemplateEdit,
+      onSaveEdit: saveTemplateEdit
+    });
+      }
+
+      function renderContent() {
+        return React.createElement(React.Fragment, null, showSaveTemplateModal && renderSave(), /*#__PURE__*/React.createElement("div", {
     "data-tutorial": "add-modes",
     style: {
       display: "flex",
@@ -491,28 +838,7 @@
       textAlign: "center",
       padding: "10px 0"
     }
-  }, uiText("Nenhuma refeição salva encontrada.", "No saved meals found.", "No se encontraron comidas guardadas.")) : mealTemplates.filter(tmpl => tmpl.name.toLowerCase().includes(addTemplateSearch.trim().toLowerCase())).map(tmpl => React.createElement(SavedMealCard, {
-      key: tmpl.id,
-      template: tmpl,
-      context: "add",
-      goals,
-      lang,
-      expanded: !!expandedTemplateIds[tmpl.id],
-      isMobileView,
-      isEditing: editingTemplateId === tmpl.id,
-      editDraft: templateEditDraft,
-      pantryFoods: sortedAllPantry,
-      onToggleExpanded: toggleTemplateExpanded,
-      onAppend: appendTemplateToStaged,
-      onEdit: beginTemplateEdit,
-      onDelete: deleteTemplate,
-      onEditDraftChange: setTemplateEditDraft,
-      onUpdateItem: updateTemplateDraftItem,
-      onRemoveItem: removeTemplateDraftItem,
-      onAddItem: addTemplateDraftItem,
-      onCancelEdit: cancelTemplateEdit,
-      onSaveEdit: saveTemplateEdit
-    }))))), describeMode && !imageMealOpen && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+  }, uiText("Nenhuma refeição salva encontrada.", "No saved meals found.", "No se encontraron comidas guardadas.")) : mealTemplates.filter(tmpl => tmpl.name.toLowerCase().includes(addTemplateSearch.trim().toLowerCase())).map(tmpl => renderSaved(tmpl))))), describeMode && !imageMealOpen && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 8
     }
@@ -797,215 +1123,19 @@
       border: "1px solid var(--btn-info-border)",
       color: "var(--btn-info-text)"
     }
-  }, uiText('+ Adicionar à refeição', '+ Add to meal', '+ Agregar a la comida')), manualMealResult && /*#__PURE__*/React.createElement(MealResultSheet, {
-    estimate: manualMealResult,
-    photoUrl: "",
-    lang,
-    disabled: mealRegistrationSaving,
-    errors: [],
-    mealValue: batchMode ? staged.meal : addEntry.meal,
-    mealOptions: MEALS.map(meal => ({ value: meal, label: mealLabel(meal) })),
-    onMealChange: value => batchMode
-      ? setStaged(current => ({ ...current, meal: value }))
-      : setAddEntry(current => ({ ...current, meal: value })),
-    onChange: setManualMealResult,
-    onConfirm: () => batchMode
-      ? stageManualMealResult(manualMealResult)
-      : confirmManualMealResult(manualMealResult, addEntry.meal),
-    confirmLabel: batchMode
-      ? uiText("Adicionar à refeição", "Add to meal", "Agregar a la comida")
-      : uiText("Registrar refeição", "Log meal", "Registrar comida"),
-    onReview: () => reviewManualMealResult(manualMealResult, batchMode ? staged.meal : addEntry.meal),
-    onDiscard: () => setManualMealResult(null)
-  }), batchMode && /*#__PURE__*/React.createElement("div", {
-    "data-add-staged-meal": "true",
-    style: {
-      marginTop: 14
-    }
-  }, staged.items.length === 0 ? /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "var(--faint)",
-      fontSize: 14,
-      fontStyle: "italic",
-      textAlign: "center",
-      marginTop: 8
-    }
-  }, uiText("Selecione alimentos e vá adicionando.", "Select foods and add them one by one.", "Selecciona alimentos y agrégalos uno por uno.")) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      letterSpacing: 1,
-      color: "var(--muted)",
-      textTransform: "uppercase",
-      marginBottom: 8
-    }
-  }, "Na refei\xE7\xE3o \u2014 ", staged.meal), staged.items.map((item, idx) => /*#__PURE__*/React.createElement("div", {
-    key: item.id,
-    style: {
-      padding: "6px 0",
-      borderBottom: "1px solid var(--border3)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    "data-tutorial": "pantry-food-name",
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "var(--text2)",
-      flex: 1
-    }
-  }, item.name), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 6,
-      alignItems: "center"
-    }
-  }, editStagedIdx === idx ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    value: editStagedQty,
-    onChange: e => setEditStagedQty(e.target.value),
-    style: {
-      ...inp,
-      width: 70,
-      marginTop: 0,
-      padding: "3px 8px",
-      fontSize: 12
-    },
-    autoFocus: true
-  }), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "var(--muted)"
-    }
-  }, item.unit), /*#__PURE__*/React.createElement("button", {
-    onClick: saveEditStaged,
-    style: {
-      background: "var(--btn-ok)",
-      border: "1px solid var(--btn-ok-border)",
-      color: "var(--btn-ok-text)",
-      borderRadius: 4,
-      padding: "2px 7px",
-      fontSize: 14,
-      cursor: "pointer"
-    }
-  }, "\u2713"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setEditStagedIdx(null),
-    style: {
-      background: "none",
-      border: "none",
-      color: "var(--muted)",
-      cursor: "pointer",
-      fontSize: 13
-    }
-  }, "\u2715")) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
-    onClick: () => {
-      setEditStagedIdx(idx);
-      setEditStagedQty(String(item.qty));
-    },
-    style: {
-      fontSize: 14,
-      color: "var(--muted)",
-      cursor: "pointer",
-      borderBottom: "1px dashed #333"
-    }
-  }, item.qty, item.unit), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "#c8a96e"
-    }
-  }, Math.round(item.protein ?? 0), "g"), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "#8ec8c8"
-    }
-  }, Math.round(item.kcal ?? 0), "kcal"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => removeFromStaged(idx),
-    style: {
-      background: "none",
-      border: "none",
-      color: "var(--dim)",
-      cursor: "pointer",
-      fontSize: 16
-    }
-  }, "\xD7")))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 16,
-      padding: "7px 0",
-      borderTop: "1px solid var(--border2)",
-      fontSize: 12
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "var(--muted)"
-    }
-  }, "Total:"), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "#c8a96e"
-    }
-  }, Math.round(stagedTot.protein), "g prot"), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "#8ec8c8"
-    }
-  }, Math.round(stagedTot.kcal), " kcal"), stagedTot.carbs > 0 && /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "#a96ec8"
-    }
-  }, Math.round(stagedTot.carbs), "g carbs")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-      gap: 8,
-      marginTop: 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: commitStaged,
-    disabled: mealRegistrationSaving,
-    style: {
-      ...btn,
-      marginTop: 0,
-      background: "var(--btn-ok)",
-      border: "1px solid var(--btn-ok-border)",
-      color: "var(--btn-ok-text)",
-      opacity: mealRegistrationSaving ? 0.65 : 1,
-      cursor: mealRegistrationSaving ? "wait" : "pointer"
-    }
-  }, uiText("Registrar", "Log meal", "Registrar")), /*#__PURE__*/React.createElement("button", {
-    onClick: evaluateStagedMeal,
-    "data-action-insight": "true",
-    style: {
-      ...btn,
-      marginTop: 0,
-      background: "var(--btn-info)",
-      border: "1px solid var(--btn-info-border)",
-      color: "var(--btn-info-text)"
-    }
-  }, uiText("Avaliar refeição", "Evaluate meal", "Evaluar comida"))),
-  /*#__PURE__*/React.createElement("button", {
-    onClick: openSaveTemplateModal,
-    disabled: !staged.items.length,
-    style: {
-      ...btn,
-      marginTop: 6,
-      background: "var(--btn-info)",
-      border: "1px solid var(--btn-info-border)",
-      color: "var(--btn-info-text)",
-      opacity: staged.items.length ? 1 : 0.4
-    }
-  }, uiText("\uD83D\uDCBE Salvar como refeição", "\uD83D\uDCBE Save as meal template", "\uD83D\uDCBE Guardar como comida")), pantry.length === 0 && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 16,
-      color: "var(--faint)",
-      fontSize: 14,
-      textAlign: "center",
-      fontStyle: "italic"
-    }
-  }, text('pantryEmpty'))), /*#__PURE__*/legacyTransferPanel))));
+  }, uiText('+ Adicionar à refeição', '+ Add to meal', '+ Agregar a la comida')), manualMealResult && renderPortion(), batchMode && renderStaged(), legacyTransferPanel)));
       }
 
+      if (props.mobileSearch) {
+        if (section !== "content") return null;
+        if (addEntry.review) {
+          return React.createElement("div", {"data-tray-review": true},
+            React.createElement("button", {type:"button", "data-return-search":true,
+              onClick:()=>setAddEntry(a=>({...a, review:false}))}, uiText("← Voltar à busca","← Back to search","← Volver a buscar")),
+            renderHeader(), renderStaged(), showSaveTemplateModal && renderSave(), legacyTransferPanel);
+        }
+        return React.createElement(SearchTray, {model:props, renderSaved, renderPortion, openPortion:openManualMealResult});
+      }
       if (section === "header") return renderHeader();
       if (section === "recent") return renderRecentMeals();
       if (section === "content") return renderContent();

@@ -1,6 +1,52 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
+test('daily backup preserves order and sparse values with bounded concurrent reads', async () => {
+  const {exportDailyBackupData} = await import('../../src/firebase/firebase-sdk-runtime.js');
+  const dates = Array.from({length: 13}, (_, i) => String(i + 1));
+  let active = 0, peak = 0;
+  const seen = [];
+  const data = await exportDailyBackupData({
+    fbListDailyDates3: async () => dates,
+    async fbReadDailyStateCompatible3(date) {
+      seen.push(date);
+      peak = Math.max(peak, ++active);
+      if (date !== '2') await new Promise(resolve => setImmediate(resolve));
+      active--;
+      return date === '13' ? {log: {}, waterIntake: [], supplementLog: []} : dailyState(date);
+    },
+  }, () => 'same');
+  assert.equal(peak, 6);
+  assert.deepEqual(seen, dates);
+  const expected = {};
+  for (const date of dates.slice(0, -1)) {
+    const state = dailyState(date);
+    expected['log_v2_' + date] = state.log;
+    expected['waterIntake_' + date] = state.waterIntake;
+    expected['suppLog_' + date] = state.supplementLog;
+  }
+  assert.deepEqual(Object.keys(data), Object.keys(expected));
+  assert.deepEqual(data, expected);
+});
+
+test('daily backup drains failed batch, skips later dates and rejects account changes', async () => {
+  const {exportDailyBackupData} = await import('../../src/firebase/firebase-sdk-runtime.js');
+  for (const changeAccount of [false, true]) {
+    let uid = 'first', finished = 0;
+    await assert.rejects(exportDailyBackupData({
+      fbListDailyDates3: async () => [1, 2, 3, 4, 5, 6, 7],
+      async fbReadDailyStateCompatible3(date) {
+        if (date === 1 && !changeAccount) throw new Error('read failed');
+        await new Promise(resolve => setImmediate(resolve));
+        if (changeAccount) uid = 'second';
+        finished++;
+        return dailyState(date);
+      },
+    }, () => uid), changeAccount ? /account changed/ : /read failed/);
+    assert.equal(finished, changeAccount ? 6 : 5);
+  }
+});
+
 async function loadReaderFactory() {
   const {createPreviewBackupValueReader} = await import('../../src/firebase/firebase-sdk-runtime.js');
   return createPreviewBackupValueReader;

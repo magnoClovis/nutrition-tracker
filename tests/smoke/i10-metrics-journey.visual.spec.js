@@ -47,7 +47,8 @@ test.describe('I10-A Metrics journey visual contract', () => {
       await clickByTutorialKeyOrText(page, 'tab-metricas', /Metrics/i);
 
       const screen = page.locator('[data-screen="metricas"]');
-      await expect(screen.getByRole('heading', { name: 'Metrics', exact: true })).toBeVisible();
+      const titleArea = page.viewportSize().width < 1024 ? page.locator('[data-app-header]') : screen;
+      await expect(titleArea.getByRole('heading', { name: 'Metrics', exact: true })).toBeVisible();
       await expect(screen.getByRole('tab')).toHaveCount(2);
       await expect(screen.getByRole('tab', { name: 'Progress', exact: true })).toHaveAttribute('aria-selected', 'true');
       await expect(screen.locator('[data-i10-journey]')).toBeVisible();
@@ -96,7 +97,8 @@ test.describe('I10-A Metrics journey visual contract', () => {
       await setAppLanguage(page, language.code);
       await clickByTutorialKeyOrText(page, 'tab-metricas', language.nav);
       const screen = page.locator('[data-screen="metricas"]');
-      await expect(screen.getByRole('heading', { name: language.title, exact: true })).toBeVisible();
+      const titleArea = page.viewportSize().width < 1024 ? page.locator('[data-app-header]') : screen;
+      await expect(titleArea.getByRole('heading', { name: language.title, exact: true })).toBeVisible();
       await expect(screen.getByRole('tab', { name: language.progress, exact: true })).toBeVisible();
       await expect(screen.getByRole('tab', { name: language.goals, exact: true })).toBeVisible();
       await expect(screen.getByRole('button', { name: language.log, exact: true })).toBeVisible();

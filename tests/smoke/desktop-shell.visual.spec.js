@@ -96,7 +96,7 @@ test.describe('authenticated desktop shell and navigation geometry', () => {
     expect(geometry.scrollWidth).toBe(geometry.viewportWidth);
   }
 
-  test('keeps full-width navigation below status content at 1280, 1440, and 1920px', async ({ page }) => {
+  test('keeps full-width navigation below status content at 1024, 1280, 1440, and 1920px', async ({ page }) => {
     test.setTimeout(300000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
@@ -109,7 +109,7 @@ test.describe('authenticated desktop shell and navigation geometry', () => {
       ['metricas', /M.tricas/i, 'header'],
     ];
 
-    for (const width of [1280, 1440, 1920]) {
+    for (const width of [1024, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 1000 });
       for (const theme of ['light', 'dark']) {
         await setTheme(page, theme);
