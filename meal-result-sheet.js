@@ -69,6 +69,8 @@
     function MealResultSheet({
       estimate,
       photoUrl,
+      registerBackHandler,
+      backHandlerPriority,
       lang,
       disabled = false,
       errors = [],
@@ -94,6 +96,11 @@
       const totals = calculateTotals({ ...(estimate || {}), items });
       const grams = totalEstimatedGrams(estimate);
       const savedFoodResult = estimate?.resultSource === "saved-food";
+      const quantityProps = savedFoodResult ? {
+        quantityPad: true,
+        quantityTitle: text("Digite a quantidade", "Enter quantity", "Introduce la cantidad"),
+        registerBackHandler, backHandlerPriority
+      } : {};
       const portionUnit = String(estimate?.portionUnit || "g");
       const validationErrors = Array.isArray(errors) ? errors : [];
       const confidence = ["high", "medium", "low"].includes(estimate?.overallConfidence)
@@ -300,6 +307,7 @@
               minValue: 1,
               maxValue: 100000,
               maxDecimals: 1,
+              ...quantityProps,
               unit: portionUnit,
               disabled,
               strings: {
@@ -347,6 +355,7 @@
                 minValue: 0,
                 maxValue: 100000,
                 maxDecimals: 1,
+                ...quantityProps,
                 unit: savedFoodResult ? String(item.unit || portionUnit) : "g",
                 disabled,
                 strings: {

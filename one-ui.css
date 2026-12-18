@@ -7053,3 +7053,177 @@ body:has([data-diary-create-menu]) { overflow: hidden; }
   [data-description-sheet] { max-height: calc(var(--tray-view, 100dvh) - 48px); padding-top: 18px; }
   [data-description-sheet] .tray-grip { display: none; }
 }
+
+/* RV-12 · SearchScreen / 5e. The portion sheet already dims the search. */
+[data-one-ui-root] [data-quantity-overlay] { display: contents; }
+dialog[data-quantity-pad]::backdrop { background: transparent; }
+[data-meal-result-sheet]:has([data-quantity-pad]) {
+  --qty-sheet: #fff;
+  --qty-ink: #1c1c1a;
+  --qty-key: #f7f6f2;
+  --qty-muted: #6b6a64;
+  --qty-accent: #639922;
+  --qty-on-accent: #fff;
+  --qty-value: #27500a;
+  --qty-valid: #eaf3de;
+  --qty-line: rgba(99,153,34,.32);
+}
+[data-one-ui-root] dialog[data-quantity-pad] {
+  position: fixed;
+  inset: auto var(--app-safe-right) 0 var(--app-safe-left);
+  margin: 0 auto;
+  box-sizing: border-box;
+  width: calc(100% - var(--app-safe-left) - var(--app-safe-right));
+  max-width: none;
+  max-height: calc(100dvh - 24px - var(--app-safe-top));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  padding: 10px 20px calc(20px + var(--app-safe-bottom));
+  background: var(--qty-sheet);
+  color: var(--qty-ink);
+  font: 400 16px "Diary Inter", sans-serif;
+  text-align: left;
+  box-shadow: 0 -18px 50px rgba(0,0,0,.44);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-theme="dark"] [data-meal-result-sheet]:has([data-quantity-pad]) {
+  --qty-sheet: #1c1c1a;
+  --qty-ink: #f1efe8;
+  --qty-key: #262624;
+  --qty-muted: #a8a69e;
+  --qty-accent: #78ab3c;
+  --qty-on-accent: #0c1a12;
+  --qty-value: #97c459;
+  --qty-valid: #173404;
+  --qty-line: rgba(120,171,60,.32);
+}
+dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-quantity-pad] [data-temporal-field-handle] {
+  flex: none;
+  margin: 0 auto 6px;
+  background: color-mix(in srgb, currentColor 34%, transparent);
+}
+[data-quantity-pad] [data-numeric-keypad] { flex: none; outline: none; }
+[data-quantity-pad] [data-numeric-keypad-heading] h2 { color: inherit; line-height: normal; }
+[data-quantity-pad] [data-numeric-keypad-value] { box-sizing: content-box; }
+[data-quantity-pad] [data-numeric-keypad-value][data-state="valid"] {
+  background: var(--qty-valid);
+  color: var(--qty-value);
+  border-color: var(--qty-line);
+}
+[data-one-ui-root] [data-quantity-pad] [data-numeric-keypad] button {
+  display: grid;
+  place-items: center;
+  font: 400 20px "Diary Inter", sans-serif !important;
+  background: var(--qty-key) !important;
+  color: var(--qty-ink) !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: none;
+}
+[data-one-ui-root] [data-quantity-pad] [data-numeric-keypad] [data-numeric-keypad-heading] button {
+  font-size: 14px !important;
+  color: var(--qty-muted) !important;
+  border-radius: 999px !important;
+}
+[data-one-ui-root] [data-quantity-pad] [data-numeric-keypad] button[data-numeric-keypad-backspace] {
+  color: var(--qty-accent) !important;
+}
+[data-one-ui-root] [data-quantity-pad] [data-numeric-keypad] button[data-numeric-keypad-confirm] {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  background: var(--qty-accent) !important;
+  color: var(--qty-on-accent) !important;
+  border-radius: 15px !important;
+}
+@media (min-width: 1024px) {
+  /* Only the active confirmation should remain visible behind a desktop pointer. */
+  [data-meal-result-sheet]:has([data-quantity-pad]) { visibility: hidden; }
+  [data-one-ui-root] dialog[data-quantity-pad] {
+    visibility: visible;
+    inset: 24px;
+    width: 500px;
+    margin: auto;
+    border-radius: 28px;
+    padding-top: 18px;
+    max-height: calc(100dvh - 48px);
+  }
+  [data-quantity-pad] [data-temporal-field-handle] { display: none; }
+}
+
+/* Only the exposed portion header under the modal belongs to 5e. */
+[data-meal-result-overlay]:has([data-quantity-pad]) [data-meal-result-scrim] {
+  background: rgba(14,20,16,.34);
+}
+[data-theme="dark"] [data-meal-result-overlay]:has([data-quantity-pad]) [data-meal-result-scrim] {
+  background: rgba(6,10,8,.58);
+}
+[data-meal-result-sheet]:has([data-quantity-pad]) {
+  --meal-result-compact-offset: 30dvh;
+  grid-template-rows: 34px minmax(0, 1fr) auto;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -18px 50px rgba(0,0,0,.42);
+  font: 400 16px "Diary Inter", sans-serif;
+  background: var(--qty-sheet);
+  color: var(--qty-ink);
+  overflow: hidden;
+}
+[data-meal-result-sheet]:has([data-quantity-pad]) [data-meal-result-handle] {
+  min-height: 0;
+  padding: 18px 0 12px;
+}
+[data-meal-result-sheet]:has([data-quantity-pad]) [data-meal-result-handle] > span {
+  width: 38px;
+  height: 4px;
+  margin: 0 auto;
+  background: color-mix(in srgb, var(--qty-ink) 34%, transparent);
+}
+[data-meal-result-sheet]:has([data-quantity-pad]) [data-meal-result-scroll] { padding-inline: 16px; }
+[data-meal-result-sheet]:has([data-quantity-pad]) [data-meal-result-header] {
+  grid-template-columns: 46px minmax(0,1fr);
+  gap: 12px;
+}
+[data-meal-result-sheet]:has([data-quantity-pad]) [data-meal-result-thumbnail] {
+  width: 46px;
+  border-radius: 14px;
+  background: var(--qty-key);
+  color: transparent;
+}
+[data-meal-result-sheet]:has([data-quantity-pad]) [data-meal-result-header] h2 {
+  font: 600 17px/1.25 "Diary Inter", sans-serif;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-meal-result-sheet]:has([data-quantity-pad]) [data-meal-result-confidence-row] {
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--qty-muted);
+}
+[data-meal-result-sheet]:has([data-quantity-pad]) [data-meal-result-confidence-badge] {
+  padding: 3px 9px;
+  font-weight: 600;
+  color: #854f0b;
+  background: #faeeda;
+}
+[data-theme="dark"] [data-meal-result-sheet]:has([data-quantity-pad]) [data-meal-result-confidence-badge] {
+  color: #fac775;
+  background: #633806;
+}
+@media (max-height: 559px) {
+  /* Keep the action in view on short screens without reducing touch targets. */
+  [data-one-ui-root] dialog[data-quantity-pad] { gap: 4px; padding-block: 6px calc(8px + var(--app-safe-bottom)); }
+  [data-quantity-pad] [data-numeric-keypad] { gap: 4px; }
+  [data-quantity-pad] [data-numeric-keypad-value] { margin: 0; min-height: 60px; }
+  [data-quantity-pad] [data-numeric-keypad-grid],
+  [data-quantity-pad] [data-numeric-keypad-confirm] { margin-top: 0; }
+}

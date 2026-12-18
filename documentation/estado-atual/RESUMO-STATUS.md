@@ -2450,7 +2450,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-09 | Adicionar · Menu inicial | D6 · LogSheet, hierarquia e fechamento | em andamento |
 | RV-10 | Adicionar · Busca e bandeja | D6 · LogSheet e SearchScreen, resultados e bandeja | em andamento |
 | RV-11 | Descrição livre | D6 · LogSheet, campo e envio | em andamento |
-| RV-12 | Teclado de quantidade | D6 · teclado físico e quantidade | não iniciado |
+| RV-12 | Teclado de quantidade | D6 · teclado físico e quantidade | em andamento |
 | RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | não iniciado |
 | RV-14 | Câmera · Enquadramento | D6 · CameraScreen, enquadramento e alternativa sem câmera | não iniciado |
 | RV-15 | Câmera · Disparo e análise | D6 · CameraScreen, foto e análise | não iniciado |
@@ -2696,12 +2696,19 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-12] - Teclado de quantidade
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 18/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, sem execução própria.
 - **Propósito:** Distinguir confirmação do campo e confirmação do registro.
 - **O que se planeja fazer:** Acertar visor, formatos das teclas, decimal, apagar e confirmar. Resolver o empilhamento de duas folhas no fluxo de porção.
-- **Recursos/arquivos principais envolvidos:** temporal-field.js, one-ui.css, SearchScreen.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** temporal-field.js, meal-result-sheet.js, add-screen.js, nutrition-tracker-controller.js, one-ui.css, tests/smoke/numeric-field.visual.spec.js, SearchScreen.dc.html, ResultCard.dc.html e 5e-quantity-keypad.png nos dois temas.
+- **Plano de validação:** medir o teclado no Chromium em celular e desktop, conferir entrada física e por toque, cancelamento e retorno à porção sem registrar a refeição.
+- **O que foi feito:** teclado modal da porção e dos ingredientes de alimentos salvos. O valor válido já abre destacado. Apagar preserva os dígitos restantes antes da próxima entrada. Vírgula e ponto aceitos. Cancelar, Escape e Voltar preservam a porção. Confirmar edita somente a quantidade. A revisão do restante do resultado pertence ao RV-13. Sem mudança visual em Métricas ou foto.
+- **Alinhamento:** a 390 px a folha passou de 485 a 512 px de altura, com margens laterais de 20 px, visor de 86 px, teclas de 50 px com raio de 16 px e confirmação de 48 px com raio de 15 px. A folha de porção compacta ao fundo começa a 30% da altura útil sem segunda camada de escurecimento. A partir de 1024 px, adaptação central de 500 × 502 px sem alça, ocultando a confirmação da refeição. Não há desenho desktop independente para 5e. Até 559 px de altura os espaços diminuem e a rolagem continua disponível.
+- **Validação:** Chromium isolado com dados simulados em 320, 390, 396, 768, 1024, 1280, 1440 e 1920 px nos dois temas. Sem divergência nas propriedades medidas dos 20 elementos por cenário. Em 390, 396 e 1280 px os seis recortes coincidiram com o modelo HTML renderizado em Inter, excluídos os quadrados de 28 px nos cantos que mostram o fundo. Evidência local em RV-12/index.html e RV-12/medidas.json. Passaram 18 combinações de edição em PT, EN e ES, inclusive 320 × 480, vazio, casas decimais, toque, teclado, foco, Voltar simulado e Escape com a porção expandida. Preflight sem avisos, 1.666/1.666 unitários, build Vite com 852 módulos e allowlist de 16 arquivos. Pendentes a prova autenticada serial no aplicativo integrado e a conferência física no Android.
+- **PRs/commits relacionados:** branch local codex/rv-12-quantidade sobre 86e43cb do RV-11, sem PR ou publicação.
 
 ### [RV-13] - Resultado e porção
 

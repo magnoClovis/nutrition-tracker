@@ -5522,6 +5522,7 @@
         setEditStagedIdx(null);
       }
       const addScreenProps = {
+        registerBackHandler, backHandlerPriority,
         mobileSearch, toggleFood, searchDatabase:searchTrayDatabase, onBackToMenu:backToCreateMenu,
         lang,
         isMobileView,

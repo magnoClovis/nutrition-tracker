@@ -508,6 +508,8 @@
         if (!manualMealResult) return null;
         return /*#__PURE__*/React.createElement(MealResultSheet, {
     estimate: manualMealResult,
+    registerBackHandler: props.registerBackHandler,
+    backHandlerPriority: props.backHandlerPriority,
     photoUrl: "",
     lang,
     disabled: mealRegistrationSaving,

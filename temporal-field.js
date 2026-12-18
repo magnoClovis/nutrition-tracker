@@ -120,6 +120,7 @@
     }
 
     function NumericKeypad({
+      quantityPad = false,
       titleId,
       label,
       value,
@@ -158,7 +159,7 @@
         return { normalized, numeric, isValid };
       }
       const { isValid: valid } = parseBuffer(buffer);
-      const visualState = !interacted ? "neutral" : valid ? "valid" : "invalid";
+      const visualState = !interacted && !(quantityPad && valid) ? "neutral" : valid ? "valid" : "invalid";
 
       function appendDigit(digit) {
         setInteracted(true);
@@ -191,6 +192,7 @@
       }
 
       function removeLastDigit() {
+        if (quantityPad) replaceOnNextDigit.current = false;
         setInteracted(true);
         const next = bufferRef.current.slice(0, -1);
         bufferRef.current = next;
@@ -204,6 +206,8 @@
       }
 
       function handleKeyDown(event) {
+        if (quantityPad && (event.ctrlKey || event.altKey || event.metaKey)) return;
+        if (quantityPad && event.key === "Enter" && event.target.tagName === "BUTTON") return;
         if (/^\d$/.test(event.key)) {
           event.preventDefault();
           appendDigit(event.key);
@@ -223,6 +227,7 @@
       }
 
       return React.createElement("div", {
+        tabIndex: quantityPad ? -1 : undefined,
         "data-numeric-keypad": "true",
         onKeyDown: handleKeyDown
       }, React.createElement("div", {
@@ -259,7 +264,7 @@
         "aria-label": backspaceLabel,
         "data-numeric-keypad-backspace": "true",
         onClick: removeLastDigit
-      }, React.createElement(BackspaceIcon))), React.createElement("button", {
+      }, quantityPad ? "⌫" : React.createElement(BackspaceIcon))), React.createElement("button", {
         type: "button",
         "data-numeric-keypad-confirm": "true",
         onClick: attemptConfirm
@@ -485,6 +490,7 @@
     function NumericField({
       id, label, value, onChange, minValue = 0, maxValue = Number.MAX_SAFE_INTEGER,
       maxLength = 6, maxDecimals = 2, allowDecimal = true, unit,
+      quantityPad = false, quantityTitle, registerBackHandler, backHandlerPriority,
       placeholder = "0", helperText, disabled = false, strings = {}, className, style
     }) {
       const copy = {
@@ -504,13 +510,29 @@
         if (!open || typeof document === "undefined") return undefined;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
-        const frame = typeof requestAnimationFrame === "function"
+        const sheet = dialogRef.current;
+        if (quantityPad) {
+          sheet.showModal();
+          sheet.scrollTop = 0;
+          sheet.querySelector("[data-numeric-keypad]").focus({ preventScroll: true });
+        }
+        const frame = !quantityPad && typeof requestAnimationFrame === "function"
           ? requestAnimationFrame(() => dialogRef.current?.focus()) : null;
         return () => {
           if (frame != null && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+          if (quantityPad) sheet.close();
           document.body.style.overflow = previousOverflow;
         };
-      }, [open]);
+      }, [open, quantityPad]);
+
+      React.useEffect(() => {
+        if (!open || !quantityPad || typeof registerBackHandler !== "function") return undefined;
+        return registerBackHandler({
+          id: baseId + "-quantity",
+          priority: (Number(backHandlerPriority) || 0) + 1,
+          handler: () => { closeField(); return true; }
+        });
+      }, [open, quantityPad, registerBackHandler, backHandlerPriority, baseId]);
 
       function closeField() {
         setOpen(false);
@@ -518,6 +540,10 @@
       }
 
       function handleDialogKeyDown(event) {
+        if (quantityPad) {
+          event.stopPropagation();
+          if (event.defaultPrevented) return;
+        }
         if (event.key === "Escape") {
           event.preventDefault();
           closeField();
@@ -526,7 +552,7 @@
         if (event.key !== "Tab" || !dialogRef.current) return;
         const buttons = Array.from(dialogRef.current.querySelectorAll("button:not(:disabled)"));
         if (!buttons.length) return;
-        if (event.shiftKey && document.activeElement === buttons[0]) {
+        if (event.shiftKey && (document.activeElement === buttons[0] || (quantityPad && document.activeElement.matches("[data-numeric-keypad]")))) {
           event.preventDefault(); buttons[buttons.length - 1].focus();
         } else if (!event.shiftKey && document.activeElement === buttons[buttons.length - 1]) {
           event.preventDefault(); buttons[0].focus();
@@ -546,13 +572,22 @@
         }, unit) : null),
         helperText ? React.createElement("p", { id: helperId, "data-temporal-field-helper": "true" }, helperText) : null,
         open ? React.createElement("div", {
+          "data-quantity-overlay": quantityPad || undefined,
           "data-temporal-field-overlay": "true", onMouseDown: event => { if (event.target === event.currentTarget) closeField(); }
-        }, React.createElement("section", {
+        }, React.createElement(quantityPad ? "dialog" : "section", {
+          "data-quantity-pad": quantityPad || undefined,
+          onCancel: quantityPad ? event => { event.preventDefault(); closeField(); } : undefined,
+          onClick: quantityPad ? event => {
+            if (event.target !== event.currentTarget) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX >= rect.right ||
+                event.clientY < rect.top || event.clientY >= rect.bottom) closeField();
+          } : undefined,
           ref: dialogRef, role: "dialog", tabIndex: -1, "aria-modal": "true", "aria-labelledby": titleId,
           "data-temporal-field-sheet": "true", "data-numeric-field-sheet": "true", onKeyDown: handleDialogKeyDown
         }, React.createElement("div", { "data-temporal-field-handle": "true", "aria-hidden": "true" }),
         React.createElement(NumericKeypad, {
-          titleId, label: copy.title, value, minValue, maxValue, maxLength, allowDecimal, maxDecimals,
+          quantityPad, titleId, label: quantityTitle || copy.title, value, minValue, maxValue, maxLength, allowDecimal, maxDecimals,
           decimalLabel: copy.decimal, confirmLabel: copy.confirm, cancelLabel: copy.cancel,
           backspaceLabel: copy.backspace, invalidLabel: copy.invalid, onCancel: closeField,
           onConfirm: (_numberValue, normalizedValue) => {
