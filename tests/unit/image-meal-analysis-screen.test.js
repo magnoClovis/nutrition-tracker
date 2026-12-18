@@ -58,6 +58,10 @@ test('renders the captured photo unblurred, localized honest copy, and reachable
     assert.equal(photo.props.src, 'blob:frozen');
     assert.equal(photo.props['aria-hidden'], 'true');
     assert.ok(scrim);
+    const ring = nodes.find(node => node.props?.['data-image-meal-analysis-ring']);
+    const bars = nodes.find(node => node.props?.['data-image-meal-analysis-progress']);
+    assert.equal(ring.props['aria-hidden'], 'true');
+    assert.equal(bars.props['aria-hidden'], 'true');
     assert.equal(status.props.role, 'status');
     assert.match(textContent(view), new RegExp(heading));
     cancel.props.onClick();

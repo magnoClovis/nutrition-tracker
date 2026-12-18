@@ -150,6 +150,27 @@ test.describe('embedded camera release hotfix CSS contract', () => {
       await expect(page.locator('[data-camera-stage-overlay="true"]')).toHaveCSS('animation-name', 'none');
       await expect(page.locator('[data-camera-stage-viewport="true"]')).toHaveCSS('animation-name', 'none');
 
+      const capture = await page.locator('[data-camera-stage-overlay]').evaluate(async overlay => {
+        const viewport = overlay.querySelector('[data-camera-stage-viewport]');
+        const width = viewport.getBoundingClientRect().width;
+        overlay.dataset.imageMealState = 'camera-capturing';
+        await Promise.all(overlay.getAnimations({ subtree: true }).map(animation => animation.finished));
+        const values = {
+          ratio: viewport.getBoundingClientRect().width / width,
+          veilContent: getComputedStyle(viewport, '::after').content,
+          veil: getComputedStyle(viewport, '::after').backgroundColor,
+          shutter: overlay.querySelector('[data-camera-shutter]').getBoundingClientRect().width,
+          center: overlay.querySelector('[data-camera-shutter] span').getBoundingClientRect().width,
+        };
+        delete overlay.dataset.imageMealState;
+        return values;
+      });
+      expect(capture.ratio).toBeCloseTo(.955, 4);
+      expect(capture.veilContent).toBe('""');
+      expect(capture.veil).toBe('rgba(255, 255, 255, 0.28)');
+      expect(capture.shutter).toBeCloseTo(72, 2);
+      expect(capture.center).toBeCloseTo(36, 2);
+
       const main = page.locator('[data-app-main="adicionar"]');
       await main.evaluate(element => { element.scrollTop = element.scrollHeight; });
       await expect(page.locator('[data-camera-close="true"]')).toBeInViewport();
@@ -231,9 +252,9 @@ test.describe('embedded camera release hotfix CSS contract', () => {
                 <div data-image-meal-analysis-scrim="true"></div>
                 <div data-image-meal-analysis-content="true">
                   <div data-image-meal-analysis-status="true" role="status" aria-live="polite">
+                    <div data-image-meal-analysis-ring="true"></div>
+                    <div><h2>Analisando a refeição</h2><p>Identificando o que está no prato</p></div>
                     <div data-image-meal-analysis-progress="true"><span></span><span></span><span></span></div>
-                    <h2>Analisando a refeição</h2>
-                    <p>Identificando o que está no prato</p>
                   </div>
                   <button data-image-meal-cancel="true">Cancelar</button>
                 </div>
@@ -282,11 +303,20 @@ test.describe('embedded camera release hotfix CSS contract', () => {
       });
       expect(metrics.widthDelta).toBeLessThanOrEqual(0.5);
       expect(metrics.heightDelta).toBeLessThanOrEqual(0.5);
-      expect(metrics.cancelHeight).toBeGreaterThanOrEqual(48);
+      expect(metrics.cancelHeight).toBe(46);
+      expect(metrics.viewportHeight - metrics.cancelBottom).toBe(34);
+      await expect(page.locator('[data-image-meal-analysis-ring]')).toHaveCSS('width', '54px');
+      await expect(page.locator('[data-image-meal-analysis-progress]')).toHaveCSS('width', '78px');
+      const touchHeight = await page.locator('[data-image-meal-cancel]').evaluate(button => {
+        const { top, bottom, left, width } = button.getBoundingClientRect();
+        return [top - 1, bottom + 1].every(y => document.elementFromPoint(left + width / 2, y) === button);
+      });
+      expect(touchHeight).toBe(true);
       expect(metrics.scrollWidth).toBe(metrics.viewportWidth);
 
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await expect(page.locator('[data-image-meal-analysis="true"]')).toHaveCSS('animation-name', 'none');
+      await expect(page.locator('[data-image-meal-analysis-ring]')).toHaveCSS('animation-name', 'none');
       await expect(page.locator('[data-image-meal-analysis-progress="true"] span').first()).toHaveCSS('animation-name', 'none');
     });
 

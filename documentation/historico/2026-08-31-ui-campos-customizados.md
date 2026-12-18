@@ -2145,7 +2145,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-12 | Teclado de quantidade | D6 · teclado físico e quantidade | em andamento |
 | RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | em andamento |
 | RV-14 | Câmera · Enquadramento | D6 · CameraScreen, enquadramento e alternativa sem câmera | em andamento |
-| RV-15 | Câmera · Disparo e análise | D6 · CameraScreen, foto e análise | não iniciado |
+| RV-15 | Câmera · Disparo e análise | D6 · CameraScreen, foto e análise | em andamento |
 | RV-15 Android | Segunda rodada física | Após RV-15, antes de RV-16 · AAB interna e auditoria Android | não iniciado |
 | RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | não iniciado |
 | RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | não iniciado |
@@ -2509,9 +2509,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-15] - Câmera · Disparo e análise
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 18/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
 - **Propósito:** Dar retorno de processamento correspondente ao estado real.
 - **O que se planeja fazer:** Separar feedback de toque, captura, processamento e cancelamento. Preservar a imagem e a informação de progresso verdadeira.
 - **Recursos/arquivos principais envolvidos:** image-meal-screen.js, image-meal-analysis-screen.js, one-ui.css, FlowScreen.dc.html e PNGs dos dois temas.
@@ -2519,6 +2521,10 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Comparar antes, durante e depois do toque. Cancelar sem resultado tardio. Conferir novamente o resultado do bloco 13.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+- **Implementação local:** CameraScreen 6c mantém a moldura, reduz a prévia para 95,5%, sobrepõe branco a 28% e reduz o obturador para 72 px com centro de 36 px. A imagem congelada mantém o mesmo retângulo. FlowScreen 6d usa foto sem desfoque, anel de 60 px, três barras de 22 × 4 px e Cancelar a 34 px da base útil. Botão visível de 46 px com área de toque ampliada. O movimento reduzido mantém a indicação sem animação. Texto e barras não representam progresso mensurado do servidor.
+- **Comparação local:** 32 cenários de Chromium com cena simulada, claro e escuro, 320, 390, 396, 768, 1024, 1280, 1440 e 1920 px. Modelos originais sem anotações, com coluna de 640 px na prévia desktop adaptada e foto de análise em tela cheia. Em 1.088 medidas de posição e tamanho, maior divergência de 1,71875 px na largura do texto em inglês por manter a mensagem do aplicativo. Nos demais elementos o máximo foi 0,0078125 px CSS. Não mede conteúdo da foto, antialiasing ou hardware. Galeria RV-15/index.html e RV-15/medidas.json.
+- **Validação:** corrigidas a área de toque de Cancelar e as transições residuais do centro e da camada branca. 24 cenários PT, EN e ES com áreas reservadas, captura, congelamento, cancelamento e texto até 200%. 16 provas Playwright isoladas com CSS local. A captura auxiliar da regressão RV-13 excedeu o tempo na estabilização do elemento. Sem repetir a exportação de imagens, 36 cenários funcionais passaram. 1.668/1.668 unitários, incluindo descarte de resposta tardia, build Vite de 852 módulos, allowlist de 16 arquivos e preflight sem avisos. Pendentes integração autenticada serial e prova física RV-15 Android.
+- **PRs/commits relacionados:** branch local codex/rv-15-analise sobre 27291be do RV-14. Sem PR ou publicação.
 
 ### [RV-15 Android] - Segunda rodada física antes de Alimentos
 
