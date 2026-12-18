@@ -2,13 +2,14 @@
 
 ### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 17/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 17/12/2026.
 - **Propósito:** reduzir a espera por históricos longos sem perder dados do backup.
 - **O que se planeja fazer:** isolar o custo por data, limitar o paralelismo, testar integridade e falha, validar o ciclo completo nos dois navegadores do #359 e depois na main; registrar os resultados pós-merge.
 - **Recursos/arquivos principais envolvidos:** runtime Firebase modular, testes unitários e Playwright, BUG_DIARIO_DESPENSA_AUDITORIA.
-- **O que foi feito:** após downloads de 63,275 s e 64,123 s na tentativa 2, a exportação diária passou a usar lotes de seis datas. Simulação com saída idêntica, 1.602 unitários e build verdes; falta CI remota.
+- **O que foi feito:** após downloads de 63,275 s e 64,123 s na tentativa 2, a exportação diária passou a usar lotes de seis datas. Simulação com saída idêntica, 1.602 unitários e build verdes.
+- **Alinhamento:** escopo aprovado atendido. #359 (72b3a3f), total compartilhado: 11 h 51 min 47 s; CI do PR: 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
 
 ### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
 
@@ -25,25 +26,25 @@
 
 ### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status do Diário com limiares reais
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 17/12/2026.
-- **Data de conclusão:** não iniciado.
+- **Data de conclusão:** 17/12/2026.
 - **Propósito:** impedir que arredondamento de percentuais transforme proteína ainda abaixo da meta ou calorias acima do limite em mensagem tranquilizadora, sem penalizar no histórico uma diferença proteica residual de medição.
 - **O que se planeja fazer:** decidir o status e os toasts ao vivo com valores não arredondados e estritos; registrar em semanas/metricas passadas proteína entre 99% e menor que 100% como cumprida dentro da tolerância de produto de 1%, sem alegar precisão clínica nem aplicar tolerância extra a calorias.
 - **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `daily-nutrition-model.js`, `week-aggregator.js`, testes unitários de diário/semana e `BUG_DIARIO_DESPENSA_AUDITORIA.md`.
-- **O que foi feito:** auditoria confirmou que o controlador arredonda antes de `classifyDiaryStatus`; o exemplo 149,5 g/150 g e 2.308/2.000 kcal chegava como 100%/115%. O classificador agora recebe percentuais brutos; toasts permanecem estritos. O agregador semanal marca 99% a menor que 100% como `met-within-tolerance` apenas fora do dia corrente. Preflight sem avisos, 1.598 unitários e build Vite passaram; PR/CI pendentes. A implementação foi isolada após conferir o PR UIUX C26-B: ele só acrescenta lembrete de água nas linhas iniciais do controlador e não altera modelo diário, agregador semanal nem o bloco de status.
-- **Alinhamento:** não aplicável até a conclusão.
+- **O que foi feito:** auditoria confirmou que o controlador arredonda antes de `classifyDiaryStatus`; o exemplo 149,5 g/150 g e 2.308/2.000 kcal chegava como 100%/115%. O classificador agora recebe percentuais brutos; toasts permanecem estritos. O agregador semanal marca 99% a menor que 100% como `met-within-tolerance` apenas fora do dia corrente. Preflight sem avisos, 1.598 unitários e build Vite passaram. A implementação foi isolada após conferir o PR UIUX C26-B: ele só acrescenta lembrete de água nas linhas iniciais do controlador e não altera modelo diário, agregador semanal nem o bloco de status.
+- **Alinhamento:** escopo aprovado atendido. #359 (72b3a3f), total compartilhado: 11 h 51 min 47 s; CI do PR: 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
 
 ### [PERF-PANTRY-SINGLE-SORT] - Eliminar ordenação redundante da despensa
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 17/12/2026.
-- **Data de conclusão:** não iniciado.
+- **Data de conclusão:** 17/12/2026.
 - **Propósito:** evitar ordenar duas cópias idênticas da despensa quando não há busca, sem mudar ordem, locale ou consumidores.
 - **O que se planeja fazer:** reutilizar a coleção ordenada quando busca estiver vazia, manter coleções distintas somente quando necessário e provar equivalência funcional antes/depois.
 - **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, `pantry-screen.js`, `add-screen.js` e testes unitários de despensa.
-- **O que foi feito:** auditoria contou duas ordenações equivalentes sem busca; não foi alegada lentidão perceptível. O controlador agora ordena a coleção completa uma vez e a reutiliza sem filtro; com busca, preserva a coleção filtrada e sua ordenação própria. Locale e comparador não mudaram. Preflight sem avisos, 1.598 unitários e build Vite passaram; PR/CI pendentes. A inspeção do PR UIUX C26-B não encontrou alteração no bloco de despensa.
-- **Alinhamento:** não aplicável até a conclusão.
+- **O que foi feito:** auditoria contou duas ordenações equivalentes sem busca; não foi alegada lentidão perceptível. O controlador agora ordena a coleção completa uma vez e a reutiliza sem filtro; com busca, preserva a coleção filtrada e sua ordenação própria. Locale e comparador não mudaram. Preflight sem avisos, 1.598 unitários e build Vite passaram. A inspeção do PR UIUX C26-B não encontrou alteração no bloco de despensa.
+- **Alinhamento:** escopo aprovado atendido. #359 (72b3a3f), total compartilhado: 11 h 51 min 47 s; CI do PR: 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
 
 ### [C14-F2-DEPLOY-DEPENDENCIAS] - Publicação controlada do lockfile já aprovado
 
@@ -2381,13 +2382,25 @@ Plano aprovado de Trofia-UIUX. Ver [critérios por bloco](UI-VISUALS-FATIAMENTO.
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min de CI do PR nesta abertura, antes do envio.
+- **Tempo decorrido:** 40 h 53 min 42 s.
+- **Minutos de CI:** 86 min 25 s (leve 1 min 19 s, pesado 85 min 06 s)
 - **Propósito:** impedir que a revisão avance no celular enquanto o desktop mantém controles e estados antigos.
 - **O que se planeja fazer:** publicar o acumulado até RV-10, recuperar as pendências desktop desses mesmos blocos antes do RV-11 e depois validar cada bloco nas duas larguras e nos dois temas antes de avançar.
 - **Recursos/arquivos principais envolvidos:** UI_visuals, Matriz-blocos.csv, one-ui.css, telas JS, Chromium, Capacitor Android, CI e GitHub Pages.
 - **O que foi feito:** incorporada a main 72b3a3f na branch visual, com 1.660/1.660 unitários locais aprovados. Inventariadas referências e separado o acompanhamento desktop abaixo. A publicação do código existente não comprova a adaptação desktop.
-- **PRs/commits relacionados:** RV-10 em 0426494 e 416af75. Publicação pela main após validações e merge autorizado.
+- **PRs/commits relacionados:** PR #362 de 3573bc7 ao merge b0eeff8. RV-10 em 0426494 e 416af75. Publicação web confirmada em 18/12/2026.
+
+#### RV-WEB · Validação proporcional do PR #362 em 18/12/2026
+
+- A prova autenticada RV-10 passou em 2/2. Na CI de 435e046 o legado teve 187 aprovados, 11 falhas e 11 pulados. A etapa Vite ficou sem execução.
+- Ajustadas quatro especificações de teste para localizar títulos conforme a largura, selecionar o dia dentro do calendário, encontrar Adicionar na navegação do Diário vazio, abrir a refeição sem acionar a nota, localizar Opções pelo nome acessível e verificar as casas decimais no idioma ativo.
+- O primeiro recorte legado deixou três casos pendentes. Os três passaram após o segundo ajuste, com 4 aprovações contando a preparação autenticada. Sem repetição da prova RV-10.
+
+#### Publicação web e CI pós-merge do PR #362
+
+O PR #362 passou em 7a62c85 (50192460729 e 50192460757). Após o merge b0eeff8, a main passou no preflight 50201435226 (26 s) e na CI 50201435211 (61 min 48 s). Em cada execução verde, foram aprovados 1.660 unitários, 48 testes do Worker e 77 de Functions. Playwright legado com 198 aprovados e 11 pulados, Vite com 208 aprovados e 1 pulado. CSP verde.
+
+O Pages publicou o acumulado RV-00 a RV-10 em 18/12/2026 pelo run 50209935632 (2 min 05 s). A página https://magnoclovis.github.io/nutrition-tracker/ e os arquivos index-KTDEUEDC.css e index-DK14ffpi.js responderam HTTP 200 com os marcadores da revisão nos arquivos. Os tempos da main e do Pages ficam fora do total do PR. A revisão desktop avançada permanece aberta em branch separada.
 
 #### Sequência e critérios comuns
 

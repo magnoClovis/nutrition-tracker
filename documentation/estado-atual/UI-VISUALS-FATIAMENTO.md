@@ -221,13 +221,25 @@ Cada bloco exige desenho, antes e depois com tema, dados e rolagem equivalentes,
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min de CI do PR nesta abertura, antes do envio.
+- **Tempo decorrido:** 40 h 53 min 42 s.
+- **Minutos de CI:** 86 min 25 s (leve 1 min 19 s, pesado 85 min 06 s)
 - **Propósito:** impedir que a revisão avance no celular enquanto o desktop mantém controles e estados antigos.
 - **O que se planeja fazer:** publicar o acumulado até RV-10, recuperar as pendências desktop desses mesmos blocos antes do RV-11 e depois validar cada bloco nas duas larguras e nos dois temas antes de avançar.
 - **Recursos/arquivos principais envolvidos:** UI_visuals, Matriz-blocos.csv, one-ui.css, telas JS, Chromium, Capacitor Android, CI e GitHub Pages.
 - **O que foi feito:** incorporada a main 72b3a3f na branch visual, com 1.660/1.660 unitários locais aprovados. Inventariadas referências e separado o acompanhamento desktop abaixo. A publicação do código existente não comprova a adaptação desktop.
-- **PRs/commits relacionados:** RV-10 em 0426494 e 416af75. Publicação pela main após validações e merge autorizado.
+- **PRs/commits relacionados:** PR #362 de 3573bc7 ao merge b0eeff8. RV-10 em 0426494 e 416af75. Publicação web confirmada em 18/12/2026.
+
+#### RV-WEB · Validação proporcional do PR #362 em 18/12/2026
+
+- A prova autenticada RV-10 passou em 2/2. Na CI de 435e046 o legado teve 187 aprovados, 11 falhas e 11 pulados. A etapa Vite ficou sem execução.
+- Ajustadas quatro especificações de teste para localizar títulos conforme a largura, selecionar o dia dentro do calendário, encontrar Adicionar na navegação do Diário vazio, abrir a refeição sem acionar a nota, localizar Opções pelo nome acessível e verificar as casas decimais no idioma ativo.
+- O primeiro recorte legado deixou três casos pendentes. Os três passaram após o segundo ajuste, com 4 aprovações contando a preparação autenticada. Sem repetição da prova RV-10.
+
+#### Publicação web e CI pós-merge do PR #362
+
+O PR #362 passou em 7a62c85 (50192460729 e 50192460757). Após o merge b0eeff8, a main passou no preflight 50201435226 (26 s) e na CI 50201435211 (61 min 48 s). Em cada execução verde, foram aprovados 1.660 unitários, 48 testes do Worker e 77 de Functions. Playwright legado com 198 aprovados e 11 pulados, Vite com 208 aprovados e 1 pulado. CSP verde.
+
+O Pages publicou o acumulado RV-00 a RV-10 em 18/12/2026 pelo run 50209935632 (2 min 05 s). A página https://magnoclovis.github.io/nutrition-tracker/ e os arquivos index-KTDEUEDC.css e index-DK14ffpi.js responderam HTTP 200 com os marcadores da revisão nos arquivos. Os tempos da main e do Pages ficam fora do total do PR. A revisão desktop avançada permanece aberta em branch separada.
 
 #### Sequência e critérios comuns
 

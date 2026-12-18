@@ -6,7 +6,15 @@ Nas [duas tentativas do CI](https://github.com/magnoClovis/nutrition-tracker/act
 
 O runtime modular aguardava cada data antes de iniciar a próxima. Agora lê até seis datas simultâneas (três categorias por dia), aguarda o lote e monta as chaves na ordem original, omitindo categorias vazias. Falha de leitura ou mudança de conta detectada aborta a exportação sem entregar arquivo parcial. Não muda o esquema, a prévia, a confirmação, a quantidade planejada de leituras nem o timeout.
 
-Em simulação local com 147 datas e atraso solicitado de 10 ms por data, o trecho diário passou de 2.433 para 416 ms, com 147 chamadas em ambos e JSON idêntico. Não é uma medição de latência do Firestore nem prova de redução de custo. O teste cobre ordem, conteúdo, limite, falha e troca de conta. A CI deve validar o ciclo completo em desktop e mobile; a diferença de leituras entre runs não prova regressão no Diário.
+Em simulação local com 147 datas e atraso solicitado de 10 ms por data, o trecho diário passou de 2.433 para 416 ms, com 147 chamadas em ambos e JSON idêntico. Não é uma medição de latência do Firestore nem prova de redução de custo. O teste cobre ordem, conteúdo, limite, falha e troca de conta. A CI validou o ciclo completo em desktop e mobile; a diferença de leituras entre runs não prova regressão no Diário.
+
+## Fechamento técnico comum — #359
+
+De 17/12/2026 09:11:20 UTC (702bc9a) a 21:03:07 UTC (72b3a3f). Tempo decorrido: 11 h 51 min 47 s. Minutos de CI: 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado). Totais do PR, não por achado.
+
+Preflights 50017830353 e 50125993897: 28 s e 26 s. CI 50017830285: 1 h 08 min 49 s e 42 min 10 s. Após a correção, 50125993877 passou em 1 h 00 min 30 s (4248b85, Vite 205/205). Ciclo completo: 37,8 s desktop e 37,2 s mobile. Esses valores incluem a importação e a verificação, não apenas a espera pelo download.
+
+Main 72b3a3f: [preflight](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50157019165) em 24 s e [CI](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50157019123) em 1 h 05 min 11 s, ambos verdes. 1.602 unitários; legado 195 aprovados e 10 ignorados; Vite 205/205 e CSP aprovado. Ciclo completo do backup Vite: 52,9 s desktop e 1,2 min mobile (precisão do relatório).
 
 ## Escopo e decisão aprovada
 
