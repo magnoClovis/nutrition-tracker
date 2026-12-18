@@ -112,18 +112,18 @@ test.describe('D2 desktop Diary composition', () => {
     }
 
     const diaryStack = page.locator('[data-diary-content-stack="true"]');
-    const dateArea = diaryStack.locator('[data-diary-date-primary="true"]');
-    const calendarToggle = dateArea.locator('button').nth(1);
+    const dateArea = page.locator('[data-diary-date-primary="true"]');
+    const calendarToggle = dateArea.locator('[data-diary-calendar-trigger]');
     await expect(calendarToggle).toBeVisible();
     await expect(calendarToggle).toBeEnabled();
-    const calendar = diaryStack.locator('[data-diary-calendar-sheet]');
-    if (!await calendar.isVisible()) await calendarToggle.click();
+    await calendarToggle.click();
+    const calendar = diaryStack.locator('dialog[data-diary-calendar-sheet]');
     await expect(calendar).toBeVisible();
 
-    const [todayDate, targetYear, targetMonth, targetDay] = await page.evaluate(civilDate => {
-      const localToday = window.DateUtils.localToday();
-      const [year, month, day] = civilDate.split('-').map(Number);
-      return [localToday, year, month, day];
+    const [todayDate, targetYear, targetMonth] = await page.evaluate(civilDate => {
+      const localToday = document.querySelector('[data-diary-week-day="selected"]').dataset.diaryDate;
+      const [year, month] = civilDate.split('-').map(Number);
+      return [localToday, year, month];
     }, targetDate);
     const [todayYear, todayMonth] = todayDate.split('-').map(Number);
     const monthsBack = (todayYear - targetYear) * 12 + (todayMonth - targetMonth);
@@ -136,19 +136,19 @@ test.describe('D2 desktop Diary composition', () => {
       await previousMonth.evaluate(button => button.click());
     }
 
-    const targetDayButton = calendar.locator('[data-diary-calendar-grid]').getByRole('button', { name: String(targetDay), exact: true });
+    const targetDayButton = calendar.locator(`[data-cal-date="${targetDate}"]`);
     await expect(targetDayButton).toBeVisible();
     await expect(targetDayButton).toBeEnabled();
     await targetDayButton.evaluate(button => button.click());
-    await expect(calendarToggle).toHaveText(
-      targetDate.split('-').reverse().join('-')
-    );
+    await expect(calendar).toBeHidden();
+    await expect(page.locator('[data-diary-week-day="selected"]')).toHaveAttribute('data-diary-date', targetDate);
+    await expect(calendarToggle).toBeFocused();
   }
 
   async function showControlledDiaryState(page, state, dates) {
     if (state === 'empty') {
       await navigateDirectlyToDate(page, dates.empty);
-      await expect(page.locator('[data-app-nav-placement="standalone"] [data-diary-nav-add="true"]:visible')).toHaveCount(1);
+      await expect(page.locator('[data-diary-global-add="empty-day"]:visible')).toHaveCount(1);
       await expect(page.locator('[data-diary-meal-card="true"]:visible')).toHaveCount(0);
       return;
     }
@@ -157,10 +157,22 @@ test.describe('D2 desktop Diary composition', () => {
     const controlledMealCard = page.locator('[data-diary-meal-card="true"]:visible')
       .filter({ hasText: CONTROLLED_MEAL_NAME });
     await expect(controlledMealCard).toHaveCount(1);
-    await expect(controlledMealCard.getByText(CONTROLLED_MEAL_NAME, { exact: true })).toBeVisible();
+    await expect(controlledMealCard.locator("summary").getByText(CONTROLLED_MEAL_NAME, { exact: true })).toBeVisible();
   }
 
   async function expectDesktopGeometry(page, state) {
+    await expect(page.locator("[data-header-title]")).toHaveCSS("font-size", "24px");
+    await expect(page.locator("[data-diary-profile]")).toHaveCSS("width", "48px");
+    const selected = page.locator('[data-diary-week-day="selected"]');
+    const dark = await page.locator("html").getAttribute("data-theme") === "dark";
+    await expect(selected).toHaveCSS("border-radius", "16px");
+    await expect(selected).toHaveCSS("background-color", dark ? "rgb(120, 171, 60)" : "rgb(99, 153, 34)");
+    for (const part of ["strong", "[data-diary-weekday-label]"]) {
+      await expect(selected.locator(part)).toHaveCSS("color", dark ? "rgb(12, 26, 18)" : "rgb(255, 255, 255)");
+    }
+    await expect(page.locator("[data-diary-week-day]")).toHaveCount(7);
+    await expect(page.locator("[data-diary-global-add] button")).toHaveCount(1);
+    await expect(page.locator("[data-diary-nav-add]")).toHaveCount(0);
     const geometry = await page.evaluate(() => {
       const metrics = document.querySelector('[data-diary-metrics="true"]');
       const screen = document.querySelector('[data-screen="diario"]');
@@ -186,7 +198,8 @@ test.describe('D2 desktop Diary composition', () => {
       const metricRect = metrics?.getBoundingClientRect();
       const navRect = navigation?.getBoundingClientRect();
       const mealRect = document.querySelector('[data-diary-meal-card="true"]')?.getBoundingClientRect();
-      const waterRect = document.querySelector('[data-water-block="true"]')?.getBoundingClientRect();
+      const sideRect = document.querySelector('[data-day-progress-summary]').getBoundingClientRect();
+      const mealsRect = document.querySelector('.desktop-meals').getBoundingClientRect();
       return {
         keys: rects.map(item => item.key),
         icons: rects.every(item => item.icon),
@@ -197,7 +210,9 @@ test.describe('D2 desktop Diary composition', () => {
         navBottom: navRect?.bottom,
         metricsTop: metricRect?.top,
         mealLeft: mealRect?.left ?? null,
-        waterLeft: waterRect?.left ?? null,
+        sideLeft: sideRect.left,
+        panelOffset: mealsRect.top - metricRect.bottom,
+        columnOffset: mealsRect.top - sideRect.top,
         viewportWidth: document.documentElement.clientWidth,
         scrollWidth: document.documentElement.scrollWidth,
       };
@@ -211,8 +226,10 @@ test.describe('D2 desktop Diary composition', () => {
     expect(geometry.screenColumns).not.toBe('none');
     expect(geometry.metricsTop).toBeGreaterThanOrEqual(geometry.navBottom);
     expect(geometry.scrollWidth).toBe(geometry.viewportWidth);
-    if (state === 'filled' && geometry.mealLeft != null && geometry.waterLeft != null) {
-      expect(geometry.mealLeft).toBeLessThan(geometry.waterLeft);
+    expect(geometry.panelOffset).toBeCloseTo(18, 0);
+    expect(geometry.columnOffset).toBeCloseTo(0, 0);
+    if (state === 'filled') {
+      expect(geometry.mealLeft).toBeLessThan(geometry.sideLeft);
     }
   }
 

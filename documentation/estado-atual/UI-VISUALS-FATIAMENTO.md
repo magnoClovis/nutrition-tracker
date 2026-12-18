@@ -248,27 +248,46 @@ O Pages publicou o acumulado RV-00 a RV-10 em 18/12/2026 pelo run 50209935632 (2
 3. No Chromium comparar 390, 1023 e 1024 px e desktop a 1280, 1440 e 1920 px. Medir tipografia, cores, raios, alinhamento, intervalos e áreas clicáveis. Conferir PT/EN/ES, teclado, foco, mouse, toque, rolagem, vazios e erros aplicáveis. Corrigir e repetir a comparação afetada antes do próximo bloco.
 4. Vincular cada entrega ao SHA, CI e URL publicada. Verificar a página pública em sessão nova e após atualização normal. Registrar separadamente a versão Android instalada e o teste físico nos marcos combinados. Não marcar paridade por build ou merge isolado.
 
+#### Evidência local desktop · 18/12/2026
+
+O PR #362 foi mesclado e publicado na web, com o registro documental do #364 na main (b0a6e4e). A revisão desktop em codex/rv-desktop-00-10 está separada, sem publicação. A prova autenticada da base (2/2) não valida as alterações desktop.
+
+- RV-00 a RV-04 · Em Chromium com componentes isolados e dados simulados, conferidos 1024, 1280, 1440 e 1920 px nos dois temas. A regra anterior de 17 px prevalecia sobre o título. Ajustados título para 24 px, data para 16 px e perfil para 48 px. Em 1440 px, D2 e aplicação têm treino de 117 px, navegação de 58 px e cartões de 121 px. Largura do cartão de 336,5 para 337 px sem a moldura do protótipo. Marcador semanal de 42 × 61 px com raio de 16 px e contraste próprio por tema. Verificação de transição também em 390 e 1023 px.
+- RV-05 a RV-08.4 · Linhas de refeição de 72 px, expansão e horário, água, notas, calendário, nutrientes e dose. O resumo agrupa as ações de 48 px e o anel de 82 px. A regra de alinhamento comprimia os botões preenchidos a 179 px em vez de 384 px no recorte de 1440 px. Corrigido e medido novamente. O anel usa o percentual energético real e limita apenas o preenchimento visual.
+- RV-09 e RV-10 · Compartilhados os controles do LogSheet, com adaptação centralizada. Exercitadas 24 combinações do menu e 6 da busca em PT/EN/ES com fonte de dados simulada. Em 1280 × 850, bandeja de 640 × 760, busca de 48 px, filtros de 34 px, linha de 78 px e confirmação de 50 px. Seleção de dois itens, revisão e retorno com 393 kcal e 40 g de proteína.
+- Validação local · 1.662/1.662 unitários, build Vite de 852 módulos e allowlist de 16 arquivos. Evidências locais em RV-desktop-00-10/index.html, agrupadas por largura e tema. A montagem anterior é indicativa, sem garantia de ordem idêntica ao controlador.
+- Primeira comparação · Em 1440 px, o seletor e a semana em linhas próprias deslocavam as refeições de y=445 para y=618. Água e histórico prolongavam a coluna lateral.
+
+#### Segunda conferência desktop · 18/12/2026
+
+- RV-00 a RV-04 · O seletor abre o calendário a partir da data no cabeçalho. A ajuda fica ao lado do perfil e a semana ocupa o centro do painel de treino, entre o estado e os dados de peso e IMC. Nos outros três separadores, a navegação avançava 32 px de cada lado a 1024 px. Agora acompanha o cabeçalho. Conferidas as quatro abas isoladas em 1024, 1280, 1440 e 1920 px, claro e escuro (32 combinações).
+- RV-05 a RV-08.4 · Refeições e resumo começam em y=445 a 1440 px, como no D2 sem a moldura, 173 px acima da montagem anterior. A coluna de 944 px mantém a água a 18 px das refeições (y=779) e o histórico de suplementos abaixo. Notas, registro de suplemento, sugestão e análise continuam disponíveis na lateral. A divisão evita que a altura das sugestões empurre a água. A referência e as adaptações funcionais podem ser comparadas em RV-desktop-00-10-revisao-2/index.html, com 48 capturas novas de componentes isolados no Chromium, dados simulados e seis estados por largura e tema.
+- RV-09 e RV-10 · O acesso à inclusão parte das refeições. Preservar seleção e retorno da busca, gravação e reabertura em nova sessão. A prova integrada inclui o retorno de foco à data e a posição das duas colunas.
+- Validação local após integrar a main · 1.662/1.662 unitários, build Vite de 852 módulos e allowlist de 16 arquivos. Após a execução 50241198811, a prova Vite autenticada de fa6f64a passou em 10/10, incluindo o Diário e a navegação nos dois temas, o registro em sessão independente e a busca. Lock e quatro portas livres ao final.
+- RV-08.2 · O selo móvel arredondava 2,05 para 2,0 com toFixed, enquanto a formatação localizada esperava 2,1. Reproduzido nos formatos UMD e ESM antes da correção. A nota agora usa a localidade do app com uma casa visível e duas no nome acessível, preservando o valor gravado. Passaram os 84 contratos unitários do Diário, incluindo PT, EN e ES. Prova complementar Vite em série aprovada em 15/15 (11 casos desktop, 3 móveis e preparação). Incluiu os campos nos dois temas, repetição e desfazer, edição e reabertura da avaliação em PT, EN e ES. Lock e portas liberados.
+- RV-04 e RV-05 · A execução 50252347990 do #365 em 1df575c registrou 198 aprovações, 10 casos pulados e uma falha no legado. Ao abrir a configuração de água, generic-dialog.visual.spec.js:117 detectou que toda a grade de métricas recebia cliques. Em one-ui.css, a grade volta a ignorá-los e apenas os cartões recebem eventos. Sem alteração no teste. Passaram os 3 contratos de layout desktop e os 32 cliques nos quatro cartões em 1024, 1280, 1440 e 1920 px, nos dois temas do Chromium isolado. Prova autenticada focalizada no legado desktop aprovada em 2/2 (preparação e diálogos nos dois temas). Lock e portas liberados. A nova CI do #365 ainda precisa confirmar a correção. Tempo até o merge e minutos de CI desta revisão ainda sem medição. Sem publicação ou validação física desta revisão.
+
 #### Pendências desktop por bloco
 
 O estado desta tabela se refere à nova conferência desktop. Os registros móveis abaixo mantêm seus próprios resultados.
 
 | Bloco | Escopo compartilhado | Referência e verificação específica no desktop | Estado |
 |---|---|---|---|
-| RV-00 | Preservar a versão auditada | D1–D7 · guardar capturas por largura | não iniciado |
-| RV-01 | Navegação inferior e botão + | D1 · barra lateral e ação de adicionar sem sobreposição | não iniciado |
-| RV-02 | Conteúdo próprio de cada aba | D1 · aba ativa, foco e conteúdo isolado | não iniciado |
-| RV-03 | Diário · Cabeçalho e semana | D2 · DiaryTimeline, título, semana e seleção | não iniciado |
-| RV-04 | Diário · Resumo e treino | D2 · alinhamento de metas e treino | não iniciado |
-| RV-05 | Diário · Água e linha do tempo | D2 · água, cartões e linha do tempo | não iniciado |
-| RV-06 | Calendário e primeira folha inferior | D6 · calendário ancorado e foco de retorno | não iniciado |
-| RV-07 | Nutrientes do dia | D6 · nutrientes e rolagem interna | não iniciado |
-| RV-08 | Dose de suplemento | D6 · DiaryTimelineV3, dose e confirmação | não iniciado |
-| RV-08.1 | Resumo do Diário | D2 · quebra de texto e altura do resumo | não iniciado |
-| RV-08.2 | Refeição aberta | D2 · itens e ações coletivas da refeição | não iniciado |
-| RV-08.3 | Água e notas | D2 · edição e salvamento de notas e água | não iniciado |
-| RV-08.4 | Rolagem dos nutrientes | D6 · rodapé acessível ao rolar nutrientes | não iniciado |
-| RV-09 | Adicionar · Menu inicial | D6 · LogSheet, hierarquia e fechamento | não iniciado |
-| RV-10 | Adicionar · Busca e bandeja | D6 · LogSheet e SearchScreen, resultados e bandeja | não iniciado |
+| RV-00 | Preservar a versão auditada | D1–D7 · guardar capturas por largura | em andamento |
+| RV-01 | Navegação inferior e botão + | D1/D2 · navegação horizontal e ação de adicionar sem sobreposição | em andamento |
+| RV-02 | Conteúdo próprio de cada aba | D1 · aba ativa, foco e conteúdo isolado | em andamento |
+| RV-03 | Diário · Cabeçalho e semana | D2 · DiaryTimeline, título, semana e seleção | em andamento |
+| RV-04 | Diário · Resumo e treino | D2 · alinhamento de metas e treino | em andamento |
+| RV-05 | Diário · Água e linha do tempo | D2 · água, cartões e linha do tempo | em andamento |
+| RV-06 | Calendário e primeira folha inferior | D6 · calendário ancorado e foco de retorno | em andamento |
+| RV-07 | Nutrientes do dia | D6 · nutrientes e rolagem interna | em andamento |
+| RV-08 | Dose de suplemento | D6 · DiaryTimelineV3, dose e confirmação | em andamento |
+| RV-08.1 | Resumo do Diário | D2 · quebra de texto e altura do resumo | em andamento |
+| RV-08.2 | Refeição aberta | D2 · itens e ações coletivas da refeição | em andamento |
+| RV-08.3 | Água e notas | D2 · edição e salvamento de notas e água | em andamento |
+| RV-08.4 | Rolagem dos nutrientes | D6 · rodapé acessível ao rolar nutrientes | em andamento |
+| RV-09 | Adicionar · Menu inicial | D6 · LogSheet, hierarquia e fechamento | em andamento |
+| RV-10 | Adicionar · Busca e bandeja | D6 · LogSheet e SearchScreen, resultados e bandeja | em andamento |
 | RV-11 | Descrição livre | D6 · FlowScreen, campo e envio | não iniciado |
 | RV-12 | Teclado de quantidade | D6 · teclado físico e quantidade | não iniciado |
 | RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | não iniciado |

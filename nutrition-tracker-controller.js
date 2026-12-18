@@ -1140,12 +1140,6 @@
           }
         }, isMobileView ? "i" : uiText("i Ajuda", "i Help", "i Ayuda"));
       }
-      useEffect(() => {
-        if (tab === "adicionar" && !isMobileView && pantry.length === 0 && !describeMode && !imageMealOpen) {
-          setDescribeMode(true);
-          setBatchMode(false);
-        }
-      }, [tab, pantry.length, imageMealOpen]);
       function selectAddMode(mode) {
         if (mode === "image") {
           openImageMealMode();
@@ -1156,16 +1150,6 @@
           setDescribeMode(false);
           setBatchMode(true);
           setAddTemplatesOpen(true);
-          return;
-        }
-        if (mode !== "describe" && !isMobileView && pantry.length === 0) {
-          notify(uiText(
-            "Cadastre alimentos na despensa primeiro, ou use Descrever prato.",
-            "Add foods to the pantry first, or use Describe dish.",
-            "Primero registra alimentos en la despensa o usa Describir plato."
-          ));
-          setDescribeMode(true);
-          setBatchMode(false);
           return;
         }
         if (mode === "describe") {
@@ -1188,9 +1172,8 @@
       }
       function selectCreateMode(mode) {
         setCreateMenuOpen(false);
-        if (isMobileView) openAddForMeal(createMeal);
-        else openAddForMeal(MEALS[0]);
-        if (isMobileView && createTime) setSelectedMealTime(createTime);
+        openAddForMeal(createMeal);
+        if (createTime) setSelectedMealTime(createTime);
         if (mode === "barcode" || mode === "entry") {
           setAddingFood(true);
           setBarcodeMessage("");
@@ -1869,8 +1852,8 @@
         const avgs = await loadMealAnalysisData({ today: TODAY, mealKeys: MEALS });
         setMealAverages(avgs);
       }
-      const mobileSearch = isMobileView && tab === "adicionar" && !addingFood && batchMode && !imageMealOpen && !describeMode;
-      const showRegistration = tab === "adicionar" || (createMenuOpen && isMobileView);
+      const mobileSearch = tab === "adicionar" && !addingFood && batchMode && !imageMealOpen && !describeMode;
+      const showRegistration = tab === "adicionar" || createMenuOpen;
       useEffect(() => {
         if (!loaded || !showRegistration) return;
         let active = true;
@@ -3163,7 +3146,7 @@
       });
       // Browse independently of the selected log. Fetch only visible past days.
       useEffect(() => {
-        if (!loaded || !isMobileView || tab !== "diario") return;
+        if (!loaded || tab !== "diario") return;
         let cancelled = false;
         const dates = Array.from({ length: 7 }, (_, i) => addCivilDays(weekStart, i))
           .filter(date => date < TODAY);
@@ -3326,7 +3309,7 @@
           }
         }
         if (history[history.length - 1] === origin.tab) history.pop();
-        if (isMobileView && menuDateRef.current === viewDate) {
+        if (menuDateRef.current === viewDate) {
           setCreateMeal(staged.meal);
           setCreateTime(mealTimeControl.open ? mealTimeControl.value : "");
         }
@@ -3553,8 +3536,8 @@
           meal
         }));
         setDescribeMeal(meal);
-        setBatchMode(isMobileView || pantry.length > 0);
-        setDescribeMode(!isMobileView && pantry.length === 0);
+        setBatchMode(true);
+        setDescribeMode(false);
         resetMealTimeControl();
         captureMealRegistrationOrigin();
         openTab("adicionar");
@@ -3618,7 +3601,7 @@
           items: [...current.items, resolved.entry]
         }));
         setManualMealResult(null);
-        setAddEntry(current => ({ ...current, foodId: "", searchFood:null, foodSearch: isMobileView ? current.foodSearch : "", qty: "" }));
+        setAddEntry(current => ({ ...current, foodId: "", searchFood:null, foodSearch: current.foodSearch, qty: "" }));
       }
       function reviewManualMealResult(estimate, meal) {
         const resolved = resolveManualResultEntry(estimate);
@@ -5656,7 +5639,7 @@
         weekStart,
         weekGestureRef,
         onBrowseWeek: setBrowsedWeek,
-        weekMarkers: mobileDiary ? {
+        weekMarkers: tab === "diario" ? {
           ...weekMarkers, [TODAY]: calendarMarkerFor(log, dayGoalForDate(TODAY))
         } : undefined,
         tab,
@@ -5783,7 +5766,7 @@
         cancelEntryEdit,
         openAddForMeal,
         createMenuOpen,
-        hasNavigationAdd: true,
+        hasNavigationAdd: isMobileView,
         onOpenCreateMenu: openCreateMenu,
         createMeal, createTime, onCreateMeal: setCreateMeal, onCreateTime: setCreateTime,
         recentMeals, mealRegistrationSaving,
@@ -5837,7 +5820,7 @@
       }, /*#__PURE__*/React.createElement(AppHeaderNavigation, {
         activeTab: tab,
         isMobileView,
-        title: tab === "diario" ? uiText("Diário", "Diary", "Diario") : text('appTitle'),
+        title: mobileDiary ? uiText("Diário", "Diary", "Diario") : text('appTitle'),
         dateText: mobileDiary && viewDate.slice(0, 4) !== TODAY.slice(0, 4)
           ? new Date(viewDate + "T12:00:00").toLocaleDateString(localeForLang(lang), {
               weekday: "short", day: "numeric", month: "long", year: "numeric"
@@ -5853,10 +5836,13 @@
             setCalendarOpen(true);
           }
         } : null,
-        weekNode: mobileDiary && React.createElement(DiaryScreen, { ...diaryScreenProps, section: "week" }),
+        weekNode: tab === "diario" && React.createElement(DiaryScreen, { ...diaryScreenProps, section: "week" }),
+        desktopDateNode: !isMobileView && tab === "diario" && React.createElement(DiaryScreen, {
+          ...diaryScreenProps, section: "desktop-date", headerDate: dateStr
+        }),
         titleInHeader,
         settingsLabel: text("settings"),
-        helpNode: titleInHeader ? renderContextualHelpButton() : null,
+        helpNode: (titleInHeader || (tab === "diario" && !isMobileView)) ? renderContextualHelpButton() : null,
         menuOpen,
         languageMenuOpen: headerLanguageMenuOpen,
         onToggleMenu: () => setMenuOpen(m => !m),
@@ -5970,13 +5956,14 @@
         currentWeight,
         bmi,
         bmiLabel: text('bmi'),
+        weightLabel: uiText("Peso atual", "Current weight", "Peso actual"),
         metricsTitle: uiText("Abrir métricas", "Open metrics", "Abrir métricas"),
         onOpenMetrics: () => openTab("metricas"),
         navItems: tabNavItems.map(([key, label]) => ({ key, label })),
         onOpenTab: nextTab => openTab(nextTab, {
           resetHistory: normalizeTabKey(nextTab) === "diario"
         }),
-        onOpenAdd: openCreateMenu,
+        onOpenAdd: isMobileView ? openCreateMenu : undefined,
         addLabel: uiText("Adicionar alimento", "Add food", "Añadir alimento"),
         isAddOpen: createMenuOpen,
         miniProgressItems,
@@ -6027,7 +6014,7 @@
       }, tab === "adicionar" && /*#__PURE__*/React.createElement(AddScreen, {
         ...addScreenProps,
         section: "header"
-      }), tab !== "adicionar" && !mobileDiary && !titleInHeader && /*#__PURE__*/React.createElement("div", {
+      }), tab !== "adicionar" && tab !== "diario" && !titleInHeader && /*#__PURE__*/React.createElement("div", {
         "data-contextual-help-row": "true",
         style: {
           display: "flex",

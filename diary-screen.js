@@ -97,7 +97,7 @@
         .map(category => category.meal);
     }
 
-    function renderMobileCreateMenu(props) {
+    function renderCreateMenu(props) {
       const h = React.createElement;
       const { uiText: t, MEALS = [], mealLabel = m => m, createMeal = MEALS[0], createTime = "",
         onCreateMeal, onCreateTime, onCloseCreateMenu, onSelectCreateMode, recentMeals = [],
@@ -133,7 +133,7 @@
       const timeLabel = t("Horário", "Time", "Hora");
       return h(React.Fragment, null,
         h("div", { "data-create-menu-backdrop": "true", "aria-hidden": true, onClick: close }),
-        h("section", { id: "diary-create-menu", role: "dialog", "aria-modal": true, "data-diary-create-menu": "sheet",
+        h("section", { id: "diary-create-menu", role: "dialog", "aria-modal": true, "data-diary-create-menu": props.isMobileView ? "sheet" : "popover",
           "aria-labelledby": "diary-create-menu-title", "aria-busy": !!busy, onKeyDown: keyDown },
           h("div", { className: "log-grip" }),
           h("div", { className: "log-heading" },
@@ -169,85 +169,9 @@
     }
 
 
-    function renderCreateMenu(props) {
-      if (props.isMobileView) return renderMobileCreateMenu(props);
-      const { isMobileView, uiText, onCloseCreateMenu, onSelectCreateMode } = props;
-      return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-        "data-create-menu-backdrop": "true",
-        "aria-hidden": "true",
-        onClick: onCloseCreateMenu
-      }), /*#__PURE__*/React.createElement("section", {
-        id: "diary-create-menu",
-        "data-diary-create-menu": isMobileView ? "sheet" : "popover",
-        role: "dialog",
-        "aria-modal": "true",
-        "aria-labelledby": "diary-create-menu-title",
-        onKeyDown: event => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            onCloseCreateMenu();
-            return;
-          }
-          if (event.key !== "Tab") return;
-          const controls = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
-          const first = controls[0];
-          const last = controls[controls.length - 1];
-          if (!first || !last) return;
-          if (event.shiftKey && event.target === first) {
-            event.preventDefault();
-            last.focus();
-          } else if (!event.shiftKey && event.target === last) {
-            event.preventDefault();
-            first.focus();
-          }
-        }
-      }, /*#__PURE__*/React.createElement("div", {
-        "data-create-menu-handle": "true",
-        "aria-hidden": "true"
-      }), /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
-        "data-create-menu-eyebrow": "true"
-      }, uiText("Adicionar ao Diário", "Add to Diary", "Añadir al Diario")), /*#__PURE__*/React.createElement("h2", {
-        id: "diary-create-menu-title"
-      }, uiText("O que você quer criar?", "What do you want to create?", "¿Qué quieres crear?"))), /*#__PURE__*/React.createElement("button", {
-        type: "button",
-        "data-create-menu-close": "true",
-        "aria-label": uiText("Fechar", "Close", "Cerrar"),
-        onClick: onCloseCreateMenu
-      }, "×")), /*#__PURE__*/React.createElement("div", {
-        "data-create-menu-options": "true"
-      }, [["image", /*#__PURE__*/React.createElement("svg", {
-        viewBox: "0 0 24 24",
-        focusable: "false"
-      }, /*#__PURE__*/React.createElement("path", {
-        d: "M8.5 5.5 10 3.8h4l1.5 1.7H19a2 2 0 0 1 2 2v10.2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2h3.5ZM12 8a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"
-      })), uiText("Tirar uma foto", "Take a photo", "Tomar una foto"), uiText("Fotografe o prato e revise a estimativa.", "Photograph the dish and review the estimate.", "Fotografía el plato y revisa la estimación.")], ["describe", "✦", uiText("Descrever", "Describe", "Describir"), uiText("Conte o que comeu e deixe a IA organizar.", "Tell us what you ate and let AI organize it.", "Cuenta lo que comiste y deja que la IA lo organice.")], ["manual", /*#__PURE__*/React.createElement("svg", {
-        viewBox: "0 0 24 24",
-        focusable: "false"
-      }, /*#__PURE__*/React.createElement("path", {
-        d: "M5 4h14v3H5V4Zm0 6h14v3H5v-3Zm0 6h9v3H5v-3Zm12.5-.5V18H15v2h2.5v2H20v-2h2v-2h-2v-2.5h-2.5Z"
-      })), uiText("Buscar", "Search", "Buscar"), uiText("Busque alimentos e ajuste as porções.", "Search foods and adjust portions.", "Busca alimentos y ajusta las porciones.")], ["saved", /*#__PURE__*/React.createElement("svg", {
-        viewBox: "0 0 24 24",
-        focusable: "false"
-      }, /*#__PURE__*/React.createElement("path", {
-        d: "M6 3h12a2 2 0 0 1 2 2v16l-8-3.5L4 21V5a2 2 0 0 1 2-2Zm2 5h8V6H8v2Zm0 4h8v-2H8v2Z"
-      })), uiText("Salvas", "Saved", "Guardadas"), uiText("Reutilize uma combinação já cadastrada.", "Reuse a combination you already saved.", "Reutiliza una combinación que ya guardaste.")]].map(([mode, icon, title, description], index) => /*#__PURE__*/React.createElement("button", {
-        key: mode,
-        type: "button",
-        autoFocus: index === 0,
-        "data-create-menu-option": mode,
-        onClick: () => onSelectCreateMode(mode)
-      }, /*#__PURE__*/React.createElement("span", {
-        "data-create-menu-icon": mode,
-        "aria-hidden": "true"
-      }, icon), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", null, title), /*#__PURE__*/React.createElement("small", null, description)), /*#__PURE__*/React.createElement("i", {
-        "aria-hidden": "true"
-      }, "›")))), /*#__PURE__*/React.createElement("p", {
-        "data-create-menu-footnote": "true"
-      }, uiText("A categoria e o horário serão definidos na próxima etapa.", "Category and time are set in the next step.", "La categoría y la hora se definen en el siguiente paso."))));
-    }
-
     function diaryIcon(kind) {
       const paths = {
+        utensils: "M4 3v5a3 3 0 0 0 6 0V3M7 3v18M19 3c-3 2-4 6-4 10h4M19 3v18",
         note: "M6 3h9l3 3v15H6zM9 11h6M9 15h4",
         supplement: "M9.6 8.6l4.8 6.8",
         water: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z",
@@ -289,10 +213,10 @@
         const form = editor.current.form;
         const card = form.closest("details");
         const reset = () => { if (!card.open) setDraft(null); };
-        card.addEventListener("toggle", reset);
+        card?.addEventListener("toggle", reset);
         editor.current.focus({ preventScroll: true });
         form.scrollIntoView({ block: "nearest" });
-        return () => card.removeEventListener("toggle", reset);
+        return () => card?.removeEventListener("toggle", reset);
       }, [action]);
       function close() {
         setDraft(null);
@@ -337,7 +261,9 @@
     function mobileMeal(props, meal, kind, entries, groups, kcal, detail, scoreBand) {
       const h = React.createElement;
       const { uiText, mealScoreLabel } = props;
-      const rating = (score, digits = 1) => score.toFixed(digits).replace(".", props.lang === "en" ? "." : ",");
+      const rating = (score, digits = 1) => score.toLocaleString(localeForLang(props.lang), {
+        minimumFractionDigits: digits, maximumFractionDigits: digits
+      });
       const macro = (key, label) => {
         if (!entries.every(item => Number.isFinite(item[key]))) return "— " + label;
         return Math.round(entries.reduce((sum, item) => sum + item[key], 0)) + " g " + label;
@@ -532,7 +458,7 @@
         onClick: event => {
           if (event.target !== event.currentTarget) return;
           const rect = event.currentTarget.getBoundingClientRect();
-          if (event.clientY < rect.top || event.clientX < rect.left || event.clientX > rect.right) close();
+          if (event.clientY < rect.top || event.clientY > rect.bottom || event.clientX < rect.left || event.clientX > rect.right) close();
         }
       };
       return { dialog, events };
@@ -727,7 +653,7 @@
           uiText("+ Novo suplemento", "+ New supplement", "+ Nuevo suplemento")));
     }
 
-    function MobileCalendar({ diary }) {
+    function DiaryCalendar({ diary }) {
       const { calendarMonth, setCalendarMonth, calendarData, calendarLoading, setCalendarOpen,
         changeViewDate, viewDate, TODAY, lang, uiText } = diary;
       const h = React.createElement;
@@ -856,7 +782,7 @@
       })();
       const weekDayStatus = date => {
         if (date > TODAY) return "none";
-        const marker = (isMobileView && props.weekMarkers?.[date]) || calendarData?.[date.slice(0, 7)]?.[date];
+        const marker = props.weekMarkers?.[date] || calendarData?.[date.slice(0, 7)]?.[date];
         if (date === viewDate && allEntries.length && !marker) {
           return dayProteinPct >= 100 && dayKcalPct <= 105 ? "met" : "partial";
         }
@@ -946,9 +872,22 @@
      * @returns {Object|null} React element tree for ticker, summary, or content.
      */
     function DiaryScreen(props) {
+      const h = React.createElement;
       if (props.section === "create-menu") return renderCreateMenu(props);
       const { section, tab, lang, isMobileView, darkMode, text, uiText, tickerPhase, tickerDirection, safeTickerIndex, activeTickerSlide, tickerTimerReset, handleTickerPointerDown, handleTickerPointerMove, finishTickerPointer, tickerToneColor, tickerDragOffset, tickerSlides, setTickerTimerReset, moveTicker, greetingText, greetingLine, tot, goals, remainProtein, remainKcal, allEntries, dayProteinPct, dayKcalPct, openMealSuggestions, gaRunning, suggestLoading, showGA, setShowGA, gaTolerance, setGATolerance, gaTargetMeal, setGATargetMeal, MEALS, mealLabel, gaUseAll, setGAUseAll, runGASafely, gaProgress, gaResults, gaHasSearched, expandMicros, setExpandMicros, dailyMicros, hasMicros, getAutomaticMealSuggestionLimits, gaKcalMin, setGAKcalMin, gaProtMin, setGAProtMin, gaKcalMax, setGAKcalMax, gaProtMax, setGAProtMax, gaFoodSearch, setGAFoodSearch, pantry, gaSelIds, setGASelIds, gaAdvancedOpen, setGAAdvancedOpen, gaGlobalMax, setGAGlobalMax, gaUseProtTol, setGAUseProtTol, gaProtTolerance, setGAProtTolerance, activeLog, evaluateMealItems, mealScoreBrief, mealScoreEvaluationText, mealScoreLabel, addGAResultToDiary, TODAY, diaryStatus, dateLabel, viewDate, calendarOpen, setCalendarOpen, changeViewDate, setCalendarMonth, calendarMonth, calendarData, calendarLoading, isToday, viewWeight, isTraining, totalWater, waterExpanded, setWaterExpanded, editWaterGoal, setEditWaterGoal, waterGoalInput, setWaterGoalInput, setWaterGoal, addWater, waterCustomPreset, configureWaterCustomPreset, waterInput, setWaterInput, waterIntake, removeWater, suppLog, removeSuppLog, entryMenuId, editEntryId, editEntryQty, editEntryMeal, setEditEntryQty, setEditEntryMeal, saveEntryEdit, cancelEntryEdit, openAddForMeal, createMenuOpen, onOpenCreateMenu, onCloseCreateMenu, onSelectCreateMode, setEntryMenuId, detailFood, setDetailFood, diaryMealEvaluationDetail, setDiaryMealEvaluationDetail, startEditEntry, duplicateEntry, removeEntry, notesOpen, setNotesOpen, todayNote, historyNote, setTodayNote, setHistoryNote, suppPantry, showSuppAdd, setShowSuppAdd, suppAddId, setSuppAddId, suppAddDose, setSuppAddDose, logSupp, feedbackLoading, feedbackPeriod, generateFeedback, feedbackText, feedbackSaved, saveFeedbackAsNote, setTab, opaqueTrailingNode, hasNavigationAdd = false } = props;
       const visibleMealCategories = getVisibleMealCategories(MEALS, activeLog);
+      if (section === "desktop-date") {
+        return h("div", { className: "desktop-date" },
+          h("div", { "data-diary-date-primary": "true" },
+            h("button", {
+              type: "button", "data-diary-calendar-trigger": true,
+              "aria-haspopup": "dialog", "aria-expanded": calendarOpen,
+              onClick: () => { setCalendarMonth(viewDate.slice(0, 7)); setCalendarOpen(true); }
+            }, props.headerDate || dateLabel(viewDate, lang))),
+          !isToday && h("div", { "data-diary-today-row": "true" },
+            h("button", { type: "button", onClick: () => changeViewDate(TODAY) },
+              uiText("Hoje", "Today", "Hoy"))));
+      }
       if (section === "week") return renderDiaryWeek(props);
       const mealVisualKind = meal => {
         const normalized = String(meal || "").toLocaleLowerCase();
@@ -1200,48 +1139,6 @@
         React.createElement("button", { type: "button", onClick: () => setDiaryMealEvaluationDetail(null), style: { ...btn, marginTop: 14 } }, uiText("Fechar", "Close", "Cerrar"))
         ));
       }
-      const supplementResultCountLabel = count => uiText(
-        `${count} ${count === 1 ? "resultado" : "resultados"}`,
-        `${count} ${count === 1 ? "result" : "results"}`,
-        `${count} ${count === 1 ? "resultado" : "resultados"}`
-      );
-    function renderDailyMicros() {
-        if (!hasMicros) return null;
-        return /*#__PURE__*/React.createElement("div", {
-          "data-diary-micros": "true",
-          style: {
-            marginTop: 16,
-            paddingTop: 14,
-            borderTop: "1px solid var(--border3)"
-          }
-        }, /*#__PURE__*/React.createElement("div", {
-          "data-tutorial": "microLabel",
-          style: {
-            color: "var(--muted)",
-            fontSize: 13,
-            fontWeight: 500,
-            marginBottom: 8
-          }
-        }, text('microLabel')), dailyMicros.map(field => {
-          if (field.value === 0) return null;
-          return /*#__PURE__*/React.createElement("div", {
-            key: field.key,
-            style: {
-              display: "flex",
-              justifyContent: "space-between",
-              gap: 12,
-              padding: "5px 0",
-              borderBottom: "1px solid var(--border3)",
-              fontSize: 12
-            }
-          }, /*#__PURE__*/React.createElement("span", {
-            style: { color: "var(--muted)" }
-          }, field.label), /*#__PURE__*/React.createElement("span", {
-            style: { color: "var(--muted2)" }
-          }, field.value % 1 === 0 ? field.value : field.value.toFixed(2), " ", field.unit));
-        }));
-      }
-
     function renderMealSuggestionAdvancedControls() {
         const automaticLimits = getAutomaticMealSuggestionLimits();
         const autoMaxKcal = automaticLimits.kcalMax;
@@ -1619,16 +1516,7 @@
       fontFamily: "inherit"
     }
   }, feedbackLoading && feedbackPeriod === "day" ? text('analyzing') : isMobileView && isToday ? uiText('Analisar hoje', 'Analyze today', 'Analizar hoy') : text('analyzeDayBtn'));
-      const renderSuggestions = () => /*#__PURE__*/React.createElement("div", {
-    "data-diary-suggestion-block": "true",
-    style: {
-      background: "var(--surface3)",
-      borderBottom: "1px solid var(--border3)",
-      padding: "7px 20px",
-      display: tab === "diario" ? "block" : "none",
-      order: 7
-    }
-  }, /*#__PURE__*/React.createElement("button", {
+      const renderSuggestionButton = () => /*#__PURE__*/React.createElement("button", {
     "data-tutorial": "suggest-meal-button",
     onClick: openMealSuggestions,
     disabled: gaRunning || suggestLoading,
@@ -1645,7 +1533,22 @@
       cursor: gaRunning || suggestLoading ? "default" : "pointer",
       fontFamily: "inherit"
     }
-  }, gaRunning || suggestLoading ? text('suggesting') : text('suggestBtn')), isMobileView && isToday && renderAnalysis(), showGA && /*#__PURE__*/React.createElement("div", {
+  }, gaRunning || suggestLoading ? text('suggesting') : text('suggestBtn'));
+      const renderSuggestions = () => /*#__PURE__*/React.createElement("div", {
+    "data-diary-suggestion-block": "true",
+    style: {
+      background: "var(--surface3)",
+      borderBottom: "1px solid var(--border3)",
+      padding: "7px 20px",
+      display: tab === "diario" ? "block" : "none",
+      order: 7
+    }
+  }, isMobileView ? renderSuggestionButton() : h(React.Fragment, null,
+    h("h2", null, uiText("Próxima decisão", "Next decision", "Próxima decisión")),
+    h("div", { className: "desktop-plan" },
+      h("span", null, uiText("Sugestão contextual", "Contextual suggestion", "Sugerencia contextual")),
+      h("strong", null, diaryStatus.text || diaryStatus.title),
+      renderSuggestionButton())), isMobileView && isToday && renderAnalysis(), showGA && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 10,
       background: "var(--surface)",
@@ -1778,7 +1681,7 @@
     "No combination matched these criteria. Try relaxing the limits or using more pantry foods.",
     "Ninguna combinación coincidió con estos criterios. Prueba flexibilizar los límites o usar más alimentos de la despensa."
   ))));
-      if (section === "summary" && isMobileView && tab !== "diario") return null;
+      if (section === "summary" && tab !== "diario") return null;
       if (section === "summary") return React.createElement(React.Fragment, null,
         isMobileView ? renderMobileSummary(props) : React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     "data-diary-greeting": "true",
@@ -1829,7 +1732,7 @@
   }, {
     key: "carbs",
     label: text('carbs'),
-    val: tot.carbs,
+    val: tot.carbs ?? 0,
     goal: goals.carbs,
     color: "#a96ec8",
     unit: "g"
@@ -1850,6 +1753,7 @@
   }) => /*#__PURE__*/React.createElement("div", {
     key: label,
     "data-metric-category": key,
+    "data-tutorial": key === "protein" ? "microLabel" : undefined,
     className: "focus-block--no-transparency",
     role: "button",
     tabIndex: 0,
@@ -1933,117 +1837,7 @@
     style: { width: "100%", height: 7, borderRadius: 8, overflow: "hidden", background: "color-mix(in srgb, " + color + " 18%, transparent)" }
   }, /*#__PURE__*/React.createElement("div", {
     style: { width: Math.min(100, goal > 0 ? val / goal * 100 : 0) + "%", height: "100%", borderRadius: 8, background: color, transition: "width var(--dur-base) var(--ease-spring)" }
-  })))), allEntries.length > 0 && /*#__PURE__*/React.createElement("div", {
-    "data-day-progress-top": "true",
-    style: {
-      flex: "1 0 100%",
-      display: "flex",
-      justifyContent: "center",
-      gap: 8,
-      padding: "8px 12px",
-      color: "var(--muted)",
-      fontSize: 12
-    }
-  }, /*#__PURE__*/React.createElement("span", null, dayProteinPct, "% ", uiText("proteína", "protein", "proteína")), /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, "·"), /*#__PURE__*/React.createElement("span", null, dayKcalPct, "% kcal"))), renderSuggestions()), isMobileView ? expandMicros && React.createElement(NutrientSheet, { diary: props }) : /*#__PURE__*/React.createElement("div", {
-    "data-diary-nutrients": "true",
-    "data-expanded": expandMicros ? "true" : "false",
-  role: expandMicros ? "dialog" : undefined,
-  "aria-modal": expandMicros ? "true" : undefined,
-  "aria-label": expandMicros ? uiText("Todos os nutrientes", "All nutrients", "Todos los nutrientes") : undefined,
-  tabIndex: expandMicros ? -1 : undefined,
-  onKeyDown: event => {
-    if (event.key !== "Escape") return;
-    event.stopPropagation();
-    setExpandMicros(false);
-  },
-    style: {
-      background: "var(--surface)",
-      borderBottom: "1px solid var(--border)",
-      padding: "12px 20px",
-      display: tab === "diario" ? "block" : "none",
-      order: 6
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    "data-tutorial": "microLabel",
-    "data-diary-nutrients-title": "true",
-    onClick: () => setExpandMicros(false),
-    "aria-label": uiText("Fechar todos os nutrientes", "Close all nutrients", "Cerrar todos los nutrientes"),
-    style: {
-      width: "100%",
-      background: "none",
-      border: "none",
-      color: "var(--muted)",
-      padding: "2px 0 8px",
-      fontSize: 14,
-      letterSpacing: 1,
-      textTransform: "uppercase",
-      cursor: "pointer",
-      textAlign: "center",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      fontFamily: "inherit"
-    }
-  }, /*#__PURE__*/React.createElement("span", null, uiText("Nutrientes", "Nutrients", "Nutrientes"), " · ", dateLabel(viewDate, lang)), /*#__PURE__*/React.createElement("span", null, "×")), expandMicros && /*#__PURE__*/React.createElement("div", {
-    "data-diary-nutrients-content": "true",
-    style: {
-      overflow: "hidden",
-      animation: "softIn 220ms ease-out both"
-    }
-  }, /*#__PURE__*/React.createElement(Bar, {
-    value: Math.round(tot.protein * 10) / 10,
-    max: goals.protein,
-    color: proteinColor,
-    label: text('protein'),
-    unit: "g"
-  }), /*#__PURE__*/React.createElement(Bar, {
-    value: Math.round(tot.kcal),
-    max: goals.kcal,
-    color: caloriesColor,
-    label: text('calories'),
-    unit: text('kcalUnit')
-  }), /*#__PURE__*/React.createElement(Bar, {
-    value: Math.round(tot.carbs * 10) / 10,
-    max: goals.carbs,
-    color: "#a96ec8",
-    label: text('carbs'),
-    unit: "g"
-  }), tot.sugars > 0 && /*#__PURE__*/React.createElement(Bar, {
-    value: Math.round(tot.sugars * 10) / 10,
-    max: 0,
-    color: "#a96ec8",
-    label: text('sugars'),
-    unit: "g",
-    sub: true
-  }), /*#__PURE__*/React.createElement(Bar, {
-    value: Math.round(tot.fat * 10) / 10,
-    max: goals.fat,
-    color: "#c86e8e",
-    label: text('fat'),
-    unit: "g"
-  }), tot.satfat > 0 && /*#__PURE__*/React.createElement(Bar, {
-    value: Math.round(tot.satfat * 10) / 10,
-    max: 20,
-    color: "#c86e8e",
-    label: text('satfat'),
-    unit: "g",
-    sub: true
-  }), /*#__PURE__*/React.createElement(Bar, {
-    value: Math.round(tot.fiber * 10) / 10,
-    max: goals.fiber,
-    color: "#6ec8a9",
-    label: text('fiber'),
-    unit: "g"
-  }), /*#__PURE__*/React.createElement(Bar, {
-    value: Math.round(tot.salt * 100) / 100,
-    max: goals.salt,
-    color: "#888",
-    label: text('salt'),
-    unit: "g"
-  }), renderDailyMicros())));
+  })))))), expandMicros && React.createElement(NutrientSheet, { diary: props }));
       if (section === "content") return tab === "diario" && /*#__PURE__*/React.createElement("div", {
     "data-screen": "diario",
     "data-mobile-log": isMobileView || undefined,
@@ -2051,43 +1845,7 @@
       display: "flex",
       flexDirection: "column"
     }
-  }, !isMobileView && allEntries.length === 0 && /*#__PURE__*/React.createElement("div", {
-    "data-day-progress-summary": allEntries.length ? "progress" : "empty",
-    style: {
-      marginBottom: 14,
-      order: -1,
-      background: diaryStatus.tone === "ok" ? "var(--notif-ok-bg)" : diaryStatus.tone === "warn" ? "var(--notif-err-bg)" : "var(--surface)",
-      border: "1px solid " + (diaryStatus.tone === "ok" ? "var(--notif-ok-border)" : diaryStatus.tone === "warn" ? "var(--notif-err-border)" : "var(--border)"),
-      borderRadius: 8,
-      padding: "12px 14px",
-      display: "grid",
-      gridTemplateColumns: isMobileView ? "1fr" : "1fr auto",
-      gap: 10,
-      alignItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: diaryStatus.tone === "warn" ? "var(--notif-err-text)" : "var(--text2)",
-      fontSize: 15,
-      fontWeight: 700,
-      marginBottom: 4
-    }
-  }, diaryStatus.title), /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "var(--muted)",
-      fontSize: 13,
-      lineHeight: 1.4
-    }
-  }, diaryStatus.text)), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 8,
-      flexWrap: "wrap",
-      justifyContent: isMobileView ? "flex-start" : "flex-end",
-      fontSize: 12,
-      color: "var(--muted)"
-    }
-  }, /*#__PURE__*/React.createElement("span", null, dayProteinPct, "% ", uiText("proteína", "protein", "proteína")), /*#__PURE__*/React.createElement("span", null, dayKcalPct, "% kcal"))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
     "data-diary-content-stack": "true",
     style: {
       marginBottom: 14,
@@ -2096,266 +1854,9 @@
       borderRadius: 8,
       padding: "8px 12px"
     }
-  }, !isMobileView && renderDiaryWeek(props), !isMobileView && /*#__PURE__*/React.createElement("div", {
-    "data-diary-date-primary": "true",
-    style: {
-      display: "grid",
-      gridTemplateColumns: "36px minmax(0, 1fr) 36px",
-      alignItems: "center",
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: () => changeViewDate(addDays(viewDate, -1)),
-    style: {
-      background: "none",
-      border: "none",
-      color: "var(--muted)",
-      cursor: "pointer",
-      fontSize: 18,
-      padding: "0 8px"
-    }
-  }, "\u2039"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setCalendarOpen(v => !v),
-    style: {
-      background: "none",
-      border: "none",
-      textAlign: "center",
-      cursor: "pointer",
-      fontFamily: "inherit",
-      width: "100%",
-      minWidth: 0
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: isToday ? "#c8a96e" : "#c9bfb0"
-    }
-  }, dateLabel(viewDate, lang))), /*#__PURE__*/React.createElement("button", {
-    onClick: () => {
-      if (viewDate < TODAY) changeViewDate(addDays(viewDate, 1));
-    },
-    style: {
-      background: "none",
-      border: "none",
-      color: viewDate >= TODAY ? "var(--faint)" : "var(--muted)",
-      cursor: viewDate >= TODAY ? "default" : "pointer",
-      fontSize: 18,
-      padding: "0 8px"
-    }
-  }, "\u203A")), !isMobileView && !isToday && /*#__PURE__*/React.createElement("div", {
-    "data-diary-today-row": "true",
-    style: {
-      display: "flex",
-      justifyContent: "center",
-      marginTop: 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: () => changeViewDate(TODAY),
-    style: {
-      ...sBtn("var(--btn-info)", "var(--btn-info-border)", "var(--btn-info-text)"),
-      display: "inline-flex",
-      justifyContent: "center",
-      cursor: "pointer"
-    }
-  }, uiText("Hoje", "Today", "Hoy"))), calendarOpen && isMobileView && React.createElement(MobileCalendar, { diary: props }), calendarOpen && !isMobileView && /*#__PURE__*/React.createElement("div", {
-    "data-diary-calendar-sheet": "true",
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-label": uiText("Calendário do Diário", "Diary calendar", "Calendario del Diario"),
-    style: {
-      marginTop: 12,
-      borderTop: "1px solid var(--border3)",
-      paddingTop: 10
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    "data-diary-calendar-sheet-header": "true",
-    style: {
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    "data-diary-calendar-month-shift": "previous",
-    onClick: () => setCalendarMonth(m => shiftMonth(m, -1)),
-    style: sBtn("transparent", "var(--border3)", "var(--muted)")
-  }, "\u2039"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      color: "var(--text2)",
-      textTransform: "uppercase",
-      letterSpacing: 1
-    }
-  }, new Date(calendarMonth + "-01T12:00:00").toLocaleDateString(localeForLang(lang), {month: "long", year: "numeric"})), /*#__PURE__*/React.createElement("button", {
-    "data-diary-calendar-month-shift": "next",
-    onClick: () => {
-      const next = shiftMonth(calendarMonth, 1);
-      if (next <= TODAY.slice(0, 7)) setCalendarMonth(next);
-    },
-    disabled: calendarMonth >= TODAY.slice(0, 7),
-    style: {
-      ...sBtn("transparent", "var(--border3)", "var(--muted)"),
-      opacity: calendarMonth >= TODAY.slice(0, 7) ? 0.4 : 1
-    }
-  }, "\u203A")), /*#__PURE__*/React.createElement("div", {
-    "data-diary-calendar-grid": "true",
-    style: {
-      display: "grid",
-      gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-      gap: 4
-    }
-  }, pickLang(lang, ["D","S","T","Q","Q","S","S"], ["S","M","T","W","T","F","S"], ["D","L","M","X","J","V","S"]).map((d, idx) => /*#__PURE__*/React.createElement("div", {
-    key: d + idx,
-    style: {
-      textAlign: "center",
-      color: "var(--muted)",
-      fontSize: 11,
-      padding: "4px 0"
-    }
-  }, d)), monthDays(calendarMonth).map((date, idx) => {
-    const marker = date ? (calendarData[calendarMonth] || {})[date] : null;
-    const selected = date === viewDate;
-    const disabled = !date || date > TODAY;
-    return /*#__PURE__*/React.createElement("button", {
-      key: date || "blank-" + idx,
-      disabled,
-      "data-diary-calendar-day": selected ? "selected" : date === TODAY ? "today" : "default",
-      "aria-current": selected ? "date" : undefined,
-      onClick: () => {
-        if (!date) return;
-        changeViewDate(date);
-        setCalendarOpen(false);
-      },
-      title: marker && marker.hasData ? `${marker.kcal} kcal ? ${marker.protein}g` : "",
-      style: {
-        minHeight: 40,
-        borderRadius: 6,
-        border: selected ? "1px solid #c8a96e" : "1px solid var(--border3)",
-        background: selected ? "var(--btn-info)" : "transparent",
-        color: disabled ? "var(--faint)" : "var(--text2)",
-        cursor: disabled ? "default" : "pointer",
-        fontFamily: "inherit",
-        padding: 4
-      }
-    }, date ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 13
-      }
-    }, Number(date.slice(-2))), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        justifyContent: "center",
-        gap: 3,
-        marginTop: 4,
-        minHeight: 5
-      }
-    }, marker && /*#__PURE__*/React.createElement("span", {
-      "data-calendar-indicator": "protein",
-      style: {
-        display: "inline-block",
-        width: 5,
-        height: 5,
-        borderRadius: "50%",
-        background: marker.proteinMet ? "var(--accent-protein-fill)" : "var(--text-muted)"
-      }
-    }), marker && /*#__PURE__*/React.createElement("span", {
-      "data-calendar-indicator": "kcal",
-      style: {
-        display: "inline-block",
-        width: 5,
-        height: 5,
-        borderRadius: "50%",
-        background: marker.kcalOver ? "var(--accent-danger-fill)" : marker.kcalGood ? "var(--accent-kcal-fill)" : "var(--text-muted)"
-      }
-    }))) : "");
-  })), (() => {
-    const ms = calendarMonthStats(calendarData[calendarMonth] || {});
-    const legendItem = (color, label) => /*#__PURE__*/React.createElement("span", {
-      style: { display: "inline-flex", alignItems: "center", gap: 5 }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: { width: 7, height: 7, borderRadius: "50%", background: color, display: "inline-block" }
-    }), label);
-    return /*#__PURE__*/React.createElement("div", {
-      "data-diary-calendar-stats": "true",
-      style: {
-        marginTop: 12,
-        borderTop: "1px solid var(--border3)",
-        paddingTop: 10
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        flexWrap: "wrap",
-        gap: "8px 14px",
-        fontSize: 12,
-        color: "var(--muted)",
-        marginBottom: 10
-      }
-    }, legendItem("var(--accent-protein-fill)", uiText("Proteína batida", "Protein hit", "Proteína alcanzada")), legendItem("var(--accent-kcal-fill)", uiText("Calorias na faixa", "Calories in range", "Calorías en rango")), legendItem("var(--accent-danger-fill)", uiText("Excesso calórico", "High calorie excess", "Exceso calórico")), legendItem("var(--text-muted)", uiText("Não batido / sem registro", "Not hit / no record", "No alcanzado / sin registro"))), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
-        gap: 8,
-        fontSize: 12,
-        color: "var(--text2)"
-      }
-    }, [
-      [uiText("Dias registrados", "Logged days", "Días registrados"), ms.registered],
-      [uiText("Dias com proteína", "Protein days", "Días con proteína"), ms.proteinDays],
-      [uiText("Média kcal", "Avg kcal", "Media kcal"), ms.avgKcalMonth],
-      [uiText("Média proteína", "Avg protein", "Media proteína"), ms.avgProteinMonth + "g"],
-      [uiText("Dias com excesso", "Excess days", "Días con exceso"), ms.kcalOverDays]
-    ].map(([label, value]) => /*#__PURE__*/React.createElement("div", {
-      key: label,
-      style: {
-        background: "var(--bg)",
-        border: "1px solid var(--border3)",
-        borderRadius: 6,
-        padding: "7px 8px"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: { color: "var(--muted)", marginBottom: 2 }
-    }, label), /*#__PURE__*/React.createElement("b", null, value)))));
-  })(), calendarLoading && /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "var(--faint)",
-      fontSize: 12,
-      textAlign: "center",
-      marginTop: 8
-    }
-  }, uiText("Carregando...", "Loading...", "Cargando..."))), !isMobileView && !isToday && (() => {
-    const entries = Object.values(activeLog).flat();
-    const p = entries.reduce((s, e) => s + (e.protein ?? 0), 0);
-    const k = entries.reduce((s, e) => s + (e.kcal ?? 0), 0);
-    if (!entries.length) return /*#__PURE__*/React.createElement("div", {
-      style: {
-        textAlign: "center",
-        color: "var(--faint)",
-        fontSize: 14,
-        fontStyle: "italic",
-        marginBottom: 12
-      }
-    }, text('noRecords'));
-    return /*#__PURE__*/React.createElement("div", {
-      style: {
-        background: "var(--surface)",
-        borderRadius: 6,
-        padding: "10px 14px",
-        marginBottom: 14,
-        display: "flex",
-        gap: 20,
-        fontSize: 12
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: "#c8a96e"
-      }
-    }, Math.round(p), text('proteinUnit')), /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: "#8ec8c8"
-      }
-    }, Math.round(k), " kcal"));
-  })(), isToday && isMobileView && props.waterAmountOpen && React.createElement(WaterAmountSheet, { diary: props }),
+  }, calendarOpen && React.createElement(DiaryCalendar, { diary: props }), isToday && isMobileView && props.waterAmountOpen && React.createElement(WaterAmountSheet, { diary: props }),
+  h(isMobileView ? React.Fragment : "div", isMobileView ? null : { className: "desktop-log" },
+  !isMobileView && h("section", { className: "desktop-meals" }, renderAddAction(), visibleMealCategories.map(renderMeal)),
   isToday && /*#__PURE__*/React.createElement("div", {
     "data-water-block": "true",
     style: {
@@ -2637,6 +2138,7 @@
       padding: 0
     }
   }, "\xD7")))))), !isMobileView && suppLog.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-daily-supplements": true,
     style: {
       marginBottom: 20
     }
@@ -2691,38 +2193,24 @@
       cursor: "pointer",
       fontSize: 16
     }
-  }, "\xD7")))), !hasNavigationAdd && /*#__PURE__*/React.createElement("div", {
-    "data-diary-global-add": visibleMealCategories.length ? "with-meals" : "empty-day",
-    style: {
-      display: "flex",
-      justifyContent: visibleMealCategories.length ? "flex-start" : "center",
-      marginBottom: 12,
-      padding: visibleMealCategories.length ? 0 : "18px 0"
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    "data-tutorial": "open-log-sheet",
-    "aria-expanded": Boolean(createMenuOpen),
-    "aria-controls": "diary-create-menu",
-    onClick: onOpenCreateMenu,
-    style: {
-      background: "var(--btn-ok)",
-      border: "1px solid var(--btn-ok-border)",
-      color: "var(--btn-ok-text)",
-      borderRadius: 999,
-      padding: isMobileView ? "8px 14px" : "8px 16px",
-      fontSize: 13,
-      fontWeight: 700,
-      cursor: "pointer",
-      whiteSpace: "nowrap",
-      fontFamily: "inherit"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, "+"), /*#__PURE__*/React.createElement("strong", null, uiText("Adicionar", "Add", "Agregar")))), createMenuOpen && renderCreateMenu(props),
+  }, "\xD7"))))),
+  !isMobileView && h("aside", { className: "desktop-rail" },
+  h("div", { "data-day-progress-summary": allEntries.length ? "progress" : "empty" },
+    h("h2", null, uiText("Seu dia", "Your day", "Tu día")),
+    h("div", { className: "desktop-score" },
+      h("div", { className: "desktop-ring", style: { "--progress": Math.min(100, Math.max(0, dayKcalPct)) + "%" } },
+        h("span", null, dayKcalPct + "%", h("small", null, "kcal"))),
+      h("div", null, h("strong", { className: diaryStatus.tone === "warn" ? "warn" : undefined }, diaryStatus.title),
+        h("p", null, dayProteinPct, "% ", uiText("proteína", "protein", "proteína")),
+        !isToday && h("p", null, diaryStatus.text))),
+    renderLogActions()),
+  isToday && renderSuggestions(),
+  renderAnalysis()),
+  isMobileView && renderAddAction(), createMenuOpen && renderCreateMenu(props),
   isMobileView && isToday && renderLogActions(),
   isMobileView ? React.createElement(MobileTimeline, { diary: props, meals: visibleMealCategories, renderMeal, key: viewDate })
-    : visibleMealCategories.map(renderMeal), isMobileView && isToday && renderSuggestions(),
-  (!isMobileView || !isToday) && renderLogActions(), (!isMobileView || !isToday) && React.createElement("div", { style: { marginTop: 14 } }, renderAnalysis()), feedbackText && feedbackPeriod === "day" && /*#__PURE__*/React.createElement("div", {
+    : null, isMobileView && isToday && renderSuggestions(),
+  isMobileView && !isToday && renderLogActions(), isMobileView && !isToday && React.createElement("div", { style: { marginTop: 14 } }, renderAnalysis()), feedbackText && feedbackPeriod === "day" && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 12,
       background: "var(--surface)",
@@ -2772,10 +2260,38 @@
   opaqueTrailingNode, renderDiaryEntryDetail(), renderMealEvaluationDetail()));
       return null;
 
+      function renderAddAction() {
+        if (hasNavigationAdd) return null;
+        const h = React.createElement;
+        const empty = !visibleMealCategories.length;
+        const firstMeal = empty && !isMobileView && !props.summaryLoading && !props.summaryUnavailable;
+        const label = isMobileView ? uiText("Adicionar", "Add", "Agregar")
+          : firstMeal ? uiText("Adicionar primeira refeição", "Add first meal", "Añadir primera comida")
+          : uiText("Adicionar refeição", "Add meal", "Añadir comida");
+        return h("div", {
+          "data-diary-global-add": empty ? "empty-day" : "with-meals",
+          style: { display: "flex", justifyContent: empty ? "center" : "flex-start" }
+        },
+          firstMeal ? h(React.Fragment, null,
+            h("span", { className: "meal-empty-icon", "aria-hidden": true }, diaryIcon("utensils")),
+            h("h2", null, uiText("Nenhuma refeição registrada ainda", "No meals logged yet", "Aún no hay comidas registradas")),
+            isToday && h("p", null, uiText(
+              "Comece pelo que acabou de comer ou registre uma refeição planejada. O resumo se reorganiza conforme o dia avança.",
+              "Start with what you just ate or log a planned meal. The summary updates throughout the day.",
+              "Empieza con lo que acabas de comer o registra una comida planificada. El resumen se actualiza durante el día."
+            ))) : !isMobileView && h("strong", null, isToday
+              ? uiText("Refeições de hoje", "Today’s meals", "Comidas de hoy")
+              : uiText("Refeições", "Meals", "Comidas")),
+          h("button", {
+            type: "button", "data-tutorial": "open-log-sheet", "aria-expanded": Boolean(createMenuOpen),
+            "aria-controls": "diary-create-menu", onClick: onOpenCreateMenu
+          }, h("span", { "aria-hidden": true }, "+"), h("strong", null, label)));
+      }
+
       function renderLogActions() {
-        return React.createElement(isMobileView ? "div" : React.Fragment, isMobileView ? { className: "log-actions" } : null,
+        return h("div", { className: isMobileView ? "log-actions" : "desktop-quick-actions" },
           React.createElement("div", {
-            "data-log-notes": isMobileView || undefined,
+            "data-log-notes": true,
             style: { marginTop: 20 }
           },
             /*#__PURE__*/React.createElement("button", {
@@ -2789,7 +2305,7 @@
                 padding: "6px 0", cursor: "pointer", fontFamily: "inherit"
               }
             },
-              isMobileView && diaryIcon("note"), React.createElement("span", { style: lbl }, text("notesTitle")),
+              diaryIcon("note"), React.createElement("span", { style: lbl }, text("notesTitle")),
               !isMobileView && /*#__PURE__*/React.createElement("span", {
                 style: { color: "var(--muted)", fontSize: 14, transition: "transform 0.2s",
                   display: "inline-block", transform: notesOpen ? "rotate(180deg)" : "rotate(0deg)" }
@@ -2805,13 +2321,9 @@
               placeholder: text('notesPlaceholder'),
               style: { ...inp, height: 72, resize: "vertical", marginTop: 4 }
             })
-          ), (isMobileView || suppPantry.length > 0) && isToday && /*#__PURE__*/React.createElement("div", {
-            style: {
-              marginTop: 12
-            }
-          }, /*#__PURE__*/React.createElement("button", {
+          ), isToday && React.createElement("div", null, React.createElement("button", {
             "data-log-supplement": true,
-            "aria-haspopup": isMobileView ? "dialog" : undefined,
+            "aria-haspopup": "dialog",
             "aria-label": text("suppRegister").trim(),
             "aria-expanded": showSuppAdd,
             onClick: () => setShowSuppAdd(s => !s),
@@ -2824,59 +2336,7 @@
               letterSpacing: 1,
               marginTop: 0
             }
-          }, isMobileView && diaryIcon("supplement"), isMobileView ? uiText("Suplemento", "Supplement dose", "Suplemento") : text('suppRegister')), showSuppAdd && (isMobileView ? React.createElement(SupplementSheet, { diary: props }) : /*#__PURE__*/React.createElement("div", {
-            style: {
-              marginTop: 8,
-              display: "flex",
-              gap: 6,
-              alignItems: "flex-end"
-            }
-          }, /*#__PURE__*/React.createElement(SearchableChoiceField, {
-            id: "diary-supplement",
-            label: uiText("Suplemento", "Supplement", "Suplemento"),
-            value: suppAddId,
-            onChange: setSuppAddId,
-            options: suppPantry.map(s => ({
-              value: s.id,
-              label: s.name,
-              description: `${uiText("Dose padrão", "Default dose", "Dosis predeterminada")} · ${s.dose} ${s.unit}`
-            })),
-            placeholder: uiText("— selecione —", "— select —", "— seleccionar —"),
-            helperText: uiText("Busque nos suplementos cadastrados", "Search registered supplements", "Busca en los suplementos registrados"),
-            searchPlaceholder: uiText("Buscar suplemento", "Search supplement", "Buscar suplemento"),
-            resultsHint: uiText("Toque para selecionar", "Tap to select", "Toca para seleccionar"),
-            resultCountLabel: supplementResultCountLabel,
-            noResultsTitle: uiText("Nenhum suplemento encontrado", "No supplement found", "No se encontró ningún suplemento"),
-            noResultsMessage: uiText("Tente outro nome ou limpe a busca.", "Try another name or clear the search.", "Prueba otro nombre o borra la búsqueda."),
-            clearSearchLabel: uiText("Limpar busca", "Clear search", "Borrar búsqueda"),
-            closeLabel: uiText("Fechar seletor", "Close selector", "Cerrar selector"),
-            style: {
-              flex: 2,
-              minWidth: 0
-            }
-          }), /*#__PURE__*/React.createElement("input", {
-            type: "number",
-            value: suppAddDose,
-            onChange: e => setSuppAddDose(e.target.value),
-            placeholder: "dose",
-            style: {
-              ...inp,
-              flex: 1,
-              marginTop: 0,
-              padding: "8px 10px"
-            }
-          }), /*#__PURE__*/React.createElement("button", {
-            onClick: () => logSupp(),
-            style: {
-              background: "var(--btn-ok)",
-              border: "1px solid var(--btn-ok-border)",
-              color: "var(--btn-ok-text)",
-              borderRadius: 6,
-              padding: "0 12px",
-              fontSize: 14,
-              cursor: "pointer"
-            }
-          }, "\u2713")))));
+          }, diaryIcon("supplement"), isMobileView ? uiText("Suplemento", "Supplement dose", "Suplemento") : text('suppRegister')), showSuppAdd && React.createElement(SupplementSheet, { diary: props })));
       }
 
       function renderMeal(meal) {
@@ -3098,79 +2558,20 @@
           }
         }, label))))))));
         if (isMobileView) return mobileMeal(props, meal, mealVisualKind(meal), entries, evaluationGroups, mk, detail, scoreBand);
-        return /*#__PURE__*/React.createElement("div", {
-          key: meal,
-          "data-diary-meal-card": "true",
-          "data-diary-meal": meal,
-          className: "meal-section-card",
-          style: {
-            display: "block",
-            width: "100%",
-            boxSizing: "border-box",
-            position: "relative",
-            zIndex: mealHasOpenMenu ? 500 : "auto",
-            overflow: "visible",
-            marginBottom: 12,
-            background: "var(--surface)",
-            border: "1px solid var(--border3)",
-            borderRadius: 10,
-            padding: isMobileView ? "12px" : "13px 15px",
-            animation: "softIn 260ms ease-out both"
-          }
-        }, /*#__PURE__*/React.createElement("div", {
-          "data-diary-meal-header": "true",
-          style: {
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 12,
-            paddingBottom: 9,
-            borderBottom: "1px solid var(--border3)"
-          }
-        }, /*#__PURE__*/React.createElement("div", {
-          "data-diary-meal-title": "true"
-        }, /*#__PURE__*/React.createElement("span", {
-          "data-diary-meal-icon": mealVisualKind(meal),
-          "aria-hidden": "true"
-        }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-          style: {
-            fontSize: 13,
-            letterSpacing: 1,
-            color: "var(--muted2)",
-            textTransform: "uppercase",
-            marginBottom: 3
-          }
-        }, mealLabel(meal)), /*#__PURE__*/React.createElement("div", {
-          style: {
-            fontSize: 12,
-            color: "var(--muted)"
-          }
-        }, entries.length + " item" + (entries.length !== 1 ? "s" : "")))), /*#__PURE__*/React.createElement("div", {
-          style: {
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            marginLeft: "auto"
-          }
-        }, /*#__PURE__*/React.createElement("div", {
-          style: {
-            textAlign: "right",
-            fontSize: 12,
-            lineHeight: 1.35,
-            whiteSpace: "nowrap"
-          }
-        }, /*#__PURE__*/React.createElement("div", {
-          style: {
-            color: proteinColor,
-            fontWeight: 700
-          }
-        }, Math.round(mp), "g ", uiText("prot.", "protein", "prot.")), /*#__PURE__*/React.createElement("div", {
-          style: {
-            color: caloriesColor,
-            fontWeight: 700
-          }
-        }, Math.round(mk), " kcal"))), evaluationGroups.length > 0 && /*#__PURE__*/React.createElement("div", {
+        const h = React.createElement;
+        const time = entries.find(entry => entry.time)?.time;
+        return h("details", {
+          key: viewDate + meal, "data-diary-meal-card": "true", "data-diary-meal": meal,
+          className: "meal-section-card", style: { position: "relative", zIndex: mealHasOpenMenu ? 500 : "auto" }
+        }, h("summary", { "data-diary-meal-header": true },
+          h("span", { "data-diary-meal-icon": mealVisualKind(meal), "aria-hidden": true }, diaryIcon(mealVisualKind(meal))),
+          h("span", { className: "meal-preview" },
+            h("strong", null, mealLabel(meal)),
+            h("small", null, entries.map((entry,i) => h("span", {key: entry.id ?? i}, i ? ", " : "", h("span", null, entry.name))),
+              time && " · " + time)),
+          h("span", { className: "meal-energy" }, Math.round(mk), " kcal")),
+          h("div", { className: "meal-protein" }, Math.round(mp), " g ", uiText("proteína", "protein", "proteína")),
+          evaluationGroups.length > 0 && /*#__PURE__*/React.createElement("div", {
           "data-diary-meal-evaluations": "true",
           style: {
             display: "flex",
@@ -3194,7 +2595,8 @@
             fontFamily: "inherit",
             cursor: "pointer"
           }
-        }, "★ ", group.snapshot.score.toFixed(2), "/5 · ", scoreBand(group.snapshot.score)))), detail));
+        }, "★ ", group.snapshot.score.toFixed(2), "/5 · ", scoreBand(group.snapshot.score)))), detail,
+          props.applyMealAction && React.createElement(MealActions, { key: viewDate, diary: props, meal, entries }));
       }
     }
 

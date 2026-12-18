@@ -44,7 +44,7 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
   const source = NutritionTracker.toString();
 
   assert.equal((source.match(/\buseState\s*\(/g) || []).length, 169);
-  assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 44);
+  assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 43);
   assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 31);
 });
 
@@ -65,7 +65,7 @@ contractTest("routes every I4 creation path through the existing Add contracts",
 
   assert.ok(start >= 0);
   assert.match(block, /setCreateMenuOpen\(false\)/);
-  assert.match(block, /openAddForMeal\(MEALS\[0\]\)/);
+  assert.match(block, /openAddForMeal\(createMeal\)/);
   assert.match(block, /selectAddMode\(mode\)/);
   assert.match(block, /function closeCreateMenu\(\)/);
   assert.match(block, /querySelector\('\[data-tutorial="open-log-sheet"\]'\)/);
