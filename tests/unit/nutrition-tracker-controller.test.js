@@ -43,7 +43,7 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
   const { NutritionTracker } = createController(createNutritionTrackerController);
   const source = NutritionTracker.toString();
 
-  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 169);
+  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 167); // NumericField now owns the quantity draft and open state.
   assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 43);
   assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 32);
 });

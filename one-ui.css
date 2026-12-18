@@ -5057,7 +5057,7 @@ body:has([data-meal-result-overlay="true"]) [data-app-main="adicionar"] {
 }
 
 /* RV-13 · ResultCard, SearchScreen 5d and FlowScreen 6e. */
-[data-meal-result-overlay] {
+:is([data-add-staged-meal], [data-meal-result-overlay]) {
   --qty-sheet: #fff;
   --qty-ink: #1c1c1a;
   --qty-key: #f7f6f2;
@@ -5076,6 +5076,8 @@ body:has([data-meal-result-overlay="true"]) [data-app-main="adicionar"] {
   --result-third: #185fa5;
   --result-shade: rgba(14,20,16,.34);
   --result-card: color-mix(in srgb, var(--qty-ink) 6%, transparent);
+}
+[data-meal-result-overlay] {
   position: fixed;
   inset: 0;
   z-index: 10070;
@@ -5085,7 +5087,7 @@ body:has([data-meal-result-overlay="true"]) [data-app-main="adicionar"] {
   font: 400 1rem "Diary Inter", sans-serif;
   text-align: left;
 }
-[data-theme="dark"] [data-meal-result-overlay] {
+[data-theme="dark"] :is([data-add-staged-meal], [data-meal-result-overlay]) {
   --qty-sheet: #1c1c1a;
   --qty-ink: #f1efe8;
   --qty-key: #262624;
@@ -5227,6 +5229,7 @@ body:has([data-meal-result-overlay="true"]) [data-app-main="adicionar"] {
   color: inherit;
   font: inherit;
 }
+[data-staged-portion] [data-numeric-field] > label,
 [data-meal-result-portion] [data-numeric-field] > label,
 [data-meal-result-item] [data-numeric-field] > label,
 [data-meal-result-footer] [data-choice-field-label],
@@ -5234,6 +5237,7 @@ body:has([data-meal-result-overlay="true"]) [data-app-main="adicionar"] {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
 }
 [data-meal-result-sheet] [data-numeric-field] { width: auto; }
+[data-staged-portion] [data-numeric-field-trigger],
 [data-meal-result-sheet] [data-numeric-field-trigger] {
   display: inline-flex;
   width: auto;
@@ -5957,7 +5961,7 @@ html[data-theme="dark"] .metrics-journey-screen {
 [data-theme="dark"] [data-event-icon="dinner"] { background: #2a1d36; color: #d7b4ef; }
 .event-description { min-width: 0; flex: 1; }
 .event-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; overflow-wrap: anywhere; }
-.event-title button[data-meal-evaluation-badge] {
+.event-title .event-score-count, .event-title button[data-meal-evaluation-badge] {
   min-height: 0;
   line-height: 1.2;
   padding: 2px 7px;
@@ -5969,7 +5973,10 @@ html[data-theme="dark"] .metrics-journey-screen {
   font-weight: 600;
   cursor: pointer;
 }
-[data-theme="dark"] .event-title button { background: #412402; color: #fac775; }
+[data-event] .event-history { display:flex; flex-wrap:wrap; gap:6px; margin:10px 12px 0; }
+[data-event] .event-history button { min-width:44px; min-height:44px; padding:0 10px; font:600 .8125rem "Diary Inter",sans-serif; border-radius:999px; background:#faeeda; color:#854f0b; border:0; cursor:pointer; }
+.event-title .event-score-count { cursor:inherit; white-space:nowrap; }
+[data-theme="dark"] .event-history button, [data-theme="dark"] .event-title .event-score-count, [data-theme="dark"] .event-title button { background: #412402; color: #fac775; }
 .event-items {
   display: block;
   margin-top: 3px;
@@ -5980,7 +5987,7 @@ html[data-theme="dark"] .metrics-journey-screen {
   font-weight: 400;
   color: var(--text-secondary);
 }
-.event-energy { text-align: right; }
+.event-energy { flex:none; text-align:right; font-variant-numeric:tabular-nums; }
 .event-energy small { display: block; font-size: .6875rem; font-weight: 400; color: var(--text-secondary); }
 [data-event] [data-diary-meal-items] { padding: 0 12px; box-sizing: border-box; overflow-wrap: anywhere; }
 [data-event] [data-diary-meal-items] > div > div { flex-wrap: wrap; }
@@ -6621,7 +6628,8 @@ body:has([data-diary-create-menu]) { overflow: hidden; }
 
 [data-search-tray] .tray-name :is(strong,small) { width:100%; text-align:left; }
 [data-search-tray] .tray-foot button:focus-visible, [data-search-tray] .tray-row button:focus-visible { outline:2px solid var(--tray-ink); outline-offset:-3px; }
-[data-tray-review] [data-add-orchestration-header] { position:static !important; }
+[data-tray-review] [data-add-orchestration-header] { position:static !important; margin-inline:0; }
+[data-tray-review] [data-add-header-actions] > button { min-width:44px; min-height:44px; padding:0; display:grid; place-items:center; }
 @media (max-width:350px) {
   [data-search-tray] .tray-filters > button { padding:0 10px; }
   [data-search-tray] .tray-foot > button { padding:0 16px; }
@@ -7238,3 +7246,18 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
   [data-quantity-pad] [data-numeric-keypad-grid],
   [data-quantity-pad] [data-numeric-keypad-confirm] { margin-top: 0; }
 }
+
+/* RV-15.34 • Reuse SearchScreen quantity controls in the editable batch. */
+[data-staged-portion], [data-staged-totals] {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  font: 400 .8125rem "Diary Inter", sans-serif; font-variant-numeric: tabular-nums;
+  color: var(--qty-ink); padding: 8px 0; border-top: 1px solid var(--border2);
+}
+[data-staged-portion] > strong { flex: 1 1 112px; overflow-wrap: anywhere; font-weight: 500; }
+[data-staged-portion] > [data-numeric-field] { width: auto; }
+[data-staged-portion] [data-numeric-field-unit] { margin-left: .25em; color: inherit; }
+[data-staged-portion] > button { border: 0; background: transparent; color: var(--qty-muted); min-width: 44px; min-height: 44px; font-size: 20px; }
+[data-staged-portion] > span:first-of-type, [data-staged-totals] > span:nth-child(2) { color: var(--result-protein) !important; }
+[data-staged-portion] > span:last-of-type, [data-staged-totals] > span:nth-child(3) { color: var(--result-kcal) !important; }
+[data-staged-totals] > span:last-child:nth-child(4) { color: var(--result-third) !important; }
+[data-add-staged-meal] dialog[data-quantity-pad]::backdrop { background: var(--result-shade); }

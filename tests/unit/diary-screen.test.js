@@ -586,6 +586,17 @@ contractTest("renders one accepted-assessment badge per valid evaluation group",
     assert.equal(textContent(badge), "★ " + rounded);
     assert.ok(badge.props["aria-label"].endsWith(precise + "/5"));
     assert.equal(boundary.score, 2.05);
+    const many = Array.from({length:6}, (_, i) => ({...mobileEntries[0], id: String(i), mealEvaluationId: "review-" + i}));
+    const openedIds = [];
+    const diary = DiaryScreen(baseProps({lang, isMobileView:true, activeLog:{Lunch:many}, allEntries:many,
+      setDiaryMealEvaluationDetail: group => openedIds.push(group.evaluationId)}));
+    const card = findNodes(diary, node => node.props?.renderMeal)[0].props.renderMeal("Lunch");
+    assert.equal(findNodes(card, node => node.props?.className === "event-score").length, 0);
+    const history = findNodes(card, node => node.props?.className === "event-history")[0];
+    const buttons = findNodes(history, node => node.type === "button");
+    assert.equal(buttons.length, 6);
+    buttons.forEach(button => button.props.onClick());
+    assert.deepEqual(openedIds, many.map(entry => entry.mealEvaluationId));
   }
   let opened = null;
   const view = DiaryScreen(baseProps({

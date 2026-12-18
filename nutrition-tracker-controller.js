@@ -1179,6 +1179,10 @@
           setBarcodeModalOpen(mode === "barcode");
           return;
         }
+        if (mode === "image") {
+          openImageMealMode({ fromDiary: true });
+          return;
+        }
         selectAddMode(mode);
       }
       function closeCreateMenu() {
@@ -1386,8 +1390,6 @@
       const [recentMeals, setRecentMeals] = useState([]);
       const [historyRevision, setHistoryRevision] = useState(0);
       const [showRecentMeals, setShowRecentMeals] = useState(false);
-      const [editStagedIdx, setEditStagedIdx] = useState(null);
-      const [editStagedQty, setEditStagedQty] = useState("");
       // Water
       const [waterIntake, setWaterIntake] = useState([]);
       const [waterInput, setWaterInput] = useState("");
@@ -2265,7 +2267,7 @@
           }
         });
       }
-      function openImageMealMode() {
+      function openImageMealMode({ fromDiary = false } = {}) {
         if (!imageMealFeature || typeof imageMealFeature.createFlow !== "function" ||
             typeof imageMealFeature.ImageMealScreen !== "function") {
           notify(uiText(
@@ -2306,6 +2308,7 @@
         setDescribeMode(false);
         setBatchMode(false);
         setImageMealOpen(true);
+        if (fromDiary) void imageMealFlowRef.current.openEmbeddedFromDiary?.();
       }
       useEffect(() => () => {
         const unsubscribe = imageMealUnsubscribeRef.current;
@@ -2343,7 +2346,7 @@
         imageMealPreviousPhaseRef.current = phase;
         let selector = null;
         if (phase === "camera-opening") selector = "[data-camera-close='true']";
-        else if (phase === "error" && imageMealState.error === "permission-denied") {
+        else if (phase === "error" && !imageMealState.photo && ["permission-denied", "camera-unavailable"].includes(imageMealState.error)) {
           selector = "[data-camera-open-settings='true'], [data-image-meal-choose-gallery='true']";
         } else if (phase === "processing" && previousPhase === "camera-frozen") {
           selector = "[data-image-meal-cancel='true']";
@@ -2351,10 +2354,15 @@
           selector = "[data-image-meal-open-camera='true']";
         }
         if (!selector) return;
-        requestAnimationFrame(() => {
+        const frame = requestAnimationFrame(() => {
           const target = document.querySelector(selector);
+          if (phase === "error") {
+            const panel = target?.closest('[data-app-main="adicionar"]');
+            if (panel) panel.scrollTop = 0;
+          }
           if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
         });
+        return () => cancelAnimationFrame(frame);
       }, [imageMealOpen, imageMealState?.phase, imageMealState?.error]);
       function applySelectedMealTime(items, control = mealTimeControl) {
         return applyMealRegistrationTime(
@@ -3853,20 +3861,13 @@
           }
         );
       }
-      function saveEditStaged() {
-        const qty = parseFloat(editStagedQty);
-        if (isNaN(qty) || qty <= 0) {
-          setEditStagedIdx(null);
-          return;
-        }
-        setStaged(s => ({
-          ...s,
-          items: s.items.map((item, i) => {
-            if (i !== editStagedIdx) return item;
-            return recalcEntryQuantity(item, qty);
-          })
+      function saveEditStaged(id, value) {
+        const qty = Number(value);
+        if (!Number.isFinite(qty) || qty <= 0 || mealRegistrationSavingRef.current) return;
+        setStaged(current => ({
+          ...current,
+          items: current.items.map(item => item.id === id ? recalcEntryQuantity(item, qty) : item)
         }));
-        setEditStagedIdx(null);
       }
 
       // Backfills a dated BMR snapshot for existing weight measurements once the
@@ -5359,7 +5360,6 @@
           editingId,
           editingWeightId,
           editingTemplateId,
-          editStagedIdx,
           editWaterGoal,
           editingGoals,
           showExportPanel,
@@ -5417,10 +5417,6 @@
             break;
           case "cancelWeightEdit": setEditingWeightId(null); break;
           case "cancelTemplateEdit": cancelTemplateEdit(); break;
-          case "cancelStagedEdit":
-            setEditStagedIdx(null);
-            setEditStagedQty("");
-            break;
           case "cancelWaterGoalEdit": setEditWaterGoal(false); break;
           case "cancelGoalsEdit": setEditingGoals(false); break;
           case "closeExportPanel": setShowExportPanel(null); break;
@@ -5533,9 +5529,10 @@
           const items = index < 0 ? [...current.items, entry] : current.items.filter((_, i) => i !== index);
           return { ...current, items };
         });
-        setEditStagedIdx(null);
       }
       const addScreenProps = {
+        cameraPickerVisible: imageMealState?.phase === "empty" || imageMealState?.phase === "error" && !imageMealState.photo &&
+          ["permission-denied", "camera-unavailable"].includes(imageMealState.error),
         registerBackHandler, backHandlerPriority,
         mobileSearch, toggleFood, searchDatabase:searchTrayDatabase, onBackToMenu:backToCreateMenu,
         lang,
@@ -5612,11 +5609,7 @@
         addToLog,
         addToStaged,
         setStaged,
-        editStagedIdx,
-        editStagedQty,
-        setEditStagedQty,
         saveEditStaged,
-        setEditStagedIdx,
         removeFromStaged,
         stagedTot,
         commitStaged,

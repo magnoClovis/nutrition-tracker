@@ -319,11 +319,7 @@
         addToLog,
         addToStaged,
         setStaged,
-        editStagedIdx,
-        editStagedQty,
-        setEditStagedQty,
         saveEditStaged,
-        setEditStagedIdx,
         removeFromStaged,
         stagedTot,
         commitStaged,
@@ -532,12 +528,36 @@
   });
       }
 
+      function renderStagedPortion(item, idx) {
+        const h = React.createElement;
+        return h("div", {key: item.id, "data-tutorial":"pantry-food-name", "data-staged-portion":true},
+          h("strong", null, item.name),
+          h(NumericField, {
+            label: uiText("Quantidade", "Quantity", "Cantidad") + " · " + item.name,
+            unit: item.unit, value: String(item.qty), disabled: mealRegistrationSaving,
+            quantityPad: true, minValue: 0.01, maxDecimals: 2,
+            registerBackHandler: props.registerBackHandler, backHandlerPriority: props.backHandlerPriority,
+            quantityTitle: uiText("Digite a quantidade", "Enter quantity", "Introduce la cantidad"),
+            strings: {
+              cancel: uiText("Cancelar", "Cancel", "Cancelar"),
+              confirm: uiText("Confirmar", "Confirm", "Confirmar"),
+              backspace: uiText("Apagar", "Delete", "Eliminar"),
+              decimal: uiText("Separador decimal", "Decimal separator", "Separador decimal"),
+              invalid: uiText("Digite uma quantidade válida.", "Enter a valid amount.", "Introduce una cantidad válida.")
+            },
+            onChange: value => saveEditStaged(item.id, value)
+          }),
+          h("span", null, Math.round(item.protein ?? 0), " g"),
+          h("span", null, Math.round(item.kcal ?? 0), " kcal"),
+          h("button", {type:"button", disabled:mealRegistrationSaving,
+            "aria-label":uiText("Remover ", "Remove ", "Quitar ") + item.name,
+            onClick:()=>removeFromStaged(idx)}, "×"));
+      }
+
       function renderStaged() {
         return React.createElement("div", {
     "data-add-staged-meal": "true",
-    style: {
-      marginTop: 14
-    }
+    style: { marginTop: 14 }
   }, staged.items.length === 0 ? /*#__PURE__*/React.createElement("div", {
     style: {
       color: "var(--faint)",
@@ -554,123 +574,12 @@
       textTransform: "uppercase",
       marginBottom: 8
     }
-  }, uiText("Na refeição — ", "In meal — ", "En la comida — "), mealLabel(staged.meal)), staged.items.map((item, idx) => /*#__PURE__*/React.createElement("div", {
-    key: item.id,
-    style: {
-      padding: "6px 0",
-      borderBottom: "1px solid var(--border3)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    "data-tutorial": "pantry-food-name",
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "var(--text2)",
-      flex: 1
-    }
-  }, item.name), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 6,
-      alignItems: "center"
-    }
-  }, editStagedIdx === idx ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    value: editStagedQty,
-    onChange: e => setEditStagedQty(e.target.value),
-    style: {
-      ...inp,
-      width: 70,
-      marginTop: 0,
-      padding: "3px 8px",
-      fontSize: 12
-    },
-    autoFocus: true
-  }), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "var(--muted)"
-    }
-  }, item.unit), /*#__PURE__*/React.createElement("button", {
-    onClick: saveEditStaged,
-    style: {
-      background: "var(--btn-ok)",
-      border: "1px solid var(--btn-ok-border)",
-      color: "var(--btn-ok-text)",
-      borderRadius: 4,
-      padding: "2px 7px",
-      fontSize: 14,
-      cursor: "pointer"
-    }
-  }, "\u2713"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => setEditStagedIdx(null),
-    style: {
-      background: "none",
-      border: "none",
-      color: "var(--muted)",
-      cursor: "pointer",
-      fontSize: 13
-    }
-  }, "\u2715")) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
-    onClick: () => {
-      setEditStagedIdx(idx);
-      setEditStagedQty(String(item.qty));
-    },
-    style: {
-      fontSize: 14,
-      color: "var(--muted)",
-      cursor: "pointer",
-      borderBottom: "1px dashed #333"
-    }
-  }, item.qty, item.unit), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "#c8a96e"
-    }
-  }, Math.round(item.protein ?? 0), "g"), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "#8ec8c8"
-    }
-  }, Math.round(item.kcal ?? 0), "kcal"), /*#__PURE__*/React.createElement("button", {
-    onClick: () => removeFromStaged(idx),
-    style: {
-      background: "none",
-      border: "none",
-      color: "var(--dim)",
-      cursor: "pointer",
-      fontSize: 16
-    }
-  }, "\xD7")))))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 16,
-      padding: "7px 0",
-      borderTop: "1px solid var(--border2)",
-      fontSize: 12
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "var(--muted)"
-    }
-  }, "Total:"), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "#c8a96e"
-    }
-  }, Math.round(stagedTot.protein), "g prot"), /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "#8ec8c8"
-    }
-  }, Math.round(stagedTot.kcal), " kcal"), stagedTot.carbs > 0 && /*#__PURE__*/React.createElement("span", {
-    style: {
-      color: "#a96ec8"
-    }
-  }, Math.round(stagedTot.carbs), "g carbs")), /*#__PURE__*/React.createElement("div", {
+  }, uiText("Na refeição — ", "In meal — ", "En la comida — "), mealLabel(staged.meal)), staged.items.map(renderStagedPortion), React.createElement("div", {
+    "data-staged-totals": true
+  }, React.createElement("span", null, "Total:"),
+     React.createElement("span", null, Math.round(stagedTot.protein), " g prot"),
+     React.createElement("span", null, Math.round(stagedTot.kcal), " kcal"),
+     stagedTot.carbs > 0 && React.createElement("span", null, Math.round(stagedTot.carbs), " g carbs")), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
@@ -1158,6 +1067,11 @@
   }, uiText('+ Adicionar à refeição', '+ Add to meal', '+ Agregar a la comida')), manualMealResult && renderPortion(), batchMode && renderStaged(), legacyTransferPanel)));
       }
 
+      // The camera picker owns the scroll area. Recent meals must not push the alert
+      // and the gallery fallback below the first viewport.
+      if (imageMealOpen && props.cameraPickerVisible) {
+        return section === "content" ? imageMealNode : null;
+      }
       if (describeMode && !imageMealOpen && !describeResult) {
         return section === "content" ? renderDescription() : null;
       }

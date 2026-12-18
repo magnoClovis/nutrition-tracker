@@ -273,6 +273,8 @@
           h("span", { "data-event-icon": kind }, diaryIcon(kind)),
           h("span", { className: "event-description" },
             h("span", { className: "event-title" }, props.mealLabel(meal),
+              groups.length > 1 ? h("span", { className: "event-score-count" },
+                groups.length, uiText(" notas", " scores", " notas")) :
               groups.map(group => h("button", {
                 key: group.evaluationId, type: "button", "data-meal-evaluation-badge": group.evaluationId,
                 "aria-label": props.mealLabel(meal) + " · " + rating(group.snapshot.score, 2) + "/5",
@@ -293,6 +295,13 @@
           macro("carbs", uiText("carboidratos", "carbs", "carbohidratos")),
           macro("fat", uiText("gordura", "fat", "grasa"))
         ].join(" · ")),
+        groups.length > 1 ? h("div", { className: "event-history", role: "group",
+          "aria-label": uiText("Avaliações da refeição", "Meal assessments", "Evaluaciones de la comida")
+        }, groups.map((group, index) => h("button", {
+          type: "button", key: group.evaluationId, "data-meal-evaluation-badge": group.evaluationId,
+          "aria-label": props.mealLabel(meal) + " · " + (index + 1) + " · " + rating(group.snapshot.score, 2) + "/5",
+          onClick: () => props.setDiaryMealEvaluationDetail({ ...group, meal })
+        }, "★ ", rating(group.snapshot.score)))) :
         groups.map(group => h("div", { key: group.evaluationId, className: "event-score" },
           h("button", { type: "button", onClick: () => props.setDiaryMealEvaluationDetail({ ...group, meal }) },
             uiText("Nota", "Meal score", "Puntuación"),

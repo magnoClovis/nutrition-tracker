@@ -263,7 +263,7 @@ contractTest("renders staged meal assembly and invokes its controlled callbacks"
   }));
 
   assert.match(textContent(view), /Oats/);
-  assert.match(textContent(view), /13g prot/);
+  assert.match(textContent(view), /13 g prot/);
   assert.match(textContent(view), /389 kcal/);
 
   const buttons = findNodes(view, node => node.type === "button");
@@ -630,4 +630,27 @@ contractTest("RV-10 isolates mobile search and opens review without committing",
   findNodes(review, n => n.props?.["data-return-search"])[0].props.onClick();
   assert.deepEqual(entry, {foodSearch:"Aveia", filter:"all", review:false});
   assert.equal(commits, 0);
+});
+
+contractTest("camera picker and recovery replace the header, recents and mode grid", AddScreen => {
+  const panel = React.createElement("section", {role: "alert"}, "Camera unavailable");
+  for (const isMobileView of [true, false]) {
+    const props = baseProps({ isMobileView, cameraPickerVisible: true, imageMealOpen: true, imageMealNode: panel });
+    for (const section of ["header", "recent"]) assert.equal(AddScreen({...props, section}), null);
+    assert.equal(AddScreen({...props, section: "content"}), panel);
+  }
+});
+
+contractTest("staged portions edit by entry identity through the shared quantity pad", AddScreen => {
+  const calls = [];
+  const view = AddScreen(baseProps({
+    mobileSearch: true, addEntry: {review:true}, saveEditStaged: (...args) => calls.push(args)
+  }));
+  const [field] = findNodes(view, node => node.props?.quantityPad);
+  assert.equal(field.props.value, "100");
+  assert.equal(field.props.unit, "g");
+  assert.equal(field.props.minValue, 0.01);
+  assert.equal(field.props.maxDecimals, 2);
+  field.props.onChange("225.5");
+  assert.deepEqual(calls, [["entry-1","225.5"]]);
 });
