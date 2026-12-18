@@ -180,10 +180,8 @@ test.describe('authenticated critical data flows', () => {
     await page.locator('[data-numeric-keypad-confirm="true"]').click();
     await resultSheet.getByRole('button', { name: /Adicionar à refeição|Add to meal|Agregar a la comida/i }).click();
     await expect(resultSheet).toHaveCount(0);
-    if (page.viewportSize().width < 1024) {
-      await stagedMeal.locator('.tray-foot button').click();
-      await expect(stagedMeal.locator('[data-tray-review]')).toBeVisible();
-    }
+    await stagedMeal.locator('.tray-foot button').click();
+    await expect(stagedMeal.locator('[data-tray-review]')).toBeVisible();
   }
 
   async function openStagedMeal(page, route = 'manual') {
@@ -389,8 +387,8 @@ test.describe('authenticated critical data flows', () => {
       const storedEntry = Object.values(storedLog).flat().find(item => item.name === fixture.name);
       const diaryEntryRow = page.locator('[data-diary-meal-items="true"] > div')
         .filter({hasText: fixture.name}).first();
-      const mobileMeal = page.locator('details[data-diary-meal-card]:not([open])').filter({ hasText: fixture.name });
-      if (await mobileMeal.count()) await mobileMeal.locator('summary .event-items').click();
+      const collapsedMeal = page.locator('details[data-diary-meal-card]:not([open])').filter({ hasText: fixture.name });
+      if (await collapsedMeal.count()) await collapsedMeal.locator('summary .event-items, summary .meal-preview').click();
       await diaryEntryRow.getByRole('button', {name: `Opções · ${fixture.name}`, exact: true}).click();
       await diaryEntryRow.getByRole('button', {name: 'Detalhes', exact: true}).click();
       const entryDetail = page.locator('[data-diary-entry-detail-modal="true"]');
@@ -570,6 +568,8 @@ test.describe('authenticated critical data flows', () => {
 
         const evaluationBadge = page.locator(`[data-meal-evaluation-badge="${acceptedEntry.mealEvaluationId}"]`);
         await expect(evaluationBadge).toHaveCount(1);
+        const closedCard = page.locator('details[data-diary-meal-card]:not([open])').filter({ has: evaluationBadge });
+        if (await closedCard.count() && !await evaluationBadge.isVisible()) await closedCard.locator("summary .meal-preview").click();
         if (await evaluationBadge.evaluate(node => Boolean(node.closest("summary")))) {
           await expect(evaluationBadge).toContainText(compactScore(acceptedEntry, copy.language, 1));
           await expect(evaluationBadge).toHaveAccessibleName(new RegExp(compactScore(acceptedEntry, copy.language, 2).replace(".", "[.]") + "/5$"));

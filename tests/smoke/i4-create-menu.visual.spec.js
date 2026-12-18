@@ -48,9 +48,7 @@ test.describe('I4-A Diary creation menu', () => {
       const menu = await openCreateMenu(page);
       const mobile = page.viewportSize().width < 1024;
       await expect(menu).toHaveAttribute('data-diary-create-menu', mobile ? 'sheet' : 'popover');
-      const labels = mobile
-        ? ['Tirar uma foto', 'Buscar', 'Código', 'Descrever', 'Entrada manual']
-        : ['Tirar uma foto', 'Descrever', 'Buscar', 'Salvas'];
+      const labels = ['Tirar uma foto', 'Buscar', 'Código', 'Descrever', 'Entrada manual'];
       const options = menu.locator('[data-create-menu-option]');
       await expect(options).toHaveCount(labels.length);
       for (const [i, label] of labels.entries()) {
@@ -87,7 +85,7 @@ test.describe('I4-A Diary creation menu', () => {
         expect(Math.abs(layout.viewportHeight - layout.bottom)).toBeLessThanOrEqual(1);
       } else {
         expect(layout.variant).toBe('popover');
-        expect(layout.radius).toBe('25px');
+        expect(layout.radius).toBe('28px');
       }
 
       await menu.locator('[data-create-menu-close]').click();
@@ -102,20 +100,20 @@ test.describe('I4-A Diary creation menu', () => {
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
     const languages = [
-      ['pt', 'O que você quer criar?', 'Registrar alimento', 'Buscar'],
-      ['en', 'What do you want to create?', 'Log food', 'Search'],
-      ['es', '¿Qué quieres crear?', 'Registrar alimento', 'Buscar'],
+      ['pt', 'Registrar alimento', 'Buscar'],
+      ['en', 'Log food', 'Search'],
+      ['es', 'Registrar alimento', 'Buscar'],
     ];
 
-    for (const [language, title, mobileTitle, manualLabel] of languages) {
+    for (const [language, mobileTitle, manualLabel] of languages) {
       await setAppLanguage(page, language);
       const menu = await openCreateMenu(page);
-      await expect(menu.getByRole('heading', { name: page.viewportSize().width < 1024 ? mobileTitle : title, exact: true })).toBeVisible();
+      await expect(menu.getByRole('heading', { name: mobileTitle, exact: true })).toBeVisible();
       await expect(menu.getByText(manualLabel, { exact: true })).toBeVisible();
       await menu.locator('[data-create-menu-option="manual"]').click();
       await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
       await page.locator('[data-add-close]').click();
-      if (page.viewportSize().width < 1024) await page.locator('[data-create-menu-close]').click();
+      await page.locator('[data-create-menu-close]').click();
     }
 
     await expectNoCriticalErrors(errors);

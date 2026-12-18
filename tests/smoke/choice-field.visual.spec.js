@@ -23,7 +23,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
     await addButton.evaluate(button => button.click());
     const createMenu = page.locator('[data-diary-create-menu]:visible');
     await expect(createMenu).toBeVisible();
-    const route = page.viewportSize().width < 1024 ? 'describe' : 'manual';
+    const route = 'describe';
     await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
   }
