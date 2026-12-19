@@ -305,7 +305,7 @@ contractTest("preserves search result and no-result presentation", PantryScreen 
     pantrySearch: "missing",
     foodDbResults: [{ code: "unused-result" }]
   }));
-  assert.match(textContent(withoutFoodDbResults), /No results/);
+  assert.match(textContent(withoutFoodDbResults), /Nothing saved matches yet/);
   assert.match(textContent(withoutFoodDbResults), /In your library/);
   assert.equal(findNodes(withoutFoodDbResults, node => node.props?.role === "tab").length, 0);
   assert.equal(withoutFoodDbResults.props["data-pantry-search-mode"], "true");

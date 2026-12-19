@@ -103,7 +103,18 @@ test.describe('I8-A Foods shell visual contract', () => {
       await expect(screen).toHaveAttribute('data-pantry-search-mode', 'true');
       await expect(tabs).toHaveCount(0);
       await expect(screen.getByText('In your library')).toBeVisible();
-      await expect(screen.getByText('No results')).toBeVisible();
+      await expect(screen.getByText('Nothing saved matches yet.')).toBeVisible();
+      const database = screen.locator('.fr-database');
+      await expect(database.getByRole('heading', { name: 'Open database' })).toBeVisible();
+      // The shared optional API fixture returns HTTP 503. It must not be reported as zero matches.
+      await expect(database.getByRole('status')).toContainText('Database unavailable.');
+      await expect(database.getByRole('button', { name: 'Try again' })).toBeVisible();
+      await expect(database.getByText('0 results')).toHaveCount(0);
+      await page.route('https://world.openfoodfacts.org/cgi/search.pl?**', route =>
+        route.fulfill({ json: { products: [] } }), { times: 1 });
+      await database.getByRole('button', { name: 'Try again' }).click();
+      await expect(database.getByText('0 results')).toBeVisible();
+      await expect(database.getByRole('status')).toContainText('No matches. Try the barcode');
       await screen.getByRole('button', { name: 'Clear search' }).click();
       await expect(screen).toHaveAttribute('data-pantry-search-mode', 'false');
       await expect(screen.locator('[role="tab"]')).toHaveCount(4);

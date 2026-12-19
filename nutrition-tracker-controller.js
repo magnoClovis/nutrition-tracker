@@ -835,6 +835,16 @@
       return status;
     }
 
+    function libraryMatches(items, query) {
+      const fold = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+      const term = fold(query);
+      if (!term) return items;
+      return items.map(item => {
+        const name = fold(item.name);
+        return {item, rank:name === term ? 0 : name.startsWith(term) ? 1 : name.includes(term) ? 2 : 3};
+      }).filter(match => match.rank < 3).sort((a,b) => a.rank-b.rank).map(match => match.item);
+    }
+
     async function searchTrayDatabase(term) {
       const products = await searchOpenFoodFactsProducts(term);
       const foods = new Map();
@@ -3430,6 +3440,12 @@
           )
           : uiText("Alimento salvo.", "Food saved.", "Alimento guardado."));
       }
+      function saveDatabaseFood(food, favorite) {
+        const copy = {...food, id:Date.now().toString(), databaseId:food.id, source:"database", favorite};
+        setPantry(current => current.some(item => item.databaseId === food.id || item.id === food.id)
+          ? current : [...current, copy]);
+        notify(uiText("Salvo nos meus alimentos.", "Saved to my foods.", "Guardado en mis alimentos."));
+      }
       function toggleFoodFavorite(id) {
         setPantry(current => current.map(food => {
           if (food.id !== id) return food;
@@ -4553,10 +4569,9 @@
           marginBottom: 8
         }
       }) : null;
-      const filteredPantry = pantrySearch ? pantry.filter(f => f.name.toLowerCase().includes(pantrySearch.toLowerCase())) : pantry;
       const comparePantryName = (a, b) => (a.name || "").localeCompare(b.name || "", sortLocaleForLang(lang), { sensitivity: "base" });
       const sortedAllPantry = [...pantry].sort(comparePantryName);
-      const sortedPantry = pantrySearch ? [...filteredPantry].sort(comparePantryName) : sortedAllPantry;
+      const sortedPantry = pantrySearch.trim() ? libraryMatches(sortedAllPantry, pantrySearch) : sortedAllPantry;
       const pantryUses = new Map();
       if (!pantrySearch && tab === "despensa") {
         // Count only the days already loaded, without additional reads.
@@ -6938,8 +6953,10 @@
         suppPantryOpen,
         setSuppPantryOpen,
         pantry,
-        filteredPantry,
         sortedPantry,
+        matchingMeals: pantrySearch.trim() ? libraryMatches(mealTemplates, pantrySearch) : [],
+        searchLibraryDatabase: searchTrayDatabase,
+        saveDatabaseFood,
         pantryUses,
         sortedAllPantry,
         mealTemplates,

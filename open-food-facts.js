@@ -46,7 +46,8 @@
       const response = await fetchRequest(url);
       if (!response.ok) throw new Error("Open Food Facts");
       const data = await response.json();
-      return (data.products || []).filter(product =>
+      if (!Array.isArray(data?.products)) throw new Error("Open Food Facts");
+      return data.products.filter(product =>
         product.nutriments &&
         (product.nutriments["energy-kcal_100g"] || product.nutriments["proteins_100g"])
       );

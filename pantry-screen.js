@@ -112,6 +112,42 @@
      * @param {Object} props Controlled Pantry state, derived lists, and event callbacks.
      * @returns {Object} React element tree for the Pantry tab.
      */
+    // The editor and the library have independent lookups and lifecycles.
+    function DatabaseResults({term, search, render, lang}) {
+      const [result, setResult] = React.useState(null);
+      const [attempt, setAttempt] = React.useState(0);
+      const [favorites, setFavorites] = React.useState({});
+      React.useEffect(() => {
+        if (term.length < 2) return;
+        let current = true;
+        const timer = setTimeout(async () => {
+          try {
+            const rows = await search(term);
+            if (current) setResult({rows});
+          } catch {
+            if (current) setResult({error:true});
+          }
+        }, 250);
+        return () => { current = false; clearTimeout(timer); };
+      }, [term, search, attempt]);
+      const t = (pt,en,es) => pickLang(lang,pt,en,es);
+      const rows = result?.rows || [];
+      const pending = term.length >= 2 && !result;
+      const h = React.createElement;
+      const message = term.length < 2 ? t("Digite ao menos 2 caracteres.","Type at least 2 characters.","Escribe al menos 2 caracteres.") :
+        pending ? t("Buscando na base…","Searching the database…","Buscando en la base…") :
+        result?.error ? t("Base indisponível. Confira a conexão.","Database unavailable. Check your connection.","Base no disponible. Comprueba la conexión.") :
+        t("Nenhum resultado. Tente o código de barras ou use + → Descrever.","No matches. Try the barcode or describe it with + → Describe.","Sin resultados. Prueba el código de barras o usa + → Describir.");
+      return h("section",{className:"pantry-library-panel fr-panel fr-database","aria-busy":pending},
+        h("div",{className:"fr-heading"},h("h2",null,t("Base aberta","Open database","Base abierta")),
+          result?.rows && h("span",null,rows.length,rows.length===1 ? t(" resultado"," result"," resultado") : t(" resultados"," results"," resultados"))),
+        rows.length ? h("div",{className:"fr-list"},rows.map(food =>
+          h("div",{key:food.id},render(food,!!favorites[food.id],()=>setFavorites(prev=>({...prev,[food.id]:!prev[food.id]})))))) :
+          h("div",{className:"pantry-library-empty",role:"status"},message,
+            result?.error && h("button",{type:"button",onClick:()=>{setResult(null); setAttempt(n=>n+1);}},
+              t("Tentar novamente","Try again","Reintentar"))));
+    }
+
     function PantryScreen(props) {
       const {
         lang,
@@ -166,7 +202,6 @@
         suppPantryOpen,
         setSuppPantryOpen,
         pantry,
-        filteredPantry,
         sortedPantry,
         sortedAllPantry,
         mealTemplates,
@@ -210,7 +245,9 @@
       const activeView = ["foods", "meals", "supplements", "categories"].includes(pantryView)
         ? pantryView
         : "foods";
-      const displayView = pantrySearch.trim() ? "foods" : activeView;
+      const query = pantrySearch.trim();
+      const displayView = query ? "foods" : activeView;
+      const matches = query ? props.matchingMeals || [] : [];
       const foodMatchesFilter = food => {
         if (pantryFilter === "favorites") return !!(food.favorite || food.isFavorite);
         if (pantryFilter === "custom") return food.source === "custom" || food.isCustom === true;
@@ -686,7 +723,26 @@
         "aria-hidden": true, width: size, height: size, viewBox: "0 0 24 24",
         fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round"
       }, h("path", {d:path}));
-      function renderFoodRow(food) {
+      function changeQuery(value) {
+        setExpandedPantryIds({});
+        props.setExpandedTemplateIds?.({});
+        setPantrySearch(value);
+      }
+      function renderSearchMeal(meal) {
+        const totals = props.templateTotals(meal);
+        const count = props.templateEntries(meal).length;
+        const id = "meal:"+meal.id;
+        if (expandedTemplateIds[meal.id] || editingTemplateId === meal.id) return renderSavedMealCard(meal,"pantry");
+        return h("div",{key:id,className:"fr-slot"},renderFoodRow({
+          id, name:meal.name, unit:"un", kcal100:totals.kcal, protein100:totals.protein,
+          fat100:totals.fat, carbs100:totals.carbs
+        },{meal,count}));
+      }
+      function renderDatabaseFood(food, starred, toggle) {
+        const saved = pantry.find(item=>item.databaseId===food.id || item.id===food.id);
+        return renderFoodRow(food,{external:true,saved,starred,toggle});
+      }
+      function renderFoodRow(food, {external=false,saved,starred,toggle,meal,count}={}) {
         const {id, name, unit} = food;
         const open = Object.prototype.hasOwnProperty.call(expandedPantryIds, id);
         const base = unit === "un" ? 1 : 100;
@@ -697,9 +753,11 @@
         const change = delta => setExpandedPantryIds(prev => ({
           [id]: Math.max(Math.min(initial, step), +((prev[id] ?? initial) + delta).toFixed(4))
         }));
-        const favorite = !!(food.favorite || food.isFavorite);
+        const local = saved || food;
+        const favorite = external && !saved ? starred : !!(local.favorite || local.isFavorite);
         const scanned = food.source === "scanned" || !!food.barcode;
-        const badge = scanned ? uiText("Escaneado","Scanned","Escaneado") :
+        const badge = meal ? count + (count===1 ? uiText(" item"," item"," elemento") : uiText(" itens"," items"," elementos")) :
+          external || food.source==="database" ? uiText("Base","Database","Base") : scanned ? uiText("Escaneado","Scanned","Escaneado") :
           food.source === "custom" || food.isCustom ? uiText("Personalizado","Custom","Personalizado") : "";
         const keys = ["kcal100","protein100","carbs100","fat100"];
         const labels = ["kcal",uiText("proteína","protein","proteína"),uiText("carboidratos","carbs","carbohidratos"),uiText("gordura","fat","grasa")];
@@ -724,21 +782,26 @@
         const extra = open && ALL_FIELDS.filter(field => !keys.includes(field.key) && food[field.key] != null && food[field.key] !== "");
         return h("div",{"data-pantry-food":"true",className:"fr" + (open ? " fr-open" : "")},
           h("div",{className:"fr-top"},
-            h("button",{type:"button",className:"fr-toggle","aria-expanded":open,
-              onClick:() => setExpandedPantryIds(open ? {} : {[id]:initial})},
+            h("button",{type:"button",className:"fr-toggle"+(!isMobileView && (external || meal) ? " fr-with-arrow" : ""),"aria-expanded":open,
+              onClick:() => {
+                if(query) props.setExpandedTemplateIds?.(meal ? {[meal.id]:true} : {});
+                setExpandedPantryIds(open || meal ? {} : {[id]:initial});
+              }},
               !isMobileView && h("span",{className:"fr-icon"},icon(foodIcon)),
               h("span",{className:"fr-copy"},
                 h("span",{className:"fr-name"},h("span",{title:name},name),
                   favorite && h("span",{className:"fr-star","aria-label":uiText("Favorito","Favorite","Favorito")},"★"),
-                  badge && h("span",{className:scanned ? "fr-badge scanned" : "fr-badge"},badge)),
+                  badge && h("span",{className:external || food.source==="database" ? "fr-badge fr-db" : scanned || meal ? "fr-badge scanned" : "fr-badge"},badge)),
                 isMobileView ? h("span",{className:"fr-line"},keys.map((key,i) =>
                   h("span",{key,className:"fr-n"+i,"aria-label":labels[i]+" "+value(key,initial)},
                     i ? ["","P ","C ",lang === "en" ? "F " : "G "][i]+value(key,initial) : value(key,initial)+" kcal"))) :
                   h("small",null,uiText("Porção padrão","Default portion","Porción estándar")," · ",amount(initial))),
               isMobileView ? icon("M6 9l6 6 6-6",18) : h(React.Fragment,null,nutrient(0),
-                nutrient(grain && !vegetable ? 2 : 1),nutrient(3))),
-            !isMobileView && h("button",{type:"button",className:"fr-edit","aria-label":editText+" "+name,onClick:edit},
-              icon("M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1Z M14 6l4 4",18))),
+                nutrient(grain && !vegetable ? 2 : 1),nutrient(3),
+                (external || meal) && h("span",{className:"fr-arrow"},icon("M6 9l6 6 6-6",18)))),
+            !isMobileView && !external && !meal && (
+              h("button",{type:"button",className:"fr-edit","aria-label":editText+" "+name,onClick:edit},
+              icon("M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1Z M14 6l4 4",18)))),
           open && h("div",{className:"fr-reveal"},h("div",null,h("div",{className:"fr-body"},
             h("div",{className:"fr-step"},uiText("Porção","Portion","Porción"),
               h("span",null,
@@ -752,12 +815,15 @@
             h("div",{className:"fr-actions"},
               h("button",{type:"button","aria-pressed":favorite,onClick:()=>{
                 if (favorite && pantryFilter === "favorites" && !pantrySearch.trim()) setExpandedPantryIds({});
-                props.toggleFoodFavorite(id);
+                if (external && !saved) toggle();
+                else props.toggleFoodFavorite(local.id);
               }},favorite ? "★ " : "☆ ",uiText("Favorito","Favorite","Favorito")),
-              h("button",{type:"button",onClick:edit},editText),
-              h("button",{type:"button",className:"fr-delete",onClick:()=>removeFood(id)},uiText("Excluir","Delete","Eliminar"))),
+              external && !saved && h("button",{type:"button",className:"fr-save",onClick:()=>props.saveDatabaseFood(food,favorite)},
+                uiText("Salvar nos meus alimentos","Save to my foods","Guardar en mis alimentos")),
+              !external && h("button",{type:"button",onClick:edit},editText),
+              !external && h("button",{type:"button",className:"fr-delete",onClick:()=>removeFood(id)},uiText("Excluir","Delete","Eliminar"))),
             h("button",{type:"button",className:"fr-add",disabled:props.pantrySaving,
-              onClick:()=>props.registerPantryFood(food,qty)},uiText("Adicionar a ","Add to ","Añadir a "),props.pantryMealLabel)
+              onClick:()=>props.registerPantryFood(saved ? {...food,id:saved.id} : food,qty)},uiText("Adicionar a ","Add to ","Añadir a "),props.pantryMealLabel)
           ))));
       }
       const barcode = h("button", {
@@ -771,11 +837,11 @@
       const toolbar = h("div", {className:"foods-toolbar"},
         h("div", {className:"pantry-library-search" + (pantrySearch.trim() ? " is-active" : "")},
           icon("M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M20 20l-4.2-4.2",isMobileView ? 18 : 24),
-          h("input", {value:pantrySearch, onChange:e => { setExpandedPantryIds({}); setPantrySearch(e.target.value); },
+          h("input", {value:pantrySearch, onChange:e => changeQuery(e.target.value),
             placeholder:isMobileView ? searchLabel : uiText("Buscar alimentos salvos","Search saved foods","Buscar alimentos guardados"),
             "aria-label":searchLabel}),
           pantrySearch && h("button", {type:"button", className:"pantry-library-search-clear",
-            onClick:e => { e.currentTarget.previousElementSibling.focus(); setExpandedPantryIds({}); setPantrySearch(""); },
+            onClick:e => { e.currentTarget.previousElementSibling.focus(); changeQuery(""); },
             "aria-label":uiText("Limpar busca","Clear search","Borrar búsqueda")}, icon("M6 6l12 12M18 6L6 18",16)),
           isMobileView && barcode),
         !isMobileView && barcode,
@@ -939,7 +1005,10 @@
   }, uiText("Nenhuma categoria ainda.", "No categories yet.", "Aún no hay categorías.")))), displayView === "foods" && /*#__PURE__*/React.createElement("div", {
     "data-tutorial": "pantry-saved-foods",
     className: "pantry-library-panel fr-panel"
-  }, !isMobileView && !pantrySearch.trim() ? h("div",{className:"fr-heading"},
+  }, query ? h("div",{className:"fr-heading"},
+      h("h2",null,uiText("Na sua biblioteca","In your library","En tu biblioteca")),
+      h("span",null,visiblePantry.length + matches.length)) :
+    !isMobileView ? h("div",{className:"fr-heading"},
       h("div",null,h("h2",null,uiText("Meus alimentos","My foods","Mis alimentos")),
         h("span",null,uiText("Valores por porção cadastrada","Values per saved portion","Valores por porción guardada"))),
       h("span",null,visiblePantry.length,uiText(" resultados"," results"," resultados"))) :
@@ -947,9 +1016,7 @@
     `${visiblePantry.length} ${visiblePantry.length === 1 ? "alimento" : "alimentos"}`,
     `${visiblePantry.length} ${visiblePantry.length === 1 ? "food" : "foods"}`,
     `${visiblePantry.length} ${visiblePantry.length === 1 ? "alimento" : "alimentos"}`
-  )), /*#__PURE__*/React.createElement("span", null, pantrySearch.trim()
-    ? uiText("Na sua biblioteca", "In your library", "En tu biblioteca")
-    : uiText("Mais usados primeiro · por porção", "Most used first · per portion", "Más usados primero · por porción"))), /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("input", {
+  )), /*#__PURE__*/React.createElement("span", null, uiText("Mais usados primeiro · por porção", "Most used first · per portion", "Más usados primero · por porción"))), /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("input", {
     value: pantrySearch,
     onChange: e => setPantrySearch(e.target.value),
     placeholder: text('pantrySearch'),
@@ -958,10 +1025,10 @@
       marginBottom: 10,
       display: "none"
     }
-  }), visiblePantry.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }), visiblePantry.length + matches.length === 0 && /*#__PURE__*/React.createElement("div", {
     className: "pantry-library-empty"
-  }, pantrySearch
-    ? text('noResults')
+  }, query
+    ? uiText("Nada salvo corresponde à busca.","Nothing saved matches yet.","No hay coincidencias guardadas.")
     : pantryFilter === "all"
       ? text('pantryEmpty')
       : uiText("Nada aqui ainda.", "Nothing here yet.", "Aún no hay nada aquí.")), h("div",{className:"fr-list"},visiblePantry.map(f => h("div",{
@@ -1084,7 +1151,9 @@
       textTransform: "uppercase",
       cursor: "pointer"
     }
-  }, "Cancelar"))) : renderFoodRow(f)))))), displayView === "meals" && /*#__PURE__*/React.createElement("div", {
+  }, "Cancelar"))) : renderFoodRow(f))), matches.map(renderSearchMeal)))),
+  query && h(DatabaseResults,{key:query,term:query,lang,search:props.searchLibraryDatabase,render:renderDatabaseFood}),
+  displayView === "meals" && /*#__PURE__*/React.createElement("div", {
     "data-tutorial": "pantry-meal-templates",
     className: "pantry-library-panel",
     style: {

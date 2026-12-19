@@ -2149,7 +2149,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-15 Android | Segunda rodada física | AAB 34 auditada · contraprova na AAB 35 após Alimentos | em andamento |
 | RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | em andamento |
 | RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | em andamento |
-| RV-18 | Alimentos · Busca | D3 · FoodsScreen, filtros e resultados | não iniciado |
+| RV-18 | Alimentos · Busca | D3 · FoodsScreen, filtros e resultados | em andamento |
 | RV-19 | Alimentos · Refeições salvas | D3 · FoodsScreen, ações por refeição | não iniciado |
 | RV-20 | Alimentos · Suplementos | D3 · FoodsScreen, dose e lista | não iniciado |
 | RV-21 | Alimentos · Categorias | D3 · FoodsScreen, seleção e categorias | não iniciado |
@@ -2652,16 +2652,19 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-18] - Alimentos · Busca
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 19/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Distinguir dados próprios, externos e falha de consulta.
-- **O que se planeja fazer:** Consulta, limpar, distinção de origens e mensagens de vazio.
-- **Recursos/arquivos principais envolvidos:** pantry-screen.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **O que se planeja fazer:** Busca local imediata de alimentos e refeições, base externa, expansão, salvar, limpar, distinguir espera, vazio e falha. Comparar no Chromium móvel e desktop nos dois temas.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, nutrition-tracker-controller.js, open-food-facts.js, one-ui.css, FoodsScreen.dc.html, FLOW.md, PNGs 11–13 e D3.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Comparar resultado local e externo, zero real e erro de rede. Não confundir indisponibilidade com lista vazia.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+- **O que foi feito:** Busca imediata em alimentos e refeições, sem distinção de acentos, priorizando nome exato, prefixo e trecho. Consulta separada ao Open Food Facts após 250 ms e a partir de dois caracteres. Respostas antigas são descartadas. Limpar mantém a aba e o filtro. Expansão da base com porção, registro e cópia única por ID externo, sem editar ou excluir a origem. A estrela de um resultado externo ainda não salvo vale para a consulta e passa à biblioteca ao salvar. Falha de rede ou resposta inválida permite nova consulta manual e não informa zero resultados.
+- **Comparação local:** FoodsScreen 11–13 a 396 px, campo 368 × 50 px, primeira linha local em y 176,1 e externa em y 346,1 após corrigir margem excedente de 2 px. Cartão externo aberto 368 × 299 px. Entre 2,45% e 3,74% dos pixels do recorte de 368 × 640 px diferiram mais de 16 níveis em algum canal RGB, com diferenças visíveis na renderização de texto e bordas. D3 define a tela base, sem estado de busca aberta. Adaptação com biblioteca à esquerda e base à direita. Campo de 50 px, raio de 18 px e diferença de largura inferior a 0,05 px nas quatro larguras desktop em ambos os temas.
+- **Validação:** Chromium isolado com os componentes do app e dados controlados em 360, 396, 412, 1024, 1280, 1440 e 1920 px, claro e escuro, 70 capturas em RV-18/index.html na pasta de visualizações da frente. Prova adicional com o cliente real e HTTP simulado em 390 e 1280 px nos dois temas, passando por 503, nova consulta vazia e produto válido. Contrato i8-pantry-shell.visual.spec.js atualizado para distinguir 503 de lista vazia. Preflight sem avisos, 1.694/1.694 unitários e build Vite com 852 módulos e 16 arquivos permitidos. Sem teste autenticado, gravação em conta, consulta ao serviço ao vivo, PR ou publicação. Contraprova física programada no planejamento após RV-21.
 
 ### [RV-19] - Alimentos · Refeições salvas
 

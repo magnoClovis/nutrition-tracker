@@ -78,7 +78,7 @@ contractTest("reuses the complete pantry ordering when search is empty", createN
   const source = NutritionTracker.toString();
 
   assert.match(source, /const sortedAllPantry = \[\.\.\.pantry\]\.sort\(comparePantryName\)/);
-  assert.match(source, /const sortedPantry = pantrySearch \? \[\.\.\.filteredPantry\]\.sort\(comparePantryName\) : sortedAllPantry/);
+  assert.match(source, /const sortedPantry = pantrySearch\.trim\(\) \? libraryMatches\(sortedAllPantry, pantrySearch\) : sortedAllPantry/);
 });
 
 contractTest("routes every I4 creation path through the existing Add contracts", createNutritionTrackerController => {
@@ -1150,4 +1150,24 @@ contractTest("RV-17 saves only the chosen portion, then undoes just its own entr
   snapshots.set("today",{Dinner:[...writes[0].log.Dinner,{id:"later"}]});
   await undo();
   assert.deepEqual(writes[1],{kind:"meal",date:"today",log:{Dinner:[{id:"old"},{id:"later"}]}});
+});
+
+contractTest("RV-18 ranks accent-free local matches and keeps a single copy per external product", create => {
+  const source = createController(create).NutritionTracker.toString();
+  const moduleSource = require("node:fs").readFileSync(require.resolve("../../nutrition-tracker-controller.js"), "utf8");
+  const search = new Function(moduleSource.slice(moduleSource.indexOf("function libraryMatches("), moduleSource.indexOf("async function searchTrayDatabase("))+";return libraryMatches")();
+  const items = ["Com café", "Café quente", "Café", "Chá"].map(name=>({name}));
+  assert.deepEqual(search(items," CAFE "),[items[2],items[1],items[0]]);
+  assert.equal(search(items,"  "),items);
+  let foods = [];
+  const save = new Function("setPantry","notify","uiText",
+    source.slice(source.indexOf("function saveDatabaseFood("),source.indexOf("function toggleFoodFavorite("))+
+    ";return saveDatabaseFood")(update=>{foods=update(foods);},()=>{},pt=>pt);
+  const external = Object.freeze({id:"off:1",name:"Café",kcal100:4,protein100:1,unit:"g"});
+  save(external,true);
+  save(external,false);
+  assert.equal(foods.length,1);
+  assert.equal(foods[0].favorite,true);
+  assert.equal(foods[0].databaseId,external.id);
+  assert.notEqual(foods[0].id,external.id);
 });

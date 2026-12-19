@@ -7514,3 +7514,44 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
 [data-one-ui-root]:has(> [data-active-tab="despensa"]) [data-notification-action] {
   flex:none; color:inherit !important; background:transparent !important; padding:0 4px !important; text-decoration:underline;
 }
+
+/* RV-18 · FoodsScreen 11–13. Keep both origins in reading order. */
+.fr .fr-badge.fr-db { background:#eaf0fb; color:#244d97; }
+[data-theme="dark"] .fr .fr-badge.fr-db { background:#11253a; color:#a9cdf3; }
+[data-pantry-search-mode="true"] .fr-panel .pantry-library-empty {
+  padding:26px 16px; border:1.5px dashed rgba(28,28,26,.2); border-radius:20px;
+  font-size:.84375rem; line-height:1.5;
+}
+[data-theme="dark"] [data-pantry-search-mode="true"] .fr-panel .pantry-library-empty { border-color:rgba(241,239,232,.2); }
+.fr-database .pantry-library-empty button {
+  display:block; min-height:40px; margin:10px auto 0; padding:0 16px; border:0;
+  background:var(--foods-tonal); color:var(--fr-text); font:inherit; cursor:pointer;
+}
+.fr-arrow { pointer-events:none; display:grid; width:40px; place-items:center; color:var(--fr-sub); }
+.fr-open .fr-arrow { transform:rotate(180deg); }
+@media (width < 1024px) {
+  [data-pantry-search-mode="true"] .foods-toolbar { margin-bottom:0; }
+  [data-pantry-search-mode="true"] .foods-collection > .fr-panel { box-shadow:none !important; }
+  [data-pantry-search-mode="true"] .foods-collection > .fr-panel:not(.fr-database) { margin-top:12px !important; }
+}
+@media (min-width:1024px) {
+  [data-pantry-search-mode="true"] .foods-collection {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start;
+  }
+  [data-pantry-search-mode="true"] .foods-collection > .fr-panel { margin-top:0 !important; }
+  [data-pantry-search-mode="true"] .fr-name { flex-wrap:wrap; }
+  [data-pantry-search-mode="true"] .fr-name > span:first-child { white-space:normal; overflow-wrap:anywhere; }
+  [data-pantry-search-mode="true"] .fr-heading { flex-wrap:nowrap; }
+  [data-pantry-search-mode="true"] .fr-heading > span { flex:none; }
+}
+
+@media (min-width:1024px) {
+  [data-one-ui-root] .fr-panel .fr .fr-toggle.fr-with-arrow {
+    grid-template-columns:44px minmax(0,1fr) repeat(3,minmax(64px,auto)) 40px;
+  }
+}
+@media (1024px <= width < 1400px) {
+  [data-one-ui-root] .fr-panel .fr .fr-toggle.fr-with-arrow {
+    grid-template-columns:44px minmax(0,1fr) repeat(2,minmax(58px,auto)) 40px;
+  }
+}
