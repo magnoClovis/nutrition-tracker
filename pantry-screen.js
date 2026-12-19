@@ -219,6 +219,9 @@
       };
       // Hidden chips must not silently narrow search results. Restore the filter on clear.
       const visiblePantry = pantrySearch.trim() ? sortedPantry : sortedPantry.filter(foodMatchesFilter);
+      if (!pantrySearch.trim() && props.pantryUses?.size) {
+        visiblePantry.sort((a,b) => (props.pantryUses.get(b.id) || 0) - (props.pantryUses.get(a.id) || 0));
+      }
       const uncategorizedLabel = uiText("Sem categoria", "Uncategorized", "Sin categoría");
       const categoryGroups = sortedAllPantry.reduce((groups, food) => {
         const rawCategory = typeof food.category === "string" ? food.category.trim() : "";
@@ -683,6 +686,80 @@
         "aria-hidden": true, width: size, height: size, viewBox: "0 0 24 24",
         fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round"
       }, h("path", {d:path}));
+      function renderFoodRow(food) {
+        const {id, name, unit} = food;
+        const open = Object.prototype.hasOwnProperty.call(expandedPantryIds, id);
+        const base = unit === "un" ? 1 : 100;
+        const portion = Number(food.portionSize);
+        const initial = portion > 0 && Number.isFinite(portion) ? portion : base;
+        const qty = open ? expandedPantryIds[id] : initial;
+        const step = unit === "g" ? (initial <= 20 ? 5 : 10) : 1;
+        const change = delta => setExpandedPantryIds(prev => ({
+          [id]: Math.max(Math.min(initial, step), +((prev[id] ?? initial) + delta).toFixed(4))
+        }));
+        const favorite = !!(food.favorite || food.isFavorite);
+        const scanned = food.source === "scanned" || !!food.barcode;
+        const badge = scanned ? uiText("Escaneado","Scanned","Escaneado") :
+          food.source === "custom" || food.isCustom ? uiText("Personalizado","Custom","Personalizado") : "";
+        const keys = ["kcal100","protein100","carbs100","fat100"];
+        const labels = ["kcal",uiText("proteína","protein","proteína"),uiText("carboidratos","carbs","carbohidratos"),uiText("gordura","fat","grasa")];
+        const value = (key, amount, digits = 0) => {
+          const n = food[key];
+          if (n == null || n === "" || !Number.isFinite(Number(n))) return "—";
+          return (Number(n) * amount / base).toLocaleString(lang, {maximumFractionDigits:digits, useGrouping:false});
+        };
+        const amount = n => n.toLocaleString(lang,{maximumFractionDigits:4}) + " " + unit;
+        const edit = () => { setExpandedPantryIds({}); startEdit(food); };
+        const editText = uiText("Editar","Edit","Editar");
+        const group = String(food.category || "").toLowerCase();
+        const vegetable = /veget|hortal|verdura|fruit|fruta|legume/.test(group);
+        const grain = /grain|grão|grano|cereal/.test(group) || food.carbs100 > (food.protein100 ?? 0);
+        const foodIcon = /dairy|leite|lácteo|milk/.test(group) ? "M9 3h6M10 3v5l-3 5v8h10v-8l-3-5V3M7 14h10" :
+          vegetable ? "M4 20 15 9M6 17C1 7 11 5 20 3c0 11-2 19-14 14Z" :
+          grain ? "M4 20 16 8M16 8q-1-5 5-6 0 6-5 6ZM12 12Q7 11 9 5q5 3 3 7Zm0 0q1 5 7 3-3-5-7-3ZM8 16q-5-1-4-7 5 3 4 7Zm0 0q1 5 7 3-3-5-7-3Z" :
+          food.protein100 > 0 ? "M9 15C4 8 14 0 19 5s-3 15-10 10ZM9 15l-4 3c-3-1-3 4 0 3 1 3 5 0 2-2l3-3" :
+          "M4 8h16a8 8 0 0 1-16 0ZM8 18h8";
+        const nutrient = i => h("span",{className:"fr-stat fr-n"+i},
+          h("strong",null,value(keys[i],initial),i ? " g" : ""),h("small",null,labels[i]));
+        const extra = open && ALL_FIELDS.filter(field => !keys.includes(field.key) && food[field.key] != null && food[field.key] !== "");
+        return h("div",{"data-pantry-food":"true",className:"fr" + (open ? " fr-open" : "")},
+          h("div",{className:"fr-top"},
+            h("button",{type:"button",className:"fr-toggle","aria-expanded":open,
+              onClick:() => setExpandedPantryIds(open ? {} : {[id]:initial})},
+              !isMobileView && h("span",{className:"fr-icon"},icon(foodIcon)),
+              h("span",{className:"fr-copy"},
+                h("span",{className:"fr-name"},h("span",{title:name},name),
+                  favorite && h("span",{className:"fr-star","aria-label":uiText("Favorito","Favorite","Favorito")},"★"),
+                  badge && h("span",{className:scanned ? "fr-badge scanned" : "fr-badge"},badge)),
+                isMobileView ? h("span",{className:"fr-line"},keys.map((key,i) =>
+                  h("span",{key,className:"fr-n"+i,"aria-label":labels[i]+" "+value(key,initial)},
+                    i ? ["","P ","C ",lang === "en" ? "F " : "G "][i]+value(key,initial) : value(key,initial)+" kcal"))) :
+                  h("small",null,uiText("Porção padrão","Default portion","Porción estándar")," · ",amount(initial))),
+              isMobileView ? icon("M6 9l6 6 6-6",18) : h(React.Fragment,null,nutrient(0),
+                nutrient(grain && !vegetable ? 2 : 1),nutrient(3))),
+            !isMobileView && h("button",{type:"button",className:"fr-edit","aria-label":editText+" "+name,onClick:edit},
+              icon("M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1Z M14 6l4 4",18))),
+          open && h("div",{className:"fr-reveal"},h("div",null,h("div",{className:"fr-body"},
+            h("div",{className:"fr-step"},uiText("Porção","Portion","Porción"),
+              h("span",null,
+                h("button",{type:"button","aria-label":uiText("Menos","Less","Menos"),disabled:qty<=Math.min(initial,step),onClick:()=>change(-step)},"−"),
+                h("output",null,amount(qty)),
+                h("button",{type:"button","aria-label":uiText("Mais","More","Más"),onClick:()=>change(step)},"+"))),
+            h("div",{className:"fr-tiles","aria-live":"polite"},keys.map((key,i) =>
+              h("div",{key,className:"fr-n"+i},value(key,qty),h("small",null,(i===2 && lang!=="en" ? "carb." : labels[i])+(i ? " g" : ""))))),
+            extra.length > 0 && h("details",null,h("summary",null,uiText("Outros nutrientes","Other nutrients","Otros nutrientes")),
+              extra.map(field => h("div",{key:field.key},field.label," ",value(field.key,qty,2),field.unit))),
+            h("div",{className:"fr-actions"},
+              h("button",{type:"button","aria-pressed":favorite,onClick:()=>{
+                if (favorite && pantryFilter === "favorites" && !pantrySearch.trim()) setExpandedPantryIds({});
+                props.toggleFoodFavorite(id);
+              }},favorite ? "★ " : "☆ ",uiText("Favorito","Favorite","Favorito")),
+              h("button",{type:"button",onClick:edit},editText),
+              h("button",{type:"button",className:"fr-delete",onClick:()=>removeFood(id)},uiText("Excluir","Delete","Eliminar"))),
+            h("button",{type:"button",className:"fr-add",disabled:props.pantrySaving,
+              onClick:()=>props.registerPantryFood(food,qty)},uiText("Adicionar a ","Add to ","Añadir a "),props.pantryMealLabel)
+          ))));
+      }
       const barcode = h("button", {
         type:"button", className:"pantry-library-barcode-button",
         "aria-label":uiText("Ler código de barras","Scan barcode","Escanear código de barras"),
@@ -694,11 +771,11 @@
       const toolbar = h("div", {className:"foods-toolbar"},
         h("div", {className:"pantry-library-search" + (pantrySearch.trim() ? " is-active" : "")},
           icon("M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M20 20l-4.2-4.2",isMobileView ? 18 : 24),
-          h("input", {value:pantrySearch, onChange:e => setPantrySearch(e.target.value),
+          h("input", {value:pantrySearch, onChange:e => { setExpandedPantryIds({}); setPantrySearch(e.target.value); },
             placeholder:isMobileView ? searchLabel : uiText("Buscar alimentos salvos","Search saved foods","Buscar alimentos guardados"),
             "aria-label":searchLabel}),
           pantrySearch && h("button", {type:"button", className:"pantry-library-search-clear",
-            onClick:e => { e.currentTarget.previousElementSibling.focus(); setPantrySearch(""); },
+            onClick:e => { e.currentTarget.previousElementSibling.focus(); setExpandedPantryIds({}); setPantrySearch(""); },
             "aria-label":uiText("Limpar busca","Clear search","Borrar búsqueda")}, icon("M6 6l12 12M18 6L6 18",16)),
           isMobileView && barcode),
         !isMobileView && barcode,
@@ -814,6 +891,7 @@
     className: pantryFilter === filterId ? "is-active" : "",
     onClick: e => {
       if (e) e.currentTarget.scrollIntoView({block:"nearest", inline:"nearest"});
+      setExpandedPantryIds({});
       if (typeof setPantryFilter === "function") setPantryFilter(filterId);
     }
   }, label))), newFoodOpen && /*#__PURE__*/React.createElement("div", {
@@ -860,17 +938,12 @@
     className: "pantry-library-empty"
   }, uiText("Nenhuma categoria ainda.", "No categories yet.", "Aún no hay categorías.")))), displayView === "foods" && /*#__PURE__*/React.createElement("div", {
     "data-tutorial": "pantry-saved-foods",
-    className: "pantry-library-panel",
-    style: {
-      marginTop: 24,
-      background: "var(--surface)",
-      border: "1px solid var(--border)",
-      borderRadius: 8,
-      padding: "12px 14px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "pantry-library-section-heading"
-  }, /*#__PURE__*/React.createElement("h2", null, uiText(
+    className: "pantry-library-panel fr-panel"
+  }, !isMobileView && !pantrySearch.trim() ? h("div",{className:"fr-heading"},
+      h("div",null,h("h2",null,uiText("Meus alimentos","My foods","Mis alimentos")),
+        h("span",null,uiText("Valores por porção cadastrada","Values per saved portion","Valores por porción guardada"))),
+      h("span",null,visiblePantry.length,uiText(" resultados"," results"," resultados"))) :
+    h("div",{className:"fr-heading"},h("h2", null, uiText(
     `${visiblePantry.length} ${visiblePantry.length === 1 ? "alimento" : "alimentos"}`,
     `${visiblePantry.length} ${visiblePantry.length === 1 ? "food" : "foods"}`,
     `${visiblePantry.length} ${visiblePantry.length === 1 ? "alimento" : "alimentos"}`
@@ -891,12 +964,8 @@
     ? text('noResults')
     : pantryFilter === "all"
       ? text('pantryEmpty')
-      : uiText("Nada aqui ainda.", "Nothing here yet.", "Aún no hay nada aquí.")), visiblePantry.map(f => /*#__PURE__*/React.createElement("div", {
-    key: f.id,
-    style: {
-      borderBottom: "1px solid var(--border3)",
-      padding: "8px 6px"
-    }
+      : uiText("Nada aqui ainda.", "Nothing here yet.", "Aún no hay nada aquí.")), h("div",{className:"fr-list"},visiblePantry.map(f => h("div",{
+    key:f.id, className:"fr-slot"
   }, editingId === f.id ? /*#__PURE__*/React.createElement("div", {
     style: {
       padding: "12px 0"
@@ -1015,103 +1084,7 @@
       textTransform: "uppercase",
       cursor: "pointer"
     }
-  }, "Cancelar"))) : /*#__PURE__*/React.createElement("div", {
-    "data-pantry-food": "true",
-    style: {
-      padding: "9px 17px",
-      display: "flex",
-      gap: 10,
-      justifyContent: "space-between",
-      alignItems: "flex-start",
-      flexWrap: isMobileView ? "wrap" : "nowrap"
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: () => setExpandedPantryIds(current => ({...current, [f.id]: !current[f.id]})),
-    "aria-expanded": !!expandedPantryIds[f.id],
-    style: {
-      flex: "1 1 260px",
-      minWidth: 0,
-      background: "none",
-      border: "none",
-      padding: 0,
-      textAlign: "left",
-      cursor: "pointer"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--text2)",
-      marginBottom: 2
-    }
-  }, f.name), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 8,
-      flexWrap: "wrap",
-      lineHeight: 1.45
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {fontSize: 13, color: "var(--accent-protein-text)"}
-  }, f.protein100 || 0, "g ", uiText("proteína", "protein", "proteína")), /*#__PURE__*/React.createElement("span", {
-    style: {fontSize: 13, color: "var(--accent-kcal-text)"}
-  }, f.kcal100 || 0, " kcal"), /*#__PURE__*/React.createElement("span", {
-    style: {fontSize: 12, color: "var(--dim)", marginLeft: "auto"}
-  }, expandedPantryIds[f.id] ? "▲" : "▼")), /*#__PURE__*/React.createElement("div", {
-    "data-pantry-expanded-nutrients": "true",
-    style: {
-      maxHeight: expandedPantryIds[f.id] ? 420 : 0,
-      opacity: expandedPantryIds[f.id] ? 1 : 0,
-      overflow: "hidden",
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-      columnGap: 14,
-      rowGap: 12,
-      lineHeight: 1.45,
-      marginTop: expandedPantryIds[f.id] ? 8 : 0,
-      padding: expandedPantryIds[f.id] ? "12px 0 14px" : 0,
-      transition: "max-height var(--dur-base) var(--ease-spring), opacity var(--dur-base) var(--ease-spring), margin-top var(--dur-base) var(--ease-spring), padding var(--dur-base) var(--ease-spring)"
-    }
-  }, ALL_FIELDS.filter(ff => ff.key !== "protein100" && ff.key !== "kcal100" && f[ff.key] != null).map(ff => /*#__PURE__*/React.createElement("span", {
-    key: ff.key,
-    style: {
-      fontSize: 14,
-      color: "var(--muted)"
-    }
-  }, (ff.label || ff.key).replace('', "").replace('', "").replace("of which ", ""), " ", f[ff.key], ff.unit)), /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "var(--dim)"
-    }
-  }, portionLabel(f.unit, lang)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      gap: 5,
-      flexShrink: 0,
-      marginLeft: isMobileView ? 0 : 8
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: event => { event.stopPropagation(); startEdit(f); },
-    style: {
-      background: "none",
-      border: "1px solid var(--border2)",
-      color: "var(--muted)",
-      borderRadius: 4,
-      padding: "3px 8px",
-      fontSize: 14,
-      cursor: "pointer"
-    }
-  }, text('editItem')), /*#__PURE__*/React.createElement("button", {
-    onClick: event => { event.stopPropagation(); removeFood(f.id); },
-    style: {
-      background: "none",
-      border: "1px solid var(--border3)",
-      color: "var(--dim)",
-      borderRadius: 4,
-      padding: "3px 8px",
-      fontSize: 14,
-      cursor: "pointer"
-    }
-  }, "\xD7"))))))), displayView === "meals" && /*#__PURE__*/React.createElement("div", {
+  }, "Cancelar"))) : renderFoodRow(f)))))), displayView === "meals" && /*#__PURE__*/React.createElement("div", {
     "data-tutorial": "pantry-meal-templates",
     className: "pantry-library-panel",
     style: {

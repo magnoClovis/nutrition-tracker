@@ -105,7 +105,7 @@ contractTest("routes browser dialog decisions through the injected generic servi
 
   assert.doesNotMatch(source, /window\.(?:alert|confirm|prompt)\s*\(/);
   assert.match(source, /await dialog\.prompt\(\{/);
-  assert.equal((source.match(/await dialog\.confirm\(\{/g) || []).length, 3);
+  assert.equal((source.match(/await dialog\.confirm\(\{/g) || []).length, 4);
   assert.match(source, /tone: "danger"/);
 });
 
@@ -1087,4 +1087,67 @@ contractTest("meal actions protect the selected day, existing entries and reusab
   ref.current.set(day, {...original, Dinner: [first]});
   assert.equal(run("Lunch", lunch, "move", "Dinner"), false);
   assert.equal(writes.length, 3);
+});
+
+contractTest("RV-17 preserves metadata and requires confirmation before reversible deletion", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const code = source.slice(source.indexOf("function toggleFoodFavorite"), source.indexOf("function startEdit(food)"));
+  const food = {id:"a", name:"A", isFavorite:true, unit:"g", barcode:"123"};
+  let foods = [food, {id:"b"}], undo, confirmed = false;
+  const actions = new Function("pantry", "setPantry", "dialog", "uiText", "notifyWithAction", "setExpandedPantryIds",
+    code + ";return {toggleFoodFavorite, removeFood}")(foods, update => { foods = update(foods); },
+    {confirm: async options => { assert.equal(options.tone, "danger"); return confirmed; }},
+    pt => pt, (_, label, action) => { assert.equal(label,"Desfazer"); undo = action; }, () => {});
+  actions.toggleFoodFavorite("a");
+  assert.deepEqual(foods[0], {id:"a", name:"A", unit:"g", barcode:"123", favorite:false});
+  actions.toggleFoodFavorite("a");
+  assert.equal(foods[0].favorite, true);
+  await actions.removeFood("a");
+  assert.equal(foods.length, 2);
+  assert.equal(undo, undefined);
+  confirmed = true;
+  await actions.removeFood("a");
+  assert.deepEqual(foods, [{id:"b"}]);
+  foods.push({id:"c"});
+  undo();
+  undo();
+  assert.deepEqual(foods, [food, {id:"b"}, {id:"c"}]);
+});
+
+contractTest("RV-17 saves only the chosen portion, then undoes just its own entry", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const code = source.slice(source.indexOf("async function saveMealRegistration("), source.indexOf("async function saveImageMealRegistration("))
+    + source.slice(source.indexOf("async function registerPantryFood("),source.indexOf("function saveEditStaged("));
+  const food = Object.freeze({id:"a",name:"Egg",unit:"g",kcal100:165,portionSize:120});
+  const {buildEntry} = require("../../food-entry.js").createFoodEntry({
+    divisor:()=>100,createEntryId:()=>"new",getEntryTime:()=>"19:30",getPantry:()=>[food],buildDayTotals:()=>({})
+  });
+  const snapshots = new Map(), writes = [];
+  let undo, closed = 0, fail = true;
+  const ctx = {
+    window:{DailyEntryModel:require("../../daily-entry-model.js")}, buildEntry, viewDate:"today", TODAY:"today",
+    viewDateRef:{current:"today"}, activeLog:{Dinner:[{id:"old"}]}, pantryMeal:"Dinner",
+    mealLabel:meal=>meal, uiText:(_,en)=>en, setExpandedPantryIds:()=>closed++,
+    mealRegistrationSavingRef:{current:false}, setMealRegistrationSaving:()=>{}, menuDateRef:{},
+    hydratedStorageKeysRef:{current:new Set()}, dailyLogSnapshotsRef:{current:snapshots},
+    setActiveLog:update=>{const next=update(ctx.activeLog); snapshots.set("today",next); return next;},
+    dailyEntryPersistence:{granular:true,persist:async(kind,date,log)=>{
+      if(fail) throw Error("offline");
+      writes.push({kind,date,log});
+    }},
+    notify:()=>{},setLog:()=>{},notifyWithAction:(message,label,action)=>{undo=action;}
+  };
+  const save = new Function(...Object.keys(ctx), code+";return registerPantryFood")(...Object.values(ctx));
+  await save(food,130);
+  assert.equal(closed,0);
+  assert.equal(undo,undefined);
+  fail=false;
+  await Promise.all([save(food,130),save(food,130)]);
+  assert.equal(closed,1);
+  assert.equal(writes.length,1);
+  assert.equal(writes[0].log.Dinner[1].qty,130);
+  assert.equal(writes[0].log.Dinner[1].kcal,214.5);
+  snapshots.set("today",{Dinner:[...writes[0].log.Dinner,{id:"later"}]});
+  await undo();
+  assert.deepEqual(writes[1],{kind:"meal",date:"today",log:{Dinner:[{id:"old"},{id:"later"}]}});
 });

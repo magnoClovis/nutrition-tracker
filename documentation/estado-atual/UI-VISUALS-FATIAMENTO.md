@@ -295,7 +295,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-15 | Câmera · Disparo e análise | D6 · CameraScreen, foto e análise | em andamento |
 | RV-15 Android | Segunda rodada física | AAB 34 auditada · contraprova na AAB 35 após Alimentos | em andamento |
 | RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | em andamento |
-| RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | não iniciado |
+| RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | em andamento |
 | RV-18 | Alimentos · Busca | D3 · FoodsScreen, filtros e resultados | não iniciado |
 | RV-19 | Alimentos · Refeições salvas | D3 · FoodsScreen, ações por refeição | não iniciado |
 | RV-20 | Alimentos · Suplementos | D3 · FoodsScreen, dose e lista | não iniciado |
@@ -749,13 +749,17 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 
 ### [RV-17] - Alimentos · Lista e favoritos
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 19/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Recuperar densidade e separar consulta de edição destrutiva.
-- **O que se planeja fazer:** Densidade, estrela, macros, expansão, porção, estado vazio e separação das ações destrutivas.
-- **Recursos/arquivos principais envolvidos:** pantry-screen.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **O que se planeja fazer:** Densidade, estrela, macros, expansão, porção, estado vazio e separação das ações destrutivas. Validar o registro e a opção de desfazer, com comparação no Chromium móvel e desktop nos temas claro e escuro.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, nutrition-tracker-controller.js, one-ui.css, FoodsScreen.dc.html, FLOW.md, PNGs dos dois temas e D3 desktop.
 - **Prova de saída:** Favoritar, abrir, alterar porção e cancelar sem mudar o cadastro. Conferir antes e depois com lista preenchida.
+- **Implementação local.** Lista com uma expansão por vez, favoritos, origem, porção temporária e macros. Fechar descarta a porção. Exclusão confirmada com opção de desfazer. Registro no dia exibido pelo serviço do Diário, com desfazer por ID. O aviso mantém os 8 s do Diário para permitir a ação. A ordenação considera apenas dias em memória e desempata pelo nome. Cadastros sem porção usam 100 g, 100 ml ou 1 unidade.
+- **Decisões de adaptação.** Refeição sugerida pela hora local, com café a partir das 5h, almoço às 11h, café da tarde às 15h, jantar às 18h e ceia das 22h às 5h. Ícones desktop aproximados por categoria e macros. Nutrientes adicionais ficam em detalhes. No desktop as abas e os filtros de RV-16 deslocam a lista 112 px abaixo do D3.
+- **Chromium local.** Componentes reais com dados isolados dos 14 alimentos do protótipo, 360, 396, 412, 1024, 1280, 1440 e 1920 px, claro e escuro, 70 capturas. Em 396 px o cartão começa em (14, 280,1), mede 368 × 60 px recolhido e 368 × 299 px aberto. Porção 56 px, comandos 36 px, ações 38 px, registro 48 px e aviso 364 × 52 px. D3 com linha de 72 px, ícone de 44 px e edição de 40 px, diferença de largura até 0,04 px nas medidas arredondadas. Persistem variações visuais de peso da fonte no escuro. Evidência local em RV-17/index.html, measurements.json e D3.json na pasta de visualizações da frente.
+- **Verificação.** Preflight sem avisos, 1.690/1.690 unitários, build Vite com 852 módulos e 16 arquivos permitidos. Testes isolados de falha de gravação, duplo clique, desfazer preservando entradas posteriores, confirmação, cancelamento e favoritos. Persistência autenticada e reabertura em dispositivo ainda sem contraprova nesta rodada. Sem PR, CI ou publicação deste bloco. AAB 35 e Galaxy após RV-21.
 
 ### [RV-18] - Alimentos · Busca
 

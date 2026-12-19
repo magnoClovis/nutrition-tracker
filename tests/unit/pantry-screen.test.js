@@ -230,7 +230,9 @@ contractTest("renders empty and populated pantry states", PantryScreen => {
     sortedAllPantry: [food]
   }));
   assert.match(textContent(populated), /Oats/);
-  assert.match(textContent(populated), /13g protein/);
+  const stats = findNodes(populated, node => node.props?.className === "fr-stat fr-n1");
+  assert.equal(stats.length, 1);
+  assert.match(textContent(stats[0]), /13\s*g\s*protein/);
 });
 
 contractTest("renders the approved Foods shell with real counts and four views", PantryScreen => {
@@ -554,4 +556,35 @@ contractTest("RV-16 keeps one scanner, four reachable tabs and desktop previews 
     assert.equal(buttons("foods-quick").length, isMobileView ? 0 : 2);
     if (!isMobileView) assert.match(textContent(view), /LunchRice184 kcal/);
   }
+});
+
+contractTest("RV-17 keeps a single draft portion and restores the default on collapse", PantryScreen => {
+  const foods = [
+    Object.freeze({id:"a", name:"Oil", unit:"g", portionSize:15, kcal100:900, fat100:100}),
+    Object.freeze({id:"b", name:"Milk", unit:"ml", portionSize:200, kcal100:46, carbs100:5})
+  ];
+  let expanded = {}, added;
+  const draw = () => PantryScreen(baseProps({
+    isMobileView:true, pantry:foods, sortedPantry:foods, sortedAllPantry:foods,
+    filteredPantry:foods, expandedPantryIds:expanded, pantryMealLabel:"Dinner",
+    setExpandedPantryIds:update => { expanded = typeof update === "function" ? update(expanded) : update; },
+    registerPantryFood:(food,qty) => { added = [food.id,qty]; }
+  }));
+  const buttons = cls => findNodes(draw(), node => node.props?.className === cls);
+  const more = () => findNodes(draw(), node => node.props?.["aria-label"] === "More")[0].props.onClick();
+  buttons("fr-toggle")[0].props.onClick();
+  more();
+  assert.deepEqual(expanded,{a:20});
+  assert.match(textContent(buttons("fr-tiles")[0]),/180/);
+  assert.match(textContent(buttons("fr-tiles")[0]),/—/);
+  buttons("fr-toggle")[1].props.onClick();
+  more();
+  assert.deepEqual(expanded,{b:201});
+  buttons("fr-add")[0].props.onClick();
+  assert.deepEqual(added,["b",201]);
+  buttons("fr-toggle")[1].props.onClick();
+  assert.deepEqual(expanded,{});
+  buttons("fr-toggle")[0].props.onClick();
+  assert.deepEqual(expanded,{a:15});
+  assert.equal(foods[0].portionSize,15);
 });

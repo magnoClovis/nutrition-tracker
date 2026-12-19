@@ -2132,8 +2132,8 @@
         const pct = target ? Math.round(value / target * 100) : 0;
         return `${rnd(value)}${unit} / ${rnd(target)}${unit} (${pct}%)`;
       }
-      function applyFoodDbProduct(product) {
-        setForm(formValue => mapOpenFoodFactsProductToForm(product, formValue));
+      function applyFoodDbProduct(product, barcode = null) {
+        setForm(formValue => ({...mapOpenFoodFactsProductToForm(product, formValue), barcode}));
         notify(pickLang(lang, "Valores importados do Open Food Facts. Revise antes de salvar.", "Values imported from Open Food Facts. Please review before saving.", "Valores importados de Open Food Facts. Revisa antes de guardar."), 6000);
       }
       function closeBarcodeModal() {
@@ -2154,7 +2154,7 @@
             setBarcodeMessage(pickLang(lang, "Produto não encontrado. Você pode preencher os dados manualmente.", "Product not found. You can enter the data manually.", "Producto no encontrado. Puedes completar los datos manualmente."));
             return;
           }
-          applyFoodDbProduct(product);
+          applyFoodDbProduct(product, barcode);
           setBarcodeInput(barcode);
           setBarcodeMessage(pickLang(lang, "Produto encontrado. Revise os valores antes de salvar.", "Product found. Review the values before saving.", "Producto encontrado. Revisa los valores antes de guardar."));
           stopBarcodeScanner();
@@ -3404,6 +3404,9 @@
           name: form.name.trim(),
           unit: form.unit
         };
+        if (food.unit !== "un" && portion > 0) food.portionSize = portion;
+        if (form.barcode) food.barcode = form.barcode;
+        food.source = form.barcode ? "scanned" : "custom";
         if (convertUnitFrom100g) food.unitWeightG = unitWeight;
         ALL_FIELDS.forEach(f => {
           const raw = scale(form[f.key]);
@@ -3427,8 +3430,32 @@
           )
           : uiText("Alimento salvo.", "Food saved.", "Alimento guardado."));
       }
-      function removeFood(id) {
-        setPantry(p => p.filter(f => f.id !== id));
+      function toggleFoodFavorite(id) {
+        setPantry(current => current.map(food => {
+          if (food.id !== id) return food;
+          const {isFavorite, ...rest} = food;
+          return {...rest, favorite: !(food.favorite || isFavorite)};
+        }));
+      }
+      async function removeFood(id) {
+        const index = pantry.findIndex(food => food.id === id);
+        if (index < 0) return;
+        const food = pantry[index];
+        const ok = await dialog.confirm({
+          title: uiText("Excluir alimento?", "Delete food?", "¿Eliminar alimento?"),
+          message: food.name,
+          tone: "danger",
+          confirmLabel: uiText("Excluir", "Delete", "Eliminar"),
+          cancelLabel: uiText("Cancelar", "Cancel", "Cancelar")
+        });
+        if (!ok) return;
+        setExpandedPantryIds({});
+        setPantry(current => current.filter(item => item.id !== id));
+        notifyWithAction(uiText("Alimento excluído.", "Food deleted.", "Alimento eliminado."),
+          uiText("Desfazer", "Undo", "Deshacer"), () => {
+            setPantry(current => current.some(item => item.id === id) ? current :
+              [...current.slice(0, index), food, ...current.slice(index)]);
+          });
       }
       function startEdit(food) {
         const f = {
@@ -3829,8 +3856,24 @@
         resetMealTimeControl();
         if (fromMenu) closeCreateMenu();
         else await closeMealRegistration();
-        notifyWithAction(
+        offerMealUndo(meal, items, registrationDate, savedLog,
           uiText("Refeição repetida no Diário.", "Meal logged again.", "Comida repetida en el Diario."),
+          uiText("Repetição desfeita.", "Repeat undone.", "Repetición deshecha."));
+      }
+      async function registerPantryFood(food, quantity) {
+        if (!Number.isFinite(quantity) || quantity <= 0 || !activeLog || viewDateRef.current !== viewDate) return;
+        const item = buildEntry(food, quantity);
+        const saved = await saveMealRegistration(pantryMeal, [item]);
+        if (!saved) return;
+        setExpandedPantryIds({});
+        const label = mealLabel(pantryMeal);
+        const calories = item.kcal == null ? "" : ` · ${Math.round(item.kcal)} kcal`;
+        offerMealUndo(pantryMeal, [item], viewDate, saved,
+          uiText(`${food.name} em ${label}`, `${food.name} added to ${label}`, `${food.name} en ${label}`) + calories,
+          uiText("Registro desfeito.", "Entry undone.", "Registro deshecho."));
+      }
+      function offerMealUndo(meal, items, registrationDate, savedLog, message, undone) {
+        notifyWithAction(message,
           uiText("Desfazer", "Undo", "Deshacer"),
           async () => {
             let nextLog = dailyLogSnapshotsRef.current.get(registrationDate) || savedLog;
@@ -3849,8 +3892,8 @@
               }
               dailyLogSnapshotsRef.current.set(registrationDate, nextLog);
               if (registrationDate === TODAY) setLog(nextLog);
-              else if (registrationDate === viewDate) setHistoryLog(nextLog);
-              notify(uiText("Repetição desfeita.", "Repeat undone.", "Repetición deshecha."));
+              else if (registrationDate === viewDateRef.current) setHistoryLog(nextLog);
+              notify(undone);
             } catch (_) {
               notify(uiText(
                 "Não foi possível desfazer agora.",
@@ -4514,6 +4557,20 @@
       const comparePantryName = (a, b) => (a.name || "").localeCompare(b.name || "", sortLocaleForLang(lang), { sensitivity: "base" });
       const sortedAllPantry = [...pantry].sort(comparePantryName);
       const sortedPantry = pantrySearch ? [...filteredPantry].sort(comparePantryName) : sortedAllPantry;
+      const pantryUses = new Map();
+      if (!pantrySearch && tab === "despensa") {
+        // Count only the days already loaded, without additional reads.
+        const days = new Map(dailyLogSnapshotsRef.current);
+        days.set(viewDate, activeLog);
+        for (const day of days.values()) {
+          for (const key of MEALS) {
+            if (!Array.isArray(day?.[key])) continue;
+            for (const entry of day[key]) {
+              if (entry?.foodId) pantryUses.set(entry.foodId, (pantryUses.get(entry.foodId) || 0) + 1);
+            }
+          }
+        }
+      }
       const remainProtein = Math.max(0, Math.round(goals.protein - tot.protein));
       const remainKcal = Math.max(0, Math.round(goals.kcal - tot.kcal));
       const dayProteinPct = goals.protein ? Math.round(tot.protein / goals.protein * 100) : 0;
@@ -4979,6 +5036,8 @@
         label: darkMode ? "#aaa" : "#777"
       };
       const greetingHour = new Date().getHours();
+      const pantryMeal = MEALS[greetingHour < 5 ? 6 : greetingHour < 11 ? 0 : greetingHour < 15 ? 3 :
+        greetingHour < 18 ? 4 : greetingHour < 22 ? 5 : 6];
       const greetingPeriod = getGreetingPeriod(greetingHour);
       const greetingKey = greetingPeriod === "morning" ? "greetingMorning" : greetingPeriod === "afternoon" ? "greetingAfternoon" : "greetingEvening";
       const greetingFirstName = userName.trim().split(/\s+/).filter(Boolean)[0] || "";
@@ -6881,6 +6940,7 @@
         pantry,
         filteredPantry,
         sortedPantry,
+        pantryUses,
         sortedAllPantry,
         mealTemplates,
         suppPantry,
@@ -6899,6 +6959,10 @@
         startEdit,
         saveEdit,
         removeFood,
+        toggleFoodFavorite,
+        registerPantryFood,
+        pantryMealLabel: mealLabel(pantryMeal) + (isToday ? "" : " · " + viewDate),
+        pantrySaving: mealRegistrationSaving || !activeLog,
         addSuppToPantry,
         removeSuppPantry,
         SavedMealCard,
