@@ -7557,8 +7557,8 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
 }
 
 /* RV-19 · FoodsScreen 05–06. The recipe editor always uses a single portion. */
-.foods-collection > .fr-panel.fr-meals { box-shadow:none !important; }
-.fr-meals .fr-step button:disabled { opacity:1; cursor:default; }
+.foods-collection > .fr-panel:is(.fr-meals,.fr-supps) { box-shadow:none !important; }
+:is(.fr-meals,.fr-supps) .fr-step button:disabled { opacity:1; cursor:default; }
 .fr-meal-editor > div {
   padding:14px !important; border:0 !important; border-radius:18px !important;
   background:var(--foods-card) !important; box-shadow:0 0 0 1.5px var(--fr-ring);
@@ -7588,4 +7588,18 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
   .fr-meals .fr-name > span:first-child { white-space:normal; overflow-wrap:anywhere; }
   .fr-copy .fr-ingredients { line-height:normal; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .fr-meal-editor > div { background:var(--desk-panel) !important; }
+}
+
+/* RV-20 · Supplements */
+.fr-supp-form { background:var(--surface); border-radius:18px; padding:14px; }
+.fr-supps .fr-line, .fr-note, .fr-supps .fr-name > span:first-child { white-space:normal; overflow-wrap:anywhere; }
+.fr-note { color:var(--fr-sub); font-size:.875rem; }
+[data-one-ui-root] .fr-panel.fr-supps .fr-supp-new {
+  margin:12px auto; display:block; min-height:44px; padding:0 16px;
+  color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:24px;
+}
+@media(min-width:1024px) {
+  [data-one-ui-root] .fr-panel.fr-supps .fr .fr-toggle.fr-with-arrow {
+    grid-template-columns:44px minmax(0,1fr) 18px;
+  }
 }

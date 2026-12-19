@@ -2459,7 +2459,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | em andamento |
 | RV-18 | Alimentos · Busca | D3 · FoodsScreen, filtros e resultados | em andamento |
 | RV-19 | Alimentos · Refeições salvas | D3 · FoodsScreen, ações por refeição | em andamento |
-| RV-20 | Alimentos · Suplementos | D3 · FoodsScreen, dose e lista | não iniciado |
+| RV-20 | Alimentos · Suplementos | D3 · FoodsScreen, dose e lista | em andamento |
 | RV-21 | Alimentos · Categorias | D3 · FoodsScreen, seleção e categorias | não iniciado |
 | RV-22 | Semana · Visão geral | D5 · WeekScreen, período e cartões | não iniciado |
 | RV-23 | Semana · Gráficos | D5 · WeekScreen, eixos e legendas | não iniciado |
@@ -2887,12 +2887,16 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-20] - Alimentos · Suplementos
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Distinguir dose prevista de dose tomada.
-- **O que se planeja fazer:** Cartão por item, dose, unidade, última tomada e acesso ao detalhe.
-- **Recursos/arquivos principais envolvidos:** pantry-screen.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **O que se planeja fazer:** Cartão por item, dose, unidade, última tomada e acesso ao detalhe e registro pelo fluxo do Diário. Validar no Chromium móvel e desktop nos dois temas.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, nutrition-tracker-controller.js, one-ui.css, FoodsScreen.dc.html, FLOW.md, PNGs 07–08 e D3.
+- **PRs/commits relacionados:** sem PR desta etapa. Base de comparação b15eee0.
+- **O que foi feito:** Cartões com dose padrão, unidade localizada, último registro e detalhe. Multiplicador de doses inteiras, total no botão e registro de hoje pelo mesmo logSupp do Diário (RV-08), inclusive com indicação de hoje se o Diário estiver em outra data. Favoritar, editar sem duplicar o item e excluir com confirmação e desfazer. O log diário não guarda ID de catálogo. Nome e unidade repetidos exibem histórico ambíguo. A consulta cobre hoje e até sete datas anteriores indexadas, com leitura compatível e indicação de histórico parcial se faltarem dados ou houver erro. Nunca tomado só aparece sem correspondência após cobrir o índice disponível.
+- **Comparação visual:** FoodsScreen 07 e 08, claro e escuro, a 396 px. Cartão de 368 × 60 px em x 14 e y 234,1 contra y 234 no modelo. Aberto mede 368 × 299 px. Seletor de 56 px e botão de 48 px. No recorte 368 × 578 px a partir de (14,142), diferença acima de 16 níveis em algum canal RGB em 4,08% e 2,44% dos pixels no claro e 1,90% e 2,59% no escuro (lista e detalhe). Preservados cadastro abaixo da lista e ajuda e ajustes no cabeçalho. D3 tem prévia, sem desenho específico da aba completa. Adaptação com linha de 72 px, ícone de 44 px e detalhe no painel principal.
+- **Validação local:** Chromium com dados controlados em 360, 396, 412, 1024, 1280, 1440 e 1920 px, ambos os temas. 98 capturas em RV-20/index.html na pasta de visualizações da frente. Hoje, ontem, quinta-feira, nunca tomado, nome longo, lista vazia, favorito, edição, troca de unidade, cancelamento e 5 g para 10 g com atualização do horário em memória. Unidades UI e IU equivalentes na consulta. Preflight sem avisos, 1.706/1.706 unitários, build Vite com 852 módulos e 16 arquivos permitidos. Sem prova autenticada, PR, CI ou publicação. AAB 35 e validação no Galaxy previstas depois do RV-21.
 
 ### [RV-21] - Alimentos · Categorias
 

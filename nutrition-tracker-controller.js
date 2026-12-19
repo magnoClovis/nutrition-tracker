@@ -145,6 +145,39 @@
     }
   }
 
+  // Diary entries have no pantry ID. Never attribute a shared name/unit to one of two cards.
+  async function readSupplementHistory(storage, today, items, cancelled) {
+    const dates = new Map();
+    const counts = new Map();
+    const key = item => JSON.stringify([item.name, item.unit === "IU" ? "UI" : item.unit]);
+    for (const item of items) counts.set(key(item), (counts.get(key(item)) || 0) + 1);
+    const pending = new Map(items.filter(item => counts.get(key(item)) === 1).map(item => [key(item),item.id]));
+    if (!pending.size) return {dates, complete:true};
+    try {
+      const [daily, legacy] = await Promise.all([
+        storage.listDailyDates?.() ?? [], storage.list("suppLog_")
+      ]);
+      const candidates = [...new Set([...daily, ...legacy.keys.map(k => k.slice(8))])]
+        .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) && date < today).sort().reverse();
+      // Bound the read cost even when a supplement has never been taken.
+      for (const date of candidates.slice(0, 7)) {
+        if (cancelled() || !pending.size) break;
+        const entries = storage.listDailyEntriesCompatible
+          ? await storage.listDailyEntriesCompatible("supplement",date)
+          : JSON.parse((await storage.get("suppLog_"+date)).value);
+        for (const entry of entries) {
+          const k = key(entry);
+          if (!pending.has(k)) continue;
+          dates.set(pending.get(k),date);
+          pending.delete(k);
+        }
+      }
+      return {dates, complete:!pending.size || candidates.length <= 7};
+    } catch {
+      return {dates, complete:false};
+    }
+  }
+
   async function readDailyStateForDate({ storage, date, normalizeMealKeys }) {
     const keys = {
       log: DAILY_STORAGE_PREFIXES.log + date,
@@ -1447,6 +1480,18 @@
       const [calendarMonth, setCalendarMonth] = useState(TODAY.slice(0, 7));
       const [calendarData, setCalendarData] = useState({});
       const [calendarLoading, setCalendarLoading] = useState(false);
+      const [suppHistory, setSuppHistory] = useState(null);
+      const readSupplements = loaded && tab === "despensa" && pantryView === "supplements" && !pantrySearch.trim();
+      const historyKey = readSupplements && suppPantry.length ?
+        JSON.stringify(suppPantry.map(({id,name,unit}) => ({id,name,unit}))) : "";
+      useEffect(() => {
+        if (!historyKey) return;
+        let cancelled = false;
+        readSupplementHistory(storage, TODAY, JSON.parse(historyKey), () => cancelled).then(result => {
+          if (!cancelled) setSuppHistory({...result, today:TODAY, historyKey});
+        });
+        return () => { cancelled = true; };
+      }, [historyKey, TODAY]);
       const [suppPantryOpen, setSuppPantryOpen] = useState(false);
       const [editEntryId, setEditEntryId] = useState(null);
       const [editEntryQty, setEditEntryQty] = useState("");
@@ -2494,12 +2539,13 @@
       // Supplements
       function addSuppToPantry() {
         if (!suppForm.name.trim() || !Number.isFinite(Number(suppForm.dose)) || Number(suppForm.dose) <= 0) return;
-        setSuppPantry(p => [...p, {
-          id: Date.now().toString(),
-          ...suppForm,
-          name: suppForm.name.trim(),
-          dose: Number(suppForm.dose)
-        }]);
+        const item = {
+          id: suppForm.id ?? Date.now().toString(),
+          name: suppForm.name.trim(), unit:suppForm.unit,
+          notes:(suppForm.notes || "").trim(), dose:Number(suppForm.dose)
+        };
+        setSuppPantry(previous => suppForm.id == null ? [...previous,item] :
+          previous.map(s => s.id === item.id ? {...s,...item} : s));
         setSuppForm({
           name: "",
           dose: "",
@@ -2510,6 +2556,7 @@
         notify(uiText("Suplemento salvo.", "Supplement saved.", "Suplemento guardado."));
       }
       function openNewSupplement() {
+        setSuppForm({name:"",dose:"",unit:"un",notes:""});
         setPantrySearch("");
         setPantryView("supplements");
         setShowSuppForm(true);
@@ -2545,8 +2592,24 @@
           {type: "remove", entryId: id}
         ));
       }
-      function removeSuppPantry(id) {
+      async function removeSuppPantry(id) {
+        const index = suppPantry.findIndex(s => s.id === id);
+        if (index < 0) return;
+        const item = suppPantry[index];
+        const ok = await dialog.confirm({
+          title:uiText("Excluir suplemento?", "Delete supplement?", "¿Eliminar suplemento?"),
+          message:item.name, tone:"danger",
+          confirmLabel:uiText("Excluir","Delete","Eliminar"),
+          cancelLabel:uiText("Cancelar","Cancel","Cancelar")
+        });
+        if (!ok) return;
+        setExpandedPantryIds({});
         setSuppPantry(p => p.filter(s => s.id !== id));
+        notifyWithAction(uiText("Suplemento excluído.", "Supplement deleted.", "Suplemento eliminado."),
+          uiText("Desfazer","Undo","Deshacer"), () => {
+            setSuppPantry(p => p.some(s => s.id === id) ? p :
+              [...p.slice(0,index),item,...p.slice(index)]);
+          });
       }
 
       // Custom goals
@@ -7016,7 +7079,10 @@
         pantryMealLabel: mealLabel(pantryMeal) + (isToday ? "" : " · " + viewDate),
         pantrySaving: mealRegistrationSaving || !activeLog,
         addSuppToPantry,
-        removeSuppPantry,
+        removeSuppPantry, logSupp, suppLog, today:TODAY, isToday,
+        suppHistory:suppHistory?.today === TODAY && suppHistory.historyKey === historyKey ? suppHistory : null,
+        toggleSuppFavorite:id => setSuppPantry(p => p.map(item => item.id === id ?
+          {...item,favorite:!item.favorite} : item)),
         SavedMealCard,
         goals,
         editingTemplateId,
@@ -7238,6 +7304,7 @@
       restoreAccountBackupSafely,
       millisecondsUntilNextLocalDay,
       createLocalDayClock,
+      readSupplementHistory,
       readDailyStateForDate,
       rolloverDailyStateSafely
     };

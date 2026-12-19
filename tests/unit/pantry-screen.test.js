@@ -616,3 +616,23 @@ contractTest("RV-19 meal portion drafts reset on collapse and never reach the fo
   assert.equal(removed,"m");
   assert.equal(meal.items[0].qty,50);
 });
+
+contractTest("separates default dose, dated history and Diary action in the supplement list", PantryScreen => {
+  const logged = [];
+  const item = {id:"a",name:"D",dose:0.1,unit:"UI"};
+  const draw = overrides => PantryScreen(baseProps({
+    pantryView:"supplements", suppPantry:[item], today:"2026-12-19",
+    expandedPantryIds:{"supp:a":3}, suppHistory:{dates:new Map(),complete:true},
+    logSupp:(...args)=>logged.push(args),...overrides
+  }));
+  const view = draw({suppLog:[{...item,unit:"IU",time:"20:33"},{...item,time:"07:00"}]});
+  assert.match(textContent(view),/0.1 IU.*taken today 20:33/);
+  const action = findNodes(view,n=>n.props?.className==="fr-add")[0];
+  assert.match(textContent(action),/Log 0.3 IU dose/);
+  action.props.onClick();
+  assert.deepEqual(logged,[["a",0.3]]);
+  assert.match(textContent(draw({})),/never taken/);
+  assert.match(textContent(draw({suppHistory:{dates:new Map([["a","2026-12-18"]])}})),/last taken yesterday/);
+  assert.match(textContent(draw({suppHistory:{dates:new Map(),complete:false}})),/partial history/);
+  assert.match(textContent(draw({suppPantry:[item,{...item,id:"b"}]})),/ambiguous history/);
+});

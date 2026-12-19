@@ -43,8 +43,8 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
   const { NutritionTracker } = createController(createNutritionTrackerController);
   const source = NutritionTracker.toString();
 
-  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 167); // NumericField now owns the quantity draft and open state.
-  assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 43);
+  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 168); // Includes last-taken history.
+  assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 44);
   assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 32);
 });
 
@@ -105,7 +105,7 @@ contractTest("routes browser dialog decisions through the injected generic servi
 
   assert.doesNotMatch(source, /window\.(?:alert|confirm|prompt)\s*\(/);
   assert.match(source, /await dialog\.prompt\(\{/);
-  assert.equal((source.match(/await dialog\.confirm\(\{/g) || []).length, 4);
+  assert.equal((source.match(/await dialog\.confirm\(\{/g) || []).length, 5);
   assert.match(source, /tone: "danger"/);
 });
 
@@ -1013,14 +1013,14 @@ contractTest("separates supplement creation from one valid daily dose using the 
   let state = [];
   const calls = [];
   const make = new Function("window", "suppPantry", "setSuppLog", "setPantrySearch", "setPantryView",
-    "setShowSuppForm", "openTab", "setSuppAddId", "setSuppAddDose", "setShowSuppAdd", "notify", "uiText",
+    "setSuppForm", "setShowSuppForm", "openTab", "setSuppAddId", "setSuppAddDose", "setShowSuppAdd", "notify", "uiText",
     block + "; return {openNewSupplement, logSupp};");
   const track = v => calls.push(v);
   const api = make({ DailyEntryModel: require("../../daily-entry-model.js") },
     [{id: "a", name: "D", dose: 5, unit: "UI"}], f => { state = f(state); },
-    track, track, track, track, track, track, track, track, pt => pt);
+    track, track, track, track, track, track, track, track, track, pt => pt);
   api.openNewSupplement();
-  assert.deepEqual(calls, ["", "supplements", true, "despensa"]);
+  assert.deepEqual(calls, [{name:"",dose:"",unit:"un",notes:""}, "", "supplements", true, "despensa"]);
   api.logSupp("unknown", 5);
   api.logSupp("a", -1);
   assert.equal(state.length, 0);
@@ -1243,4 +1243,49 @@ contractTest("RV-19 editing preserves favorites and original legacy ratios, dele
   assert.equal(m.read().length,0);
   restore(); restore();
   assert.equal(m.read().length,1);
+});
+
+contractTest("uses the last compatible supplement by name and unit, bounded to seven indexed days", async create => {
+  const {readSupplementHistory} = createController(create);
+  const items = [{id:1,name:"D",unit:"UI"},{id:2,name:"D",unit:"mg"}];
+  const reads = [];
+  const storage = {
+    list: async prefix => ({keys:[prefix+"2026-12-17"]}),
+    listDailyDates: async () => ["2026-12-19","2026-12-20","2026-12-18"],
+    async listDailyEntriesCompatible(kind,date) {
+      assert.equal(kind,"supplement");
+      reads.push(date);
+      return [{name:"D",unit:date.endsWith("18") ? "mg" : "UI"}];
+    }
+  };
+  const lookup = (list=items) => readSupplementHistory(storage,"2026-12-19",list,()=>false);
+  const result = await lookup();
+  assert.equal(result.complete,true);
+  assert.deepEqual(reads,["2026-12-18","2026-12-17"]);
+  assert.deepEqual([...result.dates],[[2,"2026-12-18"],[1,"2026-12-17"]]);
+  assert.equal((await lookup([...items,{...items[0],id:3}])).dates.has(1),false);
+  storage.listDailyDates = async () => Array.from({length:10},(_,i)=> "2026-11-"+(10+i));
+  reads.length = 0;
+  assert.equal((await lookup([{id:4,name:"C",unit:"g"}])).complete,false);
+  assert.equal(reads.length,7);
+  storage.list = async () => { throw Error("offline"); };
+  assert.equal((await lookup()).complete,false);
+});
+
+contractTest("supplement removal requires confirmation and undo restores its position once", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const start = source.indexOf("async function removeSuppPantry");
+  const block = source.slice(start,source.indexOf("// Custom goals",start));
+  let items = [{id:1,name:"A"},{id:2,name:"B"}], undo, confirmed = false;
+  const remove = new Function("suppPantry","setSuppPantry","setExpandedPantryIds","dialog","uiText","notifyWithAction",
+    block+";return removeSuppPantry;")(items,fn=>{items=fn(items);},()=>{},
+      {confirm:opts=>{assert.equal(opts.tone,"danger");return confirmed;}},pt=>pt,(_msg,_label,fn)=>{undo=fn;});
+  await remove(1);
+  assert.equal(items.length,2);
+  confirmed = true;
+  await remove(1);
+  assert.deepEqual(items.map(item=>item.id),[2]);
+  undo();
+  undo();
+  assert.deepEqual(items.map(item=>item.id),[1,2]);
 });
