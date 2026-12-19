@@ -3775,15 +3775,20 @@
         setShowSaveTemplateModal(false);
         notify(uiText("Modelo salvo.", "Meal template saved.", "Modelo guardado."));
       }
+      function toggleMealFavorite(id) {
+        setMealTemplates(list => list.map(t => t.id === id ? {...t, favorite:!t.favorite} : t));
+      }
       async function deleteTemplate(id) {
         const tmpl = mealTemplates.find(t => t.id === id);
-        const templateName = tmpl?.name || "";
+        if (!tmpl) return;
+        const index = mealTemplates.indexOf(tmpl);
+        const templateName = tmpl.name;
         const ok = await dialog.confirm({
           title: uiText("Excluir refeição salva?", "Delete saved meal?", "¿Eliminar comida guardada?"),
           message: uiText(
-            `"${templateName}" será removida das suas refeições salvas. Esta ação não pode ser desfeita.`,
-            `"${templateName}" will be removed from your saved meals. This action cannot be undone.`,
-            `"${templateName}" se eliminará de tus comidas guardadas. Esta acción no se puede deshacer.`
+            `"${templateName}" será removida das suas refeições salvas.`,
+            `"${templateName}" will be removed from your saved meals.`,
+            `"${templateName}" se eliminará de tus comidas guardadas.`
           ),
           tone: "danger",
           confirmLabel: uiText("Excluir", "Delete", "Eliminar"),
@@ -3797,7 +3802,12 @@
           delete next[id];
           return next;
         });
-        notify(uiText("Refeição salva apagada.", "Saved meal deleted.", "Comida guardada eliminada."));
+        setExpandedPantryIds({});
+        notifyWithAction(uiText("Refeição salva apagada.", "Saved meal deleted.", "Comida guardada eliminada."),
+          uiText("Desfazer","Undo","Deshacer"), () => {
+            setMealTemplates(list => list.some(t => t.id === id) ? list :
+              [...list.slice(0,index), tmpl, ...list.slice(index)]);
+          });
       }
       function loadTemplate(t) {
         const items = templateEntries(t).filter(Boolean);
@@ -3875,6 +3885,22 @@
         offerMealUndo(meal, items, registrationDate, savedLog,
           uiText("Refeição repetida no Diário.", "Meal logged again.", "Comida repetida en el Diario."),
           uiText("Repetição desfeita.", "Repeat undone.", "Repetición deshecha."));
+      }
+      async function registerSavedMeal(template, multiplier) {
+        if (!Number.isSafeInteger(multiplier) || multiplier < 1 || !activeLog || viewDateRef.current !== viewDate) return;
+        const items = templateEntries(template).map(entry => recalcEntryQuantity(entry, Number(entry.qty) * multiplier));
+        if (!items.length || items.some(item => !Number.isFinite(item.qty) || item.qty <= 0)) {
+          notify(uiText("Revise as quantidades dos ingredientes.", "Check ingredient quantities.", "Revisa las cantidades de los ingredientes."));
+          return;
+        }
+        const saved = await saveMealRegistration(pantryMeal, items);
+        if (!saved) return;
+        setExpandedPantryIds({});
+        const label = mealLabel(pantryMeal);
+        const kcal = Math.round(items.reduce((sum,item) => sum + Number(item.kcal || 0), 0));
+        offerMealUndo(pantryMeal, items, viewDate, saved,
+          uiText(`${template.name} em ${label}`, `${template.name} added to ${label}`, `${template.name} en ${label}`) + ` · ${kcal} kcal`,
+          uiText("Registro desfeito.", "Entry undone.", "Registro deshecho."));
       }
       async function registerPantryFood(food, quantity) {
         if (!Number.isFinite(quantity) || quantity <= 0 || !activeLog || viewDateRef.current !== viewDate) return;
@@ -4696,7 +4722,13 @@
       function updateTemplateDraftItem(idx, patch) {
         setTemplateEditDraft(d => ({
           ...d,
-          items: d.items.map((item, i) => i === idx ? {...item, ...patch} : item)
+          items: d.items.map((item, i) => {
+            if (i !== idx) return item;
+            // Older templates store totals for the original quantity, without a per-unit snapshot.
+            if (item.foodSnapshot || patch.qty == null || (item.kcal == null && item.protein == null)) return {...item, ...patch};
+            const original = item.original || item;
+            return {...recalcEntryQuantity(original, Number(patch.qty)), ...patch, original};
+          })
         }));
       }
       function removeTemplateDraftItem(idx) {
@@ -4732,6 +4764,7 @@
       }
       function saveTemplateEdit() {
         if (!editingTemplateId || !templateEditDraft || !templateEditDraft.name.trim() || !templateEditDraft.items.length) return;
+        if (templateEditDraft.items.some(item => !Number.isFinite(Number(item.qty)) || Number(item.qty) <= 0)) return;
         const updated = {
           id: editingTemplateId,
           name: templateEditDraft.name.trim(),
@@ -4753,7 +4786,7 @@
             };
           })
         };
-        setMealTemplates(list => list.map(t => t.id === editingTemplateId ? updated : t));
+        setMealTemplates(list => list.map(t => t.id === editingTemplateId ? {...t, ...updated} : t));
         cancelTemplateEdit();
         notify(uiText("Refeição salva atualizada.", "Saved meal updated.", "Comida guardada actualizada."));
       }
@@ -6978,6 +7011,8 @@
         removeFood,
         toggleFoodFavorite,
         registerPantryFood,
+        registerSavedMeal,
+        toggleMealFavorite,
         pantryMealLabel: mealLabel(pantryMeal) + (isToday ? "" : " · " + viewDate),
         pantrySaving: mealRegistrationSaving || !activeLog,
         addSuppToPantry,

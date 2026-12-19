@@ -728,21 +728,24 @@
         props.setExpandedTemplateIds?.({});
         setPantrySearch(value);
       }
-      function renderSearchMeal(meal) {
-        const totals = props.templateTotals(meal);
-        const count = props.templateEntries(meal).length;
+      function renderLibraryMeal(meal) {
         const id = "meal:"+meal.id;
-        if (expandedTemplateIds[meal.id] || editingTemplateId === meal.id) return renderSavedMealCard(meal,"pantry");
+        if (editingTemplateId === meal.id) {
+          return h("div",{key:id,className:"fr-meal-editor"},renderSavedMealCard(meal,"pantry"));
+        }
+        // Keep full precision until the displayed portion has been applied.
+        const items = props.templateEntries(meal);
+        const total = key => items.reduce((sum,item) => sum + Number(item[key] ?? 0), 0);
         return h("div",{key:id,className:"fr-slot"},renderFoodRow({
-          id, name:meal.name, unit:"un", kcal100:totals.kcal, protein100:totals.protein,
-          fat100:totals.fat, carbs100:totals.carbs
-        },{meal,count}));
+          id, name:meal.name, unit:"un", favorite:meal.favorite,
+          kcal100:total("kcal"), protein100:total("protein"), fat100:total("fat"), carbs100:total("carbs")
+        },{meal,count:items.length,ingredients:items.map(item=>item.name).join(", ")}));
       }
       function renderDatabaseFood(food, starred, toggle) {
         const saved = pantry.find(item=>item.databaseId===food.id || item.id===food.id);
         return renderFoodRow(food,{external:true,saved,starred,toggle});
       }
-      function renderFoodRow(food, {external=false,saved,starred,toggle,meal,count}={}) {
+      function renderFoodRow(food, {external=false,saved,starred,toggle,meal,count,ingredients}={}) {
         const {id, name, unit} = food;
         const open = Object.prototype.hasOwnProperty.call(expandedPantryIds, id);
         const base = unit === "un" ? 1 : 100;
@@ -766,13 +769,18 @@
           if (n == null || n === "" || !Number.isFinite(Number(n))) return "—";
           return (Number(n) * amount / base).toLocaleString(lang, {maximumFractionDigits:digits, useGrouping:false});
         };
-        const amount = n => n.toLocaleString(lang,{maximumFractionDigits:4}) + " " + unit;
-        const edit = () => { setExpandedPantryIds({}); startEdit(food); };
+        const amount = n => n.toLocaleString(lang,{maximumFractionDigits:4}) + " " +
+          (meal ? (n === 1 ? uiText("refeição","meal","comida") : uiText("refeições","meals","comidas")) : unit);
+        const edit = () => {
+          setExpandedPantryIds({});
+          if (meal) beginTemplateEdit(meal);
+          else startEdit(food);
+        };
         const editText = uiText("Editar","Edit","Editar");
         const group = String(food.category || "").toLowerCase();
         const vegetable = /veget|hortal|verdura|fruit|fruta|legume/.test(group);
         const grain = /grain|grão|grano|cereal/.test(group) || food.carbs100 > (food.protein100 ?? 0);
-        const foodIcon = /dairy|leite|lácteo|milk/.test(group) ? "M9 3h6M10 3v5l-3 5v8h10v-8l-3-5V3M7 14h10" :
+        const foodIcon = meal ? "M3 10h18a9 9 0 0 1-18 0ZM8 21h8M9 7l2-4M14 7l4-5" : /dairy|leite|lácteo|milk/.test(group) ? "M9 3h6M10 3v5l-3 5v8h10v-8l-3-5V3M7 14h10" :
           vegetable ? "M4 20 15 9M6 17C1 7 11 5 20 3c0 11-2 19-14 14Z" :
           grain ? "M4 20 16 8M16 8q-1-5 5-6 0 6-5 6ZM12 12Q7 11 9 5q5 3 3 7Zm0 0q1 5 7 3-3-5-7-3ZM8 16q-5-1-4-7 5 3 4 7Zm0 0q1 5 7 3-3-5-7-3Z" :
           food.protein100 > 0 ? "M9 15C4 8 14 0 19 5s-3 15-10 10ZM9 15l-4 3c-3-1-3 4 0 3 1 3 5 0 2-2l3-3" :
@@ -784,8 +792,8 @@
           h("div",{className:"fr-top"},
             h("button",{type:"button",className:"fr-toggle"+(!isMobileView && (external || meal) ? " fr-with-arrow" : ""),"aria-expanded":open,
               onClick:() => {
-                if(query) props.setExpandedTemplateIds?.(meal ? {[meal.id]:true} : {});
-                setExpandedPantryIds(open || meal ? {} : {[id]:initial});
+                if(query) props.setExpandedTemplateIds?.({});
+                setExpandedPantryIds(open ? {} : {[id]:initial});
               }},
               !isMobileView && h("span",{className:"fr-icon"},icon(foodIcon)),
               h("span",{className:"fr-copy"},
@@ -795,6 +803,7 @@
                 isMobileView ? h("span",{className:"fr-line"},keys.map((key,i) =>
                   h("span",{key,className:"fr-n"+i,"aria-label":labels[i]+" "+value(key,initial)},
                     i ? ["","P ","C ",lang === "en" ? "F " : "G "][i]+value(key,initial) : value(key,initial)+" kcal"))) :
+                  meal ? h("small",{className:"fr-ingredients",title:ingredients},ingredients) :
                   h("small",null,uiText("Porção padrão","Default portion","Porción estándar")," · ",amount(initial))),
               isMobileView ? icon("M6 9l6 6 6-6",18) : h(React.Fragment,null,nutrient(0),
                 nutrient(grain && !vegetable ? 2 : 1),nutrient(3),
@@ -815,15 +824,16 @@
             h("div",{className:"fr-actions"},
               h("button",{type:"button","aria-pressed":favorite,onClick:()=>{
                 if (favorite && pantryFilter === "favorites" && !pantrySearch.trim()) setExpandedPantryIds({});
-                if (external && !saved) toggle();
+                if (meal) props.toggleMealFavorite(meal.id);
+                else if (external && !saved) toggle();
                 else props.toggleFoodFavorite(local.id);
               }},favorite ? "★ " : "☆ ",uiText("Favorito","Favorite","Favorito")),
               external && !saved && h("button",{type:"button",className:"fr-save",onClick:()=>props.saveDatabaseFood(food,favorite)},
                 uiText("Salvar nos meus alimentos","Save to my foods","Guardar en mis alimentos")),
               !external && h("button",{type:"button",onClick:edit},editText),
-              !external && h("button",{type:"button",className:"fr-delete",onClick:()=>removeFood(id)},uiText("Excluir","Delete","Eliminar"))),
-            h("button",{type:"button",className:"fr-add",disabled:props.pantrySaving,
-              onClick:()=>props.registerPantryFood(saved ? {...food,id:saved.id} : food,qty)},uiText("Adicionar a ","Add to ","Añadir a "),props.pantryMealLabel)
+              !external && h("button",{type:"button",className:"fr-delete",onClick:()=>meal ? deleteTemplate(meal.id) : removeFood(id)},uiText(meal ? "Apagar" : "Excluir","Delete","Eliminar"))),
+            h("button",{type:"button",className:"fr-add",disabled:props.pantrySaving || !!(meal && !count),
+              onClick:()=>meal ? props.registerSavedMeal(meal,qty) : props.registerPantryFood(saved ? {...food,id:saved.id} : food,qty)},uiText("Adicionar a ","Add to ","Añadir a "),props.pantryMealLabel)
           ))));
       }
       const barcode = h("button", {
@@ -1151,40 +1161,18 @@
       textTransform: "uppercase",
       cursor: "pointer"
     }
-  }, "Cancelar"))) : renderFoodRow(f))), matches.map(renderSearchMeal)))),
+  }, "Cancelar"))) : renderFoodRow(f))), matches.map(renderLibraryMeal)))),
   query && h(DatabaseResults,{key:query,term:query,lang,search:props.searchLibraryDatabase,render:renderDatabaseFood}),
   displayView === "meals" && /*#__PURE__*/React.createElement("div", {
     "data-tutorial": "pantry-meal-templates",
-    className: "pantry-library-panel",
-    style: {
-      marginTop: 12,
-      background: "var(--surface)",
-      border: "1px solid var(--border)",
-      borderRadius: 8,
-      padding: "12px 14px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "pantry-library-section-heading"
-  }, /*#__PURE__*/React.createElement("h2", null, uiText(
+    className: "pantry-library-panel fr-panel fr-meals"
+  }, h("div",{className:"fr-heading"},h("h2",null,uiText(
     `${mealTemplates.length} ${mealTemplates.length === 1 ? "refeição salva" : "refeições salvas"}`,
     `${mealTemplates.length} ${mealTemplates.length === 1 ? "saved meal" : "saved meals"}`,
     `${mealTemplates.length} ${mealTemplates.length === 1 ? "comida guardada" : "comidas guardadas"}`
-  )), /*#__PURE__*/React.createElement("span", null, uiText("por refeição", "per meal", "por comida"))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 10,
-      display: "flex",
-      flexDirection: "column",
-      gap: 8
-    }
-  }, mealTemplates.length === 0 ? /*#__PURE__*/React.createElement("div", {
-    style: {
-      color: "var(--faint)",
-      fontSize: 14,
-      fontStyle: "italic",
-      textAlign: "center",
-      padding: "10px 0"
-    }
-  }, uiText("Nenhuma refeição salva.", "No saved meals.", "No hay comidas guardadas.")) : mealTemplates.map(tmpl => renderSavedMealCard(tmpl, "pantry")))), displayView === "supplements" && /*#__PURE__*/React.createElement("div", {
+  )), /*#__PURE__*/React.createElement("span", null, uiText("por refeição", "per meal", "por comida"))),
+    mealTemplates.length ? h("div",{className:"fr-list"},mealTemplates.map(renderLibraryMeal)) :
+      h("div",{className:"pantry-library-empty"},uiText("Nenhuma refeição salva.", "No saved meals.", "No hay comidas guardadas."))), displayView === "supplements" && /*#__PURE__*/React.createElement("div", {
     "data-tutorial": "pantry-supplements",
     className: "pantry-library-panel",
     style: {

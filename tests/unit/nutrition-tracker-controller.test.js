@@ -1171,3 +1171,76 @@ contractTest("RV-18 ranks accent-free local matches and keeps a single copy per 
   assert.equal(foods[0].databaseId,external.id);
   assert.notEqual(foods[0].id,external.id);
 });
+
+contractTest("RV-19 scales snapshots and legacy quantities without changing the saved recipe and undoes only those entries", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const code = source.slice(source.indexOf("async function registerSavedMeal("),source.indexOf("function saveEditStaged("));
+  let id = 0, undo, closed = 0;
+  const entry = require("../../food-entry.js").createFoodEntry({
+    divisor:unit=>unit==="un"?1:100,createEntryId:()=>String(++id),getEntryTime:()=>"19:30",getPantry:()=>[],buildDayTotals:()=>({})
+  });
+  const snapshots = new Map(), writes = [];
+  const ctx = {
+    ...entry, window:{DailyEntryModel:require("../../daily-entry-model.js")},
+    viewDate:"today", TODAY:"today", viewDateRef:{current:"today"}, activeLog:{Dinner:[{id:"old"}]},
+    pantryMeal:"Dinner", mealLabel:meal=>meal, uiText:(_,en)=>en, setExpandedPantryIds:()=>closed++,
+    dailyLogSnapshotsRef:{current:snapshots},
+    saveMealRegistration:async (meal,items)=>{writes.push(items);return {[meal]:items};},
+    dailyEntryPersistence:{granular:true,persist:async(kind,date,log)=>writes.push(log.Dinner)},
+    notify:()=>{},setLog:()=>{},notifyWithAction:(message,label,action)=>{undo=action;}
+  };
+  const save = new Function(...Object.keys(ctx), code+";return registerSavedMeal")(...Object.values(ctx));
+  const recipe = {name:"Lunch",items:[
+    {qty:50,foodSnapshot:{id:"a",name:"Rice",unit:"g",kcal100:131,protein100:2}},
+    {qty:1,name:"Egg",unit:"un",kcal:80,protein:7}
+  ]};
+  const before = structuredClone(recipe);
+  await save(recipe,0);
+  await save(recipe,1.5);
+  await save({items:[]},1);
+  assert.equal(writes.length,0);
+  await save(recipe,2);
+  assert.equal(closed,1);
+  assert.deepEqual(writes[0].map(e=>[e.qty,e.kcal,e.protein]),[[100,131,2],[2,160,14]]);
+  assert.notEqual(writes[0][0].id,writes[0][1].id);
+  snapshots.set("today",{Dinner:[{id:"old"},...writes[0],{id:"later"}]});
+  await undo();
+  assert.deepEqual(writes[1],[{id:"old"},{id:"later"}]);
+  assert.deepEqual(recipe,before);
+});
+
+contractTest("RV-19 editing preserves favorites and original legacy ratios, deletion is reversible", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const code = source.slice(source.indexOf("function beginTemplateEdit("),source.indexOf("function renderSavedMealCard("))
+    + source.slice(source.indexOf("function toggleMealFavorite("),source.indexOf("function loadTemplate("));
+  const entry = require("../../food-entry.js").createFoodEntry({
+    divisor:()=>100,createEntryId:()=>"1",getEntryTime:()=>"19:30",getPantry:()=>[],buildDayTotals:()=>({})
+  });
+  const make = new Function("entry","confirm","undo",`
+    const {templateItemEntry,recalcEntryQuantity}=entry, dialog={confirm}, uiText=pt=>pt;
+    let mealTemplates=[{id:"a",name:"Lunch",items:[{name:"Rice",qty:100,kcal:130,unit:"g"}]}], editingTemplateId, templateEditDraft;
+    const setMealTemplates=fn=>mealTemplates=fn(mealTemplates), setEditingTemplateId=value=>editingTemplateId=value;
+    const setTemplateEditDraft=value=>templateEditDraft=typeof value==="function"?value(templateEditDraft):value;
+    const setExpandedTemplateIds=()=>{},setExpandedPantryIds=()=>{},notify=()=>{},notifyWithAction=(_,label,fn)=>undo(fn);
+    ${code}
+    return {read:()=>mealTemplates,beginTemplateEdit,updateTemplateDraftItem,saveTemplateEdit,toggleMealFavorite,deleteTemplate};
+  `);
+  let allow=false,restore;
+  const m=make(entry,async()=>allow,fn=>restore=fn);
+  m.toggleMealFavorite("a");
+  m.beginTemplateEdit(m.read()[0]);
+  m.updateTemplateDraftItem(0,{qty:""});
+  m.saveTemplateEdit();
+  assert.equal(m.read()[0].items[0].qty,100);
+  m.updateTemplateDraftItem(0,{qty:"50"});
+  m.saveTemplateEdit();
+  assert.equal(m.read()[0].items[0].kcal,65);
+  assert.equal(m.read()[0].favorite,true);
+  await m.deleteTemplate("a");
+  assert.equal(m.read().length,1);
+  allow=true;
+  await m.deleteTemplate("a");
+  assert.equal(m.read().length,0);
+  restore(); restore();
+  assert.equal(m.read().length,1);
+});

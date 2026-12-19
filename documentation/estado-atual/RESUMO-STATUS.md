@@ -2458,7 +2458,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | em andamento |
 | RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | em andamento |
 | RV-18 | Alimentos · Busca | D3 · FoodsScreen, filtros e resultados | em andamento |
-| RV-19 | Alimentos · Refeições salvas | D3 · FoodsScreen, ações por refeição | não iniciado |
+| RV-19 | Alimentos · Refeições salvas | D3 · FoodsScreen, ações por refeição | em andamento |
 | RV-20 | Alimentos · Suplementos | D3 · FoodsScreen, dose e lista | não iniciado |
 | RV-21 | Alimentos · Categorias | D3 · FoodsScreen, seleção e categorias | não iniciado |
 | RV-22 | Semana · Visão geral | D5 · WeekScreen, período e cartões | não iniciado |
@@ -2875,12 +2875,15 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-19] - Alimentos · Refeições salvas
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Recalcular múltiplas porções sem modificar a receita salva.
-- **O que se planeja fazer:** Resumo, selo de quantidade, expansão, multiplicador, ingredientes e edição.
-- **Recursos/arquivos principais envolvidos:** pantry-screen.js, saved-meal-card.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **O que se planeja fazer:** Resumo, selo de quantidade, expansão, multiplicador, ingredientes, edição, registro e cancelamento. Validar no Chromium móvel e desktop nos dois temas.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, saved-meal-card.js, nutrition-tracker-controller.js, food-entry.js, one-ui.css, FoodsScreen.dc.html, FLOW.md, PNGs 05–06 e D3.
+- **O que foi feito:** Cartões na aba e na busca, selo de itens, favorito preservado na edição, multiplicador inteiro e recálculo antes do arredondamento. Fechar descarta o multiplicador. Registro pelos ingredientes com desfazer por ID e exclusão confirmada com restauração. O editor trabalha com a receita de uma porção, bloqueia quantidade inválida e recalcula valores antigos sem fotografia nutricional usando a quantidade original.
+- **Comparação visual:** FoodsScreen 05 e 06 nos dois temas a 396 px. Cartão de 368 × 60 px em x 14 e y 234,1, contra y 234 no desenho. Aberto mede 368 × 299 px. Porção 56 px e botão 48 px. Entre 2,06% e 3,94% dos pixels do recorte de 368 × 578 px diferiram mais de 16 níveis em algum canal RGB, incluindo texto e contornos. O D3 traz uma prévia lateral. A aba completa adapta os estados móveis à largura do painel com resumo dos ingredientes, mesma posição horizontal inicial e altura de linha de 72 px da lista principal do D3. Editor adaptado sem desenho específico.
+- **Validação local:** Chromium com os componentes do app e dados controlados em 360, 396, 412, 1024, 1280, 1440 e 1920 px, ambos os temas. 98 capturas em RV-19/index.html na pasta de visualizações da frente. Duplicar 642 kcal exibiu 1.284 kcal e reabrir restaurou 642 kcal. Conferidos nome longo, lista vazia, favorito, seleção de ingrediente, quantidade inválida e cancelamento. Busca e troca para um resultado externo também exercitadas em 390 e 1280 px. Preflight sem avisos, 1.700/1.700 unitários e build Vite com 852 módulos e 16 arquivos permitidos. Persistência simulada em memória, sem prova autenticada, PR, CI ou publicação. AAB 35 e validação no Galaxy previstas depois do RV-21.
 
 ### [RV-20] - Alimentos · Suplementos
 

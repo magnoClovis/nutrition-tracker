@@ -588,3 +588,31 @@ contractTest("RV-17 keeps a single draft portion and restores the default on col
   assert.deepEqual(expanded,{a:15});
   assert.equal(foods[0].portionSize,15);
 });
+
+contractTest("RV-19 meal portion drafts reset on collapse and never reach the food actions", PantryScreen => {
+  const meal = Object.freeze({id:"m",name:"Rice",items:[{qty:50,kcal:65.5,protein:1.6,carbs:14,fat:0.2}]});
+  let expanded = {}, added, edited, removed, starred;
+  const draw = () => PantryScreen(baseProps({
+    isMobileView:true, pantryView:"meals", mealTemplates:[meal], templateEntries:m=>m.items,
+    expandedPantryIds:expanded, setExpandedPantryIds:update=>{expanded=typeof update==="function"?update(expanded):update;},
+    registerSavedMeal:(m,n)=>{added=[m,n];},beginTemplateEdit:m=>{edited=m;},
+    deleteTemplate:id=>{removed=id;},toggleMealFavorite:id=>{starred=id;}
+  }));
+  const get = cls=>findNodes(draw(),node=>node.props?.className===cls)[0];
+  const click = cls=>get(cls).props.onClick();
+  click("fr-toggle");
+  assert.match(textContent(get("fr-step")),/1 meal/);
+  findNodes(draw(),node=>node.props?.["aria-label"]==="More")[0].props.onClick();
+  assert.match(textContent(get("fr-tiles")),/131/);
+  click("fr-add");
+  assert.deepEqual(added,[meal,2]);
+  click("fr-toggle");
+  click("fr-toggle");
+  assert.match(textContent(get("fr-step")),/1 meal/);
+  const actions=findNodes(get("fr-actions"),node=>node.type==="button");
+  actions.forEach(action=>action.props.onClick());
+  assert.equal(edited,meal);
+  assert.equal(starred,"m");
+  assert.equal(removed,"m");
+  assert.equal(meal.items[0].qty,50);
+});
