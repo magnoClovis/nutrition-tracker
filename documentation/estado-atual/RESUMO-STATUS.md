@@ -2454,8 +2454,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | em andamento |
 | RV-14 | Câmera · Enquadramento | D6 · CameraScreen, enquadramento e alternativa sem câmera | em andamento |
 | RV-15 | Câmera · Disparo e análise | D6 · CameraScreen, foto e análise | em andamento |
-| RV-15 Android | Segunda rodada física | Após RV-15, antes de RV-16 · AAB interna e auditoria Android | em andamento |
-| RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | não iniciado |
+| RV-15 Android | Segunda rodada física | AAB 34 auditada · contraprova na AAB 35 após Alimentos | em andamento |
+| RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | em andamento |
 | RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | não iniciado |
 | RV-18 | Alimentos · Busca | D3 · FoodsScreen, filtros e resultados | não iniciado |
 | RV-19 | Alimentos · Refeições salvas | D3 · FoodsScreen, ações por refeição | não iniciado |
@@ -2763,15 +2763,15 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Data de conclusão:** não concluído.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
-- **Propósito:** conferir no Android real as correções posteriores à versão 33 e todo o fluxo de inclusão antes de iniciar RV-16.
+- **Propósito:** conferir no Android real as correções posteriores à versão 33 e todo o fluxo de inclusão na rodada física.
 - **O que se planeja fazer:** após RV-15 e validações integradas, gerar AAB assinada de teste interno, confirmar versão instalada e commit, repetir a conferência do Diário com RV-08.1 a RV-08.4 e capturar os estados RV-09 a RV-15 em claro e escuro. Verificar teclado, gestos, gravação e reabertura, câmera com e sem permissão, flash, cancelamento, galeria, leitor e resultado. Organizar por tela, estado e tema. Registrar impedimentos e restaurar e conferir as configurações originais do aparelho ao terminar.
 - **Recursos/arquivos principais envolvidos:** Android USB, ADB, Play Console interno, referências originais, auditoria da versão 33, capturas e novo relatório comparativo com medidas, causas e correções.
-- **Prova de saída:** corrigir e revalidar as divergências da rodada no Chromium e no aparelho antes do RV-16. Registrar pendências sem presumir equivalência entre navegador e hardware.
+- **Prova de saída:** corrigir e revalidar as divergências da rodada no Chromium e no aparelho na AAB 35. Registrar pendências sem presumir equivalência entre navegador e hardware.
 - **Preparação do teste interno:** release isolada codex/rv34-release sobre e951207 (RV-15), com versionCode 34 e versionName 0.11.0-beta. Versão anterior 33 confirmada no Play Console em 18/12/2026. A autorização abrange apenas a faixa interna do Trofia. Build local adaebce. A configuração pública do build web foi repassada ao processo Gradle após o bloqueio inicial. Ambos os verificadores de release passaram, a assinatura corresponde à da versão 33 e os 16 arquivos conferem com o dist validado. SHA-256 conferido após cópia de trofia-0.11.0-beta-v34-RV00-15.aab para Downloads, 8983E00F4F2AC47149EA38A8FC3EFA555EDA62575A74E76DA8510E79917C234B.
 - **Validação integrada:** 45/45 no recorte Vite serial do e951207, projetos móvel e desktop. Lock e portas liberados. As provas anteriores de RV-11 (13/13) e RV-MET (5/5, somente teste em branch independente) não foram somadas.
 - **Publicação:** em 18/12/2026 às 13h37 de Madri, o Play Console confirmou a versão 34 (0.11.0-beta) disponível para testadores internos do Trofia com notas en-US, pt-BR e es-ES. Dois avisos sobre ausência de arquivo de desofuscação e de símbolos de depuração nativos. Produção inalterada.
 - **Prova física de 18/12/2026 (parcial):** SM-S938B, versão 34 (0.11.0-beta) instalada por com.android.vending. Em conta descartável, 33 estados pareados e uma captura extra no escuro. Capturas e relatório locais em UI_visuals/auditoria-device/2026-12-18-v34-RV00-15, fora do Git. O teste de 100 g persistiu após reabrir o processo e foi removido. Verificados toques, rolagem, teclado, câmera, flash, cancelamento da galeria e abertura e parada do leitor. Sem prova de sincronização entre dispositivos, decodificação de produto ou seleção de mídia. Sem alimento disponível para o disparo, análise e resultado por foto. Nenhuma foto enviada.
-- **Impedimentos antes de RV-16:** duas falhas fatais com acesso ao serviço negado por AppOps e permissão ainda concedida. CameraActivity.onResume chama Camera.open na linha 332 do plugin e recebeu RuntimeException. Na recusa comum a mensagem apareceu parcialmente fora da área visível nos dois temas. O atalho de foto abre formulário intermediário. A bandeja de busca usa revisão e teclado distintos da porção individual. Corrigir falha nativa e recuperação primeiro, depois entrada e revisão. Revalidar no Chromium e Android. Não considerar o marco concluído.
+- **Impedimentos observados na versão 34:** duas falhas fatais com acesso ao serviço negado por AppOps e permissão ainda concedida. CameraActivity.onResume chama Camera.open na linha 332 do plugin e recebeu RuntimeException. Na recusa comum a mensagem apareceu parcialmente fora da área visível nos dois temas. O atalho de foto abre formulário intermediário. A bandeja de busca usa revisão e teclado distintos da porção individual. Corrigir falha nativa e recuperação primeiro, depois entrada e revisão. Revalidar no Chromium e Android. Não considerar o marco concluído.
 - **Liberação às 13h53 de Madri:** saída confirmada, app fechado e ADB encerrado. Restaurados e conferidos tema claro, timeout 30 s, manter tela ligada 0, Não Perturbe 0, rotação e orientação 0, sincronização original dos perfis e câmera concedida em primeiro plano. Sem novo CI nesta auditoria.
 
 ### [RV-15.34.0] - Isolamento das avaliações
@@ -2826,23 +2826,27 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-15.34.4] - Contraprova física
 
+- **Replanejamento aprovado em 19/12/2026.** Reunir as correções da versão 34 e a rodada de Alimentos (RV-16 a RV-21) na AAB 35 de teste interno. Cada bloco mantém sua validação própria no Chromium móvel e desktop nos dois temas. A contraprova no Galaxy passa para depois de Alimentos. A recuperação da câmera só pode ser considerada resolvida após testar a recusa do serviço sem encerramento do app no aparelho.
+
 - **Status:** não iniciado — **Chat:** Trofia-UIUX.
 - **Data de início:** não iniciado.
 - **Data de conclusão:** não concluído.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min, não iniciado.
-- **Propósito:** Validar o caminho integrado antes do RV-16.
+- **Propósito:** Validar o caminho integrado na AAB 35.
 - **O que se planeja fazer:** Conferir bloqueio, cancelamento e resultado com alimento autorizado no Galaxy.
 - **Recursos/arquivos principais envolvidos:** Chromium, Android e Play interno.
 
 ### [RV-16] - Alimentos · Estrutura
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 19/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Manter acessíveis todas as categorias de navegação em português.
-- **O que se planeja fazer:** Ajustar título, contagens, Novo, lupa, leitor, abas e filtros. Preservar espaço dos nomes em português.
-- **Recursos/arquivos principais envolvidos:** pantry-screen.js, one-ui.css, FoodsScreen.dc.html e PNGs dos dois temas.
+- **O que se planeja fazer:** Ajustar título, contagens, Novo, lupa, leitor, abas e filtros. Preservar espaço dos nomes em português. Comparar com os originais claros e escuros no Chromium móvel e desktop.
+- **Recursos/arquivos principais envolvidos:** app-header-navigation.js, nutrition-tracker-controller.js, pantry-screen.js, one-ui.css, FoodsScreen.dc.html, PNGs dos dois temas e d3-alimentos-desktop.html.
+- **O que foi feito:** estrutura móvel com título, contagens, Novo, lupa, leitor, quatro abas e filtros. Desktop D3 com resumo, navegação, barra de ações e colunas de prévias reais. Preservados tutorial, configurações e acesso às quatro abas. O filtro oculto deixa de restringir a busca e volta selecionado ao limpar.
+- **Validação local:** 120 combinações no Chromium com componentes reais e dados simulados em PT, EN e ES, temas claro e escuro, fontes de 16 e 20 px. Mais 24 verificações de busca com filtro oculto. 1.684/1.684 unitários, build Vite de 852 módulos e allowlist de 16 arquivos, preflight sem avisos. Sem execução autenticada, publicação ou validação física nesta etapa.
 
 ### [RV-17] - Alimentos · Lista e favoritos
 

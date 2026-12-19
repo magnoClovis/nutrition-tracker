@@ -318,3 +318,27 @@ contractTest("description backdrop keeps the Diary identity without interactive 
     assert.equal(findNodes(view, node => node.props?.["data-app-nav"]).length, 0);
   }
 });
+
+contractTest("Foods uses library counts instead of diary controls in both layouts", AppHeaderNavigation => {
+  for (const isMobileView of [true, false]) {
+    const changes = [];
+    const view = AppHeaderNavigation(baseProps({
+      activeTab: "despensa", titleInHeader: isMobileView, isMobileView,
+      library: { counts: [1, 2000, 3], uiText: (_, en) => en, newFoodOpen: false,
+        setNewFoodOpen: change => changes.push(change(false)) }
+    }));
+    assert.equal(findNodes(view, node => node.type === "h1").length, 1);
+    assert.equal(findNodes(view, node => node.props?.["data-app-nav"]).length, 1);
+    assert.doesNotMatch(textContent(view), /Ticker|Summary|Training|Protein/);
+    const heading = findNodes(view, node => node.props?.className === "foods-heading")[0];
+    if (isMobileView) {
+      assert.deepEqual(findNodes(heading, node => node.type === "span").map(textContent),
+        ["1 food", "2000 meals", "3 supplements"]);
+      findNodes(heading, node => node.type === "button")[0].props.onClick();
+      assert.deepEqual(changes, [true]);
+    } else {
+      assert.deepEqual(findNodes(heading, node => node.type === "strong").map(textContent),
+        ["1 saved", "2000 templates"]);
+    }
+  }
+});

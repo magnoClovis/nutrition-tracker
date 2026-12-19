@@ -284,6 +284,15 @@ contractTest("exposes food filters only in the Foods view", PantryScreen => {
   assert.equal(findNodes(mealView, node => node.props?.["data-pantry-filter"]).length, 0);
 });
 
+contractTest("RV-16 suspends hidden filters while searching without resetting the selection", PantryScreen => {
+  const food = { id:"oats", name:"Oats", unit:"g", kcal100:389, protein100:13 };
+  const props = baseProps({pantryFilter:"scanned", pantry:[food], sortedPantry:[food], sortedAllPantry:[food]});
+  assert.match(textContent(PantryScreen({...props, pantrySearch:"oat"})), /Oats/);
+  const cleared = PantryScreen(props);
+  assert.doesNotMatch(textContent(cleared), /Oats/);
+  assert.equal(findNodes(cleared, n => n.props?.["data-pantry-filter"] === "scanned")[0].props["aria-pressed"], true);
+});
+
 contractTest("preserves search result and no-result presentation", PantryScreen => {
   const withoutFoodDbResults = PantryScreen(baseProps({
     pantrySearch: "missing",
@@ -522,4 +531,27 @@ contractTest("Diary barcode entry prioritizes the scanner and restores the edito
   assert.equal(React.Children.toArray(lookup.props.children)[0].props["data-diary-barcode"], true);
   assert.match(textContent(lookup), /New food/);
   assert.match(textContent(PantryScreen({...props,barcodeModalOpen:false})), /New food/);
+});
+
+contractTest("RV-16 keeps one scanner, four reachable tabs and desktop previews from real entries", PantryScreen => {
+  for (const isMobileView of [true, false]) {
+    const calls = [];
+    const view = PantryScreen(baseProps({
+      isMobileView, libraryHeader: true,
+      mealTemplates: [{ id: "m", name: "Lunch", items: [{name:"Rice"}] }],
+      templateEntries: meal => meal.items,
+      templateTotals: () => ({kcal: 184}),
+      setBarcodeModalOpen: value => calls.push(value),
+      setNewFoodOpen: value => calls.push(value)
+    }));
+    assert.equal(findNodes(view, node => node.type === "h1").length, 0);
+    const buttons = name => findNodes(view, node => node.props?.className === name);
+    const scanner = buttons("pantry-library-barcode-button");
+    assert.equal(scanner.length, 1);
+    scanner[0].props.onClick();
+    assert.deepEqual(calls, [true, true]);
+    assert.deepEqual(findNodes(view, node => node.props?.role === "tab").map(n => n.props.tabIndex), [0,-1,-1,-1]);
+    assert.equal(buttons("foods-quick").length, isMobileView ? 0 : 2);
+    if (!isMobileView) assert.match(textContent(view), /LunchRice184 kcal/);
+  }
 });

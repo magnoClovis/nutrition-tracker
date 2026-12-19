@@ -5805,6 +5805,10 @@
         }
       }, /*#__PURE__*/React.createElement(AppHeaderNavigation, {
         activeTab: headerTab,
+        library: tab === "despensa" ? {
+          counts: [pantry.length, mealTemplates.length, suppPantry.length],
+          uiText, newFoodOpen, setNewFoodOpen
+        } : null,
         backgroundOnly: diaryBehindDescription,
         isMobileView,
         title: mobileDiary ? uiText("Diário", "Diary", "Diario") : text('appTitle'),
@@ -5829,7 +5833,7 @@
         }),
         titleInHeader,
         settingsLabel: text("settings"),
-        helpNode: (titleInHeader || (tab === "diario" && !isMobileView)) ? renderContextualHelpButton() : null,
+        helpNode: (titleInHeader || tab === "despensa" || (tab === "diario" && !isMobileView)) ? renderContextualHelpButton() : null,
         menuOpen,
         languageMenuOpen: headerLanguageMenuOpen,
         onToggleMenu: () => setMenuOpen(m => !m),
@@ -6005,7 +6009,7 @@
       }, tab === "adicionar" && /*#__PURE__*/React.createElement(AddScreen, {
         ...addScreenProps,
         section: "header"
-      }), tab !== "adicionar" && tab !== "diario" && !titleInHeader && /*#__PURE__*/React.createElement("div", {
+      }), tab !== "adicionar" && tab !== "diario" && tab !== "despensa" && !titleInHeader && /*#__PURE__*/React.createElement("div", {
         "data-contextual-help-row": "true",
         style: {
           display: "flex",
@@ -6818,6 +6822,10 @@
       }, exportResult.filename)))))
       }), (tab === "despensa" || (tab === "adicionar" && addingFood)) && /*#__PURE__*/React.createElement(PantryScreen, {
         editorOnly: tab === "adicionar",
+        libraryHeader: tab === "despensa",
+        templateTotals,
+        templateEntries,
+        setExpandedTemplateIds,
         titleInHeader,
         lang,
         isMobileView,

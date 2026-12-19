@@ -81,6 +81,16 @@
       fontFamily: "inherit",
       marginTop: 4
     };
+    // Restore only the horizontal position, without jumping the page on search clear.
+    function revealSelection(row) {
+      const current = row?.querySelector('[aria-selected="true"],[aria-pressed="true"]');
+      if (!current) return;
+      const bounds = row.getBoundingClientRect();
+      const item = current.getBoundingClientRect();
+      if (item.right > bounds.right) row.scrollLeft += item.right - bounds.right + 4;
+      if (item.left < bounds.left) row.scrollLeft -= bounds.left - item.left + 4;
+    }
+
     function sBtn(bg, border, color, extra = {}) {
       return {
         background: bg,
@@ -207,7 +217,8 @@
         if (pantryFilter === "scanned") return food.source === "scanned" || !!food.barcode;
         return true;
       };
-      const visiblePantry = sortedPantry.filter(foodMatchesFilter);
+      // Hidden chips must not silently narrow search results. Restore the filter on clear.
+      const visiblePantry = pantrySearch.trim() ? sortedPantry : sortedPantry.filter(foodMatchesFilter);
       const uncategorizedLabel = uiText("Sem categoria", "Uncategorized", "Sin categoría");
       const categoryGroups = sortedAllPantry.reduce((groups, food) => {
         const rawCategory = typeof food.category === "string" ? food.category.trim() : "";
@@ -222,6 +233,7 @@
       ));
       const selectedCategoryFoods = categoryGroups.get(pantryCategory) || [];
       const switchView = nextView => {
+        if (typeof props.setExpandedTemplateIds === "function") props.setExpandedTemplateIds({});
         if (typeof setPantryView === "function") setPantryView(nextView);
         if (typeof setPantryCategory === "function") setPantryCategory("");
         setExpandedPantryIds({});
@@ -436,6 +448,7 @@
   }, /*#__PURE__*/React.createElement("label", {
     style: lbl
   }, text('foodName')), /*#__PURE__*/React.createElement("input", {
+    "data-food-name": true,
     value: form.name,
     onChange: e => setForm(f => ({
       ...f,
@@ -512,6 +525,7 @@
       marginBottom: 8
     }
   }, uiText("Ler código de barras", "Scan barcode", "Leer código de barras")), !lookupFirst && renderLookup(), /*#__PURE__*/React.createElement("button", {
+    id: "food-action-db", "data-food-action": "db",
     onClick: searchFoodDatabase,
     disabled: foodDbLoading,
     style: {
@@ -531,6 +545,7 @@
   }, foodDbLoading
     ? uiText("Buscando na base...", "Searching database...", "Buscando en la base...")
     : uiText("Buscar na base nutricional", "Search nutrition database", "Buscar en la base nutricional")), /*#__PURE__*/React.createElement("button", {
+    id: "food-action-ai", "data-food-action": "ai",
     onClick: autoFillNutrition,
     disabled: autoFillLoading,
     style: {
@@ -663,12 +678,80 @@
       }
       if (props.editorOnly) return renderFoodEditor();
 
+      const h = React.createElement;
+      const icon = (path, size = 20) => h("svg", {
+        "aria-hidden": true, width: size, height: size, viewBox: "0 0 24 24",
+        fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round"
+      }, h("path", {d:path}));
+      const barcode = h("button", {
+        type:"button", className:"pantry-library-barcode-button",
+        "aria-label":uiText("Ler código de barras","Scan barcode","Escanear código de barras"),
+        onClick: () => { setNewFoodOpen(true); setBarcodeModalOpen(true); setBarcodeMessage(""); }
+      }, isMobileView ? icon("M4 6v12M7.5 6v12M11 6v12M14 6v12M17.5 6v12M20 6v12") :
+        h(React.Fragment,null,icon("M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M4 12h16"),
+          uiText("Código de barras","Barcode","Código de barras")));
+      const searchLabel = uiText("Buscar seus alimentos e a base","Search your foods and the database","Buscar tus alimentos y la base");
+      const toolbar = h("div", {className:"foods-toolbar"},
+        h("div", {className:"pantry-library-search" + (pantrySearch.trim() ? " is-active" : "")},
+          icon("M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M20 20l-4.2-4.2",isMobileView ? 18 : 24),
+          h("input", {value:pantrySearch, onChange:e => setPantrySearch(e.target.value),
+            placeholder:isMobileView ? searchLabel : uiText("Buscar alimentos salvos","Search saved foods","Buscar alimentos guardados"),
+            "aria-label":searchLabel}),
+          pantrySearch && h("button", {type:"button", className:"pantry-library-search-clear",
+            onClick:e => { e.currentTarget.previousElementSibling.focus(); setPantrySearch(""); },
+            "aria-label":uiText("Limpar busca","Clear search","Borrar búsqueda")}, icon("M6 6l12 12M18 6L6 18",16)),
+          isMobileView && barcode),
+        !isMobileView && barcode,
+        !isMobileView && props.libraryHeader && h("button", {type:"button", className:"pantry-library-new-button",
+          "aria-expanded":!!newFoodOpen, onClick:() => setNewFoodOpen(open => !open)},
+          newFoodOpen ? uiText("Fechar","Close","Cerrar") : h(React.Fragment,null, icon("M12 5v14M5 12h14"),
+            uiText("Novo alimento","New food","Nuevo alimento"))));
+
+      function shortcuts() {
+        const quick = (kind, path, title, hint) => h("button", {type:"button", className:"foods-quick",
+          onClick: e => {
+            const screen = e.currentTarget.closest("[data-screen]");
+            setNewFoodOpen(true);
+            requestAnimationFrame(() => {
+              const input = screen.querySelector("[data-food-name]");
+              if (!input) return;
+              input.focus();
+              const action = screen.querySelector("[data-food-action=" + kind + "]");
+              if (action) {
+                if (input.value.trim()) action.focus();
+                else input.setAttribute("aria-describedby", action.id);
+                action.scrollIntoView({block:"nearest"});
+              }
+            });
+          }
+        }, icon(path), h("span",null,h("strong",null,title),h("small",null,hint)),icon("M9 6l6 6-6 6"));
+        const savedMeals = mealTemplates.slice(0,2).map(meal => {
+          const entries = props.templateEntries(meal).filter(Boolean);
+          const kcal = props.templateTotals(meal).kcal;
+          return h("div",{key:meal.id,className:"foods-preview"},h("div",null,h("strong",null,meal.name),
+            h("small",null,entries.map(item => item.name).join(", "))),
+            Number.isFinite(kcal) && h("span",null,Math.round(kcal)," kcal"));
+        });
+        return h(React.Fragment,null,
+          h("aside",{className:"foods-rail"},
+            h("section",null,h("h2",null,uiText("Ações rápidas","Quick actions","Acciones rápidas")),
+              h("p",null,uiText("Escolha como adicionar à sua biblioteca.","Choose how to add to your library.","Elige cómo añadir a tu biblioteca.")),
+              quick("ai","M10 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM19 2v6m-3-3h6",uiText("Preencher com IA","Fill with AI","Completar con IA"),uiText("Informe o nome e revise os valores","Enter a name and review values","Escribe el nombre y revisa los valores")),
+              quick("db","M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",uiText("Base nutricional","Nutrition database","Base nutricional"),uiText("Buscar dados de referência","Search reference data","Buscar datos de referencia"))),
+            h("section",null,h("h2",null,uiText("Refeições salvas","Saved meals","Comidas guardadas")),
+              savedMeals.length ? savedMeals : h("p",null,uiText("Nenhuma refeição salva.","No saved meals.","No hay comidas guardadas.")))),
+          h("aside",{className:"foods-wide"},h("h2",null,uiText("Suplementos","Supplements","Suplementos")),
+            suppPantry.length ? suppPantry.slice(0,3).map(s => h("div",{key:s.id,className:"foods-preview"},
+              h("strong",null,s.name),h("span",null,s.dose," ",s.unit))) :
+              h("p",null,uiText("Nenhum suplemento salvo.","No saved supplements.","No hay suplementos guardados."))));
+      }
+
       return /*#__PURE__*/React.createElement("div", {
     "data-screen": "despensa",
     className: "pantry-library-screen",
     "data-pantry-view": displayView,
     "data-pantry-search-mode": pantrySearch.trim() ? "true" : "false"
-  }, /*#__PURE__*/React.createElement("header", {
+  }, !props.libraryHeader && /*#__PURE__*/React.createElement("header", {
     className: "pantry-library-header"
   }, /*#__PURE__*/React.createElement("div", null, !props.titleInHeader && /*#__PURE__*/React.createElement("h1", {
     className: "pantry-library-title"
@@ -682,30 +765,21 @@
     className: "pantry-library-new-button",
     onClick: () => setNewFoodOpen(v => !v),
     "aria-expanded": !!newFoodOpen
-  }, newFoodOpen ? uiText("Fechar", "Close", "Cerrar") : uiText("+ Novo", "+ New", "+ Nuevo"))), /*#__PURE__*/React.createElement("div", {
-    className: `pantry-library-search${pantrySearch ? " is-active" : ""}`
-  }, /*#__PURE__*/React.createElement("input", {
-    value: pantrySearch,
-    onChange: e => setPantrySearch(e.target.value),
-    placeholder: uiText("Buscar seus alimentos e a base", "Search your foods and the database", "Buscar tus alimentos y la base"),
-    "aria-label": uiText("Buscar seus alimentos e a base", "Search your foods and the database", "Buscar tus alimentos y la base")
-  }), pantrySearch && /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "pantry-library-search-clear",
-    onClick: () => setPantrySearch(""),
-    "aria-label": uiText("Limpar busca", "Clear search", "Borrar búsqueda")
-  }, "×"), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "pantry-library-barcode-button",
-    onClick: () => {
-      setNewFoodOpen(true);
-      setBarcodeModalOpen(true);
-      setBarcodeMessage("");
-    },
-    "aria-label": uiText("Ler código de barras", "Scan barcode", "Escanear código de barras")
-  }, "▥")), !pantrySearch.trim() && /*#__PURE__*/React.createElement("div", {
+  }, newFoodOpen ? uiText("Fechar", "Close", "Cerrar") : uiText("+ Novo", "+ New", "+ Nuevo"))), toolbar, renderFoodEditor(),
+  h("div", {className:"foods-workspace"}, h("div", {className:"foods-collection"},
+  !pantrySearch.trim() && /*#__PURE__*/React.createElement("div", {
     className: "pantry-library-tabs",
     role: "tablist",
+    ref: revealSelection,
+    onKeyDown: e => {
+      const tabs = Array.from(e.currentTarget.children);
+      const index = tabs.indexOf(e.target);
+      const next = {ArrowRight:(index+1)%tabs.length, ArrowLeft:(index+tabs.length-1)%tabs.length, Home:0, End:tabs.length-1}[e.key];
+      if (!Number.isInteger(next)) return;
+      e.preventDefault();
+      tabs[next].focus();
+      tabs[next].click();
+    },
     "aria-label": uiText("Seções de alimentos", "Food sections", "Secciones de alimentos")
   }, [
     ["foods", uiText("Alimentos", "Foods", "Alimentos")],
@@ -716,11 +790,16 @@
     key: viewId,
     type: "button",
     role: "tab",
+    tabIndex: activeView === viewId ? 0 : -1,
     "aria-selected": activeView === viewId,
     className: activeView === viewId ? "is-active" : "",
-    onClick: () => switchView(viewId)
+    onClick: e => {
+      if (e) e.currentTarget.scrollIntoView({block:"nearest", inline:"nearest"});
+      switchView(viewId);
+    }
   }, label))), !pantrySearch.trim() && activeView === "foods" && /*#__PURE__*/React.createElement("div", {
     className: "pantry-library-filters",
+    ref: revealSelection,
     "aria-label": uiText("Filtros de alimentos", "Food filters", "Filtros de alimentos")
   }, [
     ["all", uiText("Todos", "All", "Todos")],
@@ -733,13 +812,16 @@
     "data-pantry-filter": filterId,
     "aria-pressed": pantryFilter === filterId,
     className: pantryFilter === filterId ? "is-active" : "",
-    onClick: () => typeof setPantryFilter === "function" && setPantryFilter(filterId)
+    onClick: e => {
+      if (e) e.currentTarget.scrollIntoView({block:"nearest", inline:"nearest"});
+      if (typeof setPantryFilter === "function") setPantryFilter(filterId);
+    }
   }, label))), newFoodOpen && /*#__PURE__*/React.createElement("div", {
     onClick: () => setNewFoodOpen(false),
     style: {
       display: "none"
     }
-  }), renderFoodEditor(), displayView === "categories" && /*#__PURE__*/React.createElement("section", {
+  }), displayView === "categories" && /*#__PURE__*/React.createElement("section", {
     className: "pantry-category-section",
     "data-pantry-categories": true
   }, pantryCategory ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
@@ -1270,7 +1352,8 @@
       fontSize: 14,
       cursor: "pointer"
     }
-  }, "\xD7")))));
+  }, "\xD7"))))),
+    !isMobileView && props.libraryHeader && displayView === "foods" && !pantrySearch.trim() && shortcuts()));
     }
 
     return { PantryScreen };
