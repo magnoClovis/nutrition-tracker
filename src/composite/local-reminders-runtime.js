@@ -30,7 +30,9 @@ function atMillis(item) {
 
 function sameNotification(actual, desired) {
   return actual.id === desired.id && actual.title === desired.title &&
-    actual.body === desired.body && atMillis(actual) === atMillis(desired);
+    actual.body === desired.body && atMillis(actual) === atMillis(desired) &&
+    actual.extra?.kind === desired.extra.kind && actual.isExactNotification === false &&
+    !actual.schedule?.repeats && !actual.schedule?.every && !actual.schedule?.on;
 }
 
 /** Injectable native boundary. Every write is serialized and limited to C26-B IDs. */
@@ -58,6 +60,9 @@ export function createLocalReminderRuntime({
     const delivered = (await plugin.getDeliveredNotifications()).notifications || [];
     const visible = delivered.filter(item => owned.has(item.id));
     if (visible.length) await plugin.removeDeliveredNotifications({notifications: visible});
+    if (ours.length && (await plugin.getPending()).notifications.some(item => owned.has(item.id))) {
+      throw new Error('Native reminder cancellation was not confirmed');
+    }
   }
 
   async function reconcile({uid, preferences, waterState, language}) {
@@ -94,8 +99,9 @@ export function createLocalReminderRuntime({
       });
       await plugin.schedule({notifications: missing});
     }
-    const confirmed = (await plugin.getPending()).notifications || [];
-    if (plan.some(item => !confirmed.some(actual => sameNotification(actual, item)))) {
+    const confirmed = (await plugin.getPending()).notifications.filter(item => owned.has(item.id));
+    if (confirmed.length !== plan.length ||
+        plan.some(item => !confirmed.some(actual => sameNotification(actual, item)))) {
       throw new Error('Native reminder schedule was not confirmed');
     }
     return {status: 'enabled', count: plan.length};

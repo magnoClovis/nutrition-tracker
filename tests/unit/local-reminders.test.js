@@ -77,6 +77,37 @@ test('native reconciliation is idempotent and cancels only owned IDs', async () 
   assert.ok(plugin.calls.includes('remove-delivered'));
 });
 
+test('reconciliation repairs stale tap destinations and exact or repeating alarms', async () => {
+  const {createLocalReminderRuntime} = await loadRuntime();
+  const plugin = fakePlugin();
+  const runtime = createLocalReminderRuntime({plugin,isNativeAndroid:()=>true,now:()=>new Date(2026,9,11,8,0)});
+  const input = {uid:'account-1',preferences:{enabled:true,water:false,daily:true}};
+  await runtime.reconcile(input);
+  const [,first,second,third] = plugin.pending;
+  first.extra.kind = 'water';
+  second.isExactNotification = true;
+  third.schedule.repeats = true;
+  await runtime.reconcile(input);
+  assert.equal(plugin.calls.filter(call => call === 'schedule').length, 2);
+  assert.equal(plugin.pending.length, 7);
+  assert.ok(plugin.pending.filter(item => item.id !== 99).every(item =>
+    item.extra.kind === 'diary' && item.isExactNotification === false && !item.schedule.repeats));
+});
+
+test('a silent cancellation failure cannot confirm opt-out or an empty plan', async () => {
+  const {createLocalReminderRuntime} = await loadRuntime();
+  const plugin = fakePlugin();
+  const runtime = createLocalReminderRuntime({plugin,isNativeAndroid:()=>true,now:()=>new Date(2026,9,11,8,0)});
+  await runtime.reconcile({uid:'a',preferences:{enabled:true,daily:true}});
+  const cancel = plugin.cancel;
+  plugin.cancel = async () => {};
+  await assert.rejects(runtime.reconcile({uid:'a',preferences:{enabled:true,daily:false}}), /not confirmed/);
+  await assert.rejects(runtime.reconcile({uid:'a',preferences:{enabled:false}}), /not confirmed/);
+  plugin.cancel = cancel;
+  await runtime.clearOwned();
+  assert.deepEqual(plugin.pending.map(item => item.id), [99]);
+});
+
 test('permission is requested only by an explicit opt-in action', async () => {
   const {createLocalReminderRuntime} = await loadRuntime();
   const plugin = fakePlugin({permission:'denied'});
