@@ -435,7 +435,7 @@ contractTest("preserves absent tracking data and complete history/chart presenta
   assert.match(rendered, /Current metrics/);
   assert.match(rendered, /22\.9Normal/);
   assert.match(rendered, /Body composition/);
-  assert.match(rendered, /Progress and forecast/);
+  assert.match(rendered, /Progress & forecast/);
   assert.equal(findNodes(complete, node => node.type === WeightTrendChart).length, 1);
   assert.equal(findNodes(complete, node => node.type === BmrTrendChart).length, 1);
   assert.equal(findNodes(complete, node => node.type === BodyMetricChart).length, 1);
@@ -566,4 +566,30 @@ contractTest("RV-26 shows only measured values and delegates target editing", Me
   assert.deepEqual([target.props.minValue,target.props.maxValue],[3,60]);
   target.props.onChange("14.5");
   assert.equal(saved,"14.5");
+});
+
+contractTest("RV-27 uses the remaining weight and keeps the full adherence value above the scale", MetricsScreen => {
+  const card = (adherence, goalType = "loss", rate = -0.21, days = 7) => findNodes(MetricsScreen(baseProps({
+    normalizedWeightEntries: [{weight:82.4,date:"2026-04-12"},{weight:78,date:"2026-10-04"}],
+    nutritionPrefs: {...baseProps().nutritionPrefs, goalType, goalKg:7.4},
+    weeklyProgress: {days, plannedWeek:3500, deficit:2940, surplus:0, adherence},
+    weightTrend: {hasEnough:true, weeklyRate:rate, avg14:80.2},
+    metricsProgressInfoOpen:true
+  })), n=>n.props?.className==="mj-forecast")[0];
+  const forecast = textContent(card(84));
+  assert.match(forecast,/−3,500 kcal/);
+  assert.match(forecast,/−0.21 kg\/wk/);
+  assert.match(forecast,/about 14 weeks/);
+  assert.match(forecast,/2-entry average/);
+  for (const value of [0,79,80,84,120,121,175]) {
+    const node = card(value);
+    const label = findNodes(node, n=>n.type==="b" && textContent(n)===value+"%")[0];
+    assert.equal(label.props.className, value>=80 && value<=120 ? "mf-good" : "mf-warn");
+    const fill = findNodes(node,n=>n.type==="i")[0];
+    assert.equal(fill.props.style.width, Math.min(100,value/150*100)+"%");
+  }
+  assert.match(textContent(card(100,"gain",0.31)),/\+3,500 kcal/);
+  assert.match(textContent(card(100,"loss",0.31)),/Not enough trend/);
+  assert.doesNotMatch(textContent(card(0,"maintenance")),/Weekly target|Adherence/);
+  assert.match(textContent(card(0,"loss",0,0)),/Log past days/);
 });

@@ -306,7 +306,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-24 | Semana · Comparações e refeições | D5 · WeekScreen, comparação e detalhe | não iniciado |
 | RV-25 | Métricas · Progresso | D4 · MetricsScreen, progresso e cartões | em andamento |
 | RV-26 | Métricas · Composição | D4 · MetricsScreen, distribuição e unidades | em andamento |
-| RV-27 | Métricas · Previsão | D4 · MetricsScreen, projeção e legenda | não iniciado |
+| RV-27 | Métricas · Previsão | D4 · MetricsScreen, projeção e legenda | em andamento |
 | RV-28 | Métricas · Histórico e relatórios | D4 · MetricsScreen, histórico e exportação | não iniciado |
 | RV-29 | Pesagem · Inclusão e erro | D4/D6 · entrada, erro e foco | não iniciado |
 | RV-30 | Pesagem · Medidas e edição | D4/D6 · unidades e edição | não iniciado |
@@ -976,16 +976,19 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 - **Prova de saída:** Comparar com e sem dados e histórico longo. Obter evidência própria da composição expandida no escuro.
 - **O que foi feito:** Gráficos, composição, previsão e histórico em sequência. Grade de quatro medidas, contagem de registros de gordura, barra desde a primeira medição, estimativa com e sem tendência, entrada direta de gordura na pesagem e teclado de meta de 3 a 60%. O título expande os detalhes anteriores. No desktop a composição ocupa a coluna do peso. O modelo conserva o peso da última medição de gordura mesmo após uma entrada apenas de cintura. A interface avisa quando reduzir a meta muda o objetivo nutricional.
 - **Validação local (20/12/2026):** 1.725 unitários aprovados, zero falhas ou pulos. Chromium isolado com dados sintéticos e callback de gravação simulado, 84 capturas em RV-26 para 320, 360, 384, 396, 768, 1024 e 1280 px em claro e escuro. Verificados valores de 2 e 61 bloqueados, envio de 14,5, cancelamento e abertura da pesagem sem medida. Referências 02 e 24 de trofia-metrics-journey. A 396 px nos dois temas, cartão 368 × 313, células 164 × 54, meta 102 × 32, barra 336 × 8 e teclado 396 × 466. Corrigidas a altura herdada de 50 px na meta e a ausência de fundo escurecido. Desktop adaptado sem PNG próprio. Sem prova autenticada da nova meta, contraprova física, CI ou publicação nesta etapa.
+- **Persistência autenticada (20/12/2026):** Gravação pelo desktop e releitura independente confirmaram a meta de gordura e a perda de peso vinculada. A primeira execução falhou na espera e na limpeza por erro de inicialização. Recuperados os seis campos alterados na conta de testes a partir do estado anterior. Nova leitura autenticada no Chromium móvel confirmou o valor histórico gravado e zero diferenças residuais nos campos monitorados. Lock e portas livres. Sem nova escrita pela interface móvel.
 
 ### [RV-27] - Métricas · Previsão
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Distinguir tendência, aderência e explicação.
 - **O que se planeja fazer:** Entrada, quatro indicadores, aderência, escala e texto de ajuda.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
 - **Prova de saída:** Capturar previsão separada da composição. Conferir ajuda aberta e fechada, 0%, dentro e acima da faixa.
+- **O que foi feito:** Cartão de previsão em PT, EN e ES com meta semanal assinada, déficit, superávit, tendência, aderência e ajuda expansível. Estimativa pelo peso restante, sem prazo inventado se não houver tendência compatível. Manutenção sem meta semanal nem aderência. Sem dias completos, orientação para registrar. Escala limitada visualmente a 150% com valor real preservado. A faixa de 80–120% segue FLOW.md e começa a 53,33% da largura, corrigindo o início a 66,7% do protótipo.
+- **Validação local (20/12/2026):** Preflight sem avisos e 1.727 unitários aprovados, zero falhas ou pulos. Referências 03 e 04 de trofia-metrics-journey. Chromium isolado com dados sintéticos, 126 capturas em RV-27 nos temas claro e escuro, 320, 360, 384, 396, 768, 1024 e 1280 px. Ajuda fechada e aberta, 0%, 84%, 175%, manutenção, sem dias, pesagem única, ganho e meta atingida. A 396 px, cartão 368 × 295 ou 368 × 521, botão 32, células 164 × 53 e barra 336 × 8. Ajuda começa 1 px acima do PNG. Corrigida quebra da unidade a 320 px. Desktop adaptado sem PNG próprio, cartão de 992 px a 1280. Sem prova física, CI ou publicação desta etapa.
 
 ### [RV-28] - Métricas · Histórico e relatórios
 
