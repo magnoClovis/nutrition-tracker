@@ -2982,7 +2982,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que se planeja fazer:** Recompor resumo, padrões, leitura integral e ações sem marcação literal. Comparar claro e escuro no Chromium móvel e desktop.
 - **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, PDF 36, referências originais e Chromium.
 - **PRs/commits relacionados:** auditoria 57e493c.
-- **O que foi feito:** Resumo expansível, limpeza de marcação, ações lado a lado e dois painéis no desktop. Verificados texto longo, abertura, recolhimento, nota integral e falha de atualização com respostas simuladas. Chromium local em claro e escuro, Semana a 360, 384, 396 e 1280 px. 1.719 testes unitários aprovados no conjunto. Contraprova física e persistência autenticada pendentes.
+- **O que foi feito:** Resumo expansível, limpeza de marcação, ações lado a lado e dois painéis no desktop. Verificados texto longo, abertura, recolhimento, nota integral e falha de atualização com respostas simuladas. Chromium local em claro e escuro, Semana a 360, 384, 396 e 1280 px. 1.719 testes unitários aprovados no conjunto. Persistência autenticada da refeição comprovada em RV-24.36.2. Contraprova física pendente.
 
 ### [RV-24.36.2] - Dados e interação
 
@@ -2995,7 +2995,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que se planeja fazer:** Alinhar água histórica, cobertura de nutrientes, alvos e contraste. Investigar falha de refeição salva sem presumir sua causa. Comparar claro e escuro no Chromium móvel e desktop.
 - **Recursos/arquivos principais envolvidos:** history-loaders.js, week-aggregator.js, week-screen.js, nutrition-tracker-controller.js, PDF 36, referências originais e Chromium.
 - **PRs/commits relacionados:** auditoria 57e493c.
-- **O que foi feito:** Metas congeladas ou calculadas pelo modelo do Diário, precisão em litros, cobertura ausente, parcial e zero informado, largura mínima de 44 px e contraste do botão claro. O teste de receita mista falhou em UMD e ESM por falta de horário antes da correção em food-entry.js. Agora cada ingrediente recebe horário e o aviso de erro usa a cor de falha. Sem confirmação de que o caso físico original tinha essa causa. Chromium local em claro e escuro, Semana a 360, 384, 396 e 1280 px. 1.719 testes unitários aprovados no conjunto. Contraprova física e persistência autenticada pendentes.
+- **O que foi feito:** Metas congeladas ou calculadas pelo modelo do Diário, precisão em litros, cobertura ausente, parcial e zero informado, largura mínima de 44 px e contraste do botão claro. O teste de receita mista falhou em UMD e ESM por falta de horário antes da correção em food-entry.js. Agora cada ingrediente recebe horário e o aviso de erro usa a cor de falha. Sem confirmação de que o caso físico original tinha essa causa. Chromium local em claro e escuro, Semana a 360, 384, 396 e 1280 px. 1.719 testes unitários aprovados no conjunto. Persistência autenticada da refeição comprovada em RV-24.36.2. Contraprova física pendente.
+- **Registro local (20/12/2026):** A primeira prova expôs acesso a peso e altura antes da inicialização da Semana. Corrigidas as dependências do efeito. Chromium Vite autenticado com 5 aprovações (preparação e dois cenários em celular e desktop), incluindo gravação e reabertura de refeição mista com item legado e retorno pelo histórico. Dados de teste restaurados, lock e portas liberados.
 
 ### [RV-24.36.3] - Acabamento
 
@@ -3008,7 +3009,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que se planeja fazer:** Conferir contador, seletor, vazio, detalhe, ícone e filtros de Alimentos. Comparar claro e escuro no Chromium móvel e desktop.
 - **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, PDF 36, referências originais e Chromium.
 - **PRs/commits relacionados:** auditoria 57e493c.
-- **O que foi feito:** Contador separado dos controles, seletor com ação principal maior, vazio de raio 18, detalhe compacto e filtros de Alimentos sem corte. Filtros conferidos em 320, 360, 384, 396 e 1280 px nos dois temas. Chromium local em claro e escuro, Semana a 360, 384, 396 e 1280 px. 1.719 testes unitários aprovados no conjunto. Contraprova física e persistência autenticada pendentes.
+- **O que foi feito:** Contador separado dos controles, seletor com ação principal maior, vazio de raio 18, detalhe compacto e filtros de Alimentos sem corte. Filtros conferidos em 320, 360, 384, 396 e 1280 px nos dois temas. Chromium local em claro e escuro, Semana a 360, 384, 396 e 1280 px. 1.719 testes unitários aprovados no conjunto. Persistência autenticada da refeição comprovada em RV-24.36.2. Contraprova física pendente.
 
 ### [RV-22] - Semana · Visão geral
 

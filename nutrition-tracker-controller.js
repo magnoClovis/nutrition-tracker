@@ -1888,7 +1888,7 @@
           loadWeekData();
         }
 
-      }, [tab, loaded, TODAY, log, waterIntake, waterGoal, trainingByDate, goalHistory, weightHistory, currentWeight, currentHeight, customGoals, nutritionPrefs, historyRevision]);
+      }, [tab, loaded, TODAY, log, waterIntake, waterGoal, trainingByDate, goalHistory, weightHistory, profileData, customGoals, nutritionPrefs, historyRevision]);
       async function loadWeekData() {
         const days = await loadWeekRows({
           today: TODAY,

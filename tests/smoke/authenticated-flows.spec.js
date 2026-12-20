@@ -337,6 +337,51 @@ test.describe('authenticated critical data flows', () => {
     }
   });
 
+  test('RV-36 saves and reopens a mixed legacy template on a past day', async ({page, mealFixture}) => {
+    await interceptOptionalExternalApis(page);
+    const errors = await openApp(page);
+    const date = await readLocalCivilDate(page, -1);
+    const key = 'mealTemplates';
+    await waitForSession(page);
+    const before = await readStorage(page, key);
+    const marker = 'RV36-' + Date.now();
+    const food = {id:marker, name:marker+' A', unit:'g', kcal100:200, protein100:10};
+    await prepareMeal(page, restore => mealFixture(async cleanup => {
+      await restoreFixtureActions([
+        () => restoreStorage(cleanup, key, before),
+        () => restore(cleanup),
+      ]);
+      if (!require('node:util').isDeepStrictEqual(await readStorage(cleanup,key), before))
+        throw new Error('authenticated-meal-restore-mismatch:mealTemplates');
+    }), date, food, 'pt');
+    await waitForSession(page);
+    await replaceStorage(page,key,JSON.stringify([{id:marker,name:marker,items:[
+      {qty:100, foodSnapshot:food},
+      {qty:1, unit:'un', name:marker+' B', kcal:80, protein:7, foodSnapshot:null}
+    ]}]));
+    await page.reload({waitUntil:'domcontentloaded'});
+    await waitForSession(page);
+    await dismissTutorialIfVisible(page);
+    await selectEarlierDiaryDate(page,date);
+    await clickByTutorialKeyOrText(page,'tab-despensa',/Alimentos/i);
+    await page.getByRole('tab',{name:'Refeições',exact:true}).click();
+    const row=page.locator('.fr-slot').filter({hasText:marker});
+    await row.locator('.fr-toggle').click();
+    await row.locator('.fr-add').click();
+    const check = async () => {
+      const entries=Object.values(await readDailyLog(page,date)).flat();
+      return entries.length===2 && new Set(entries.map(e=>e.id)).size===2 &&
+        entries.every(e=>e.id && /^\d\d:\d\d$/.test(e.time)) &&
+        [' A',' B'].every(suffix=>entries.some(e=>e.name===marker+suffix)) &&
+        entries.reduce((sum,e)=>sum+e.kcal,0)===280;
+    };
+    await expect.poll(check).toBe(true);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await waitForSession(page);
+    await expect.poll(check).toBe(true);
+    await expectNoCriticalErrors(errors);
+  });
+
   test('adds a meal to a past date and opens it from Week history', async ({ page, mealFixture }) => {
     test.setTimeout(60000);
     await interceptOptionalExternalApis(page);
