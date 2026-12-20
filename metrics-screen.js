@@ -107,6 +107,68 @@
       };
     }
 
+    function JourneyCharts({ children, entries, uiText: t, shortDate, read, save, target, fatGoal, visible, locale }) {
+      const h = React.createElement;
+      const dialog = React.useRef(null);
+      const periods = ["1M","3M","6M","1Y","All"];
+      const [range, setRange] = React.useState(() => {
+        const value = read?.("metricsRange");
+        return periods.includes(value) ? value : "6M";
+      });
+      const [selection, setSelection] = React.useState(() => {
+        const saved = read?.("metricsCharts");
+        return Array.isArray(saved) ? saved : ["weight"];
+      });
+      if (!visible || !entries.length) return null;
+      const charts = React.Children.toArray(children);
+      const series = [
+        ["weight","weight",t("Peso","Weight","Peso")," kg",target],
+        ["bmr","bmr",t("TMB","BMR","TMB")," kcal"],
+        ["fat","bodyFatPct",t("Gordura corporal","Body fat","Grasa corporal"),"%",fatGoal],
+        ["waist","waistCm",t("Cintura","Waist","Cintura")," cm"],
+        ["muscle","muscleMassKg",t("Massa muscular","Muscle mass","Masa muscular")," kg"]
+      ].map(([id,field,label,unit,goal],index) => {
+        const chart = index<2 ? charts[index] : charts.find(c=>c.props.config?.key===field);
+        const rows = id==="bmr" ? charts[1].props.data : entries;
+        const points = rows.filter(r=>Number(r[field])>0).map(r=>({date:r.isoDate||r.date,value:Number(r[field])}));
+        return {id,label,unit,goal,chart,points};
+      });
+      const active = series.filter(m=>selection.includes(m.id));
+      const shown = active.length + (active.length===1 ? t(" visível"," shown"," visible") : t(" visíveis"," shown"," visibles"));
+      const choose = next => {setSelection(next); save?.("metricsCharts", next);};
+      const change = next => {setRange(next); save?.("metricsRange", next);};
+      const open = () => dialog.current.showModal();
+      const names = {All:t("Tudo","All","Todo"),"1Y":t("1A","1Y","1A")};
+      // Calendar months, clamped to the last valid day of shorter months.
+      const last = new Date(entries[entries.length-1].date+"T12:00:00");
+      const month = last.getMonth() - (range==="1Y"?12:parseInt(range,10));
+      const cutoff = new Date(last.getFullYear(),month,Math.min(last.getDate(),new Date(last.getFullYear(),month+1,0).getDate()));
+      return h("section",{className:"mj-charts"},
+        h("div",{className:"mj-row"},h("strong",null,t("Gráficos","Charts","Gráficos")),
+          h("button",{type:"button",className:"mj-shown","data-tutorial":"metrics-charts",onClick:open,"aria-haspopup":"dialog"},shown," ▾")),
+        h("div",{className:"mj-periods"},periods.map(r=>h("button",{key:r,type:"button","aria-pressed":range===r,onClick:()=>change(r)},names[r]||r))),
+        !active.length && h("button",{type:"button",className:"mj-empty",onClick:open},
+          t("Nenhum gráfico selecionado. Toque para escolher.","No charts selected. Tap to choose.","Sin gráficos. Toca para elegir.")),
+        active.map(m=>{
+          const points = m.points.filter(pt=>range==="All" || new Date(pt.date+"T12:00:00")>=cutoff);
+          const journey = {...m,points,shortDate,locale,t,period:names[range]||range,all:range==="All",showAll:()=>change("All"),single:entries.length===1};
+          return h(m.chart?.type || BodyMetricChart,{key:m.id+range,journey});
+        }),
+        h("dialog",{ref:dialog,className:"mj-picker","aria-labelledby":"mj-title",onClick:e=>{
+          if(e.target===dialog.current && e.clientY<dialog.current.getBoundingClientRect().top) dialog.current.close();
+        }},
+          h("div",{className:"mj-row"},h("strong",{id:"mj-title"},t("Gráficos a exibir","Charts to show","Gráficos a mostrar")),h("small",null,shown)),
+          series.map(({id,label,points})=>{
+            const checked = selection.includes(id);
+            return h("button",{key:id,type:"button",className:"mj-choice "+id,role:"checkbox","aria-checked":checked,
+              onClick:()=>choose(checked?selection.filter(k=>k!==id):selection.concat(id))},
+              h("span",{"aria-hidden":true},checked?"✓":""),h("i"),label,
+              h("small",null,id==="weight"?t("padrão","default","predeterminado"):id==="bmr"?"":points.length+(points.length===1?t(" registro"," entry"," registro"):t(" registros"," entries"," registros"))));
+          }),
+          h("footer",null,h("button",{type:"button",onClick:()=>choose(["weight"])},t("Redefinir","Reset","Restablecer")),
+            h("button",{type:"button",className:"metrics-journey-log",onClick:()=>dialog.current.close()},t("Pronto","Done","Listo")))));
+    }
+
     /**
      * Renders the Metrics tab from controller-owned data and callbacks.
      *
@@ -131,6 +193,7 @@
       titleInHeader,
       lang,
       isMobileView,
+      readChartPreference, saveChartPreference,
       metricsSection,
       setMetricsSection,
       text,
@@ -243,15 +306,18 @@
       const choicePlaceholder = uiText("Selecionar", "Select", "Seleccionar");
       const choiceCloseLabel = uiText("Fechar", "Close", "Cerrar");
       const entries = Array.isArray(normalizedWeightEntries) ? normalizedWeightEntries : [];
-      const firstEntry = entries[0] || null;
-      const latestEntry = entries[entries.length - 1] || null;
-      const effectiveWeight = Number(currentWeight || latestEntry?.weight || 0) || null;
-      const startWeight = Number(firstEntry?.weight || effectiveWeight || 0) || null;
-      const explicitTarget = Number(bodyComposition?.weightTarget || 0) || null;
-      const requestedChange = Number(nutritionPrefs.goalKg || 0) || 0;
-      const targetWeight = explicitTarget || (startWeight && requestedChange
-        ? nutritionPrefs.goalType === "gain" ? startWeight + requestedChange : startWeight - requestedChange
-        : null);
+      const locale = uiText("pt-BR", "en-US", "es-ES");
+      const shortDate = iso => new Date(iso + "T12:00:00").toLocaleDateString(locale, {month:"short",day:"numeric"})
+        .replace(" de ", " ").replace(/\.$/, "");
+      const firstEntry = entries.find(e => !nutritionPrefs.goalStartDate || e.date >= nutritionPrefs.goalStartDate);
+      const latestEntry = entries[entries.length - 1];
+      const effectiveWeight = Number(latestEntry?.weight || currentWeight) || null;
+      const startWeight = Number(firstEntry?.weight || effectiveWeight) || null;
+      const maintenance = nutritionPrefs.goalType === "maintenance";
+      const requestedChange = Number(nutritionPrefs.goalKg);
+      const targetWeight = maintenance ? startWeight : startWeight && requestedChange > 0
+        ? startWeight + (nutritionPrefs.goalType === "gain" ? requestedChange : -requestedChange)
+        : Number(bodyComposition?.weightTarget) || null;
       const goalDirection = nutritionPrefs.goalType === "gain" ? 1 : -1;
       const totalPlanChange = startWeight && targetWeight ? (targetWeight - startWeight) * goalDirection : 0;
       const completedPlanChange = startWeight && effectiveWeight ? (effectiveWeight - startWeight) * goalDirection : 0;
@@ -275,9 +341,10 @@
         `${entries.length} ${entries.length === 1 ? "pesaje" : "pesajes"}`
       );
       const lastEntryLabel = latestEntry?.date
-        ? uiText(`última ${formatDateDMY(latestEntry.date)}`, `last ${formatDateDMY(latestEntry.date)}`, `último ${formatDateDMY(latestEntry.date)}`)
+        ? uiText(`última ${shortDate(latestEntry.date)}`, `last ${shortDate(latestEntry.date)}`, `último ${shortDate(latestEntry.date)}`)
         : uiText("nenhuma ainda", "none yet", "ninguno aún");
-      const signedWeightChange = `${weightChange > 0 ? "+" : weightChange < 0 ? "−" : "±"}${Math.abs(weightChange).toFixed(1)} kg`;
+      const decimal = (n, digits=1) => n.toLocaleString(locale,{minimumFractionDigits:digits,maximumFractionDigits:digits});
+      const signedWeightChange = `${weightChange > 0 ? "+" : weightChange < 0 ? "−" : "±"}${decimal(Math.abs(weightChange))} kg`;
       const journeyAriaLabel = effectiveWeight
         ? targetWeight && nutritionPrefs.goalType !== "maintenance"
           ? uiText(
@@ -305,36 +372,71 @@
         const trigger = document.getElementById("metrics-weight-trigger");
         if (trigger) trigger.click();
       }
+      const h = React.createElement;
+      const position = maintenance ? Math.min(100, Math.max(0, 50 + weightChange * 50)) : journeyProgress;
+      const goalAction = label => h("button", {type:"button", className:"mj-link", onClick:() => setMetricsSection("goals")}, label);
+      function forecast() {
+        if (!targetWeight) return goalAction(uiText("Definir meta em Metas","Set a target in Goals","Definir objetivo en Metas"));
+        if (entries.length < 2) return null;
+        if (maintenance) {
+          const cutoff = new Date(latestEntry.date + "T12:00:00");
+          cutoff.setDate(cutoff.getDate()-28);
+          const base = entries.filter(e => new Date(e.date+"T12:00:00") <= cutoff).pop();
+          const delta = base ? decimal(Math.abs(effectiveWeight-base.weight)) : null;
+          return h("div",{className:"metrics-journey-forecast"}, bandLabel,
+            delta && " · ±" + delta + uiText(" kg em 4 semanas"," kg over 4 weeks"," kg en 4 semanas"));
+        }
+        const target = decimal(targetWeight) + " kg";
+        if (journeyProgress >= 100) {
+          const day = shortDate(entries.find(e => e.date >= firstEntry.date && (e.weight-targetWeight)*goalDirection >= 0).date);
+          return h("div",{className:"metrics-journey-forecast"},
+            uiText("Você atingiu ","You reached ","Alcanzaste "),target,uiText(" em "," on "," el "),day,". ",
+            goalAction(uiText("Definir nova meta?","Set a new target?","¿Fijar otra meta?")));
+        }
+        const left = Math.abs(effectiveWeight - targetWeight);
+        const rate = Number(weightTrend.weeklyRate);
+        let eta = uiText("Tendência insuficiente para estimar a data","Not enough trend yet to estimate a date","Tendencia insuficiente para estimar la fecha");
+        if (weightTrend.hasEnough && rate*goalDirection > 0.05) {
+          const weeks = Math.round(left/Math.abs(rate));
+          const end = TODAY ? new Date(TODAY+"T12:00:00") : new Date();
+          end.setDate(end.getDate()+weeks*7);
+          const part = end.getDate()<11 ? uiText("início de ","early ","principios de ") :
+            end.getDate()<21 ? uiText("meados de ","mid-","mediados de ") : uiText("fim de ","late ","finales de ");
+          eta = uiText("cerca de ","about ","unas ") + weeks + uiText(" semanas a "," weeks at "," semanas a ") +
+            (rate<0?"−":"+") + decimal(Math.abs(rate),2) + uiText(" kg/semana"," kg/week"," kg/semana") +
+            " (" + part + end.toLocaleDateString(locale,{month:"long"}) + ")";
+        }
+        return h("div",{className:"metrics-journey-forecast"},
+          h("b",null,decimal(left),uiText(" kg restantes"," kg to go"," kg restantes")), " · ",eta);
+      }
+      const bandLabel = Math.abs(weightChange)<=1 ? uiText("Na faixa","Within range","En rango") :
+        (weightChange>0?"+":"−") + decimal(Math.abs(weightChange)-1) +
+        (weightChange>0?uiText(" kg acima"," kg above range"," kg por encima"):uiText(" kg abaixo"," kg below range"," kg por debajo"));
       function renderJourneyCard() {
         return /*#__PURE__*/React.createElement("section", {
           className: "metrics-journey-card",
           "data-i10-journey": true,
           "aria-label": journeyAriaLabel
         }, effectiveWeight ? /*#__PURE__*/React.createElement(React.Fragment, null,
-          /*#__PURE__*/React.createElement("div", { className: "metrics-journey-plan" }, goalLabel, nutritionPrefs.goalWeeks ? ` · ${nutritionPrefs.goalWeeks}-${uiText("semanas", "week", "semanas")} ${uiText("de plano", "plan", "de plan")}` : ""),
-          /*#__PURE__*/React.createElement("div", { className: "metrics-journey-current" },
-            /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, Number(effectiveWeight).toFixed(1)), /*#__PURE__*/React.createElement("span", null, " kg")),
-            firstEntry && /*#__PURE__*/React.createElement("span", { className: `metrics-journey-change ${journeyChangeIsPositive ? "is-positive" : "is-warning"}` }, signedWeightChange, " ", uiText("desde", "since", "desde"), " ", formatDateDMY(firstEntry.date))
-          ),
-          targetWeight && nutritionPrefs.goalType !== "maintenance" && /*#__PURE__*/React.createElement(React.Fragment, null,
-            /*#__PURE__*/React.createElement("div", {
-              className: "metrics-journey-progress",
-              role: "progressbar",
-              "aria-valuemin": 0,
-              "aria-valuemax": 100,
-              "aria-valuenow": Math.round(journeyProgress)
-            }, /*#__PURE__*/React.createElement("span", { style: { width: `${journeyProgress}%` } }), /*#__PURE__*/React.createElement("i", { style: { left: `${journeyProgress}%` } })),
-            /*#__PURE__*/React.createElement("div", { className: "metrics-journey-labels" },
-              /*#__PURE__*/React.createElement("span", null, uiText("Início", "Start", "Inicio"), " ", /*#__PURE__*/React.createElement("b", null, Number(startWeight).toFixed(1))),
-              /*#__PURE__*/React.createElement("strong", null, journeyProgress >= 100 ? uiText("Meta atingida", "Target reached", "Meta alcanzada") : `${Math.round(journeyProgress)}% ${uiText("do caminho", "of the way", "del camino")}`),
-              /*#__PURE__*/React.createElement("span", null, uiText("Meta", "Target", "Meta"), " ", /*#__PURE__*/React.createElement("b", null, Number(targetWeight).toFixed(1), " kg"))
-            )
-          ),
-          /*#__PURE__*/React.createElement("div", { className: "metrics-journey-forecast" }, targetWeight
-            ? weightTrend.weeksRemaining
-              ? uiText(`${Math.abs(effectiveWeight - targetWeight).toFixed(1)} kg restantes · cerca de ${Math.round(weightTrend.weeksRemaining)} semanas`, `${Math.abs(effectiveWeight - targetWeight).toFixed(1)} kg to go · about ${Math.round(weightTrend.weeksRemaining)} weeks`, `${Math.abs(effectiveWeight - targetWeight).toFixed(1)} kg restantes · cerca de ${Math.round(weightTrend.weeksRemaining)} semanas`)
-              : uiText("Ainda não há tendência suficiente para estimar uma data", "Not enough trend yet to estimate a date", "Aún no hay tendencia suficiente para estimar una fecha")
-            : uiText("Defina uma meta em Metas para acompanhar o plano", "Set a target in Goals to track the plan", "Define una meta en Metas para seguir el plan"))
+          h("div",{className:"metrics-journey-current"},
+            h("div",null,h("div",{className:"metrics-journey-plan"},goalLabel,
+              nutritionPrefs.goalWeeks && !maintenance ? " · " + nutritionPrefs.goalWeeks + uiText(" semanas","-week plan"," semanas") : ""),
+              h("strong",null,decimal(effectiveWeight)),h("span",null," kg")),
+            firstEntry && h("span",{className:"metrics-journey-change " + (journeyChangeIsPositive ? "is-positive":"is-warning")},
+              signedWeightChange,uiText(" desde "," since "," desde "),shortDate(firstEntry.date))),
+          targetWeight && h("div",null,
+            h("div",{className:"metrics-journey-progress",role:"progressbar","aria-valuemin":0,"aria-valuemax":100,
+              "aria-label":goalLabel,"aria-valuenow":Math.round(position),"aria-valuetext":maintenance?bandLabel:undefined},
+              h("span",{style:{width:maintenance?"100%":position+"%",opacity:maintenance ? .28 : 1}}),
+              h("i",{style:{left:position+"%"}})),
+            h("div",{className:"metrics-journey-labels"},
+              h("span",null,maintenance ? decimal(startWeight-1)+" kg" :
+                h(React.Fragment,null,uiText("Início ","Start ","Inicio "),h("b",null,decimal(startWeight)),firstEntry && " · "+shortDate(firstEntry.date))),
+              h("strong",null,maintenance?bandLabel:journeyProgress>=100?uiText("Meta atingida","Target reached","Meta alcanzada"):
+                Math.round(journeyProgress)+uiText("% do caminho","% of the way","% del camino")),
+              h("span",null,maintenance ? decimal(startWeight+1)+" kg" :
+                h(React.Fragment,null,uiText("Meta ","Target ","Meta "),h("b",null,decimal(targetWeight)," kg"))))),
+          forecast()
         ) : /*#__PURE__*/React.createElement("div", { className: "metrics-journey-empty" }, uiText("Registre sua primeira pesagem para começar o acompanhamento.", "Log your first weigh-in to start tracking.", "Registra tu primer pesaje para empezar el seguimiento.")),
         /*#__PURE__*/React.createElement("button", {
           type: "button",
@@ -346,18 +448,18 @@
       function renderCurrentTiles() {
         const bmiLabel = !currentHeight
           ? uiText("Adicionar altura", "Add height", "Añadir altura")
-          : bmiNum < 18.5 ? text('bmiUnderweight') : bmiNum < 25 ? text('bmiNormal') : bmiNum < 30 ? text('bmiOverweight') : text('bmiObese');
+          : !effectiveWeight ? "" : bmiNum < 18.5 ? text('bmiUnderweight') : bmiNum < 25 ? text('bmiNormal') : bmiNum < 30 ? text('bmiOverweight') : text('bmiObese');
         return /*#__PURE__*/React.createElement("section", {
           className: "metrics-current-tiles",
           "data-tutorial": "metrics-current"
         }, [
-          { key: "weight", label: text('weight'), value: effectiveWeight ? `${Number(effectiveWeight).toFixed(1)} kg` : "—", tone: "weight" },
-          { key: "bmi", label: uiText("IMC", "BMI", "IMC"), value: currentHeight && bmi ? bmi : "—", detail: bmiLabel, tone: "bmi" },
-          { key: "bmr", label: uiText("TMB", "BMR", "TMB"), value: currentBmr ? String(currentBmr) : "—", detail: currentBmr ? uiText("kcal / dia", "kcal / day", "kcal / día") : "", tone: "bmr" }
+          { key: "weight", label: text('weight'), value: effectiveWeight ? `${decimal(effectiveWeight)} kg` : "—", tone: "weight" },
+          { key: "bmi", label: uiText("IMC", "BMI", "IMC"), value: currentHeight && bmi ? decimal(bmiNum) : "—", detail: bmiLabel, tone: "bmi", state: !currentHeight || !bmi ? "missing" : bmiNum >= 30 ? "error" : bmiNum < 18.5 || bmiNum >= 25 ? "warning" : "normal" },
+          { key: "bmr", label: uiText("TMB", "BMR", "TMB"), value: currentBmr ? Number(currentBmr).toLocaleString(locale) : "—", detail: currentBmr ? uiText("kcal / dia", "kcal / day", "kcal / día") : "", tone: "bmr" }
         ].map(tile => /*#__PURE__*/React.createElement("div", { key: tile.key, className: `metrics-current-tile is-${tile.tone}` },
           /*#__PURE__*/React.createElement("span", null, tile.label),
           /*#__PURE__*/React.createElement("strong", null, tile.value),
-          tile.detail && /*#__PURE__*/React.createElement("small", null, tile.detail)
+          tile.detail && h("small", {"data-state":tile.state},tile.detail)
         )));
       }
   function renderReportsCard() {
@@ -861,32 +963,11 @@
     }
   }, x.v), x.sub && /*#__PURE__*/React.createElement("div", {
     style: {fontSize: 12, color: "var(--text-secondary)", marginTop: 4}
-  }, x.sub))))), /*#__PURE__*/React.createElement(WeightTrendChart, {
-    data: weightChartData,
-    title: uiText("Evolu\u00e7\u00e3o do peso", "Weight trend", "Evoluci\u00f3n del peso"),
-    visible: metricsSection === "tracking",
-    isMobileView,
-    chartTheme: CT
-  }), /*#__PURE__*/React.createElement(BmrTrendChart, {
-    data: bmrChartData,
-    title: uiText("Evolu\u00e7\u00e3o da TMB", "BMR trend", "Evoluci\u00f3n de la TMB"),
-    visible: metricsSection === "tracking",
-    isMobileView,
-    chartTheme: CT
-  }), bodyMetricChartConfigs.length > 0 && /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: metricsSection === "tracking" ? "grid" : "none",
-      gridTemplateColumns: isMobileView ? "1fr" : "repeat(auto-fit, minmax(260px, 1fr))",
-      gap: 12,
-      marginBottom: 14
-    }
-  }, bodyMetricChartConfigs.map(config => /*#__PURE__*/React.createElement(BodyMetricChart, {
-    key: config.key,
-    config,
-    isMobileView,
-    chartTheme: CT,
-    targetLabel: uiText("Meta ", "Target ", "Meta ")
-  }))), bodyMetrics.hasWeightHistory && /*#__PURE__*/React.createElement("div", {
+  }, x.sub))))), h(JourneyCharts, {
+    entries, uiText, shortDate, locale, target: targetWeight, fatGoal: Number(nutritionPrefs.bodyFatGoal) || null,
+    read: readChartPreference, save: saveChartPreference, visible: metricsSection === "tracking"
+  }, h(WeightTrendChart, {data:weightChartData}), h(BmrTrendChart, {data:bmrChartData}),
+    bodyMetricChartConfigs.map(config => h(BodyMetricChart, {key:config.key,config}))), bodyMetrics.hasWeightHistory && /*#__PURE__*/React.createElement("div", {
     style: {
       display: metricsSection === "tracking" ? "block" : "none"
     }

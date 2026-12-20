@@ -2157,7 +2157,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-22 | Semana · Visão geral | D5 · WeekScreen, período e cartões | não iniciado |
 | RV-23 | Semana · Gráficos | D5 · WeekScreen, eixos e legendas | não iniciado |
 | RV-24 | Semana · Comparações e refeições | D5 · WeekScreen, comparação e detalhe | não iniciado |
-| RV-25 | Métricas · Progresso | D4 · MetricsScreen, progresso e cartões | não iniciado |
+| RV-25 | Métricas · Progresso | D4 · MetricsScreen, progresso e cartões | em andamento |
 | RV-26 | Métricas · Composição | D4 · MetricsScreen, distribuição e unidades | não iniciado |
 | RV-27 | Métricas · Previsão | D4 · MetricsScreen, projeção e legenda | não iniciado |
 | RV-28 | Métricas · Histórico e relatórios | D4 · MetricsScreen, histórico e exportação | não iniciado |
@@ -2863,9 +2863,9 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-25] - Métricas · Progresso
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Exibir evolução e entrada de peso sem competir com o resumo diário.
 - **O que se planeja fazer:** Completar o topo do bloco 02, peso, progresso, ação de pesagem, indicadores e períodos do gráfico.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
@@ -2873,6 +2873,10 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Testar ganho, perda e tendência insuficiente. Alternar períodos sem mudar a última medição.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+- **Registro local (20/12/2026):** Início do ajuste do Progresso e dos gráficos conforme FLOW, protótipo e telas 01, 02 e 13–16 nos dois temas, após a prova autenticada da refeição.
+- **O que foi feito:** Cartão do plano, peso, barra e marcador, manutenção, meta atingida ou ausente, previsão conforme tendência, ação de pesagem e indicadores. Gráficos de peso, TMB, gordura, cintura e músculo, seleção ao vivo, redefinição, consulta por toque ou teclado e preferências locais por conta. Intervalos em meses civis até a última medição, em vez de assumir uma pesagem por semana. Tutorial da TMB direcionado ao seletor. A composição, o histórico e a nova folha de pesagem continuam nos blocos seguintes.
+- **Verificação local (20/12/2026):** 1.721/1.721 unitários. Chromium Vite autenticado, 5 aprovações na rodada final (preparação e dois cenários em cada projeto), com retorno após recarga, período e seleção de gráficos preservados, lock e portas livres. Sem somar a execução anterior. Corrigidos o botão branco sobre branco, moldura dos indicadores, datas contíguas da TMB e concordância do contador.
+- **Evidência visual:** 168 PNGs locais em RV-25, dados sintéticos, claro e escuro, 320, 360, 384, 396, 768, 1024 e 1280 px. Referências 01, 02 e 13–16 de trofia-metrics-journey. A 396 px, abas 368 × 44, cartão 368 × 283, botão 332 × 50, indicadores de 88, gráficos 368 × 194 e seletor de 419 px. Desktop adaptado em duas colunas, sem original específico para comparação pixel a pixel. Capturas isoladas sem navegação global. Contraprova física, integração e publicação pendentes.
 
 ### [RV-26] - Métricas · Composição
 

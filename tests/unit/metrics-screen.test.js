@@ -533,3 +533,19 @@ contractTest("keeps the advanced-reports card disabled or callback-only without 
   assert.doesNotMatch(textContent(enabled), /Report generated|Report format|Download report/);
   assert.equal(textContent(MetricsScreen(enabledProps)), textContent(enabled));
 });
+
+contractTest("RV-25 distinguishes maintenance, crossed targets and incompatible trends", MetricsScreen => {
+  function journey(goalType, goalKg, weight, weeklyRate) {
+    const screen = MetricsScreen(baseProps({
+      nutritionPrefs: { ...baseProps().nutritionPrefs, goalType, goalKg },
+      normalizedWeightEntries: [{date:"2026-04-12",weight:80},{date:"2026-07-20",weight}],
+      weightTrend: {hasEnough:true,weeklyRate}
+    }));
+    return findNodes(screen, node => node.props?.["data-i10-journey"])[0];
+  }
+  assert.match(textContent(journey("maintenance","",80.2,0)), /Within range/);
+  assert.match(textContent(journey("maintenance","",81.4,0)), /0\.4 kg above range/);
+  assert.match(textContent(journey("loss",5,74,-0.5)), /Target reached.*Set a new target/);
+  assert.match(textContent(journey("gain",4,82,-0.2)), /50%.*Not enough trend/);
+  assert.match(textContent(journey("loss","",79,-0.5)), /Set a target in Goals/);
+});

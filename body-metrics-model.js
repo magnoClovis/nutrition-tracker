@@ -170,6 +170,7 @@
       }).bmr || null;
       const bmrChartData = normalizeWeightHistory(weightHistory).map(entry => ({
         date: formatDateDM(entry.date),
+        isoDate: entry.date,
         bmr: Number(entry.bmr) || calculateBmrForMeasurement(entry, measurementContext)
       })).filter(entry => Number(entry.bmr) > 0);
 

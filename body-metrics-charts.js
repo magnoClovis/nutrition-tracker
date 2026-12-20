@@ -39,6 +39,54 @@
       ReferenceLine
     } = Recharts;
 
+    // Geometry from MetricsScreen.dc.html. Keep strokes and the final dot circular at desktop widths.
+    function JourneyPlot({journey}) {
+      const {id,label,points,unit,goal,shortDate,locale,t,period,showAll,single} = journey;
+      const [cursor, setCursor] = React.useState(null);
+      const h = React.createElement;
+      const last = points.length-1;
+      const card = {className:"mj-chart "+id,"data-tutorial":id+"-chart"};
+      const name = h("strong",null,h("i"),label);
+      if (last<1) return h("article",card,name,h("span",null,single
+        ? t("Registre outra pesagem para ver a tendência.","Log one more weigh-in to see a trend.","Registra otro pesaje para ver la tendencia.")
+        : t("Registros insuficientes neste período","Not enough entries in this range","No hay suficientes registros en este período")),
+        !single && !journey.all && h("button",{type:"button",className:"mj-link",onClick:showAll},t("Mostrar tudo","Show All","Mostrar todo")));
+      const values = points.map(p=>p.value);
+      let low = Math.min(...values,goal??Infinity), high = Math.max(...values,goal??-Infinity);
+      const pad = (high-low)*.15 || 1;
+      low -= pad;
+      high += pad;
+      const x = n => 4+n*312/last;
+      const y = v => 6+(high-v)*98/(high-low);
+      const line = values.map((v,n)=>(n?"L":"M")+x(n).toFixed(1)+" "+y(v).toFixed(1)).join("");
+      const digits = id==="bmr"?0:1;
+      const format = v=>v.toLocaleString(locale,{minimumFractionDigits:digits,maximumFractionDigits:digits})+unit;
+      const delta = values[last]-values[0];
+      const inspect = e=>{
+        const rect = e.currentTarget.getBoundingClientRect();
+        setCursor(Math.max(0,Math.min(last,Math.round(((e.clientX-rect.left)*320/rect.width-4)*last/312))));
+      };
+      const index = Math.min(cursor??last,last);
+      const tip = shortDate(points[index].date)+" · "+format(values[index]);
+      return h("article",card,
+        h("div",{className:"mj-row"},name,h("span",null,h("b",null,format(values[last]))," · ",
+          delta<0?"−":delta>0?"+":"±",format(Math.abs(delta)),t(" em "," in "," en "),period)),
+        h("div",{className:"mj-plot",role:"slider",tabIndex:0,"aria-label":label,"aria-valuemin":0,"aria-valuemax":last,
+          "aria-valuenow":index,"aria-valuetext":tip,onPointerDown:inspect,onPointerMove:inspect,
+          onPointerLeave:()=>setCursor(null),onBlur:()=>setCursor(null),onFocus:()=>setCursor(last),
+          onKeyDown:e=>{
+            const n = {ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:last}[e.key];
+            if (n!=null) { e.preventDefault(); setCursor(Math.max(0,Math.min(last,n))); }
+          }},
+          h("svg",{viewBox:"0 0 320 110",preserveAspectRatio:"none","aria-hidden":true},
+            h("path",{d:line+"L316 110L4 110Z",fill:"currentColor",opacity:.13}),
+            goal!=null && h("path",{d:"M0 "+y(goal)+"H320",stroke:"var(--muted)",strokeWidth:1.5,strokeDasharray:"4 4",vectorEffect:"non-scaling-stroke"}),
+            h("path",{d:line,fill:"none",stroke:"currentColor",strokeWidth:2.5,strokeLinejoin:"round",strokeLinecap:"round",vectorEffect:"non-scaling-stroke"})),
+          h("i",{style:{left:x(index)/3.2+"%",top:y(values[index])+"px"}}),
+          cursor!=null && h("output",{style:{left:"clamp(72px,"+x(index)/3.2+"%,100% - 72px)"}},tip)),
+        h("footer",{className:"mj-row"},h("span",null,shortDate(points[0].date)),goal!=null && h("span",null,t("Meta ","Target ","Meta "),goal,unit),h("span",null,shortDate(points[last].date))));
+    }
+
     /**
      * Renders one optional body metric series.
      *
@@ -49,7 +97,8 @@
      * @param {string} props.targetLabel Localized target prefix.
      * @returns {Object} React chart card.
      */
-    function BodyMetricChart({ config, isMobileView, chartTheme, targetLabel }) {
+    function BodyMetricChart({ journey, config, isMobileView, chartTheme, targetLabel }) {
+      if (journey) return React.createElement(JourneyPlot, {journey});
       if (!config || !Array.isArray(config.data) || config.data.length === 0) return null;
       return React.createElement("div", {
         style: {
@@ -120,7 +169,8 @@
      * @param {Object} props.chartTheme Existing chart color snapshot.
      * @returns {Object} React chart card.
      */
-    function WeightTrendChart({ data, title, visible, isMobileView, chartTheme }) {
+    function WeightTrendChart({ journey, data, title, visible, isMobileView, chartTheme }) {
+      if (journey) return React.createElement(JourneyPlot, {journey});
       if (!Array.isArray(data) || data.length <= 1) return null;
       return React.createElement("div", {
         "data-tutorial": "weight-chart",
@@ -184,7 +234,8 @@
      * @param {Object} props.chartTheme Existing chart color snapshot.
      * @returns {Object} React chart card.
      */
-    function BmrTrendChart({ data, title, visible, isMobileView, chartTheme }) {
+    function BmrTrendChart({ journey, data, title, visible, isMobileView, chartTheme }) {
+      if (journey) return React.createElement(JourneyPlot, {journey});
       if (!Array.isArray(data) || data.length <= 1) return null;
       return React.createElement("div", {
         "data-tutorial": "bmr-chart",

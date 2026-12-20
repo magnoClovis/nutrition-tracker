@@ -7170,6 +7170,18 @@
         isMobileView,
         metricsSection,
         setMetricsSection,
+        readChartPreference(name) {
+          try {
+            const account = localStorage.getItem("fb_email");
+            return account ? JSON.parse(localStorage.getItem(name + ":" + account)) : null;
+          } catch { return null; }
+        },
+        saveChartPreference(name, value) {
+          try {
+            const account = localStorage.getItem("fb_email");
+            if (account) localStorage.setItem(name + ":" + account, JSON.stringify(value));
+          } catch { /* Continue with the in-memory preference. */ }
+        },
         text,
         activityLevels: ACTIVITY_LEVELS,
         nutritionPrefs,
