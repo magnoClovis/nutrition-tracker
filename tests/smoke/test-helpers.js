@@ -376,7 +376,24 @@ async function fillProgressiveRegistration(page, {
   await expect(form).toHaveAttribute('data-registration-step', '6');
 }
 
-async function interceptOptionalExternalApis(page, { aiDelayMs = 0 } = {}) {
+async function interceptOptionalExternalApis(page, { aiDelayMs = 0, legacyDish = false } = {}) {
+  // The legacy fixture has no web AI adapter. Supply the same structured
+  // estimate at the client boundary. Vite still exercises the HTTP route.
+  if (legacyDish) await page.route('http://127.0.0.1:8765/ai-client.js*', async route => {
+    const response = await route.fetch();
+    const body = await response.text() + `
+      ;(() => {
+        const original = window.AIClient;
+        window.AIClient = {...original, createAIClient(options) {
+          const client = original.createAIClient(options);
+          return {...client, requestDishEstimate: async ({description}) => {
+            if (description !== 'Rice 120 g') throw new Error('unexpected-dish-fixture');
+            return ${JSON.stringify(reviewEstimate)};
+          }};
+        }};
+      })();`;
+    await route.fulfill({response, body});
+  });
   await page.route('https://trofia-ai-proxy.cmagno-dev.workers.dev/**', async (route) => {
     if (aiDelayMs) await new Promise(resolve => setTimeout(resolve, aiDelayMs));
     await route.abort('timedout');
@@ -403,16 +420,18 @@ async function selectEarlierDiaryDate(page, targetDate) {
   await expect(day).toHaveAttribute('aria-current', 'date');
 }
 
+const reviewEstimate = {
+    status: 'identified', dishName: 'Rice', overallConfidence: 'medium', assumptions: [],
+    items: [{name: 'Rice', quantity: 120, unit: 'g', estimatedGrams: 120, protein: 3, kcal: 156,
+      carbs: 34, fat: 0.4, fiber: null, salt: null, sugars: null, satfat: null, confidence: 'medium'}]
+  };
+
 // The destination and time controls belong to review, after the description sheet.
 async function reviewDishDescription(page) {
   const panel = page.locator('[data-description-sheet]');
   await expect(panel).toBeVisible();
   const endpoint = '**/v1/ai/dish-estimate';
-  const reply = route => route.fulfill({ json: { estimate: {
-    status: 'identified', dishName: 'Rice', overallConfidence: 'medium', assumptions: [],
-    items: [{name: 'Rice', quantity: 120, unit: 'g', estimatedGrams: 120, protein: 3, kcal: 156,
-      carbs: 34, fat: 0.4, fiber: null, salt: null, sugars: null, satfat: null, confidence: 'medium'}]
-  }}});
+  const reply = route => route.fulfill({ json: { estimate: reviewEstimate } });
   await page.route(endpoint, reply);
   try {
     await panel.locator('textarea').fill('Rice 120 g');

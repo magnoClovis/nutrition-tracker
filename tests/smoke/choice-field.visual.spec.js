@@ -46,7 +46,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
   test('matches the approved light/dark sheet on desktop and mobile', async ({ page }) => {
     test.setTimeout(60000);
     await installPantryFixture(page);
-    await interceptOptionalExternalApis(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
     await setAppLanguage(page, 'pt');
 
@@ -149,6 +149,9 @@ test.describe('authenticated ChoiceField visual contract', () => {
         // The image-flow ChoiceField now belongs exclusively to the approved
         // CAM-RED-7 result footer, which has its own focused visual contract.
         await expect(imageScreen.locator('#image-meal-category-trigger')).toHaveCount(0);
+        // The image picker owns its close button until it returns to Add.
+        await imageScreen.getByRole('button', { name: 'Fechar', exact: true }).click();
+        await expect(imageScreen).toHaveCount(0);
       }
 
       await page.locator('[data-add-close]').click();
@@ -170,7 +173,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
 
   test('takes PT, EN, and ES labels from the app language', async ({ page }) => {
     test.setTimeout(60000);
-    await interceptOptionalExternalApis(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
     const languages = [
       ['pt', 'Refeição', 'Almoço'],

@@ -5683,6 +5683,8 @@ body:has([data-meal-result-overlay="true"]) [data-app-main="adicionar"] {
   color:var(--text-primary); background:var(--foods-inner); font-size:.78125rem;
   font-weight:500; white-space:nowrap; cursor:pointer;
 }
+/* The scrolling row clips the global one-pixel hover lift. */
+[data-one-ui-root] .pantry-library-filters button:hover { transform:none; }
 [data-one-ui-root] .pantry-library-filters button.is-active {
   background:var(--text-primary); color:var(--foods-page); font-weight:600;
 }

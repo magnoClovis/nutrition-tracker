@@ -48,7 +48,7 @@ const test = base.extend({
 });
 
 async function waitForSession(page) {
-  await page.waitForFunction(() => window.fbIsLoggedIn?.() && window.storage?.get instanceof Function);
+  await page.waitForFunction(() => window.fbIsLoggedIn?.() && window.storage?.get instanceof Function && window._exportData?.todaySnapshot?.ready);
 }
 
 test.describe('authenticated critical data flows', () => {

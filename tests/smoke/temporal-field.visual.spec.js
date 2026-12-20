@@ -49,7 +49,7 @@ test.describe('authenticated TemporalField visual contract', () => {
 
   test('renders the approved picker and keypad in light/dark on desktop and mobile', async ({ page }) => {
     test.setTimeout(90000);
-    await interceptOptionalExternalApis(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
     await setAppLanguage(page, 'pt');
 
@@ -125,7 +125,7 @@ test.describe('authenticated TemporalField visual contract', () => {
 
   test('takes every visible label from the selected app language', async ({ page }) => {
     test.setTimeout(60000);
-    await interceptOptionalExternalApis(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
     const languages = [
       ['pt', 'Escolher horário', 'Agora'],

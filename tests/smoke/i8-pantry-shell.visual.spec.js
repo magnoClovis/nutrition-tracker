@@ -69,15 +69,20 @@ test.describe('I8-A Foods shell visual contract', () => {
         const tabNode = node.querySelector('.pantry-library-tabs [role="tab"]');
         return {
           searchHeight: searchNode?.getBoundingClientRect().height || 0,
+          searchCssHeight: getComputedStyle(searchNode).height,
           searchRadius: getComputedStyle(searchNode).borderRadius,
           tabHeight: tabNode?.getBoundingClientRect().height || 0,
+          tabCssHeight: getComputedStyle(tabNode).height,
           viewportWidth: document.documentElement.clientWidth,
           scrollWidth: document.documentElement.scrollWidth,
         };
       });
-      expect(geometry.searchHeight).toBe(50);
+      // Chromium can report 50.00000762939453 for an exact 50px CSS box.
+      expect(geometry.searchCssHeight).toBe('50px');
+      expect(geometry.searchHeight).toBeCloseTo(50, 4);
       expect(geometry.searchRadius).toBe(mobile ? '16px' : '18px');
-      expect(geometry.tabHeight).toBe(mobile ? 40 : 44);
+      expect(geometry.tabCssHeight).toBe(mobile ? '40px' : '44px');
+      expect(geometry.tabHeight).toBeCloseTo(mobile ? 40 : 44, 4);
       expect(geometry.scrollWidth).toBe(geometry.viewportWidth);
 
       const scanned = screen.locator('[data-pantry-filter="scanned"]');

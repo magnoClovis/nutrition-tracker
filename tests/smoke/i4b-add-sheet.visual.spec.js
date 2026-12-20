@@ -93,7 +93,7 @@ test.describe('I4-B Add sheet orchestration', () => {
   }
 
   test('RV-11 keeps the draft on return and reviews the estimate before logging', async ({ page }) => {
-    await interceptOptionalExternalApis(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
     await setAppLanguage(page, 'pt');
     for (const theme of ['light', 'dark']) {
@@ -129,7 +129,7 @@ test.describe('I4-B Add sheet orchestration', () => {
 
   test('keeps destination, time, repeat and manual entry in the approved sheet hierarchy', async ({ page }) => {
     test.setTimeout(90000);
-    await interceptOptionalExternalApis(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
 
     for (const [language, copy] of [
