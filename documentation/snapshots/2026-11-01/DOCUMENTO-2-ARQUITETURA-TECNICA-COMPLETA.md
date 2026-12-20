@@ -8,6 +8,22 @@
 
 Este documento descreve a arquitetura implementada do Trofia: aplicação web, empacotamento Android, domínio nutricional, persistência, funcionamento offline, autenticação, segurança, inteligência artificial, exclusão administrativa de conta, infraestrutura e verificação automatizada. Planejamento futuro é citado apenas quando delimita uma fronteira atual; não é apresentado como arquitetura já existente.
 
+## Guia de uso deste documento
+
+**Propósito:** Explicar as responsabilidades de cada camada, as razões das escolhas e as conexões entre cliente, Firebase, Worker, Android e CI.
+
+**Público-alvo:** Engenharia, segurança, operações e revisão técnica do produto.
+
+**Escopo:** Arquitetura comprovada no commit de referência, contratos de dados, controles de segurança, offline, IA, infraestrutura e testes.
+
+**Fora de escopo:** Arquitetura apenas planejada, recursos pós-lançamento e garantias não sustentadas por evidência versionada.
+
+**Como utilizar:** Comece pela visão geral e pelos princípios. Use as seções seguintes como referência por camada e consulte os glossários ao encontrar um termo desconhecido.
+
+**Convenção de evidência:** O documento separa código mesclado, configuração remota, rollout controlado, staging parcial, teste interno e lançamento público.
+
+**Referência fixa:** versão `0.11.0-beta`, consolidação em 01/11/2026, `origin/main` no commit `4e727679d8b556e89a590b2861acc1b7b53b8b72`. O snapshot registra um estado comprovável do projeto e não equivale a lançamento público.
+
 ## 1. Visão geral
 
 O Trofia é uma aplicação React executada no navegador e dentro de uma WebView Android empacotada pelo Capacitor. A interface e os cálculos nutricionais principais ficam no cliente. Dados de conta são autenticados pelo Firebase Authentication e armazenados no Cloud Firestore. O cliente usa o SDK modular do Firebase, com cache local controlado, assinaturas em tempo real e escrita granular para refeições, água e suplementos.

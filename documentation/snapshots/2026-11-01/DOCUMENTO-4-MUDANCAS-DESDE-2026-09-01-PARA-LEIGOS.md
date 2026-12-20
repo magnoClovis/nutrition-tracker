@@ -7,6 +7,22 @@
 **Versão nomeada:** 0.11.0-beta.
 **Limite principal:** este documento compara experiências e garantias; não afirma lançamento público.
 
+## Guia de uso deste documento
+
+**Propósito:** Mostrar o antes, o agora, o benefício percebido e o limite residual de cada mudança relevante.
+
+**Público-alvo:** Leitores não técnicos que precisam compreender a evolução do produto sem acompanhar cada PR.
+
+**Escopo:** Diferenças comprovadas entre o snapshot de 01/09/2026 e o commit de referência de 01/11/2026.
+
+**Fora de escopo:** Mudanças posteriores, promessas de lançamento, disponibilidade pública e recursos apenas planejados.
+
+**Como utilizar:** Leia cada tema como uma comparação. Antes descreve a base de setembro; Agora descreve o código no recorte; a última parte explica o benefício e a limitação.
+
+**Convenção de evidência:** Teste automatizado, build interno, rollout controlado, staging e lançamento público não são equivalentes.
+
+**Referência fixa:** versão `0.11.0-beta`, consolidação em 01/11/2026, `origin/main` no commit `4e727679d8b556e89a590b2861acc1b7b53b8b72`. O snapshot registra um estado comprovável do projeto e não equivale a lançamento público.
+
 ## 1. Como ler “antes” e “agora”
 
 “Antes” significa o que o snapshot de setembro conseguia comprovar. “Agora” significa o que já está no código da linha principal em 1º de novembro. Entre esses pontos houve testes automáticos, builds instalados pela faixa interna da Google Play e provas controladas de serviços reais. Esses estados são diferentes de disponibilidade para qualquer pessoa: o Trofia continua beta, o iPhone não foi entregue e não há evidência de lançamento público.

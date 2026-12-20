@@ -7,6 +7,22 @@
 **Commit exato de referência:** `4e727679d8b556e89a590b2861acc1b7b53b8b72` (`origin/main`).
 **Natureza:** registro histórico e documental; não representa implementação nova.
 
+## Guia de uso deste documento
+
+**Propósito:** Consolidar o que ocorreu, quando ocorreu, por que cada mudança foi necessária e qual evidência sustenta o registro.
+
+**Público-alvo:** Responsáveis pelo projeto, revisão de segurança, auditoria e manutenção documental.
+
+**Escopo:** Relatórios históricos, documentos de estado atual e histórico Git confirmados até o commit de referência.
+
+**Fora de escopo:** Inferências sem fonte, datas estimadas, trabalho posterior ao recorte e reclassificação arbitrária de códigos históricos.
+
+**Como utilizar:** Use a convenção de códigos antes da linha do tempo. Cada entrada registra propósito, partes afetadas, implementação, decisões, validação, limites, PRs, commits e fontes.
+
+**Convenção de evidência:** Quando a evidência não determina uma data ou vínculo, o texto registra não determinado. Contradições permanecem explícitas.
+
+**Referência fixa:** versão `0.11.0-beta`, consolidação em 01/11/2026, `origin/main` no commit `4e727679d8b556e89a590b2861acc1b7b53b8b72`. O snapshot registra um estado comprovável do projeto e não equivale a lançamento público.
+
 ## 1. Método, fontes e regras de interpretação
 
 Este documento preserva a consolidação anterior dos 22 arquivos de `documentation/historico/`, confronta suas afirmações com `documentation/estado-atual/` e usa `git log --all` para confirmar datas, hashes e PRs. A data no nome de um relatório indica quando o relatório foi produzido, não necessariamente quando o trabalho relatado ocorreu. Quando uma conversa não contém timestamp confiável e o Git não fornece uma correspondência inequívoca, a data é registrada como **não determinada**.

@@ -9,6 +9,22 @@ O Trofia é um diário nutricional pessoal. Ele reúne, em um único lugar, o qu
 
 Esta ficha descreve o código integrado à linha principal em 1º de novembro de 2026. O Trofia permanece em **fase beta 0.11.0**: existe aplicação web e há evidência de builds Android distribuídos na faixa interna de testes, mas não há prova de lançamento público. A versão para iPhone não foi entregue. Recursos implementados, recursos apenas validados e recursos ainda pendentes são separados explicitamente.
 
+## Guia de uso deste documento
+
+**Propósito:** Explicar o aplicativo pela perspectiva de quem cria uma conta, registra refeições e acompanha seus dados.
+
+**Público-alvo:** Pessoas sem conhecimento técnico que precisam entender o que o Trofia oferece hoje.
+
+**Escopo:** Funcionalidades comprovadas no commit de referência, seus benefícios práticos e seus limites de uso.
+
+**Fora de escopo:** Itens apenas planejados, diagnóstico clínico, lançamento público e disponibilidade para iPhone.
+
+**Como utilizar:** Leia por área do aplicativo. Cada seção descreve o que aparece na tela, como a pessoa usa o recurso e qual problema ele resolve.
+
+**Convenção de evidência:** Código mesclado, teste interno e lançamento público são estados diferentes. Este snapshot comprova os dois primeiros somente nos recortes indicados.
+
+**Referência fixa:** versão `0.11.0-beta`, consolidação em 01/11/2026, `origin/main` no commit `4e727679d8b556e89a590b2861acc1b7b53b8b72`. O snapshot registra um estado comprovável do projeto e não equivale a lançamento público.
+
 ## 1. O problema que o Trofia resolve
 
 O acompanhamento alimentar costuma ficar fragmentado: refeições anotadas em um lugar, peso em outro, metas lembradas de cabeça e informações nutricionais difíceis de comparar. O Trofia transforma esses registros em uma visão diária e histórica coerente.
