@@ -17,6 +17,14 @@ test.describe('authenticated Metrics NumericField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
 
+  // The public sign-in screen also has a theme and no loading indicator.
+  // Wait for the restored session before writing preferences or using the tabs.
+  async function waitForMetricsSession(page) {
+    await page.waitForFunction(() => (
+      typeof window.fbIsLoggedIn === 'function' && window.fbIsLoggedIn()
+    ));
+  }
+
   async function setTheme(page, theme) {
     await page.evaluate(nextTheme => {
       localStorage.setItem('appThemeDefaultDarkV1', '1');
@@ -31,6 +39,7 @@ test.describe('authenticated Metrics NumericField visual contract', () => {
   }
 
   async function openTracking(page, metricsLabel = /M.tricas/i) {
+    await waitForMetricsSession(page);
     await clickByTutorialKeyOrText(page, 'tab-metricas', metricsLabel);
     const logWeighIn = page.locator('[data-tutorial="metrics-measures"]');
     await expect(logWeighIn).toBeVisible();
@@ -41,7 +50,9 @@ test.describe('authenticated Metrics NumericField visual contract', () => {
     test.setTimeout(150000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
+    await waitForMetricsSession(page);
     await setAppLanguage(page, 'pt');
+    await waitForMetricsSession(page);
 
     const cases = [
       [{ width: 1280, height: 850 }, 'light'],
@@ -131,6 +142,7 @@ test.describe('authenticated Metrics NumericField visual contract', () => {
     test.setTimeout(90000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
+    await waitForMetricsSession(page);
     const languages = [
       { code: 'pt', metrics: /M.tricas/i, title: 'Informar gordura corporal', invalid: 'Informe um valor entre 1 e 70%.' },
       { code: 'en', metrics: /Metrics/i, title: 'Enter body fat', invalid: 'Enter a value between 1 and 70%.' },
