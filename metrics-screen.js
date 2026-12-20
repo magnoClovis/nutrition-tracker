@@ -37,7 +37,7 @@
    * @param {function(Object): Object} dependencies.BmrTrendChart BMR chart component.
    * @param {function(Object): Object} dependencies.BodyFatTrendChart Body-fat chart component.
    * @param {function(Object): Object} dependencies.ChoiceField Reusable Trofia list selector.
-   * @param {function(Object): Object} dependencies.NumericField Reusable Trofia numeric selector.
+   * @param {function(Object): Object} dependencies.NumericKeypad Reusable Trofia keypad.
    * @returns {{MetricsScreen: function(Object): Object}} Metrics screen API.
    */
   function createMetricsScreen({
@@ -49,15 +49,14 @@
     BmrTrendChart,
     BodyFatTrendChart,
     ChoiceField,
-    NumericKeypad,
-    NumericField
+    NumericKeypad
   }) {
     if (!React || typeof React.createElement !== "function"
       || typeof pickLang !== "function" || typeof formatDateDMY !== "function"
       || typeof BodyMetricChart !== "function" || typeof WeightTrendChart !== "function"
       || typeof BmrTrendChart !== "function" || typeof BodyFatTrendChart !== "function"
-      || typeof ChoiceField !== "function" || typeof NumericField !== "function") {
-      throw new TypeError("MetricsScreen requires React, ChoiceField, NumericField, i18n/date helpers, and body-metrics chart components");
+      || typeof ChoiceField !== "function" || typeof NumericKeypad !== "function") {
+      throw new TypeError("MetricsScreen requires React, ChoiceField, NumericKeypad, i18n/date helpers, and body-metrics chart components");
     }
     const inp = {
       width: "100%",
@@ -164,44 +163,47 @@
           h("path", {d:"M9 6l6 6-6 6", fill:"none", stroke:"currentColor", strokeWidth:1.9, strokeLinecap:"round", strokeLinejoin:"round"})));
     }
 
-    function ProfileNumber({field, label, detail, display, auto, value, unit, limits, save, t, calculation}) {
+    function ProfileNumber({field, label, detail, display, value, auto, unit, limits, save, t, locale,
+      fallback, calculation, goalType, open, onOpen, close, triggerText}) {
       const h = React.createElement;
-      const dialog = React.useRef(null);
-      const input = React.useRef(null);
-      const title = "mg-edit-" + field;
-      return h("div", {"data-profile-field":field},
-        h("button", {type:"button", "aria-haspopup":"dialog", onClick:()=>{
-          input.current.value = value ?? "";
-          dialog.current.showModal();
-          input.current.focus();
-          input.current.select();
-        }}, profileLine(label, detail, display, auto)),
-        h("dialog", {className:"mg-dialog", ref:dialog, "aria-labelledby":title,
-          onClick:e=>{if (e.target === dialog.current) dialog.current.close();}},
-          h("form", {onSubmit:e=>{
-            e.preventDefault();
-            const next = input.current.value;
-            dialog.current.close();
-            const initial = String(value ?? "");
-            if (next !== initial && (!next || !initial || Number(next) !== Number(initial))) save(next);
-          }},
-            h("label", {id:title, htmlFor:title+"-input"}, label, unit && " ("+unit+")"),
-            detail && h("small", null, detail),
-            calculation && h("small", null, calculation),
-            h("input", {id:title+"-input", ref:input, type:"number", ...limits}),
-            h("div", null,
-              h("button", {type:"button", onClick:()=>dialog.current.close()}, t("Cancelar","Cancel","Cancelar")),
-              h("button", {type:"submit"}, t("Salvar","Save","Guardar"))))));
+      const adjustment = field === "manualAdjustment";
+      const multiplier = field === "proteinMultiplier";
+      const custom = value !== "" && value != null && Number.isFinite(Number(value));
+      const sheetUnit = multiplier ? "g/kg" : adjustment ? t("kcal/dia","kcal/day","kcal/día") :
+        field === "goalWeeks" ? t("semanas","weeks","semanas") : unit;
+      const available = fallback != null && fallback !== "" && Number.isFinite(Number(fallback));
+      const hint = available ? Number(fallback).toLocaleString(locale,{minimumFractionDigits:multiplier ? 1 : 0}) + " " + sheetUnit : "—";
+      const item = {label, title:label, custom, amount:custom ? Math.abs(Number(value)) : null, unit:sheetUnit,
+        automatic:adjustment || multiplier, hint, available, limits, calculation,
+        initial:custom ? Number(value) : null, canChangeSign:adjustment && goalType!=="loss" && goalType!=="gain",
+        negative:adjustment && (goalType === "loss" || (goalType !== "gain" && Number(value)<0))};
+      return h("div", {"data-profile-field":field, className:triggerText ? "mc-field" : undefined},
+        h("button",{type:"button", "aria-haspopup":"dialog", id:triggerText ? "metrics-fat-target-trigger" : undefined,
+          onClick:onOpen}, triggerText || profileLine(label,detail,display,auto)),
+        open && h(GoalNumberSheet,{item,t,locale,close,save:n=>{
+          close();
+          save(n == null ? "" : String(n));
+        }}));
     }
 
-    function NutrientSheet({item, t, locale, close, save}) {
+    function GoalNumberSheet({item, t, locale, close, save}) {
       const h = React.createElement;
       const panel = React.useRef(null);
       const [draft, setDraft] = React.useState(item.custom ? String(item.amount) : "");
       const separator = (1.1).toLocaleString(locale)[1];
-      const valid = Number.isFinite(Number(draft)) && Number(draft) > 0;
-      const ready = valid && (!item.custom || Number(draft) !== item.amount);
-      const title = t("Meta de " + item.label.toLowerCase(), item.label + " goal", "Meta de " + item.label.toLowerCase());
+      const {min = 0, max = Infinity, step} = item.limits || {};
+      const integer = step === 1;
+      const number = Number(draft);
+      const valid = draft !== "" && !draft.endsWith(".") && Number.isFinite(number) && number >= min && number <= max &&
+        (item.limits != null || number > 0) && (!integer || Number.isInteger(number));
+      const [negative, setNegative] = React.useState(!!item.negative);
+      const signed = negative ? -number : number;
+      const title = item.title || t("Meta de " + item.label.toLowerCase(), item.label + " goal", "Meta de " + item.label.toLowerCase());
+      const automatic = item.automatic !== false;
+      const range = Number.isFinite(max) ? min + "–" + max : "≥ " + min.toLocaleString(locale);
+      const error = draft.endsWith(".") ? t("Complete o decimal.","Complete the decimal.","Completa el decimal.") : item.limits ? range + " " + item.unit :
+        t("Informe um valor acima de zero.","Enter a value greater than zero.","Introduce un valor mayor que cero.");
+      const hint = automatic ? "Auto: " + item.hint + (item.custom || !item.available ? "" : t(" (em uso)"," (in use)"," (en uso)")) : "";
       React.useEffect(() => {
         const dialog = panel.current;
         const opener = document.activeElement;
@@ -215,8 +217,13 @@
           opener?.focus({preventScroll:true});
         };
       }, []);
-      const submit = () => { if (ready) save(Number(draft)); };
-      return h("dialog", {className:"mw-sheet mg-numeric", ref:panel, "aria-labelledby":"mg-nutrient-title",
+      const submit = () => {
+        if (!draft && automatic && !item.custom) return close();
+        if (!valid) return;
+        if (item.custom && signed === (item.initial ?? item.amount)) close();
+        else save(signed);
+      };
+      return h("dialog", {className:"mw-sheet mg-numeric", ref:panel, "aria-labelledby":"mg-number-title",
         onCancel:e=>{e.preventDefault(); close();},
         onClick:e=>{
           if (e.target !== panel.current) return;
@@ -224,20 +231,22 @@
           if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
         }},
         h("button",{type:"button",className:"mw-handle",onClick:close,"aria-label":t("Fechar","Close","Cerrar")}),
-        h("h2",{id:"mg-nutrient-title"},title),
+        h("h2",{id:"mg-number-title"},title),
         h("div",{className:"mw-value","data-state":draft ? "entered" : "neutral","aria-live":"polite"},
-          h("b",null,draft.replace(".",separator) || "—"),item.unit),
+          h("b",null,(negative && number > 0 ? "−" : "") + (draft.replace(".",separator) || "—")),item.unit),
         h("p",{className:"mw-hint",role:"status","data-error":!!draft && !valid},
-          draft && !valid ? t("Informe um valor acima de zero.","Enter a value greater than zero.","Introduce un valor mayor que cero.") :
-          "Auto: " + item.hint + (item.custom || !item.available ? "" : t(" (em uso)"," (in use)"," (en uso)"))),
+          draft && !valid ? error : hint),
+        item.canChangeSign && h("button",{type:"button",className:"mg-sign","aria-pressed":negative,
+          onClick:()=>setNegative(old=>!old)}, t("Inverter sinal","Switch sign","Cambiar signo")+" ±"),
+        item.calculation && h("p",{className:"mg-calculation"},item.calculation),
         h(NumericKeypad,{quantityPad:true,draftMode:true,value:draft,decimalMark:separator,
-          allowDecimal:true,minValue:0,maxValue:Infinity,maxLength:9,maxDecimals:2,
+          allowDecimal:!integer,minValue:min,maxValue:max,maxLength:9,maxDecimals:step===0.1 ? 1 : 2,
           decimalLabel:t("Separador decimal","Decimal separator","Separador decimal"),
           backspaceLabel:t("Apagar dígito","Delete digit","Borrar dígito"),
           onCancel:close,onConfirm:submit,onDraftChange:setDraft}),
         h("footer",null,
-          h("button",{type:"button",disabled:!item.custom,onClick:()=>save(null)},t("Usar automático","Use auto","Usar automático")),
-          h("button",{type:"button",className:"mw-save",disabled:!ready,onClick:submit},t("Salvar","Save","Guardar"))));
+          automatic && h("button",{type:"button",onClick:()=>item.custom ? save(null) : close()},t("Usar automático","Use auto","Usar automático")),
+          h("button",{type:"button",className:"mw-save",disabled:!valid && (!!draft || !automatic || item.custom),onClick:submit},t("Salvar","Save","Guardar"))));
     }
 
     function WeighInSheet({fields, initial, today, activeKey, t, dateLabel, last, entries, close, save, editing, remove}) {
@@ -414,14 +423,6 @@
       onOpenAdvancedReports
     }) {
       const uiText = (pt, en, es) => pickLang(lang, pt, en, es);
-      const numericStrings = (title, invalid) => ({
-        title,
-        cancel: uiText("Cancelar", "Cancel", "Cancelar"),
-        confirm: uiText("Confirmar", "Confirm", "Confirmar"),
-        backspace: uiText("Apagar dígito", "Delete digit", "Borrar dígito"),
-        decimal: uiText("Separador decimal", "Decimal separator", "Separador decimal"),
-        invalid
-      });
       const frequency = {
         light: uiText("Treino 1–3 vezes por semana", "Exercise 1–3 days a week", "Ejercicio 1–3 días por semana"),
         moderate: uiText("Treino 3–5 vezes por semana", "Exercise 3–5 days a week", "Ejercicio 3–5 días por semana")
@@ -615,9 +616,21 @@
           h("p",null,t("A meta personalizada vale para treino e descanso. As metas automáticas acompanham as mudanças no peso ou no perfil.",
             "Training and rest days use the same custom value. Auto goals update when your weight or profile changes.",
             "La meta personalizada se aplica al entrenamiento y al descanso. Las metas automáticas se actualizan cuando cambia tu peso o perfil.")),
-          active && h(NutrientSheet,{key:active.key,item:active,t,locale,close:()=>startEditGoals(false),save:saveGoals}));
+          active && h(GoalNumberSheet,{key:active.key,item:active,t,locale,close:()=>startEditGoals(false),save:saveGoals}));
       }
 
+      function profileEditor(field) {
+        return {
+          locale, goalType:nutritionPrefs.goalType, open:editingGoals === field,
+          onOpen:()=>startEditGoals(field), close:()=>startEditGoals(false),
+          save:next=>{
+            if (field==="height") saveProfileHeight(next);
+            else if (field==="bodyFatGoal") updateBodyFatGoalTarget(next);
+            else saveNutritionPrefs({...nutritionPrefs,[field]:next});
+            notify?.(uiText("Perfil atualizado. Metas recalculadas.","Profile updated. Targets recalculated.","Perfil actualizado. Metas recalculadas."));
+          }
+        };
+      }
       function renderGoalsProfile() {
         const t = uiText;
         const prefs = nutritionPrefs;
@@ -638,7 +651,11 @@
             radioSheet:true,
             onChange:v=>{
               if (v === prefs[field]) return;
-              saveNutritionPrefs({...prefs,[field]:v});
+              const next = {...prefs,[field]:v};
+              if (field === "goalType" && present(prefs.manualAdjustment) && (v==="gain" || v==="loss")) {
+                next.manualAdjustment = String(Math.abs(Number(prefs.manualAdjustment)) * (v==="loss" ? -1 : 1));
+              }
+              saveNutritionPrefs(next);
               const selected = options.find(option=>option.value===v);
               const activity = field === "activityLevel";
               notify?.(label + t(activity ? " definida para " : " definido para ", " set to ", activity ? " establecida en " : " establecido en ") + selected.label +
@@ -652,19 +669,17 @@
           const auto = !present(value) && present(fallback) && !height;
           const n = present(value) ? value : fallback;
           const adjustment = field === "manualAdjustment";
-          const amount = field==="proteinMultiplier" && present(n) ? decimal(Number(n)) : fmt(n);
+          const amount = field==="proteinMultiplier" && present(n) ? Number(n).toLocaleString(locale,{minimumFractionDigits:1}) : fmt(n);
           const display = !present(n) ? "—" : (auto ? "Auto · " : "") +
             (adjustment && n > 0 ? "+" : "") + amount.replace(/^-/, "−") +
             (unit && !(auto && adjustment) ? (unit==="%" ? "" : " ")+unit : "");
-          return h(ProfileNumber, {key:field,field,label,unit,limits,detail,display,auto,value,t,
+          return h(ProfileNumber, {key:field,field,label,unit,limits,detail,display,auto,value,t,fallback,...profileEditor(field),
             calculation:adjustment ? [
               t("TMB","BMR","TMB")+" "+fmt(baseGoals.bmr),
               t("Base do dia","Day base","Base del día")+" "+fmt(calorieBase),
               t("Ajuste","Adjustment","Ajuste")+" "+fmt(calorieAdjustment),
               t("Meta final","Final target","Meta final")+" "+fmt(goals.kcal)+" kcal"
-            ].join(" · ") : null,
-            save:height ? saveProfileHeight : field==="bodyFatGoal" ? updateBodyFatGoalTarget :
-              next=>saveNutritionPrefs({...prefs,[field]:next})});
+            ].join(" · ") : null});
         }
         const fat = bodyComposition.currentFatPct;
         return h(React.Fragment, null,
@@ -678,7 +693,7 @@
             h("div", {className:"mg-list"},
               choice("metrics-activity",t("Atividade física","Physical activity","Actividad física"),"activityLevel",activityOptions),
               choice("metrics-goal",t("Objetivo","Goal","Objetivo"),"goalType",goalOptions),
-              row("height",t("Altura","Height","Altura"),"cm",{min:80,max:240,step:0.1},null,currentHeight),
+              row("height",t("Altura","Height","Altura"),"cm",{min:80,max:250,step:0.1},null,currentHeight),
               loss && row("bodyFatGoal",t("Meta de gordura corporal","Target body fat","Meta de grasa corporal"),"%",{min:3,max:60,step:0.1},
                 fat ? t("Abaixo dos atuais ","Below your current ","Por debajo del valor actual de ")+fmt(fat)+"%" : null),
               changeWeight && row("goalKg",loss ? t("Kg a perder","Kg to lose","Kg por perder") : t("Kg a ganhar","Kg to gain","Kg por ganar"),"kg",{min:0.1,step:0.1},
@@ -686,7 +701,7 @@
                 loss ? bodyFatGoalAutoKg : null),
               changeWeight && row("goalWeeks",t("Semanas","Weeks","Semanas"),"",{min:1,step:1},
                 loss && suggestedBodyGoalWeeks ? t("Ritmo saudável, cerca de ","Healthy pace: about ","Ritmo saludable, unas ")+suggestedBodyGoalWeeks+t(" semanas"," weeks"," semanas") : null),
-              row("manualAdjustment",t("Ajuste calórico","Calorie adjustment","Ajuste calórico"),"kcal",{step:1},
+              row("manualAdjustment",t("Ajuste calórico","Calorie adjustment","Ajuste calórico"),"kcal",{min:0,step:1},
                 t("Por dia, sobre a manutenção","Per day, on top of maintenance","Por día, sobre el mantenimiento"),automaticGoalAdjustment),
               row("proteinMultiplier",t("Proteína por kg","Protein per kg","Proteína por kg"),"g",{min:0.8,step:0.1},null,automaticProteinMultiplier))));
       }
@@ -782,11 +797,9 @@
             h("div",{key:tone},label,h("strong",{"data-tone":tone},hasFat && value>0 ? decimal(value)+unit : "—")))),
           h("div",{className:"mc-goal"},hasFat ? h(React.Fragment,null,
             h("div",{className:"mj-row"},h("strong",null,t("Meta de gordura","Body-fat goal","Objetivo de grasa")),
-              h(NumericField,{id:"metrics-fat-target",className:"mc-field",label:title,quantityPad:true,
-                value:target || "",minValue:3,maxValue:60,maxLength:3,maxDecimals:1,
-                triggerText:t("Meta ","Target ","Meta ")+(target?target.toLocaleString(locale)+"%":"—")+" ▾",
-                decimalMark:lang==="en"?".":",",disableInvalid:true,onChange:updateBodyFatGoalTarget,
-                strings:{...numericStrings(title,t("Informe entre 3 e 60%.","Enter a value between 3 and 60%.","Introduce entre 3 y 60%.")),confirm:t("Salvar","Save","Guardar")}})),
+              metricsSection === "tracking" && h(ProfileNumber,{id:"metrics-fat-target",field:"bodyFatGoal",label:title,t,unit:"%",limits:{min:3,max:60,step:0.1},
+                value:target || "",...profileEditor("bodyFatGoal"),
+                triggerText:t("Meta ","Target ","Meta ")+(target?target.toLocaleString(locale)+"%":"—")+" ▾"})),
             target && h("div",{className:"mc-bar",role:"progressbar","aria-label":title,"aria-valuenow":Math.round(progress)},
               h("div",{style:{width:progress+"%"}})),
             h("p",null,estimate()),

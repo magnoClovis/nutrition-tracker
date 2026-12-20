@@ -7175,7 +7175,7 @@
         calorieBase,
         calorieAdjustment,
         goals,
-        automaticGoalAdjustment: getGoalAdjustment(nutritionPrefs),
+        automaticGoalAdjustment: getGoalAdjustment({...nutritionPrefs, manualAdjustment:""}),
         automaticProteinMultiplier: defaultProteinMultiplier(nutritionPrefs.goalType).toFixed(1),
         editingGoals,
         saveGoals,

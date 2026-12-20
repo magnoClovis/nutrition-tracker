@@ -7,6 +7,13 @@ experiência do usuário. Bugs técnicos continuam catalogados separadamente em
 Cada rodada deve receber uma seção datada, um título curto e uma tabela com o
 escopo, os principais arquivos afetados e a referência de implementação.
 
+## 2026-12-20 — RV-34 · Entrada numérica em validação local
+
+| Escopo | Arquivos | Referência |
+| --- | --- | --- |
+| Teclado unificado do perfil, da composição e dos nutrientes, unidades, sinais e modo automático | metrics-screen.js, nutrition-tracker-controller.js, one-ui.css | MetricsScreen.dc.html, FLOW §4.2 e §5.5, telas 22 a 24 |
+| Limites e preservação do valor ao cancelar | tests/unit/metrics-screen.test.js e Chromium local | Sete larguras nos dois temas. Reabertura autenticada e Galaxy pendentes. |
+
 ## 2026-12-20 — RV-33 · Metas de nutrientes em validação local
 
 | Escopo | Arquivos | Referência |

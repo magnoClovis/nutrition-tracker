@@ -7840,33 +7840,11 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
   color:var(--mj-text)!important;font:600 12px "Diary Inter",sans-serif;white-space:nowrap;cursor:pointer
 }
 .mc-field #metrics-fat-target-trigger::after {content:"";position:absolute;inset:-6px 0}
-.mc-field dialog[data-quantity-pad]::backdrop {background:rgba(14,20,16,.38)}
-[data-theme=dark] .mc-field dialog[data-quantity-pad]::backdrop {background:rgba(6,10,8,.58)}
-[data-one-ui-root] .mc-field [data-quantity-pad] [data-numeric-keypad] button[data-numeric-keypad-backspace] {color:var(--mj-text)!important}
 .mc-heading span {line-height:16px}
 .mc-heading strong {line-height:16px}
 .mc-goal .mc-field {font-variant-numeric:normal}
-.mc-field {--qty-sheet:var(--mj-card);--qty-ink:var(--mj-text);--qty-key:var(--mj-inner);
-  --qty-muted:var(--mj-sub);--qty-on-accent:var(--mj-on);--qty-accent:var(--mj-green)}
-[data-one-ui-root] .mc-field dialog[data-quantity-pad] {padding:10px 16px calc(18px + var(--app-safe-bottom));gap:12px;border-radius:28px 28px 0 0}
-.mc-field [data-quantity-pad] [data-temporal-field-handle] {width:38px;height:4px;margin:0 auto;opacity:.6}
-.mc-field [data-quantity-pad] [data-numeric-keypad] {gap:0;position:relative}
-.mc-field [data-numeric-keypad-heading] {height:23px}
-.mc-field [data-numeric-keypad-heading] h2 {margin:0;font:600 19px/23px "Diary Inter",sans-serif}
-.mc-field [data-numeric-keypad-heading] button:not(:focus-visible) {position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0}
-.mc-field [data-quantity-pad] [data-numeric-keypad] [data-numeric-keypad-value] {
-  box-sizing:border-box;height:119px;padding:18px 0 0;margin:0;border:0;background:none;color:var(--mj-text);
-  display:flex;align-items:baseline;justify-content:center;gap:6px;font:700 46px/58px "Diary Inter",sans-serif
-}
-.mc-field [data-numeric-keypad-value]::after {content:"%";font:500 17px "Diary Inter",sans-serif;color:var(--mj-sub)}
-.mc-field [data-numeric-keypad-error] {position:absolute;top:102px;inset-inline:0;text-align:center;color:var(--mj-fat-ink)}
-.mc-field [data-numeric-keypad-grid] {gap:6px;margin:0}
-[data-one-ui-root] .mc-field [data-quantity-pad] [data-numeric-keypad] button {min-height:50px;height:50px}
-[data-one-ui-root] .mc-field [data-quantity-pad] [data-numeric-keypad] button[data-numeric-keypad-confirm] {margin-top:12px;border-radius:999px!important}
-[data-one-ui-root] .mc-field [data-quantity-pad] button[data-numeric-keypad-confirm]:disabled {opacity:.45!important;cursor:default}
 .metrics-journey-screen .mj-composition + [data-tutorial="metrics-progress"] {margin-top:12px!important}
 .mc-goal #metrics-fat-target-trigger span {letter-spacing:-.08px}
-.mc-field [data-quantity-pad] [data-numeric-keypad-heading] h2 {font-weight:600}
 .mc-heading {position:relative}
 .mc-heading::after {content:"";position:absolute;inset:-12px 0}
 @media(min-width:1024px){
@@ -7874,7 +7852,6 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
 }
 @media(min-width:1024px){
   .metrics-journey-screen:has(.metrics-journey-card)>.mj-composition {grid-column:1;grid-row:5}
-  [data-one-ui-root] .mc-field dialog[data-quantity-pad] {border-radius:28px}
 }
 
 /* RV-28 · Chronological measurements and reports */
@@ -8043,7 +8020,7 @@ dialog.mw-sheet {
 .mg-layout h2 { margin:0; color:inherit; font-size:1rem; font-weight:600; }
 .mg-targets > div:first-child { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:12px; }
 .mg-targets h2 { font-size:.875rem; }
-.mg-targets span,.mg-list small,.mg-dialog small { color:var(--mj-sub); font-size:.75rem; font-weight:400; }
+.mg-targets span,.mg-list small { color:var(--mj-sub); font-size:.75rem; font-weight:400; }
 .mg-days { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .mg-day { display:flex; flex-direction:column; gap:6px; background:var(--mj-inner); padding:12px; border-radius:16px; font-size:.78125rem; line-height:1.26; color:var(--mj-sub); }
 .mg-day strong { font-weight:600; color:var(--mj-text); }
@@ -8067,17 +8044,10 @@ dialog.mw-sheet {
 .mg-list button:focus-visible { outline:2px solid var(--mj-green); outline-offset:-4px; }
 .mg-list button:active { filter:brightness(.93); }
 .mg-label { flex:1; min-width:0; font-weight:400; }
-.mg-list small,.mg-dialog small { display:block; margin-top:2px; }
+.mg-list small { display:block; margin-top:2px; }
 .mg-value { max-width:45%; text-align:right; font-size:.875rem; font-weight:600; }
 .mg-value[data-auto="true"] { color:var(--mj-sub); }
 .mg-list button svg[data-choice-field-chevron] { flex:none; margin:0; color:var(--mg-chevron); width:16px; height:16px; }
-.mg-dialog { background:var(--mj-card); color:var(--mj-text); width:min(380px,94vw); margin:auto; padding:0; border:0; border-radius:22px; }
-.mg-dialog::backdrop { background:rgba(0,0,0,.4); }
-.mg-dialog form { padding:20px; }
-.mg-dialog input { display:block; width:100%; font-size:1.125rem; margin:16px 0; padding:12px; color:var(--mj-text); background:var(--mj-inner); border:0; border-radius:12px; }
-.mg-dialog form div { display:flex; gap:8px; }
-.mg-dialog button { min-height:44px; flex:1; border:none; font:inherit; border-radius:24px; background:var(--mj-inner); color:var(--mj-text); cursor:pointer; }
-.mg-dialog button[type=submit] { background:var(--mg-accent); color:var(--mg-train); }
 @media (min-width: 900px) {
   .mg-layout { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:min-content 1fr; align-items:start; gap:16px; }
   .mg-profile { grid-column:2; grid-row:1 / span 2; }
@@ -8179,3 +8149,15 @@ dialog.mw-sheet {
 .mg-numeric .mw-value b { overflow-wrap:anywhere; min-width:0; }
 .mg-numeric footer { flex-wrap:wrap; }
 .mg-numeric footer button { min-width:fit-content; }
+
+/* RV-34 · Teclado único de metas e composição */
+.metrics-journey-screen .mg-numeric h2 { padding:0; margin:0; font:600 19px/23px "Diary Inter",sans-serif; }
+.mg-numeric .mw-value { margin:20px 0 11px; gap:6px; }
+.mg-numeric .mw-value b { letter-spacing:-.02em; }
+.mg-numeric .mw-handle::after { transform:translateY(-1px); }
+.mg-numeric .mw-hint { min-height:18px; margin-bottom:12px; }
+.mg-numeric .mg-calculation { margin:0 0 12px; color:var(--mj-sub); font-size:.8rem; text-align:center; }
+.mg-numeric footer button:not(.mw-save) { padding-inline:18px; font-size:14px; }
+.mg-numeric footer .mw-save:disabled { background:var(--mj-inner)!important; color:var(--mj-sub); }
+.mg-numeric [data-numeric-keypad-grid] button:focus-visible { outline:2px solid var(--mj-green); outline-offset:-3px; }
+.mg-numeric button.mg-sign { display:block; margin:0 auto 10px; padding:0 16px; }

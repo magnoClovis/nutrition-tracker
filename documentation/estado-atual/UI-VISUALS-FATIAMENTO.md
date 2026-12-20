@@ -313,7 +313,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-31 | Metas · Perfil | D7 · perfil e campos | em andamento |
 | RV-32 | Metas · Seletores | D7/D6 · seletores e teclado | em andamento |
 | RV-33 | Metas · Nutrientes | D7 · distribuição e totais | em andamento |
-| RV-34 | Metas · Entrada numérica | D7/D6 · precisão e confirmação | não iniciado |
+| RV-34 | Metas · Entrada numérica | D7/D6 · precisão e confirmação | em andamento |
 | RV-35 | Revisão integrada | D1–D7 · regressão cruzada e conferência da publicação | não iniciado |
 
 ### [RV-00] - Preservar a versão auditada
@@ -1073,13 +1073,19 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 
 ### [RV-34] - Metas · Entrada numérica
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Evitar troca de unidades e teclados simultâneos.
 - **O que se planeja fazer:** Multiplicador e meta individual, unidade, teclado e retorno ao automático.
-- **Recursos/arquivos principais envolvidos:** metrics-screen.js, temporal-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, nutrition-tracker-controller.js, NumericKeypad de temporal-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
 - **Prova de saída:** Alternar proteína por kg, proteína diária, energia e água. Validar decimal e cancelamento sem teclado duplicado.
+- **Execução autorizada:** comparar os teclados com as referências 22 a 24 nos dois temas, celular e desktop. Prova interativa local em Chromium para inspecionar foco, valor, unidade e erro antes de confirmar ou cancelar, pois cada fechamento desfaz o rascunho. Preservar a faixa autenticada.
+- **O que foi feito:** perfil, composição corporal e sete metas usam o mesmo painel numérico. Unidades distintas para proteína diária e por kg, vírgula ou ponto conforme idioma, semanas inteiras, altura 80–250 cm, gordura 3–60%, peso a partir de 0,1 kg e multiplicador a partir de 0,8. Valor inválido bloqueia a confirmação. Cancelamento descarta o rascunho. Confirmar sem mudança fecha sem gravar. O retorno ao automático remove apenas a substituição selecionada.
+- **Correções:** evitada montagem duplicada da meta de gordura na seção oculta. O ajuste automático ignora o valor manual na prévia. Perda usa déficit e ganho usa superávit inclusive ao mudar o objetivo com ajuste ativo. Em manutenção é possível inverter o sinal explicitamente. A memória de cálculo do dia permanece acessível no ajuste.
+- **Evidência local:** 60/60 testes focados e 1.743/1.743 unitários. Build Vite de 852 módulos com 16 arquivos permitidos e CSP aprovado. Chromium em 320, 384, 396, 768, 1024, 1280 e 1440 px, ambos os temas e interações PT, EN e ES, inclusive janela com altura de 360 px e fonte a 150%. Conferidos teclado único, cancelamento por Escape, ausência de entrada nativa visível, limites, sinais, troca de unidade e retorno ao automático em memória.
+- **Comparação:** referências 22 a 24, 396 × 812 px. Painel em y346 com 466 px de altura, grade em x16 y514 de 364 × 218 px. As 18 amostras de cor de painel, tecla e ação coincidiram. UI_visuals/auditoria-device/2026-12-20-RV34-Chromium contém 56 capturas e duas pranchas. As pranchas comparam os painéis, preservando a rolagem real do conteúdo atrás. Desktop centralizado conforme a adaptação de pesagens, sem PNG desktop correspondente.
+- **Pendências:** persistência autenticada e reabertura, integração e CI antes da AAB 38. A tecla Voltar física e a auditoria integrada no Galaxy pertencem ao RV-35. Sem geração nem publicação nesta etapa.
 
 ### [RV-35] - Revisão integrada
 
