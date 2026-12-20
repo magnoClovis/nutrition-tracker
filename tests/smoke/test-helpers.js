@@ -82,7 +82,7 @@ function isIgnorableConsoleError(text, locationUrl = '') {
       && /firestore\.googleapis\.com\/v1\/projects\/[^/]+\/databases\/\(default\)\/documents\/nutrition\?pageSize=1000$/i.test(locationUrl)
     )
     || (
-      /Failed to load resource: the server responded with a status of 503 \(\)/i.test(text)
+      /Failed to load resource: the server responded with a status of 503 \((?:Service Unavailable)?\)$/i.test(text)
       && /^https:\/\/world\.openfoodfacts\.org\//i.test(locationUrl)
     );
 }
