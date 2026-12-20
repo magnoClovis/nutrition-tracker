@@ -52,41 +52,43 @@
         scroll-behavior: auto !important;
       }
     }
+    /* H2: 620 design units span the phone. The visual centre moves from
+       x=104.5 (T) to x=235 (signature), keeping the baseline together. */
     #loading{
-      --initial-loading-page:var(--surface-page,#f2f1ed);
-      --initial-loading-copy:var(--text-secondary,#777b72);
-      --initial-loading-brand:var(--accent-action-fill,#5f9828);
-      --initial-loading-aura:rgba(95,152,40,.18);
-      position:fixed;inset:0;background:var(--initial-loading-page);display:flex;flex-direction:column;
-      align-items:center;justify-content:center;gap:24px;color:var(--initial-loading-copy);font-size:13px;
-      letter-spacing:2px;text-transform:uppercase;z-index:100000;opacity:1;transition:opacity .26s ease;
+      position:fixed;inset:0;display:grid;place-items:center;z-index:100000;
+      background:#f1f6ed linear-gradient(168deg,#d9f3e7,#f1f6ed,#faf0e4);
+      color:#174b37;--leaf:#568633;--dot:#ae6510;
     }
-    #loading.is-hidden{opacity:0;pointer-events:none}
     html[data-theme="dark"] #loading{
-      --initial-loading-page:var(--surface-page,#0e100e);
-      --initial-loading-copy:var(--text-secondary,#a8aca2);
-      --initial-loading-brand:var(--accent-action-fill,#8bc54c);
-      --initial-loading-aura:rgba(139,197,76,.2);
+      background:#102b28 linear-gradient(168deg,#103c35,#102b28,#101e1c);
+      color:#fff9de;--leaf:#abd975;--dot:#d99a3b;
     }
-    .initial-loading-brand{position:relative;display:grid;place-items:center;gap:16px;text-transform:none}
-    .initial-loading-aura{position:absolute;top:-19px;width:118px;height:118px;border-radius:50%;background:var(--initial-loading-aura);transform:scale(.64);opacity:0;animation:initialLoadingAuraIn .95s cubic-bezier(.2,.8,.2,1) both,initialLoadingAuraBreathe 1.8s .95s ease-in-out infinite}
-    .initial-loading-mark{width:82px;height:82px;position:relative;display:grid;place-items:center;border-radius:23%;box-shadow:0 14px 30px rgba(42,92,28,.2);transform:scale(.78);animation:initialLoadingMarkIn .9s cubic-bezier(.2,.8,.2,1) both,initialLoadingBreathe 1.8s .9s ease-in-out infinite}
-    .initial-loading-wordmark{opacity:0;transform:translateY(7px);animation:initialLoadingWordIn .52s .44s ease-out both}
-    #initial-loading-text{min-height:20px;line-height:1.4;letter-spacing:.12em}
-    .initial-loading-progress{width:76px;height:3px;overflow:hidden;border-radius:99px;background:color-mix(in srgb,var(--initial-loading-copy) 20%,transparent)}
-    .initial-loading-progress span{display:block;width:34%;height:100%;border-radius:inherit;background:var(--initial-loading-brand);transform:translateX(-110%);animation:initialLoadingProgress 1.25s .7s ease-in-out infinite}
-    @keyframes initialLoadingMarkIn{from{transform:scale(.78);opacity:.55}to{transform:scale(1);opacity:1}}
-    @keyframes initialLoadingAuraIn{from{transform:scale(.64);opacity:0}to{transform:scale(1);opacity:.62}}
-    @keyframes initialLoadingWordIn{to{opacity:1;transform:translateY(0)}}
-    @keyframes initialLoadingBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-    @keyframes initialLoadingAuraBreathe{0%,100%{transform:scale(1);opacity:.48}50%{transform:scale(1.12);opacity:.72}}
-    @keyframes initialLoadingProgress{0%{transform:translateX(-110%)}55%,100%{transform:translateX(300%)}}
+    .initial-loading-mark{width:min(100vw,520px,200vh);animation:brandBreath 1.36s ease-in-out infinite}
+    .initial-loading-mark svg{display:block;width:100%;height:auto;fill:currentColor}
+    .brand-leaf{fill:var(--leaf)}
+    .brand-signature{transform:translate(98.07px,-29.79px) scale(1.310345)}
+    .brand-letters{transform:translateX(-330px)}
+    .brand-dot{fill:var(--dot);transform-origin:338px 55px;transform:scale(0)}
+    .brand-f{transform-origin:0 150px}
+    #initial-loading-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    #loading.is-ready .initial-loading-mark{animation:none}
+    .is-ready .brand-signature,.is-ready .brand-letters{animation:brandExpand .94s .12s cubic-bezier(.333,0,.667,1) both}
+    .is-ready .brand-f{animation:brandGrow .16s .58s cubic-bezier(.333,0,.667,1) both}
+    .is-ready .brand-dot{animation:brandDot .24s 1.07s ease-in-out both}
+    #loading.is-ready svg{animation:brandExit .31s 1.69s ease-in-out both}
+    #loading.is-ready{animation:brandFade .41s 1.83s ease-in-out both}
+    #loading.is-ready + #root [data-app-main="diario"]{animation:diaryEnter .48s 1.83s cubic-bezier(.33,1,.68,1) both}
+    #loading.is-hidden{opacity:0;pointer-events:none}
+    @keyframes brandBreath{50%{transform:scale(1.085)}}
+    @keyframes brandExpand{to{transform:none}}
+    @keyframes brandGrow{from{transform:scaleY(.63)}to{transform:none}}
+    @keyframes brandDot{0%{transform:scale(0)}80%{transform:scale(1.06)}100%{transform:none}}
+    @keyframes brandExit{to{opacity:0;transform:translateY(-3%) scale(.964)}}
+    @keyframes brandFade{to{opacity:0}}
+    @keyframes diaryEnter{from{translate:0 1.8vh}to{translate:0 0}}
     @media (prefers-reduced-motion:reduce){
-      #loading{transition-duration:.12s}
-      .initial-loading-mark{transform:scale(1);opacity:1;animation:none!important}
-      .initial-loading-aura{transform:scale(1);opacity:.55;animation:none!important}
-      .initial-loading-wordmark{opacity:1;transform:none;animation:none!important}
-      .initial-loading-progress span{width:100%;transform:none;animation:none!important}
+      #loading,#loading *,#loading.is-ready + #root [data-app-main="diario"]{animation:none!important}
+      .brand-signature,.brand-letters,.brand-dot{transform:none}
     }
     select option{background:#f5f3ef;color:#252220}
     ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg,#f2f1ed)}::-webkit-scrollbar-thumb{background:var(--border2,#b8b4ac);border-radius:2px}
@@ -172,13 +174,28 @@
 </head>
 <body>
   <div id="loading" role="status" aria-live="polite" aria-atomic="true">
-    <div class="initial-loading-brand" aria-hidden="true">
-      <div class="initial-loading-aura"></div>
-      <div class="initial-loading-mark"></div>
-      <div class="initial-loading-wordmark">Trofia</div>
+    <div class="initial-loading-mark" aria-hidden="true">
+      <svg viewBox="-75 -24 620 240" focusable="false">
+        <title>Trofia</title>
+        <defs><clipPath id="brand-opening"><rect x="119" y="10" width="350" height="170"/></clipPath></defs>
+        <g class="brand-signature">
+          <path d="M36 50C59 40 88 43 122 45C115 52 111 62 111 75V150C92 148 84 139 84 120V73C62 75 42 78 36 50Z"/>
+          <g class="brand-leaf" transform="translate(118 67) matrix(1 .105 0 1.04 0 0) translate(-118 -74)"><path d="M118 74C121 49 137 40 173 44C166 68 148 77 118 74Z"/></g>
+          <!-- Slide the intact word behind the stem. Its trailing a emerges first. -->
+          <g clip-path="url(#brand-opening)">
+            <g class="brand-letters">
+              <g transform="translate(133 0)"><path fill-rule="evenodd" d="M0 77Q17 77 18 90Q28 73 48 76Q50 94 39 95Q20 97 20 119V150Q0 150 0 133Z"/></g>
+              <g transform="translate(183 0)"><path fill-rule="evenodd" d="M38 75A38 38.5 0 1 1 37.9 75ZM38 93A18.5 20.5 0 1 0 38.1 93Z"/></g>
+              <g transform="translate(265 0)"><g class="brand-f"><path fill-rule="evenodd" d="M0 77H12V73Q12 42 52 45Q52 60 42 62Q32 64 32 77H52Q52 94 36 94H32V150Q12 150 12 132V94Q0 94 0 77Z"/></g></g>
+              <g transform="translate(328 0)"><path fill-rule="evenodd" d="M0 77Q20 77 20 93V150Q0 150 0 134Z"/></g>
+              <g transform="translate(359 0)"><path fill-rule="evenodd" d="M56 85V77H75V150H56V142C35 164 0 148 0 114C0 79 34 63 56 85ZM38 93A18.5 20.5 0 1 0 38.1 93Z"/></g>
+            </g>
+          </g>
+          <circle class="brand-dot" cx="338" cy="55" r="11.3"/>
+        </g>
+      </svg>
     </div>
     <div id="initial-loading-text">Carregando…</div>
-    <div class="initial-loading-progress" aria-hidden="true"><span></span></div>
   </div>
   <div id="root"></div>
   <footer id="app-version-footer" aria-label="Versão do aplicativo"></footer>
@@ -187,7 +204,6 @@
   window.INITIAL_LOADING_MIN_MS = 900;
   window.initialLoadingStartedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   window.initialLoadingHideTimer = null;
-  window.initialLoadingRemoveTimer = null;
   window.initialLoadingHideRequested = false;
 
   document.getElementById('app-version-footer').textContent = window.APP_VERSION_LABEL;
@@ -215,10 +231,24 @@
     var elapsed = Math.max(0, now - window.initialLoadingStartedAt);
     var remaining = Math.max(0, window.INITIAL_LOADING_MIN_MS - elapsed);
     window.initialLoadingHideTimer = setTimeout(function(){
-      loading.classList.add('is-hidden');
-      window.initialLoadingRemoveTimer = setTimeout(function(){
-        if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
-      }, 280);
+      var mark = loading.querySelector('.initial-loading-mark');
+      if (!mark) return;
+      var pulse = getComputedStyle(mark).transform;
+      loading.classList.add('is-ready');
+      if (pulse !== 'none' && mark.animate) {
+        mark.animate([{transform:pulse}, {transform:'none'}], {duration:120, easing:'ease-out'});
+      }
+      // Only wait for the finite overlay fade. A startup error cancels it.
+      var fade = loading.getAnimations && loading.getAnimations().find(function(animation){
+        return animation.animationName === 'brandFade';
+      });
+      function removeLoading(){
+        if (!loading.classList.contains('is-ready')) return;
+        loading.classList.add('is-hidden');
+        loading.remove();
+      }
+      if (fade) fade.finished.then(removeLoading, removeLoading);
+      else removeLoading();
     }, remaining);
   };
 
@@ -233,12 +263,8 @@
       clearTimeout(window.initialLoadingHideTimer);
       window.initialLoadingHideTimer = null;
     }
-    if (window.initialLoadingRemoveTimer) {
-      clearTimeout(window.initialLoadingRemoveTimer);
-      window.initialLoadingRemoveTimer = null;
-    }
     window.initialLoadingHideRequested = false;
-    el.classList.remove('is-hidden');
+    el.classList.remove('is-hidden', 'is-ready');
 
     var box = document.createElement('div');
     box.style.color = '#c87e7e';

@@ -9,6 +9,12 @@ experiência do usuário. Bugs técnicos continuam catalogados separadamente em
 Cada rodada deve receber uma seção datada, um título curto e uma tabela com o
 escopo, os principais arquivos afetados e a referência de implementação.
 
+## 2026-12-20 — MARCA-J-MOV · Abertura e entrada no Diário
+
+| Item | Mudança aprovada | Arquivos principais | Referência |
+|---:|---|---|---|
+| 1 | T pulsante, expansão até a H2, pingo âmbar e entrada suave da tela. Assinatura estática para quem reduz movimento. | `index.html`, `one-ui.css`, fixture legada e testes de abertura | Vídeos aprovados nos temas claro e escuro |
+
 ## 2026-12-20 — MARCA-J · Identidade Trofia no Android e na web
 
 | Item | Mudança aprovada | Arquivos principais | Referência |
