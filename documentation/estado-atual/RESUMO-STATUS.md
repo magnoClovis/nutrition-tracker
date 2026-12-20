@@ -2924,20 +2924,22 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-21 Android] - Validação integrada e teste interno 35
 
-- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Status:** concluído — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 20/12/2026.
 - **Propósito:** conferir persistência autenticada e entregar os ajustes da versão 34 e RV-16 a RV-21 para a contraprova física.
 - **O que se planeja fazer:** integrar RV-MET, validar com conta descartável e reabertura em sessão independente, verificar limpeza e executar os testes aplicáveis. Gerar o bundle assinado, comparar assinatura e recursos, publicar exclusivamente no teste interno se verde e registrar o estado real do envio.
 - **Recursos/arquivos principais envolvidos:** branch codex/rv34-ajustes, Playwright Vite, Android Gradle, assinatura de upload local e Play Console.
 - **PRs/commits relacionados:** base 5e4bdf5, RV-21 em 9ae65f3, integração de ed91022 em 9566018. A prova de RV-MET anterior não será somada nem repetida.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, não iniciado.
+- **Tempo decorrido:** sem merge nesta entrega de teste interno.
+- **Minutos de CI:** 0 min, validação local sem PR.
 - **Persistência autenticada:** no recorte Vite local rv35persist3 passaram 3/3 (preparação, desktop e móvel) com conta descartável. Busca, favoritos de alimento, refeição e suplemento, troca de categoria e dose dupla de 10 g conferidos após reabrir em contexto independente. Limpeza verificada nos dois projetos, lock e quatro portas livres.
 - **Diagnóstico:** rv35persist1 esbarrou em marcadores iguais para alimento e refeição. rv35persist2 revelou que a consulta compatível devolve documentos com o conteúdo em entry. Corrigidos o leitor do histórico de suplementos, a simulação unitária e a prova local. As duas doses identificadas da tentativa anterior foram removidas e a ausência foi conferida. Sem alteração em Auth, Firestore, regras ou limites.
 - **Base de desenvolvimento:** 1.712/1.712 unitários. A primeira execução com configuração de distribuição local falhou em dois contratos que exigem versionCode 2 e ausência de keystore.properties. Mantidos os contratos e separada a cópia de distribuição, como na AAB 34.
 - **Integração:** no rv35integrated passaram 11/13. Nos dois projetos a busca tratou corretamente o 503 simulado, mas o coletor interpretou a mensagem do Chromium com “Service Unavailable” como erro crítico. Reprodução isolada com rota simulada. O filtro de Open Food Facts agora reconhece esse texto e a variante vazia, mantendo os demais hosts, códigos e motivos como falha. Contratos do coletor 9/9.
 - **Revalidação proporcional:** rv35fix1 passou 3/3 (preparação e os dois casos antes falhos, em claro e escuro), sem repetir os aprovados. Lock liberado e portas 8765/8766/8775/8776 livres. AAB isolada em codex/rv35-revisao, versionCode 35, versionName 0.11.0-beta.
+- **Distribuição:** correção c982f5d e ajuste de teste 12d3046. Versão 35 em 043d87b, pacote gerado a partir de f1014c7. A sincronização inicial gerou caminhos locais do Capacitor. Confirmada a equivalência das dependências e restaurados os caminhos portáveis antes da compilação. Gradle bundleRelease aprovado, duas verificações de segurança, certificado igual ao da 34 e 16/16 arquivos web conferidos por hash. SHA-256 do pacote 0365F64504C6D33127F453602A46910C2D443B75AEB32104E312A4675DD0D800.
+- **Alinhamento:** entrega interna confirmada pelo Play Console em 20/12/2026 às 06h41 de Madrid, 35 (0.11.0-beta) disponível para testadores internos, notas em pt-BR, en-US e es-ES. Dois avisos não impeditivos por ausência de arquivo de desofuscação e de símbolos nativos. Sem produção ou merge na main. A contraprova física no Galaxy permanece separada e pendente.
 
 ### [RV-22] - Semana · Visão geral
 
