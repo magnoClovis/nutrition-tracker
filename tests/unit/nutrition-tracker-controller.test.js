@@ -1289,3 +1289,17 @@ contractTest("supplement removal requires confirmation and undo restores its pos
   undo();
   assert.deepEqual(items.map(item=>item.id),[1,2]);
 });
+
+contractTest("persists the selected category for custom and barcode foods without requiring it for old forms", create => {
+  const source = createController(create).NutritionTracker.toString();
+  const block = source.slice(source.indexOf("function addFood()"),source.indexOf("function saveDatabaseFood("));
+  const make = new Function("form","ALL_FIELDS","setPantry","setForm","emptyFood","setNewFoodOpen","addingFood","notify","uiText",
+    block+";return addFood;");
+  const noop=()=>{};
+  let items=[];
+  for (const extra of [{category:"Dairy"},{category:"Drinks",barcode:"123"},{}]) {
+    make({name:"Milk",unit:"ml",protein100:"2",kcal100:"40",...extra},[],fn=>{items=fn(items);},
+      noop,noop,noop,false,noop,noop)();
+  }
+  assert.deepEqual(items.map(i=>[i.source,i.category]),[["custom","Dairy"],["scanned","Drinks"],["custom",undefined]]);
+});

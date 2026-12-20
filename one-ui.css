@@ -5714,7 +5714,7 @@ html[data-theme="dark"] .metrics-journey-screen {
   .foods-workspace:has(.foods-rail) { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(310px,.72fr); gap:18px; align-items:start; }
   .foods-rail { display:grid; gap:14px; min-width:0; }
   .foods-wide { display:none; }
-  .foods-rail section,.foods-wide,.foods-collection > .pantry-library-panel,.foods-collection > .pantry-category-section {
+  .foods-rail section,.foods-wide,.foods-collection > .pantry-library-panel {
     background:var(--desk-panel) !important; border:1px solid var(--desk-line) !important; border-radius:24px !important;
     padding:18px; backdrop-filter:blur(20px); box-shadow:none; overflow-wrap:anywhere; min-width:0;
   }
@@ -5758,83 +5758,29 @@ html[data-theme="dark"] .metrics-journey-screen {
 }
 .foods-toolbar .pantry-library-search input:placeholder-shown { text-overflow:ellipsis; }
 .foods-toolbar .pantry-library-search:is(.is-active,:focus-within) { border-color:var(--foods-accent); }
-.pantry-library-panel,
-.pantry-category-section {
+.pantry-library-panel {
   margin-top: 14px !important;
   border: 0 !important;
   border-radius: 22px !important;
   background: var(--surface) !important;
   box-shadow: 0 12px 34px rgba(0, 0, 0, .06);
 }
-.pantry-category-section { padding: 16px; }
 
-.pantry-library-section-heading,
-.pantry-category-heading {
+.pantry-library-section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 14px;
 }
-.pantry-library-section-heading h2,
-.pantry-category-heading h2 {
+.pantry-library-section-heading h2 {
   margin: 0;
   color: var(--text);
   font-size: 1rem;
 }
-.pantry-library-section-heading span,
-.pantry-category-heading span { color: var(--muted); font-size: .8125rem; }
-.pantry-category-heading button {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--input);
-  color: var(--text);
-  font-size: 1.75rem;
-  cursor: pointer;
-}
-
-.pantry-category-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
-}
-.pantry-category-grid button {
-  display: flex;
-  min-height: 78px;
-  padding: 13px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  border: 0;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--btn-ok) 13%, var(--input));
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.pantry-category-grid button:nth-child(3n + 2) { background: color-mix(in srgb, var(--btn-info) 22%, var(--input)); }
-.pantry-category-grid button:nth-child(3n) { background: color-mix(in srgb, var(--btn-warn) 18%, var(--input)); }
-.pantry-category-grid span { color: var(--muted); font-size: .75rem; }
-.pantry-category-foods { display: grid; gap: 1px; overflow: hidden; border-radius: 16px; }
-.pantry-category-food-row {
-  display: flex;
-  min-height: 56px;
-  padding: 10px 13px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: var(--input);
-}
-.pantry-category-food-row span { color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.pantry-library-section-heading span { color: var(--muted); font-size: .8125rem; }
 .pantry-library-empty { padding: 24px; border: 1px dashed var(--border2); border-radius: 18px; color: var(--muted); text-align: center; }
 
-@media (max-width: 430px) {
-  .pantry-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .pantry-library-search { transition: none; }
@@ -7602,4 +7548,46 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
   [data-one-ui-root] .fr-panel.fr-supps .fr .fr-toggle.fr-with-arrow {
     grid-template-columns:44px minmax(0,1fr) 18px;
   }
+}
+
+/* RV-21 · FoodsScreen 09–10 */
+.pantry-category-field { margin:8px 0 12px; }
+.foods-collection > .fr-panel.fr-categories {
+  --cat-blue:#eaf0fb; --cat-blue-ink:#244d97; --cat-green:#ecf4e2; --cat-green-ink:#3b6d11;
+  box-shadow:none !important;
+}
+[data-theme="dark"] .foods-collection > .fr-panel.fr-categories {
+  --cat-blue:#11253a; --cat-blue-ink:#a9cdf3; --cat-green:#0f2a12; --cat-green-ink:#a9d47a;
+}
+.pantry-category-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+[data-one-ui-root] .pantry-category-grid button {
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between;
+  min-height:78px; min-width:0; padding:11px 12px; border:0; border-radius:18px !important;
+  color:var(--cat-ink,var(--fr-text)); background:var(--cat-tile,var(--foods-card)); text-align:left;
+  font-family:"Diary Inter",system-ui,sans-serif; cursor:pointer; letter-spacing:normal; overflow-wrap:anywhere;
+}
+.pantry-category-grid [data-tint="amber"] { --cat-tile:var(--fr-amber); --cat-ink:var(--fr-protein); }
+.pantry-category-grid [data-tint="blue"] { --cat-tile:var(--cat-blue); --cat-ink:var(--cat-blue-ink); }
+.pantry-category-grid [data-tint="green"] { --cat-tile:var(--cat-green); --cat-ink:var(--cat-green-ink); }
+.pantry-category-grid strong { font-size:.84375rem; font-weight:600; line-height:1.25; }
+.pantry-category-grid span { font-size:.75rem; font-weight:500; line-height:normal; opacity:.8; font-variant-numeric:tabular-nums; }
+.fr-panel .pantry-category-heading h2 {
+  display:flex; flex:1; min-width:0; align-items:center; gap:6px; overflow-wrap:anywhere;
+}
+[data-one-ui-root] .pantry-category-heading button {
+  display:grid; place-items:center; flex:none; height:36px; width:36px; min-height:36px;
+  margin-left:-8px; padding:0; background:transparent; color:inherit; border:0; border-radius:50%; cursor:pointer;
+}
+.fr-categories .fr-name > span:first-child { white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:410px) {
+  [data-one-ui-root] .pantry-category-grid[lang="es"] button { padding-inline:8px; }
+  .pantry-category-grid[lang="es"] strong { font-size:.8125rem; }
+}
+@media(max-width:379px) {
+  [data-one-ui-root] .pantry-category-grid button { padding-inline:6px; }
+  .pantry-category-grid[lang="es"] strong { font-size:.78125rem; }
+}
+@media(min-width:1024px) {
+  .pantry-category-grid { padding:0 12px 12px; }
+  .pantry-category-grid strong { font-size:1rem; }
 }

@@ -148,6 +148,24 @@
               t("Tentar novamente","Try again","Reintentar"))));
     }
 
+    const categoryPositions = new WeakMap();
+    // Values saved by the editor stay stable across language changes.
+    const families = [
+      ["Proteínas","Protein","Proteínas","amber"],
+      ["Carboidratos e grãos","Carbs & grains","Carbohidratos y cereales","blue"],
+      ["Laticínios","Dairy","Lácteos","plain"],
+      ["Frutas e vegetais","Fruit & veg","Frutas y verduras","green"],
+      ["Gorduras e óleos","Fats & oils","Grasas y aceites","plain"],
+      ["Bebidas","Drinks","Bebidas","blue"],
+      ["Lanches","Snacks","Aperitivos","plain"]
+    ];
+    const familyByName = new Map();
+    families.forEach(family => family.slice(0,3).forEach(name => familyByName.set(name.toLowerCase(),family)));
+    function categoryKey(value) {
+      const raw = typeof value === "string" ? value.trim() : "";
+      return familyByName.get(raw.toLowerCase())?.[1] ?? raw;
+    }
+
     function PantryScreen(props) {
       const {
         lang,
@@ -255,23 +273,68 @@
         return true;
       };
       // Hidden chips must not silently narrow search results. Restore the filter on clear.
-      const visiblePantry = pantrySearch.trim() ? sortedPantry : sortedPantry.filter(foodMatchesFilter);
+      // Empty string opens the grid. Null selects foods without a category.
+      const categoryList = displayView === "categories" && pantryCategory !== "";
+      const visiblePantry = categoryList ? sortedAllPantry.filter(food => categoryKey(food.category) === (pantryCategory ?? "")) :
+        query ? sortedPantry : sortedPantry.filter(foodMatchesFilter);
       if (!pantrySearch.trim() && props.pantryUses?.size) {
         visiblePantry.sort((a,b) => (props.pantryUses.get(b.id) || 0) - (props.pantryUses.get(a.id) || 0));
       }
       const uncategorizedLabel = uiText("Sem categoria", "Uncategorized", "Sin categoría");
-      const categoryGroups = sortedAllPantry.reduce((groups, food) => {
-        const rawCategory = typeof food.category === "string" ? food.category.trim() : "";
-        const category = rawCategory || uncategorizedLabel;
-        const current = groups.get(category) || [];
-        current.push(food);
-        groups.set(category, current);
-        return groups;
-      }, new Map());
-      const categoryEntries = Array.from(categoryGroups.entries()).sort(([left], [right]) => (
-        left.localeCompare(right, lang === "pt" ? "pt-BR" : lang === "es" ? "es" : "en", { sensitivity: "base" })
-      ));
-      const selectedCategoryFoods = categoryGroups.get(pantryCategory) || [];
+      const familyLabel = key => {
+        const family = familyByName.get(key.toLowerCase());
+        return family ? uiText(...family.slice(0,3)) : key || uncategorizedLabel;
+      };
+      const categoryCounts = new Map();
+      for (const food of sortedAllPantry) {
+        const key = categoryKey(food.category);
+        categoryCounts.set(key,(categoryCounts.get(key) || 0) + 1);
+      }
+      const knownCategories = families.map(family => family[1]);
+      const otherCategories = [...categoryCounts.keys()].filter(key => key && !knownCategories.includes(key))
+        .sort((a,b) => a.localeCompare(b,lang,{sensitivity:"base"}));
+      const categoryOptions = [...knownCategories,...otherCategories,""];
+      const categoryEntries = categoryOptions.filter(key => categoryCounts.has(key));
+      function categoryField(draft,update,id) {
+        return React.createElement("div",{className:"pantry-category-field"},
+          React.createElement(ChoiceField,{
+            id,label:uiText("Categoria","Category","Categoría"),
+            value:categoryKey(draft.category),closeLabel:closeChoiceLabel,
+            options:categoryOptions.map(value => ({value,label:familyLabel(value)})),
+            onChange:category => update(previous => ({...previous,category}))
+          }));
+      }
+      const foodCount = n => n+" "+(n === 1 ? uiText("alimento","food","alimento") : uiText("alimentos","foods","alimentos"));
+      function navigateCategory(event, key) {
+        const collection = event?.currentTarget.closest(".foods-collection");
+        const back = key == null;
+        if (collection && !back) {
+          const scrollers = [];
+          for (let node=collection; node; node=node.parentElement) {
+            if (node.scrollHeight > node.clientHeight) scrollers.push([node,node.scrollTop]);
+          }
+          categoryPositions.set(collection,{scrollers,key});
+        }
+        setExpandedPantryIds({});
+        setPantryCategory(back ? "" : key || null);
+        if (!collection) return;
+        requestAnimationFrame(() => {
+          if (!collection.isConnected) return;
+          if (!back) {
+            const button = collection.querySelector(".pantry-category-heading button");
+            button?.focus({preventScroll:true});
+            button?.scrollIntoView({block:"nearest",behavior:"instant"});
+            return;
+          }
+          const saved = categoryPositions.get(collection);
+          categoryPositions.delete(collection);
+          const tiles = [...collection.querySelectorAll("[data-pantry-category-tile]")];
+          const target = tiles.find(tile => tile.dataset.pantryCategoryTile === (saved?.key || uncategorizedLabel)) || tiles[0] ||
+            collection.querySelector('[aria-selected="true"]');
+          target?.focus({preventScroll:true});
+          for (const [node,top] of saved?.scrollers || []) node.scrollTo({top,behavior:"instant"});
+        });
+      }
       const switchView = nextView => {
         if (typeof props.setExpandedTemplateIds === "function") props.setExpandedTemplateIds({});
         if (typeof setPantryView === "function") setPantryView(nextView);
@@ -511,7 +574,7 @@
       unit: value,
       unitWeightG: value === "un" ? f.unitWeightG : ""
     }))
-  }))), /*#__PURE__*/React.createElement("div", {
+  }))), categoryField(form,setForm,"pantry-food-category"), /*#__PURE__*/React.createElement("div", {
     style: {
       background: form.unit === "un" ? "var(--btn-ok)" : "var(--surface)",
       border: "1px solid " + (form.unit === "un" ? "var(--btn-ok-border)" : "var(--border2)"),
@@ -1013,47 +1076,28 @@
     style: {
       display: "none"
     }
-  }), displayView === "categories" && /*#__PURE__*/React.createElement("section", {
-    className: "pantry-category-section",
-    "data-pantry-categories": true
-  }, pantryCategory ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "pantry-category-heading"
-  }, /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    onClick: () => typeof setPantryCategory === "function" && setPantryCategory(""),
-    "aria-label": uiText("Voltar", "Back", "Volver")
-  }, "‹"), /*#__PURE__*/React.createElement("h2", null, pantryCategory), /*#__PURE__*/React.createElement("span", null, uiText(
-    `${selectedCategoryFoods.length} ${selectedCategoryFoods.length === 1 ? "alimento" : "alimentos"}`,
-    `${selectedCategoryFoods.length} ${selectedCategoryFoods.length === 1 ? "food" : "foods"}`,
-    `${selectedCategoryFoods.length} ${selectedCategoryFoods.length === 1 ? "alimento" : "alimentos"}`
-  ))), /*#__PURE__*/React.createElement("div", {
-    className: "pantry-category-foods"
-  }, selectedCategoryFoods.map(food => /*#__PURE__*/React.createElement("div", {
-    key: food.id,
-    className: "pantry-category-food-row"
-  }, /*#__PURE__*/React.createElement("strong", null, food.name), /*#__PURE__*/React.createElement("span", null, `${food.kcal100 || 0} kcal · P ${food.protein100 || 0} g`))))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "pantry-library-section-heading"
-  }, /*#__PURE__*/React.createElement("h2", null, uiText(
-    `${categoryEntries.length} ${categoryEntries.length === 1 ? "categoria" : "categorias"}`,
-    `${categoryEntries.length} ${categoryEntries.length === 1 ? "category" : "categories"}`,
-    `${categoryEntries.length} ${categoryEntries.length === 1 ? "categoría" : "categorías"}`
-  )), /*#__PURE__*/React.createElement("span", null, uiText("Toque para ver os alimentos", "Tap to see its foods", "Toca para ver sus alimentos"))), categoryEntries.length ? /*#__PURE__*/React.createElement("div", {
-    className: "pantry-category-grid"
-  }, categoryEntries.map(([category, foods]) => /*#__PURE__*/React.createElement("button", {
-    key: category,
-    type: "button",
-    "data-pantry-category-tile": category,
-    onClick: () => typeof setPantryCategory === "function" && setPantryCategory(category)
-  }, /*#__PURE__*/React.createElement("strong", null, category), /*#__PURE__*/React.createElement("span", null, uiText(
-    `${foods.length} ${foods.length === 1 ? "alimento" : "alimentos"}`,
-    `${foods.length} ${foods.length === 1 ? "food" : "foods"}`,
-    `${foods.length} ${foods.length === 1 ? "alimento" : "alimentos"}`
-  ))))) : /*#__PURE__*/React.createElement("div", {
-    className: "pantry-library-empty"
-  }, uiText("Nenhuma categoria ainda.", "No categories yet.", "Aún no hay categorías.")))), displayView === "foods" && /*#__PURE__*/React.createElement("div", {
-    "data-tutorial": "pantry-saved-foods",
-    className: "pantry-library-panel fr-panel"
-  }, query ? h("div",{className:"fr-heading"},
+  }), displayView === "categories" && !categoryList && h("section",{
+    className:"pantry-library-panel fr-panel fr-categories","data-pantry-categories":true
+  },h("div",{className:"fr-heading"},
+      h("h2",null,categoryEntries.length+" ",categoryEntries.length === 1 ?
+        uiText("categoria","category","categoría") : uiText("categorias","categories","categorías")),
+      h("span",null,isMobileView ? uiText("Toque para ver os alimentos","Tap to see its foods","Toca para ver sus alimentos") :
+        uiText("Selecione para ver os alimentos","Select to see its foods","Selecciona para ver sus alimentos"))),
+    categoryEntries.length ? h("div",{className:"pantry-category-grid",lang},categoryEntries.map(key =>
+      h("button",{key,type:"button","data-pantry-category-tile":key || uncategorizedLabel,
+        "data-tint":familyByName.get(key.toLowerCase())?.[3] || "plain",
+        onClick:event=>navigateCategory(event,key)},
+        h("strong",null,familyLabel(key)),h("span",null,foodCount(categoryCounts.get(key)))))) :
+      h("div",{className:"pantry-library-empty"},uiText("Nenhuma categoria ainda.","No categories yet.","Aún no hay categorías."))),
+  (displayView === "foods" || categoryList) && h("div",{
+    "data-tutorial":categoryList ? undefined : "pantry-saved-foods",
+    "data-pantry-categories":categoryList || undefined,
+    className:"pantry-library-panel fr-panel"+(categoryList ? " fr-categories" : "")
+  }, categoryList ? h("div",{className:"fr-heading pantry-category-heading"},
+      h("h2",null,h("button",{type:"button","aria-label":uiText("Voltar","Back","Volver"),
+        onClick:event=>navigateCategory(event,null)},icon("M15 6l-6 6 6 6")),familyLabel(pantryCategory ?? "")),
+      h("span",null,foodCount(visiblePantry.length))) :
+    query ? h("div",{className:"fr-heading"},
       h("h2",null,uiText("Na sua biblioteca","In your library","En tu biblioteca")),
       h("span",null,visiblePantry.length + matches.length)) :
     !isMobileView ? h("div",{className:"fr-heading"},
@@ -1075,8 +1119,8 @@
     }
   }), visiblePantry.length + matches.length === 0 && /*#__PURE__*/React.createElement("div", {
     className: "pantry-library-empty"
-  }, query
-    ? uiText("Nada salvo corresponde à busca.","Nothing saved matches yet.","No hay coincidencias guardadas.")
+  }, categoryList ? uiText("Ainda não há alimentos nesta categoria.","No foods in this category yet.","Aún no hay alimentos en esta categoría.") :
+    query ? uiText("Nada salvo corresponde à busca.","Nothing saved matches yet.","No hay coincidencias guardadas.")
     : pantryFilter === "all"
       ? text('pantryEmpty')
       : uiText("Nada aqui ainda.", "Nothing here yet.", "Aún no hay nada aquí.")), h("div",{className:"fr-list"},visiblePantry.map(f => h("div",{
@@ -1118,7 +1162,7 @@
       ...ef,
       unit: value
     }))
-  }))), /*#__PURE__*/React.createElement("div", {
+  }))), categoryField(editForm,setEditForm,`pantry-edit-category-${f.id}`), /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 14,
       letterSpacing: 1,

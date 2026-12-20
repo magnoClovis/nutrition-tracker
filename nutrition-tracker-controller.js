@@ -3478,6 +3478,7 @@
           unit: form.unit
         };
         if (food.unit !== "un" && portion > 0) food.portionSize = portion;
+        if (form.category) food.category = form.category;
         if (form.barcode) food.barcode = form.barcode;
         food.source = form.barcode ? "scanned" : "custom";
         if (convertUnitFrom100g) food.unitWeightG = unitWeight;

@@ -636,3 +636,38 @@ contractTest("separates default dose, dated history and Diary action in the supp
   assert.match(textContent(draw({suppHistory:{dates:new Map(),complete:false}})),/partial history/);
   assert.match(textContent(draw({suppPantry:[item,{...item,id:"b"}]})),/ambiguous history/);
 });
+
+contractTest("orders real category families, preserves their colors and opens uncategorized foods", PantryScreen => {
+  const sortedAllPantry = ["Drinks","Proteínas","Protein","Dairy",null].map((category,i)=>({
+    id:String(i), name:"Item "+i, category, unit:"g"
+  }));
+  let selected = "";
+  const draw = () => PantryScreen(baseProps({pantryView:"categories",pantryCategory:selected,sortedAllPantry,
+    pantryUses:new Map([["2",8]]),setPantryCategory:value=>{selected=value;}}));
+  const tiles = findNodes(draw(),n=>n.props?.["data-pantry-category-tile"]);
+  assert.deepEqual(tiles.map(n=>n.props["data-tint"]),["amber","plain","blue","plain"]);
+  assert.match(textContent(tiles[0]),/Protein.*2 foods/);
+  tiles[0].props.onClick();
+  const names = findNodes(draw(),n=>n.props?.className==="fr-name").map(textContent);
+  assert.deepEqual(names,["Item 2","Item 1"]);
+  tiles.at(-1).props.onClick();
+  assert.match(textContent(draw()),/Uncategorized.*1 food.*Item 4/);
+  findNodes(draw(),n=>n.props?.["aria-label"]==="Back")[0].props.onClick();
+  assert.equal(selected,"");
+  selected = "Gone";
+  assert.match(textContent(draw()),/No foods in this category yet/);
+});
+
+contractTest("the localized category field keeps the same stored label for new and edited foods", PantryScreen => {
+  const food = {id:"x",name:"Rice",unit:"g",category:"Bebidas"};
+  let saved;
+  const update = fn=>{saved=fn(food);};
+  const view = PantryScreen(baseProps({lang:"pt",newFoodOpen:true,form:food,editForm:food,editingId:"x",
+    sortedPantry:[food],sortedAllPantry:[food],setEditForm:update,setForm:update}));
+  for (const id of ["pantry-food-category","pantry-edit-category-x"]) {
+    const field = findNodes(view,n=>n.props?.id===id)[0];
+    assert.equal(field.props.value,"Drinks");
+    field.props.onChange(field.props.options.find(o=>o.label==="Proteínas").value);
+    assert.deepEqual(saved,{...food,category:"Protein"});
+  }
+});
