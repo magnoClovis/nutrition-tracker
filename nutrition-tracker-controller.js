@@ -1453,7 +1453,6 @@
       // Custom goals
       const [customGoals, setCustomGoals] = useState({});
       const [editingGoals, setEditingGoals] = useState(false);
-      const [goalDraft, setGoalDraft] = useState({});
       const [pantrySearch, setPantrySearch] = useState("");
       const [pantryView, setPantryView] = useState("foods");
       const [pantryFilter, setPantryFilter] = useState("all");
@@ -2613,26 +2612,20 @@
       }
 
       // Custom goals
-      function startEditGoals() {
-        setGoalDraft({
-          protein: customGoals.protein || "",
-          kcal: customGoals.kcal || "",
-          carbs: customGoals.carbs || "",
-          fat: customGoals.fat || "",
-          fiber: customGoals.fiber || "",
-          salt: customGoals.salt || "",
-          water: customGoals.water || ""
+      // Only the confirmed nutrient changes. The keypad owns its unsaved draft.
+      function saveGoals(value) {
+        const key = editingGoals;
+        if (!key || (value !== null && (!Number.isFinite(value) || value <= 0))) return;
+        setCustomGoals(previous => {
+          const next = {...previous};
+          if (value === null) delete next[key];
+          else next[key] = value;
+          return next;
         });
-        setEditingGoals(true);
-      }
-      function saveGoals() {
-        const cg = {};
-        Object.entries(goalDraft).forEach(([k, v]) => {
-          if (v !== "") cg[k] = parseFloat(v);
-        });
-        setCustomGoals(cg);
         setEditingGoals(false);
-        notify(uiText("Metas atualizadas.", "Targets updated.", "Metas actualizadas."));
+        notify(value === null
+          ? uiText("Meta automática restaurada.", "Back to auto goal.", "Meta automática restaurada.")
+          : uiText("Meta personalizada salva.", "Custom goal saved.", "Meta personalizada guardada."));
       }
       // Persists nutrition and body-goal preferences. The object is kept flat because
       // Firestore stores these as profile fields under nutrition/{uid}; empty values
@@ -7186,9 +7179,8 @@
         automaticProteinMultiplier: defaultProteinMultiplier(nutritionPrefs.goalType).toFixed(1),
         editingGoals,
         saveGoals,
-        startEditGoals,
-        goalDraft,
-        setGoalDraft,
+        startEditGoals: setEditingGoals,
+        nutrientDefaults: {...todayBaseGoals, water: todayGoalModel.baseWaterGoal},
         customGoals,
         calorieAdjustmentWarning,
         weighInField,

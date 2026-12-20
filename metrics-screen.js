@@ -93,21 +93,6 @@
       fontFamily: "inherit",
       marginTop: 4
     };
-    function sBtn(bg, border, color, extra = {}) {
-      return {
-        background: bg,
-        border: "1px solid " + border,
-        color,
-        borderRadius: 4,
-        padding: "6px 10px",
-        fontSize: 14,
-        letterSpacing: 1,
-        textTransform: "uppercase",
-        cursor: "pointer",
-        ...extra
-      };
-    }
-
     function JourneyCharts({ children, entries, uiText: t, shortDate, read, save, target, fatGoal, visible, locale }) {
       const h = React.createElement;
       const dialog = React.useRef(null);
@@ -207,6 +192,52 @@
             h("div", null,
               h("button", {type:"button", onClick:()=>dialog.current.close()}, t("Cancelar","Cancel","Cancelar")),
               h("button", {type:"submit"}, t("Salvar","Save","Guardar"))))));
+    }
+
+    function NutrientSheet({item, t, locale, close, save}) {
+      const h = React.createElement;
+      const panel = React.useRef(null);
+      const [draft, setDraft] = React.useState(item.custom ? String(item.amount) : "");
+      const separator = (1.1).toLocaleString(locale)[1];
+      const valid = Number.isFinite(Number(draft)) && Number(draft) > 0;
+      const ready = valid && (!item.custom || Number(draft) !== item.amount);
+      const title = t("Meta de " + item.label.toLowerCase(), item.label + " goal", "Meta de " + item.label.toLowerCase());
+      React.useEffect(() => {
+        const dialog = panel.current;
+        const opener = document.activeElement;
+        const overflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        dialog.showModal();
+        dialog.querySelector("[data-numeric-keypad]").focus({preventScroll:true});
+        return () => {
+          dialog.close();
+          document.body.style.overflow = overflow;
+          opener?.focus({preventScroll:true});
+        };
+      }, []);
+      const submit = () => { if (ready) save(Number(draft)); };
+      return h("dialog", {className:"mw-sheet mg-numeric", ref:panel, "aria-labelledby":"mg-nutrient-title",
+        onCancel:e=>{e.preventDefault(); close();},
+        onClick:e=>{
+          if (e.target !== panel.current) return;
+          const r = e.target.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+        }},
+        h("button",{type:"button",className:"mw-handle",onClick:close,"aria-label":t("Fechar","Close","Cerrar")}),
+        h("h2",{id:"mg-nutrient-title"},title),
+        h("div",{className:"mw-value","data-state":draft ? "entered" : "neutral","aria-live":"polite"},
+          h("b",null,draft.replace(".",separator) || "—"),item.unit),
+        h("p",{className:"mw-hint",role:"status","data-error":!!draft && !valid},
+          draft && !valid ? t("Informe um valor acima de zero.","Enter a value greater than zero.","Introduce un valor mayor que cero.") :
+          "Auto: " + item.hint + (item.custom || !item.available ? "" : t(" (em uso)"," (in use)"," (en uso)"))),
+        h(NumericKeypad,{quantityPad:true,draftMode:true,value:draft,decimalMark:separator,
+          allowDecimal:true,minValue:0,maxValue:Infinity,maxLength:9,maxDecimals:2,
+          decimalLabel:t("Separador decimal","Decimal separator","Separador decimal"),
+          backspaceLabel:t("Apagar dígito","Delete digit","Borrar dígito"),
+          onCancel:close,onConfirm:submit,onDraftChange:setDraft}),
+        h("footer",null,
+          h("button",{type:"button",disabled:!item.custom,onClick:()=>save(null)},t("Usar automático","Use auto","Usar automático")),
+          h("button",{type:"button",className:"mw-save",disabled:!ready,onClick:submit},t("Salvar","Save","Guardar"))));
     }
 
     function WeighInSheet({fields, initial, today, activeKey, t, dateLabel, last, entries, close, save, editing, remove}) {
@@ -342,8 +373,7 @@
       editingGoals,
       saveGoals,
       startEditGoals,
-      goalDraft,
-      setGoalDraft,
+      nutrientDefaults = baseGoals,
       customGoals,
       calorieAdjustmentWarning,
       weighInField,
@@ -550,6 +580,44 @@
       const bandLabel = Math.abs(weightChange)<=1 ? uiText("Na faixa","Within range","En rango") :
         (weightChange>0?"+":"−") + decimal(Math.abs(weightChange)-1) +
         (weightChange>0?uiText(" kg acima"," kg above range"," kg por encima"):uiText(" kg abaixo"," kg below range"," kg por debajo"));
+      function renderNutrients() {
+        const t = uiText;
+        const positive = value => Number.isFinite(Number(value)) && Number(value) > 0;
+        const rows = [
+          ["protein", text("protein"), "g", "--mj-waist-ink"],
+          ["kcal", text("calories"), "kcal", "--mj-muscle"],
+          ["carbs", t("Carboidratos","Carbs","Carbohidratos"), "g", "--mg-carbs"],
+          ["fat", t("Gorduras","Fat","Grasas"), "g", "--mj-fat"],
+          ["fiber", text("fiber"), "g", "--mg-fiber"],
+          ["salt", text("salt"), "g", "--mg-chevron"],
+          ["water", text("water"), "ml", "--mj-bmr"]
+        ].map(([key,label,unit,color])=>{
+          const custom = positive(customGoals[key]);
+          const base = nutrientDefaults[key];
+          const amount = Number(custom ? customGoals[key] : base);
+          const format = n => positive(n) ? Number(n).toLocaleString(locale) + " " + unit : "—";
+          return {key,label,unit,color,custom,amount,display:format(amount),hint:format(base),available:positive(base)};
+        });
+        const active = rows.find(row=>row.key === editingGoals);
+        return h("section",{className:"mg-nutrients","aria-labelledby":"mg-nutrients-title"},
+          h("div",{className:"mg-heading"},
+            h("h2",{id:"mg-nutrients-title"},t("Metas de nutrientes","Nutrient goals","Metas de nutrientes")),
+            h("span",null,t("Automáticas até você definir","Auto unless you set one","Automáticas hasta que las ajustes"))),
+          h("div",{className:"mg-nutrient-list"},rows.map(item=>
+            h("button",{key:item.key,type:"button","data-nutrient":item.key,"aria-haspopup":"dialog",
+              onClick:()=>startEditGoals(item.key)},
+              h("span",{className:"mg-dot",style:{background:"var("+item.color+")"},"aria-hidden":true}),
+              h("span",{className:"mg-label"},item.label),
+              h("span",{className:"mg-tag","data-custom":item.custom},item.custom ? t("Personalizada","Custom","Personalizada") : "Auto"),
+              h("span",{className:"mg-amount"},item.display),
+              h("svg",{"aria-hidden":true,width:16,height:16,viewBox:"0 0 24 24"},
+                h("path",{d:"M9 6l6 6-6 6",fill:"none",stroke:"currentColor",strokeWidth:1.9,strokeLinecap:"round",strokeLinejoin:"round"}))))),
+          h("p",null,t("A meta personalizada vale para treino e descanso. As metas automáticas acompanham as mudanças no peso ou no perfil.",
+            "Training and rest days use the same custom value. Auto goals update when your weight or profile changes.",
+            "La meta personalizada se aplica al entrenamiento y al descanso. Las metas automáticas se actualizan cuando cambia tu peso o perfil.")),
+          active && h(NutrientSheet,{key:active.key,item:active,t,locale,close:()=>startEditGoals(false),save:saveGoals}));
+      }
+
       function renderGoalsProfile() {
         const t = uiText;
         const prefs = nutritionPrefs;
@@ -952,83 +1020,7 @@
     "aria-selected": metricsSection === key,
     className: metricsSection === key ? "is-active" : "",
     onClick: () => setMetricsSection(key),
-  }, label))), metricsSection === "tracking" && /*#__PURE__*/React.createElement(React.Fragment, null, renderJourneyCard(), renderCurrentTiles()), metricsSection === "goals" && h("div", {className:"mg-layout"}, renderGoalsProfile(), h("div", {className:"mg-nutrients"}, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      gap: 10,
-      marginBottom: 10
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: { fontSize: 14, letterSpacing: 1, color: "var(--muted)", textTransform: "uppercase" }
-  }, text('customGoals')), /*#__PURE__*/React.createElement("button", {
-    onClick: editingGoals ? saveGoals : startEditGoals,
-    style: sBtn("var(--btn-ok)", "var(--btn-ok-border)", "var(--btn-ok-text)")
-  }, editingGoals ? pickLang(lang, "Salvar", "Save", "Guardar") : text('editGoals'))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 100px), 1fr))",
-      gap: 8
-    }
-  }, [{
-    k: "protein",
-    l: text('protein'),
-    u: "g",
-    c: "#c8a96e"
-  }, {
-    k: "kcal",
-    l: text('calories'),
-    u: text('kcalUnit'),
-    c: "#8ec8c8"
-  }, {
-    k: "carbs",
-    l: text('carbs'),
-    u: "g",
-    c: "#a96ec8"
-  }, {
-    k: "fat",
-    l: text('fat'),
-    u: "g",
-    c: "#c86e8e"
-  }, {
-    k: "fiber",
-    l: text('fiber'),
-    u: "g",
-    c: "#6ec8a9"
-  }, {
-    k: "salt",
-    l: text('salt'),
-    u: "g",
-    c: "#888"
-  }, {
-    k: "water",
-    l: text('water'),
-    u: "ml",
-    c: "#6ec8a9"
-  }].map(item => editingGoals ? /*#__PURE__*/React.createElement("div", {
-    key: item.k
-  }, /*#__PURE__*/React.createElement("label", {
-    style: lbl
-  }, item.l, " (", item.u, ")"), /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    value: goalDraft[item.k] || "",
-    onChange: e => setGoalDraft(d => ({...d, [item.k]: e.target.value})),
-    placeholder: "auto: " + (baseGoals[item.k] || ""),
-    style: inp
-  })) : /*#__PURE__*/React.createElement("div", {
-    key: item.k,
-    style: {
-      border: "1px solid var(--border3)",
-      borderRadius: 8,
-      background: "var(--bg)",
-      padding: "9px 10px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: { fontSize: 11, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }
-  }, item.l), /*#__PURE__*/React.createElement("div", {
-    style: { color: customGoals[item.k] ? "#c8a96e" : item.c, fontSize: 15, marginTop: 4 }
-  }, goals[item.k] || baseGoals[item.k] || "-", item.u)))))), weighIn(), currentWeight && /*#__PURE__*/React.createElement("div", {
+  }, label))), metricsSection === "tracking" && /*#__PURE__*/React.createElement(React.Fragment, null, renderJourneyCard(), renderCurrentTiles()), metricsSection === "goals" && h("div", {className:"mg-layout"}, renderGoalsProfile(), renderNutrients()), weighIn(), currentWeight && /*#__PURE__*/React.createElement("div", {
     "data-i10-legacy-current": true,
     style: {
       display: "none",

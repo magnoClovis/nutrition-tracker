@@ -312,7 +312,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-30 | Pesagem · Medidas e edição | D4/D6 · unidades e edição | em andamento |
 | RV-31 | Metas · Perfil | D7 · perfil e campos | em andamento |
 | RV-32 | Metas · Seletores | D7/D6 · seletores e teclado | em andamento |
-| RV-33 | Metas · Nutrientes | D7 · distribuição e totais | não iniciado |
+| RV-33 | Metas · Nutrientes | D7 · distribuição e totais | em andamento |
 | RV-34 | Metas · Entrada numérica | D7/D6 · precisão e confirmação | não iniciado |
 | RV-35 | Revisão integrada | D1–D7 · regressão cruzada e conferência da publicação | não iniciado |
 
@@ -1058,13 +1058,18 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 
 ### [RV-33] - Metas · Nutrientes
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Tornar explícita a origem de cada meta.
 - **O que se planeja fazer:** Sete linhas com unidade, estado automático ou personalizado, ajuda e semântica de salvar.
-- **Recursos/arquivos principais envolvidos:** metrics-screen.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, nutrition-tracker-controller.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
 - **Prova de saída:** Conferir valores ausentes, zero e manual. Checar quando cada alteração é persistida.
+- **Execução autorizada:** validar localmente a referência 19, nos dois temas e em larguras de telefone e desktop, com dados isolados. A prova interativa deve capturar estado anterior, confirmação, cancelamento e retorno ao automático antes de mudar de linha. Teclado definitivo no RV-34.
+- **O que foi feito:** sete metas com unidade, marcador, origem e ajuda. Valores automáticos do perfil de hoje, incluindo água do modelo diário, independentes de datas congeladas. Teclado reutilizado com rascunho local. Salvar atualiza só a chave escolhida, sem substituir outras metas. Cancelar descarta a edição. Usar automático remove só essa chave. Valores vazios ou zero não geram uma nova meta.
+- **Correções durante a validação:** eliminados os cantos individuais das linhas e a altura global de 36/44 px. Ajustado o cinza do sal nos dois temas. O teste estrutural esperava 168 estados no controlador. Agora verifica 167 porque o rascunho saiu do controlador. Teste adicional em UMD e ESM cobre alteração isolada, valor inválido e preservação de mudanças concorrentes.
+- **Evidência local:** 144/144 testes focados e 1.741/1.741 unitários. Build Vite de 852 módulos com 16 arquivos permitidos e CSP aprovado. Chromium em 320, 384, 396, 768, 1024, 1280 e 1440 px, claro e escuro, PT, EN e ES. Edição e retorno ao automático para as sete chaves em memória, cancelamento e fonte a 150%. Em 396 px, cartão de 368 × 378 px com sete linhas de 54 px e 14/14 cores centrais iguais à referência 19. Em espaço reduzido a etiqueta passa para baixo do nome. Desktop adaptado sem PNG próprio.
+- **Limites:** 56 capturas e duas comparações da seção em UI_visuals/auditoria-device/2026-12-20-RV33-Chromium. Sem prova autenticada de reabertura ou CI desta etapa. Revisão final do teclado no RV-34 e Galaxy no RV-35.
 
 ### [RV-34] - Metas · Entrada numérica
 

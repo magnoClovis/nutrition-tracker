@@ -43,9 +43,29 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
   const { NutritionTracker } = createController(createNutritionTrackerController);
   const source = NutritionTracker.toString();
 
-  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 168); // Includes last-taken history.
+  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 167); // RV-33 keeps the nutrient draft in the sheet.
   assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 44);
   assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 33);
+});
+
+contractTest("updates only the selected nutrient against the latest preferences", createControllerModule => {
+  const { NutritionTracker } = createController(createControllerModule);
+  const source = NutritionTracker.toString();
+  const save = source.slice(source.indexOf("function saveGoals("), source.indexOf("// Persists nutrition"));
+  let goals = Object.freeze({ protein: 130, fiber: 32 });
+  const calls = [];
+  const submit = new Function("editingGoals", "setCustomGoals", "setEditingGoals", "notify", "uiText",
+    save + "return saveGoals;")("protein", update => { goals = update(goals); },
+    key => calls.push(key), msg => calls.push(msg), (_, en) => en);
+  for (const invalid of [NaN, Infinity, -1, 0, ""]) submit(invalid);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(goals, { protein: 130, fiber: 32 });
+  goals = Object.freeze({ ...goals, water: 2750 });
+  submit(142.5);
+  assert.deepEqual(goals, { protein: 142.5, fiber: 32, water: 2750 });
+  submit(null);
+  assert.deepEqual(goals, { fiber: 32, water: 2750 });
+  assert.deepEqual(calls, [false, "Custom goal saved.", false, "Back to auto goal."]);
 });
 
 contractTest("ignores duplicate requests and stale dish estimates after returning to the menu", async createControllerModule => {

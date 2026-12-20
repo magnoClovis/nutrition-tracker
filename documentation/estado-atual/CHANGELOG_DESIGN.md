@@ -9,6 +9,13 @@ experiência do usuário. Bugs técnicos continuam catalogados separadamente em
 Cada rodada deve receber uma seção datada, um título curto e uma tabela com o
 escopo, os principais arquivos afetados e a referência de implementação.
 
+## 2026-12-20 — RV-33 · Metas de nutrientes em validação local
+
+| Escopo | Arquivos | Referência |
+| --- | --- | --- |
+| Lista, origem, unidades, edição isolada e retorno ao automático | metrics-screen.js, nutrition-tracker-controller.js, one-ui.css | MetricsScreen.dc.html, FLOW §4.3 e tela 19 nos dois temas |
+| Estado local e preservação das demais metas | tests/unit/metrics-screen.test.js, tests/unit/nutrition-tracker-controller.test.js | Chromium em sete larguras e três idiomas. Persistência autenticada pendente. |
+
 ## 2026-12-20 — RV-32 · Seletores de Metas em validação local
 
 | Escopo | Arquivos | Referência |

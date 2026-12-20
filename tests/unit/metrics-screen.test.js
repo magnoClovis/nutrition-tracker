@@ -132,8 +132,6 @@ function baseProps(overrides = {}) {
     editingGoals: false,
     saveGoals() {},
     startEditGoals() {},
-    goalDraft: {},
-    setGoalDraft() {},
     customGoals: {},
     calorieAdjustmentWarning: "",
     weightForm: {
@@ -329,28 +327,34 @@ contractTest("matches the Diary for both day types and keeps conditional profile
 });
 
 contractTest("renders and delegates the custom-goal and hidden body-goal editors", MetricsScreen => {
-  let goalPatch;
-  let goalsSaved = 0;
-  let bodyPatch;
-  let bodySaved = 0;
+  let selected, saved, bodyPatch, bodySaved = 0;
   const screen = MetricsScreen(baseProps({
     metricsSection: "goals",
-    editingGoals: true,
-    goalDraft: { protein: "140" },
-    setGoalDraft: updater => { goalPatch = updater({ protein: "140" }); },
-    saveGoals: () => { goalsSaved += 1; },
+    editingGoals: "protein",
+    customGoals: { protein: 140 },
+    startEditGoals: key => { selected = key; },
+    saveGoals: value => { saved = value; },
     bodyCompositionOpen: true,
     bodyGoalForm: { currentFatPct: "20", targetFatPct: "15", weeks: "12" },
     suggestedBodyGoalWeeks: 10,
     setBodyGoalForm: updater => { bodyPatch = updater({ currentFatPct: "20" }); },
     saveBodyFatGoal: () => { bodySaved += 1; }
   }));
-  const proteinDraft = findNodes(
-    screen,
-    node => node.type === "input" && node.props.value === "140"
-  )[0];
-  proteinDraft.props.onChange({ target: { value: "145" } });
-  findNodes(screen, node => node.type === "button" && textContent(node) === "Save")[0].props.onClick();
+  const rows = findNodes(screen, node => node.props?.["data-nutrient"]);
+  assert.deepEqual(rows.map(node=>node.props["data-nutrient"]), ["protein","kcal","carbs","fat","fiber","salt","water"]);
+  assert.equal(textContent(rows[0]), "ProteinCustom140 g");
+  rows[0].props.onClick();
+  assert.equal(selected, "protein");
+  assert.equal(saved, undefined);
+  const sheet = findNodes(screen, node => node.type?.name === "NutrientSheet")[0];
+  assert.equal(sheet.props.item.hint, "120 g");
+  sheet.props.close();
+  assert.equal(selected, false);
+  assert.equal(saved, undefined);
+  sheet.props.save(145);
+  assert.equal(saved, 145);
+  sheet.props.save(null);
+  assert.equal(saved, null);
 
   const bodyFatCurrent = findNodes(
     screen,
@@ -362,11 +366,20 @@ contractTest("renders and delegates the custom-goal and hidden body-goal editors
     node => node.type === "button" && textContent(node) === "Save body-fat goal"
   )[0].props.onClick();
 
-  assert.equal(goalPatch.protein, "145");
-  assert.equal(goalsSaved, 1);
   assert.equal(bodyPatch.currentFatPct, "21");
   assert.equal(bodySaved, 1);
   assert.match(textContent(screen), /Suggested healthy pace: about 10 weeks/);
+});
+
+contractTest("RV-33 separates current defaults from frozen dates and ignores zero targets", MetricsScreen => {
+  const view = MetricsScreen(baseProps({
+    metricsSection:"goals", goals:{water:1500, protein:99},
+    customGoals:{salt:4.5, water:0, kcal:"", protein:null},
+    nutrientDefaults:{water:3100, protein:135, kcal:2350, carbs:0}
+  }));
+  const rows = findNodes(view, n=>n.props?.["data-nutrient"]).map(textContent);
+  assert.deepEqual(rows, ["ProteinAuto135 g","CaloriesAuto2,350 kcal","CarbsAuto—","FatAuto—",
+    "FiberAuto—","SaltCustom4.5 g","WaterAuto3,100 ml"]);
 });
 
 contractTest("editing only enables saving for a valid change, including the date", (_, createMetricsScreen) => {
