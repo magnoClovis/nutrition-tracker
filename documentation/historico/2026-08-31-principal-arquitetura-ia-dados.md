@@ -11,6 +11,7 @@
 - O que foi feito: triagem somente leitura confirmou identidade criada sem perfil salvo. Cadastro não aguardava App Check antes da escrita; não há trace que prove a causa da recusa. Nenhuma alteração na conta ou nas regras.
 - Implementado: Vite aguarda App Check antes de criar a identidade e ao repetir, confere o UID do checkpoint e conserva o mesmo ID de medição. Login com perfil incompleto oferece conclusão explícita em PT/EN/ES, sem recriar a conta. Não há formulário automático em erro de leitura.
 - Validação local: 72/72 focados, 1.667/1.667 unitários, build Vite (16 arquivos permitidos), preflight e diff. Pendentes CI remota, revisão, merge e prova em versão distribuída.
+- PR #366, [CI 50626850398](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50626850398): no legado, desktop e celular não encontraram o seletor de refeição alvo do Diário; Vite não executou. O teste não preparava a despensa. Em simulação do controlador, despensa vazia impede abrir sugestões; com a fixture isolada de selection-controls o painel abre nas duas inicializações sem gravar no servidor. Os artefatos não comprovam o conteúdo da despensa remota. ChoiceField passa a compartilhar essa fixture, mantendo verificações e prazos. Revalidação autenticada pendente.
 
 - Tempo decorrido: pendente de merge
 - Minutos de CI: não iniciado
