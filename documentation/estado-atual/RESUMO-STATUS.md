@@ -1,5 +1,15 @@
 # Resumo de status do Trofia
 
+### [CI-INCREMENTAL] - Validação proporcional do Trofia
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir repetições em desenvolvimento sem aprovar código com resultado parcial.
+- **O que se planeja fazer:** preflight e unitários fora da fila; seleção de testes por mudança; reprodução isolada de falha; validação integral da versão final e da main; coordenação com UIUX e medição real.
+- **Recursos/arquivos principais envolvidos:** GitHub Actions, Git, Node, Playwright, scripts/ci-incremental.js e documentação CI_INCREMENTAL.
+- **O que foi feito:** seletor de draft, comando test:focus e fila compartilhada implementados. UIUX avisada. 1.668 unitários, build Vite (16 arquivos), preflight sem avisos e 4 casos públicos locais verdes. Validação remota, integração e medição pendentes. [Guia operacional](../estado-atual/CI_INCREMENTAL.md).
+
 ### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
 
 - **Status:** concluído — **Chat:** Trofia-Principal.

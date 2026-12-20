@@ -1,5 +1,19 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-INCREMENTAL] - Validação proporcional do Trofia
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir repetições em desenvolvimento sem aprovar código com resultado parcial.
+- **O que se planeja fazer:** preflight e unitários fora da fila; seleção de testes por mudança; reprodução isolada de falha; validação integral da versão final e da main; coordenação com UIUX e medição real.
+- **Recursos/arquivos principais envolvidos:** GitHub Actions, Git, Node, Playwright, scripts/ci-incremental.js e documentação CI_INCREMENTAL.
+- **O que foi feito:** seletor de draft, comando test:focus e fila compartilhada implementados. UIUX avisada. 1.668 unitários, build Vite (16 arquivos), preflight sem avisos e 4 casos públicos locais verdes. Validação remota, integração e medição pendentes. [Guia operacional](../estado-atual/CI_INCREMENTAL.md).
+- A primeira tentativa local encontrou o bloqueio preventivo da conta ocupada. Os dois specs públicos autorizados agora executam sem credenciais, sem dependência de login e sem lease. Validação Chromium: carregamento legado desktop 3/3 e retorno no cadastro Vite móvel 1/1. O caso de backup foi apenas listado. YAML validado localmente; proteção da main não alterada. O PR de infraestrutura exige matriz integral e aguarda fila livre.
+- **Tempo decorrido:** pendente de merge
+- **Minutos de CI:** 0 min; não iniciado
+- **PRs/commits relacionados:** pendentes. Referência para o problema: PR #366, sem alterar sua execução.
+
 ### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
 
 - **Status:** concluído.

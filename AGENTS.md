@@ -14,6 +14,8 @@ O checklist documental é gate obrigatório, com o mesmo peso dos testes e da va
 
 ## Evidência de CI em PR técnico
 
+Siga [CI incremental](documentation/estado-atual/CI_INCREMENTAL.md). Durante o desenvolvimento, use draft e reproduza a falha no recorte local antes do push. Nunca concorra com testes autenticados de outra frente. Resultado parcial, pulado ou de outro SHA não aprova merge técnico. Com autorização para sair do draft, exija o check integral e os dois jobs completos verdes no SHA vigente antes de mesclar. Documentação pura conserva o preflight próprio.
+
 Quando o último SHA com código, configuração ou infraestrutura já passou todos os checks aplicáveis, registre os resultados comprovados no corpo do PR. Não acrescente ao mesmo PR um commit final que altere somente documentos para copiar esses resultados: o diff técnico do PR dispararia novamente o CI integral. Depois do merge, registre nos documentos, por PR exclusivamente documental, os resultados e as métricas exatas de tempo até o merge e de CI; copie os mesmos valores ao corpo do PR original. Até esse registro ser mesclado, a fatia permanece documentalmente aberta.
 
 Esta economia não dispensa nenhum gate: alteração técnica posterior, mudança de base que exija revalidação, check ausente/falho ou divergência de evidência requerem os testes e CI aplicáveis antes do merge. A regra também não altera o CI da `main` nem a autorização necessária para mesclar PRs técnicos.

@@ -3,15 +3,14 @@ name: CI
 on:
   push:
     branches: [main]
-    # GitHub skips this workflow only when every changed path matches one of
-    # these documentation-only patterns. Mixed code + documentation changes
-    # still run the complete authenticated suite.
+    # Documentation-only changes have their own preflight.
     paths-ignore:
       - 'documentation/**'
       - '*.md'
       - '*.txt'
   pull_request:
     branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
     paths-ignore:
       - 'documentation/**'
       - '*.md'
@@ -20,14 +19,95 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  # Authenticated smoke tests share one disposable Firebase account. Serialize
-  # every branch and main run so their mutable fixtures cannot overlap.
-  group: nutrition-authenticated-suite
-  cancel-in-progress: false
-
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+      specs: ${{ steps.scope.outputs.specs }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: 24.18.0
+      - id: scope
+        run: node scripts/ci-incremental.js
+
+  quick:
+    name: Draft - preflight and unit tests (partial)
+    needs: plan
+    if: contains(fromJSON('["quick","public","focused"]'), needs.plan.outputs.mode)
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix worker ci
+      - run: npm --prefix functions ci
+      - run: npm run preflight
+      - run: npm run test:unit
+      - if: needs.plan.outputs.mode == 'public'
+        run: npx playwright install chromium
+      - if: needs.plan.outputs.mode == 'public'
+        run: npm run build:vite
+      - if: needs.plan.outputs.mode == 'public'
+        env:
+          SELECTED_SPECS: ${{ needs.plan.outputs.specs }}
+        run: node scripts/ci-focused.js
+
+  focused:
+    name: Draft - affected Playwright specs (partial)
+    needs: [plan, quick]
+    if: needs.plan.outputs.mode == 'focused'
+    concurrency: &account
+      group: nutrition-authenticated-suite
+      queue: max
+      cancel-in-progress: false
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      VITE_FIREBASE_WEB_APP_ID: ${{ vars.VITE_FIREBASE_WEB_APP_ID }}
+      VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npm run build:vite
+      - name: Run selected legacy and Vite specs
+        env:
+          SELECTED_SPECS: ${{ needs.plan.outputs.specs }}
+          NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
+          NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
+          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
+          SMOKE_SERVER_IDLE_MS: 1800000
+        run: node scripts/ci-focused.js
+      - if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: focused-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   test:
+    needs: plan
+    if: needs.plan.outputs.mode == 'full'
+    concurrency: *account
     name: Preflight, unit and legacy Playwright
     runs-on: windows-2022
     # The previous 60-minute job cap repeatedly cut off the authenticated
@@ -106,7 +186,9 @@ jobs:
           NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
           FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
           SMOKE_SERVER_IDLE_MS: 1800000
-        run: npm run test:smoke:legacy
+        run: |
+          if (!$env:NUTRITION_TEST_EMAIL -or !$env:NUTRITION_TEST_PASSWORD) { throw 'Missing authenticated test account' }
+          npm run test:smoke:legacy
 
       - name: Write test summary
         if: always()
@@ -147,6 +229,7 @@ jobs:
           }
 
   vite-smoke:
+    concurrency: *account
     name: Vite Playwright and CSP
     needs: test
     runs-on: windows-2022
@@ -181,7 +264,9 @@ jobs:
           NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
           FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
           SMOKE_SERVER_IDLE_MS: 1800000
-        run: npm run test:smoke:vite
+        run: |
+          if (!$env:NUTRITION_TEST_EMAIL -or !$env:NUTRITION_TEST_PASSWORD) { throw 'Missing authenticated test account' }
+          npm run test:smoke:vite
 
       - name: Upload Vite failure diagnostics
         if: ${{ failure() }}
@@ -193,3 +278,15 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  integral:
+    name: Trofia - integral
+    needs: [plan, test, vite-smoke]
+    if: always() && (needs.plan.outputs.mode == 'full' || github.event_name == 'push' || github.event.pull_request.draft != true)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both complete jobs on this revision
+        run: |
+          test "${{ needs.plan.result }}" = success
+          test "${{ needs.test.result }}" = success
+          test "${{ needs.vite-smoke.result }}" = success
