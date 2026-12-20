@@ -123,6 +123,40 @@ function contractTest(name, callback) {
   });
 }
 
+contractTest("restored account completes missing server profile without touching measurements", async createRequiredProfileModal => {
+  const {resolveAuthenticatedProfileGate} = await import("../../src/leaf/authenticated-profile-gate.js");
+  const records = {weightHistory: "preserved"};
+  const validation = createProfileValidation({
+    storage: {
+      async get() { throw new Error("no cache"); },
+      async getProfileFromServer(keys) {
+        return Object.fromEntries(keys.map(key => [key, {value: records[key]}]));
+      }
+    },
+    activityLevels: ACTIVITY_LEVELS
+  });
+  const gate = resume => resolveAuthenticatedProfileGate({
+    isNewAccount: false, resume,
+    getAppCheckToken: async () => "ready",
+    readServerProfile: () => validation.getRequiredProfileData({serverConfirmed: true}),
+    hasRequiredProfileData: validation.hasRequiredProfileData
+  });
+  assert.equal((await gate(false)).status, "incomplete-existing");
+  const requested = await gate(true);
+  assert.equal(requested.status, "requires-completion");
+  const fixture = createFixture(createRequiredProfileModal, requested.profile, records);
+  for (const [component, value] of [[DateField, "1990-06-15"], [ChoiceField, "male"],
+    [ChoiceField, "moderate"], [ChoiceField, "maintenance"]]) {
+    elementsByType(fixture.harness.render(), component)[0].props.onChange(value);
+    await submit(fixture);
+  }
+  await submit(fixture);
+  assert.equal(fixture.completed.length, 1);
+  assert.equal(fixture.writes.some(([key]) => key === "weightHistory"), false);
+  Object.assign(records, Object.fromEntries(fixture.writes));
+  assert.equal((await gate(false)).status, "complete");
+});
+
 contractTest("renders empty, partial, and complete persisted profile values", createRequiredProfileModal => {
   const empty = createFixture(createRequiredProfileModal);
   let tree = empty.harness.render();
@@ -305,6 +339,13 @@ contractTest("renders a distinct retryable profile-read error in PT, EN, and ES"
     assert.equal(retries, 1);
     assert.equal(logouts, 1);
   }
+
+  let resumed = false;
+  const recovery = RequiredProfileReadError({lang: "pt", onResume() { resumed = true; }});
+  const resume = elementsByType(recovery, "button")[0];
+  assert.equal(resume.props.children, "Concluir cadastro");
+  resume.props.onClick();
+  assert.equal(resumed, true);
 
   const sanitized = RequiredProfileReadError({
     lang: "en",
