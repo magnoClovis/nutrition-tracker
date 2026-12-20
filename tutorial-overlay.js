@@ -110,7 +110,7 @@
           { title: 'Composição corporal', text: 'Use gordura corporal, cintura e massa muscular como tendência. Esses dados são opcionais e podem variar conforme o método de medição.', tab: 'metricas', highlight: 'body-composition' },
           { title: 'Progresso e previsão', text: 'A seção mostra déficit, superávit, aderência semanal e tendência usando dias concluídos, sem contar o dia atual.', tab: 'metricas', highlight: 'metrics-progress' },
           { title: 'Metas', text: 'Na subárea Metas ficam atividade física, objetivo, meta de gordura, kg a perder, semanas, ajuste calórico, proteína por kg e metas personalizadas.', tab: 'metricas', highlight: 'nutrition-profile' },
-          { title: 'Memória de cálculo', text: 'O resumo mostra TMB, base do dia, ajuste do objetivo, meta final e proteína calculada para manter transparência.', tab: 'metricas', highlight: 'metrics-target-summary' },
+          { title: 'Metas diárias', text: 'Compare calorias e macronutrientes de treino e descanso. Abra Ajuste calórico para ver o cálculo do dia.', tab: 'metricas', highlight: 'metrics-target-summary' },
           { title: 'Relatórios', text: 'Gere relatórios HTML ou PDF para dia, semana, mês ou histórico completo.', tab: 'metricas', highlight: 'advanced-reports' }
         ],
         'release-highlights': [
@@ -165,7 +165,7 @@
           { title: 'Body composition', text: 'Use body fat, waist, and muscle mass as trends. These values are optional and can vary by measurement method.', tab: 'metricas', highlight: 'body-composition' },
           { title: 'Progress and forecast', text: 'This section shows deficit, surplus, weekly adherence, and trend using completed days, excluding today.', tab: 'metricas', highlight: 'metrics-progress' },
           { title: 'Goals', text: 'The Goals area contains activity, objective, body-fat target, kg to lose, weeks, calorie adjustment, protein per kg, and custom goals.', tab: 'metricas', highlight: 'nutrition-profile' },
-          { title: 'Calculation memory', text: 'The summary shows BMR, day base, goal adjustment, final target, and calculated protein for transparency.', tab: 'metricas', highlight: 'metrics-target-summary' },
+          { title: 'Daily targets', text: 'Compare training and rest day calories and macros. Open Calorie adjustment to see the daily calculation.', tab: 'metricas', highlight: 'metrics-target-summary' },
           { title: 'Reports', text: 'Generate HTML or PDF reports for day, week, month, or full history.', tab: 'metricas', highlight: 'advanced-reports' }
         ],
         'release-highlights': [
@@ -221,7 +221,7 @@
           { title: 'Composici\u00f3n corporal', text: 'Usa grasa corporal, cintura y masa muscular como tendencia. Son datos opcionales y pueden variar seg\u00fan el m\u00e9todo de medici\u00f3n.', tab: 'metricas', highlight: 'body-composition' },
           { title: 'Progreso y previsi\u00f3n', text: 'Muestra d\u00e9ficit, super\u00e1vit, adherencia semanal y tendencia usando d\u00edas completados, sin contar hoy.', tab: 'metricas', highlight: 'metrics-progress' },
           { title: 'Metas', text: 'En Metas est\u00e1n actividad, objetivo, meta de grasa, kg a perder, semanas, ajuste cal\u00f3rico, prote\u00edna por kg y metas personalizadas.', tab: 'metricas', highlight: 'nutrition-profile' },
-          { title: 'Memoria de c\u00e1lculo', text: 'El resumen muestra TMB, base del d\u00eda, ajuste del objetivo, meta final y prote\u00edna calculada para mantener transparencia.', tab: 'metricas', highlight: 'metrics-target-summary' },
+          { title: 'Metas diarias', text: 'Compara las calorías y los macronutrientes de entrenamiento y descanso. Abre Ajuste calórico para ver el cálculo del día.', tab: 'metricas', highlight: 'metrics-target-summary' },
           { title: 'Informes', text: 'Genera informes HTML o PDF para d\u00eda, semana, mes o historial completo.', tab: 'metricas', highlight: 'advanced-reports' }
         ],
         'release-highlights': [

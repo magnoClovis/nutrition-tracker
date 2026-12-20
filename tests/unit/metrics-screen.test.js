@@ -254,8 +254,9 @@ contractTest("renders complete goal profile and delegates profile decisions", Me
   });
   const screen = MetricsScreen(props);
   const rendered = textContent(screen);
-  assert.match(rendered, /Nutrition profile/);
-  assert.match(rendered, /Final target2200 kcal/);
+  assert.match(rendered, /Daily targetsfrom your profile/);
+  assert.match(rendered, /Training day2,200 kcal120 g/);
+  assert.match(rendered, /Rest day1,900 kcal110 g/);
   assert.match(rendered, /This is a high adjustment/);
 
   const activity = findNodes(screen, node => node.type === ChoiceField && node.props.id === "metrics-activity")[0];
@@ -269,21 +270,54 @@ contractTest("renders complete goal profile and delegates profile decisions", Me
   assert.equal(findNodes(screen, node => node.type === "select").length, 0);
   activity.props.onChange("moderate");
   goal.props.onChange("gain");
-  const profileHeight = findNodes(
-    screen,
-    node => node.type === "input" && node.props.value === "175"
-  )[0];
-  profileHeight.props.onChange({ target: { value: "180" } });
-  const targetInput = findNodes(
-    screen,
-    node => node.type === "input" && node.props.value === "14"
-  )[0];
-  targetInput.props.onChange({ target: { value: "13" } });
+  const rows = findNodes(screen, node => node.type?.name === "ProfileNumber");
+  const field = key => rows.find(row => row.props.field === key).props;
+  assert.equal(rows.length, 6);
+  assert.equal(field("manualAdjustment").display, "−300 kcal");
+  assert.equal(field("goalKg").display, "5 kg");
+  field("height").save("180");
+  field("bodyFatGoal").save("13");
 
   assert.equal(saved[0].activityLevel, "moderate");
   assert.equal(saved[1].goalType, "gain");
   assert.equal(height, "180");
   assert.equal(fatTarget, "13");
+});
+
+contractTest("matches the Diary for both day types and keeps conditional profile fields", MetricsScreen => {
+  const { computeGoals } = require("../../goal-calculator.js").createGoalCalculator();
+  const { resolveHistoricalGoals } = require("../../historical-goals-model.js").createHistoricalGoalsModel({
+    computeGoals, getWeightForDate: () => null
+  });
+  const date = "2026-10-05";
+  const { profileData } = baseProps();
+  for (const goalType of ["maintenance", "gain", "loss"]) {
+    const nutritionPrefs = { ...baseProps().nutritionPrefs, goalType, manualAdjustment: 0 };
+    const options = { ...profileData, prefs: nutritionPrefs, referenceDate: date };
+    for (const customGoals of [{}, { kcal: 2175, carbs: 200, protein: 130, fat: 65 }]) {
+      const view = MetricsScreen(baseProps({
+        metricsSection: "goals", nutritionPrefs, customGoals,
+        currentTrainingGoals: computeGoals(78, true, options),
+        currentRestGoals: computeGoals(78, false, options)
+      }));
+      const rows = findNodes(view, node => node.type?.name === "ProfileNumber").map(n => n.props);
+      assert.equal(rows.some(r => r.field === "bodyFatGoal"), goalType === "loss");
+      for (const field of ["goalKg", "goalWeeks"]) {
+        assert.equal(rows.some(r => r.field === field), goalType !== "maintenance");
+      }
+      assert.equal(rows.find(r => r.field === "manualAdjustment").display, "0 kcal");
+      for (const dayIsTraining of [true, false]) {
+        const { effectiveGoal: goal } = resolveHistoricalGoals({
+          today: date, date, currentWeight: 78, currentHeight: profileData.height, profileData,
+          dayIsTraining, nutritionPrefs, customGoals, weightHistory: []
+        });
+        const day = findNodes(view, n => n.props?.["data-training"] === dayIsTraining)[0];
+        assert.equal(textContent(day), (dayIsTraining ? "Training day" : "Rest day") +
+          goal.kcal.toLocaleString("en-US") + " kcal" + goal.protein + " g prot · " +
+          goal.carbs + " g carbs · " + goal.fat + " g fat");
+      }
+    }
+  }
 });
 
 contractTest("renders and delegates the custom-goal and hidden body-goal editors", MetricsScreen => {

@@ -103,6 +103,7 @@
     }
 
     function ChoiceField({
+      renderTrigger,
       id,
       label,
       value,
@@ -273,7 +274,7 @@
             closeField();
           }
         }
-      }, React.createElement("span", null, selectedOption ? selectedOption.label : placeholder), React.createElement("span", {
+      }, renderTrigger ? renderTrigger(selectedOption) : React.createElement("span", null, selectedOption ? selectedOption.label : placeholder), !renderTrigger && React.createElement("span", {
         "data-choice-field-chevron": "true"
       }, React.createElement(ChevronIcon))), name ? React.createElement("input", {
         type: "hidden",

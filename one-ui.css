@@ -2907,8 +2907,8 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
 [data-tutorial="week-protein-chart"],
 [data-tutorial="week-calories-chart"],
 [data-tutorial="week-meal-averages"],
-[data-tutorial="nutrition-profile"],
-[data-tutorial="metrics-target-summary"],
+[data-tutorial="nutrition-profile"]:not(.mg-profile),
+[data-tutorial="metrics-target-summary"]:not(.mg-targets),
 [data-tutorial="metrics-measures"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
 [data-tutorial="metrics-current"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
 [data-tutorial="weight-chart"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
@@ -4708,8 +4708,8 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
   border: 0 !important;
 }
 
-[data-tutorial="nutrition-profile"],
-[data-tutorial="metrics-target-summary"],
+[data-tutorial="nutrition-profile"]:not(.mg-profile),
+[data-tutorial="metrics-target-summary"]:not(.mg-targets),
 [data-tutorial="metrics-measures"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
 [data-tutorial="metrics-current"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
 [data-tutorial="weight-chart"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
@@ -4930,13 +4930,13 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
     grid-column: 1 / -1;
   }
 
-  [data-screen="metricas"] > [data-tutorial="nutrition-profile"],
+  [data-screen="metricas"] > [data-tutorial="nutrition-profile"]:not(.mg-profile),
   [data-screen="metricas"] > [data-tutorial="metrics-measures"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
   [data-screen="metricas"] > [data-tutorial="body-composition"] {
     grid-column: 1;
   }
 
-  [data-screen="metricas"] > [data-tutorial="metrics-target-summary"],
+  [data-screen="metricas"] > [data-tutorial="metrics-target-summary"]:not(.mg-targets),
   [data-screen="metricas"] > [data-tutorial="metrics-current"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
   [data-screen="metricas"] > [data-tutorial="weight-chart"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
   [data-screen="metricas"] > [data-tutorial="bmr-chart"] {
@@ -8029,4 +8029,71 @@ dialog.mw-sheet {
 [data-one-ui-root] [data-weigh-in-notice] [data-notification-action] {
   flex:none; min-height:44px !important; padding:0 14px !important; font:600 13.5px "Diary Inter",system-ui,sans-serif !important;
   color:var(--undo-ink) !important; background:transparent !important;
+}
+
+/* RV-31 · Perfil e metas diárias */
+.mg-layout {
+  font-family:"Diary Inter",sans-serif;
+  --mg-train:#eaf3de; --mg-accent:#27500a; --mg-chevron:#98958c;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:12px; color:var(--mj-text);
+  line-height:1.2; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+}
+[data-theme="dark"] .mg-layout { --mg-train:#173404; --mg-accent:#97c459; --mg-chevron:#74726c; }
+.mg-targets,.mg-list,.mg-nutrients { background:var(--mj-card); border-radius:24px; padding:16px; }
+.mg-layout h2 { margin:0; color:inherit; font-size:1rem; font-weight:600; }
+.mg-targets > div:first-child { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:12px; }
+.mg-targets h2 { font-size:.875rem; }
+.mg-targets span,.mg-list small,.mg-dialog small { color:var(--mj-sub); font-size:.75rem; font-weight:400; }
+.mg-days { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.mg-day { display:flex; flex-direction:column; gap:6px; background:var(--mj-inner); padding:12px; border-radius:16px; font-size:.78125rem; line-height:1.26; color:var(--mj-sub); }
+.mg-day strong { font-weight:600; color:var(--mj-text); }
+.mg-day[data-training="true"] { background:var(--mg-train); }
+.mg-day[data-training="true"] strong { color:var(--mg-accent); }
+.mg-day > div:first-of-type { font-size:1.375rem; line-height:1.1; color:var(--metrics-positive-ink); font-weight:700; }
+.mg-day span { font-weight:500; }
+.mg-day b { color:var(--mj-waist-ink); font-weight:600; }
+.mg-warning { margin-top:12px; background:var(--metrics-warning-tonal); color:var(--metrics-warning-ink); padding:10px; font-size:.8125rem; border-radius:12px; }
+.mg-profile h2 { padding:6px 4px 12px; }
+.mg-list { border-radius:22px; overflow:hidden; padding:0; }
+.mg-list [data-choice-field-label] { display:none; }
+.mg-list > div { position:relative; }
+.mg-list > div + div::before { content:""; position:absolute; inset:0 0 auto; height:1px; background:var(--mj-line); pointer-events:none; z-index:1; }
+.mg-profile .mg-list > div > button {
+  display:flex; width:100%; min-height:56px !important; align-items:center; gap:12px;
+  padding:6px 16px !important; text-align:left; font:inherit; font-size:.90625rem;
+  color:var(--mj-text) !important; background:var(--mj-card) !important;
+  border:none !important; border-radius:0 !important; cursor:pointer; box-shadow:none !important;
+}
+.mg-list button:focus-visible { outline:2px solid var(--mj-green); outline-offset:-4px; }
+.mg-list button:active { filter:brightness(.93); }
+.mg-label { flex:1; min-width:0; font-weight:400; }
+.mg-list small,.mg-dialog small { display:block; margin-top:2px; }
+.mg-value { max-width:45%; text-align:right; font-size:.875rem; font-weight:600; }
+.mg-value[data-auto="true"] { color:var(--mj-sub); }
+.mg-list button svg[data-choice-field-chevron] { flex:none; margin:0; color:var(--mg-chevron); width:16px; height:16px; }
+.mg-dialog { background:var(--mj-card); color:var(--mj-text); width:min(380px,94vw); margin:auto; padding:0; border:0; border-radius:22px; }
+.mg-dialog::backdrop { background:rgba(0,0,0,.4); }
+.mg-dialog form { padding:20px; }
+.mg-dialog input { display:block; width:100%; font-size:1.125rem; margin:16px 0; padding:12px; color:var(--mj-text); background:var(--mj-inner); border:0; border-radius:12px; }
+.mg-dialog form div { display:flex; gap:8px; }
+.mg-dialog button { min-height:44px; flex:1; border:none; font:inherit; border-radius:24px; background:var(--mj-inner); color:var(--mj-text); cursor:pointer; }
+.mg-dialog button[type=submit] { background:var(--mg-accent); color:var(--mg-train); }
+@media (min-width: 900px) {
+  .mg-layout { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:min-content 1fr; align-items:start; gap:16px; }
+  .mg-profile { grid-column:2; grid-row:1 / span 2; }
+  .mg-profile h2 { padding-top:0; }
+}
+@media (max-width:350px) {
+  .mg-day { padding:10px; }
+  .mg-profile .mg-list > div > button { padding-inline:12px !important; gap:8px; }
+}
+
+.mg-nutrients input { width:100%; min-width:0; }
+.mg-nutrients > div:first-child { flex-wrap:wrap; }
+@media (max-width:767px) {
+  [data-section-header] ~ [data-app-main] .metrics-journey-screen:has(.mg-layout) .metrics-journey-header p { margin-bottom:8px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mg-list > :is([data-profile-field=goalKg],[data-profile-field=goalWeeks],[data-profile-field=bodyFatGoal]) { animation:mg-row-in .2s ease-out; }
+  @keyframes mg-row-in { from { max-height:0; opacity:0; overflow:hidden; } to { max-height:8rem; opacity:1; overflow:hidden; } }
 }

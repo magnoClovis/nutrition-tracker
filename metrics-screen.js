@@ -170,6 +170,45 @@
             h("button",{type:"button",className:"metrics-journey-log",onClick:()=>dialog.current.close()},t("Pronto","Done","Listo")))));
     }
 
+    function profileLine(label, detail, value, auto) {
+      const h = React.createElement;
+      return h(React.Fragment, null,
+        h("span", {className:"mg-label"}, label, detail && h("small", null, detail)),
+        h("span", {className:"mg-value", "data-auto":auto}, value),
+        h("svg", {"aria-hidden":true, "data-choice-field-chevron":"true", width:16, height:16, viewBox:"0 0 24 24"},
+          h("path", {d:"M9 6l6 6-6 6", fill:"none", stroke:"currentColor", strokeWidth:1.9, strokeLinecap:"round", strokeLinejoin:"round"})));
+    }
+
+    function ProfileNumber({field, label, detail, display, auto, value, unit, limits, save, t, calculation}) {
+      const h = React.createElement;
+      const dialog = React.useRef(null);
+      const input = React.useRef(null);
+      const title = "mg-edit-" + field;
+      return h("div", {"data-profile-field":field},
+        h("button", {type:"button", "aria-haspopup":"dialog", onClick:()=>{
+          input.current.value = value ?? "";
+          dialog.current.showModal();
+          input.current.focus();
+          input.current.select();
+        }}, profileLine(label, detail, display, auto)),
+        h("dialog", {className:"mg-dialog", ref:dialog, "aria-labelledby":title,
+          onClick:e=>{if (e.target === dialog.current) dialog.current.close();}},
+          h("form", {onSubmit:e=>{
+            e.preventDefault();
+            const next = input.current.value;
+            dialog.current.close();
+            const initial = String(value ?? "");
+            if (next !== initial && (!next || !initial || Number(next) !== Number(initial))) save(next);
+          }},
+            h("label", {id:title, htmlFor:title+"-input"}, label, unit && " ("+unit+")"),
+            detail && h("small", null, detail),
+            calculation && h("small", null, calculation),
+            h("input", {id:title+"-input", ref:input, type:"number", ...limits}),
+            h("div", null,
+              h("button", {type:"button", onClick:()=>dialog.current.close()}, t("Cancelar","Cancel","Cancelar")),
+              h("button", {type:"submit"}, t("Salvar","Save","Guardar"))))));
+    }
+
     function WeighInSheet({fields, initial, today, activeKey, t, dateLabel, last, entries, close, save, editing, remove}) {
       const h = React.createElement;
       const panel = React.useRef(null);
@@ -506,6 +545,71 @@
       const bandLabel = Math.abs(weightChange)<=1 ? uiText("Na faixa","Within range","En rango") :
         (weightChange>0?"+":"−") + decimal(Math.abs(weightChange)-1) +
         (weightChange>0?uiText(" kg acima"," kg above range"," kg por encima"):uiText(" kg abaixo"," kg below range"," kg por debajo"));
+      function renderGoalsProfile() {
+        const t = uiText;
+        const prefs = nutritionPrefs;
+        const loss = prefs.goalType === "loss";
+        const changeWeight = loss || prefs.goalType === "gain";
+        const present = v => v != null && v !== "" && Number.isFinite(Number(v));
+        const fmt = v => present(v) ? Number(v).toLocaleString(locale) : "—";
+        function day(training, targets) {
+          const amount = key => fmt(customGoals[key] || targets[key]);
+          return h("div", {className:"mg-day", "data-training":training},
+            h("strong", null, training ? t("Dia de treino","Training day","Día de entrenamiento") : t("Descanso","Rest day","Descanso")),
+            h("div", null, amount("kcal"), h("span", null," kcal")),
+            h("div", null, h("b",null,amount("protein")+" g"), " prot · "+amount("carbs")+" g "+t("carb","carbs","carb")+" · "+amount("fat")+t(" g gord."," g fat"," g grasa")));
+        }
+        function choice(id, label, field, options) {
+          return h(ChoiceField, {id, label, value:prefs[field] || "", options,
+            placeholder:choicePlaceholder, closeLabel:choiceCloseLabel,
+            onChange:v=>saveNutritionPrefs({...prefs,[field]:v}),
+            renderTrigger:option=>profileLine(label, field==="activityLevel" && option?.description, option?.label || choicePlaceholder)});
+        }
+        function row(field, label, unit, limits, detail, fallback) {
+          const height = field === "height";
+          const value = height ? profileData.height : prefs[field];
+          const auto = !present(value) && present(fallback) && !height;
+          const n = present(value) ? value : fallback;
+          const adjustment = field === "manualAdjustment";
+          const amount = field==="proteinMultiplier" && present(n) ? decimal(Number(n)) : fmt(n);
+          const display = !present(n) ? "—" : (auto ? "Auto · " : "") +
+            (adjustment && n > 0 ? "+" : "") + amount.replace(/^-/, "−") +
+            (unit && !(auto && adjustment) ? (unit==="%" ? "" : " ")+unit : "");
+          return h(ProfileNumber, {key:field,field,label,unit,limits,detail,display,auto,value,t,
+            calculation:adjustment ? [
+              t("TMB","BMR","TMB")+" "+fmt(baseGoals.bmr),
+              t("Base do dia","Day base","Base del día")+" "+fmt(calorieBase),
+              t("Ajuste","Adjustment","Ajuste")+" "+fmt(calorieAdjustment),
+              t("Meta final","Final target","Meta final")+" "+fmt(goals.kcal)+" kcal"
+            ].join(" · ") : null,
+            save:height ? saveProfileHeight : field==="bodyFatGoal" ? updateBodyFatGoalTarget :
+              next=>saveNutritionPrefs({...prefs,[field]:next})});
+        }
+        const fat = bodyComposition.currentFatPct;
+        return h(React.Fragment, null,
+          h("section", {className:"mg-targets","data-tutorial":"metrics-target-summary"},
+            h("div", null,h("h2",null,t("Metas diárias","Daily targets","Metas diarias")),
+              h("span", null, t("do seu perfil","from your profile","de tu perfil"))),
+            h("div", {className:"mg-days"},day(true,currentTrainingGoals),day(false,currentRestGoals)),
+            calorieAdjustmentWarning && h("div",{className:"mg-warning",role:"status"},calorieAdjustmentWarning)),
+          h("section", {className:"mg-profile","data-tutorial":"nutrition-profile"},
+            h("h2", null,t("Perfil","Profile","Perfil")),
+            h("div", {className:"mg-list"},
+              choice("metrics-activity",t("Atividade física","Physical activity","Actividad física"),"activityLevel",activityOptions),
+              choice("metrics-goal",t("Objetivo","Goal","Objetivo"),"goalType",goalOptions),
+              row("height",t("Altura","Height","Altura"),"cm",{min:80,max:240,step:0.1},null,currentHeight),
+              loss && row("bodyFatGoal",t("Meta de gordura corporal","Target body fat","Meta de grasa corporal"),"%",{min:3,max:60,step:0.1},
+                fat ? t("Abaixo dos atuais ","Below your current ","Por debajo del valor actual de ")+fmt(fat)+"%" : null),
+              changeWeight && row("goalKg",loss ? t("Kg a perder","Kg to lose","Kg por perder") : t("Kg a ganhar","Kg to gain","Kg por ganar"),"kg",{min:0.1,step:0.1},
+                loss && bodyFatGoalAutoKg ? t("Estimativa pela gordura","Auto estimate from body fat","Estimación según la grasa")+": "+fmt(bodyFatGoalAutoKg)+" kg" : null,
+                loss ? bodyFatGoalAutoKg : null),
+              changeWeight && row("goalWeeks",t("Semanas","Weeks","Semanas"),"",{min:1,step:1},
+                loss && suggestedBodyGoalWeeks ? t("Ritmo saudável, cerca de ","Healthy pace: about ","Ritmo saludable, unas ")+suggestedBodyGoalWeeks+t(" semanas"," weeks"," semanas") : null),
+              row("manualAdjustment",t("Ajuste calórico","Calorie adjustment","Ajuste calórico"),"kcal",{step:1},
+                t("Por dia, sobre a manutenção","Per day, on top of maintenance","Por día, sobre el mantenimiento"),automaticGoalAdjustment),
+              row("proteinMultiplier",t("Proteína por kg","Protein per kg","Proteína por kg"),"g",{min:0.8,step:0.1},null,automaticProteinMultiplier))));
+      }
+
       function renderJourneyCard() {
         return /*#__PURE__*/React.createElement("section", {
           className: "metrics-journey-card",
@@ -835,161 +939,7 @@
     "aria-selected": metricsSection === key,
     className: metricsSection === key ? "is-active" : "",
     onClick: () => setMetricsSection(key),
-  }, label))), metricsSection === "tracking" && /*#__PURE__*/React.createElement(React.Fragment, null, renderJourneyCard(), renderCurrentTiles()), metricsSection === "goals" && /*#__PURE__*/React.createElement("div", {
-    "data-tutorial": "nutrition-profile",
-    style: {
-      margin: "4px 0 18px",
-      background: "var(--surface)",
-      border: "1px solid var(--border)",
-      borderRadius: isMobileView ? 12 : 8,
-      padding: isMobileView ? "12px" : "14px 16px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      letterSpacing: 1,
-      color: "var(--muted)",
-      textTransform: "uppercase",
-      marginBottom: 6
-    }
-  }, pickLang(lang, "Perfil nutricional", "Nutrition profile", "Perfil nutricional")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      color: "var(--dim)",
-      lineHeight: 1.45,
-      marginBottom: 12
-    }
-  }, pickLang(lang, "Configure atividade, objetivo, meta de gordura, ajuste calórico e metas personalizadas usadas pelo app.", "Configure the activity, goal, body-fat target, calorie adjustment, and custom targets used by the app.", "Configura actividad, objetivo, meta de grasa corporal, ajuste calórico y metas personalizadas usadas por la app.")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: isMobileView ? "1fr" : "repeat(3, minmax(180px, 1fr))",
-      gap: 10,
-      alignItems: "start"
-    }
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(ChoiceField, {
-    id: "metrics-activity",
-    label: pickLang(lang, "Atividade física", "Physical activity", "Actividad física"),
-    value: nutritionPrefs.activityLevel || "",
-    onChange: activityLevel => saveNutritionPrefs({...nutritionPrefs, activityLevel}),
-    placeholder: choicePlaceholder,
-    closeLabel: choiceCloseLabel,
-    options: activityOptions
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(ChoiceField, {
-    id: "metrics-goal",
-    label: pickLang(lang, "Objetivo", "Goal", "Objetivo"),
-    value: nutritionPrefs.goalType || "",
-    onChange: goalType => saveNutritionPrefs({...nutritionPrefs, goalType}),
-    placeholder: choicePlaceholder,
-    closeLabel: choiceCloseLabel,
-    options: goalOptions
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-    style: lbl
-  }, pickLang(lang, "Altura do perfil (cm)", "Profile height (cm)", "Altura del perfil (cm)")), /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    min: "80",
-    max: "240",
-    step: "0.1",
-    value: profileData.height || "",
-    onChange: e => saveProfileHeight(e.target.value),
-    placeholder: currentHeight ? String(currentHeight) : text('heightPh'),
-    style: inp
-  })), nutritionPrefs.goalType === "loss" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-    style: lbl
-  }, pickLang(lang, "Meta de gordura corporal %", "Target body fat %", "Meta de grasa corporal %")), /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    min: "3",
-    max: "60",
-    step: "0.1",
-    value: nutritionPrefs.bodyFatGoal || "",
-    onChange: e => updateBodyFatGoalTarget(e.target.value),
-    placeholder: bodyComposition.currentFatPct ? pickLang(lang, "abaixo de ", "below ", "por debajo de ") + (Math.round(bodyComposition.currentFatPct * 10) / 10) : pickLang(lang, "ex: 13", "e.g. 13", "ej: 13"),
-    style: inp
-  }), bodyFatGoalAutoKg && /*#__PURE__*/React.createElement("div", {
-    style: { marginTop: 4, color: "var(--muted)", fontSize: 12 }
-  }, pickLang(lang, "Estimativa auto: " + bodyFatGoalAutoKg + " kg a perder.", "Auto estimate: " + bodyFatGoalAutoKg + " kg to lose.", "Estimación automática: " + bodyFatGoalAutoKg + " kg por perder."))), (nutritionPrefs.goalType === "loss" || nutritionPrefs.goalType === "gain") && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-    style: lbl
-  }, nutritionPrefs.goalType === "loss" ? pickLang(lang, "Kg a perder", "Kg to lose", "Kg por perder") : pickLang(lang, "Kg a ganhar", "Kg to gain", "Kg por ganar")), /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    min: "0.1",
-    step: "0.1",
-    value: nutritionPrefs.goalKg || "",
-    onChange: e => saveNutritionPrefs({...nutritionPrefs, goalKg: e.target.value}),
-    placeholder: nutritionPrefs.goalType === "loss" && bodyFatGoalAutoKg ? "auto: " + bodyFatGoalAutoKg : "",
-    style: inp
-  })), (nutritionPrefs.goalType === "loss" || nutritionPrefs.goalType === "gain") && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-    style: lbl
-  }, pickLang(lang, "Semanas", "Weeks", "Semanas")), /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    min: "1",
-    step: "1",
-    value: nutritionPrefs.goalWeeks || "",
-    onChange: e => saveNutritionPrefs({...nutritionPrefs, goalWeeks: e.target.value}),
-    style: inp
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-    style: lbl
-  }, pickLang(lang, "Ajuste manual kcal/dia", "Manual adjustment kcal/day", "Ajuste manual kcal/día")), /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    value: nutritionPrefs.manualAdjustment || "",
-    onChange: e => saveNutritionPrefs({...nutritionPrefs, manualAdjustment: e.target.value}),
-    placeholder: "auto: " + automaticGoalAdjustment,
-    style: inp
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-    style: lbl
-  }, pickLang(lang, "Proteína g/kg", "Protein g/kg", "Proteína g/kg")), /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    min: "0.8",
-    step: "0.1",
-    value: nutritionPrefs.proteinMultiplier || "",
-    onChange: e => saveNutritionPrefs({...nutritionPrefs, proteinMultiplier: e.target.value}),
-    placeholder: "auto: " + automaticProteinMultiplier,
-    style: inp
-  }))), /*#__PURE__*/React.createElement("div", {
-    "data-tutorial": "metrics-target-summary",
-    style: {
-      marginTop: 12,
-      display: "grid",
-      gridTemplateColumns: isMobileView ? "1fr" : "repeat(5, minmax(140px, 1fr))",
-      gap: 8
-    }
-  }, [{
-    l: pickLang(lang, "TMB", "BMR", "TMB"),
-    v: (baseGoals.bmr || "-") + " kcal",
-    c: "#c8a96e"
-  }, {
-    l: pickLang(lang, "Base do dia", "Day base", "Base del día"),
-    v: (calorieBase || "-") + " kcal",
-    c: "#8ec8c8"
-  }, {
-    l: pickLang(lang, "Ajuste", "Adjustment", "Ajuste"),
-    v: (calorieAdjustment > 0 ? "+" : "") + calorieAdjustment + " kcal",
-    c: calorieAdjustment < 0 ? "#c86e8e" : "#6ec8a9"
-  }, {
-    l: pickLang(lang, "Meta final", "Final target", "Meta final"),
-    v: goals.kcal + " kcal",
-    c: "#8ec8c8"
-  }, {
-    l: pickLang(lang, "Proteína", "Protein", "Proteína"),
-    v: goals.protein + "g",
-    c: "#c8a96e"
-  }].map(card => /*#__PURE__*/React.createElement("div", {
-    key: card.l,
-    style: {
-      border: "1px solid var(--border3)",
-      borderRadius: 8,
-      background: "var(--bg)",
-      padding: "10px 12px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: { fontSize: 11, letterSpacing: 1, color: "var(--muted)", textTransform: "uppercase", marginBottom: 5 }
-  }, card.l), /*#__PURE__*/React.createElement("div", {
-    style: { color: card.c, fontSize: 16, fontWeight: 650 }
-  }, card.v)))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 18,
-      borderTop: "1px solid var(--border3)",
-      paddingTop: 14
-    }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, label))), metricsSection === "tracking" && /*#__PURE__*/React.createElement(React.Fragment, null, renderJourneyCard(), renderCurrentTiles()), metricsSection === "goals" && h("div", {className:"mg-layout"}, renderGoalsProfile(), h("div", {className:"mg-nutrients"}, /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       justifyContent: "space-between",
@@ -1005,7 +955,7 @@
   }, editingGoals ? pickLang(lang, "Salvar", "Save", "Guardar") : text('editGoals'))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
-      gridTemplateColumns: isMobileView ? "1fr 1fr" : "repeat(7, minmax(90px, 1fr))",
+      gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 100px), 1fr))",
       gap: 8
     }
   }, [{
@@ -1065,17 +1015,7 @@
     style: { fontSize: 11, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 1 }
   }, item.l), /*#__PURE__*/React.createElement("div", {
     style: { color: customGoals[item.k] ? "#c8a96e" : item.c, fontSize: 15, marginTop: 4 }
-  }, goals[item.k] || baseGoals[item.k] || "-", item.u))))), calorieAdjustmentWarning && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 12,
-      padding: "8px 10px",
-      border: "1px solid var(--notif-err-border)",
-      background: "var(--notif-err-bg)",
-      color: "var(--notif-err-text)",
-      borderRadius: 6,
-      fontSize: 12
-    }
-  }, calorieAdjustmentWarning)), weighIn(), currentWeight && /*#__PURE__*/React.createElement("div", {
+  }, goals[item.k] || baseGoals[item.k] || "-", item.u)))))), weighIn(), currentWeight && /*#__PURE__*/React.createElement("div", {
     "data-i10-legacy-current": true,
     style: {
       display: "none",

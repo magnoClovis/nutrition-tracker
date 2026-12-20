@@ -2471,7 +2471,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-28 | Métricas · Histórico e relatórios | D4 · MetricsScreen, histórico e exportação | em andamento |
 | RV-29 | Pesagem · Inclusão e erro | D4/D6 · entrada, erro e foco | em andamento |
 | RV-30 | Pesagem · Medidas e edição | D4/D6 · unidades e edição | em andamento |
-| RV-31 | Metas · Perfil | D7 · perfil e campos | não iniciado |
+| RV-31 | Metas · Perfil | D7 · perfil e campos | em andamento |
 | RV-32 | Metas · Seletores | D7/D6 · seletores e teclado | não iniciado |
 | RV-33 | Metas · Nutrientes | D7 · distribuição e totais | não iniciado |
 | RV-34 | Metas · Entrada numérica | D7/D6 · precisão e confirmação | não iniciado |
@@ -3116,12 +3116,17 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-31] - Metas · Perfil
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Mostrar efeitos do perfil nos dois tipos de dia.
 - **O que se planeja fazer:** Separar metas de treino e descanso e resumir campos de perfil, mantendo regras condicionais.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Execução aprovada:** rodada isolada em codex/rv31-perfil sobre 401b01f. Conferir os dois temas no Chromium com dados locais, preservando a faixa autenticada da auditoria 37.
+- **Implementação local:** cartões de treino e descanso com valores personalizados do Diário. Perfil com atividade e objetivo, campos condicionais, confirmação e cancelamento. Memória do dia em Ajuste calórico e tutorial em PT, EN e ES. Grade responsiva para evitar sobreposição no desktop.
+- **Evidência:** 1.737/1.737 unitários, incluindo 30 de Métricas e comparação com o modelo do Diário nos três objetivos com e sem metas personalizadas. Build Vite de 852 módulos, 16 arquivos permitidos e CSP aprovado. Dependência local do Worker vinculada com lockfile idêntico após ausência de jose.
+- **Chromium local:** 42 capturas em 320, 384, 396, 768, 1024, 1280 e 1440 px, dois temas, perda em inglês, manutenção em português e ganho em espanhol. Conferidos também fonte a 125%, troca de objetivo, altura inválida e válida, cancelamento e ajuste negativo. Em 396 px nos dois temas, cartão em x14 y136 de 368 × 168, colunas de 164 × 107, lista em y353 e linhas de 56 px como em 18-goals-top. Duas pranchas em UI_visuals/auditoria-device/2026-12-20-RV31-Chromium.
+- **Limites:** desktop adaptado em duas colunas a partir de 900 px sem PNG desktop correspondente. Cabeçalho mantém acesso a configurações e tipografia compartilhada. Seletores, nutrientes e teclado seguem em RV-32 a RV-34. Sem acesso ao Galaxy, persistência autenticada ou CI do bloco nesta rodada. Manter a prova da auditoria 37 separada.
 
 ### [RV-32] - Metas · Seletores
 
@@ -3202,4 +3207,4 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Correções aprovadas em 20/12/2026 — em andamento:** estabilizar a abertura e depois sobrepor a confirmação de pesagem. Revisar edição sem mudança, contraste de relatórios e idioma no retorno. Provar cada etapa em Chromium claro e escuro, com referências H2 e Metrics Journey, incluindo cintura, metas e previsão com dados isolados. Manter RV-31 separado até a validação. Testes visuais interativos exigem inspeção imediata dos quadros transitórios e dos estados antes de prosseguir.
 - **Correções locais de 20/12/2026:** No Android, o gradiente aparece imediatamente e o T só é revelado após 100 ms de geometria estável, com limite de 300 ms dentro dos 900 ms existentes. O teste simula os dois deslocamentos medidos. Abertura H2, curvas, ordem e saída preservadas. O aviso exclusivo de pesagem agora flutua acima do conteúdo, com superfície inversa, topo de 14 mais recuo seguro conforme MetricsScreen.dc.html, laterais de 16, altura mínima 52 e raio 18. Desfazer mantém os 3 segundos e o controle de versão do registro.
 - **Ajustes secundários:** Edição preenchida, com salvamento inativo até alteração válida de data ou medida normalizada. Contraste e contorno da indicação de relatórios desativados reforçados intencionalmente em relação ao PNG. A reabertura privilegia o idioma local válido e consulta a conta como alternativa. Login explícito mantém a preferência da conta. A divergência física de idioma ocorreu uma vez e sua origem exata não foi isolada.
-- **Verificação local:** 1.735/1.735 unitários, 12/12 casos públicos de abertura Vite no Chromium, build 852 módulos e 16 arquivos permitidos, CSP aprovado. Em 320, 384, 396 e 1280 px nos dois temas, o aviso deslocou o botão em 0 px. Edição, restauração, cintura, composição com meta, previsão e ajuda conferidas com dados isolados. Evidência local em UI_visuals/auditoria-device/2026-12-20-RV37-Chromium com 56 imagens e duas pranchas. Pendentes prova autenticada após liberação da CI concorrente e nova partida física em futura versão Android. RV-31 não iniciado.
+- **Verificação local:** 1.735/1.735 unitários, 12/12 casos públicos de abertura Vite no Chromium, build 852 módulos e 16 arquivos permitidos, CSP aprovado. Em 320, 384, 396 e 1280 px nos dois temas, o aviso deslocou o botão em 0 px. Edição, restauração, cintura, composição com meta, previsão e ajuda conferidas com dados isolados. Evidência local em UI_visuals/auditoria-device/2026-12-20-RV37-Chromium com 56 imagens e duas pranchas. Pendentes prova autenticada após liberação da CI concorrente e nova partida física em futura versão Android. RV-31 iniciado depois, em frente isolada.

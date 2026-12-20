@@ -9,6 +9,13 @@ experiência do usuário. Bugs técnicos continuam catalogados separadamente em
 Cada rodada deve receber uma seção datada, um título curto e uma tabela com o
 escopo, os principais arquivos afetados e a referência de implementação.
 
+## 2026-12-20 — RV-31 · Metas e perfil em validação local
+
+| Escopo | Arquivos | Referência |
+| --- | --- | --- |
+| Metas por tipo de dia, lista condicional e edição com confirmação | metrics-screen.js, choice-field.js, one-ui.css, tutorial-overlay.js | MetricsScreen.dc.html e 18-goals-top nos dois temas |
+| Comparação com o Diário e contrato dos seletores | tests/unit/metrics-screen.test.js, tests/smoke/metrics-choice-field.visual.spec.js | Chromium local em sete larguras. Validação autenticada pendente. |
+
 ## 2026-12-20 — Auditoria 37 · Abertura e Métricas
 
 | Item | Ajuste local | Arquivos principais | Referência |

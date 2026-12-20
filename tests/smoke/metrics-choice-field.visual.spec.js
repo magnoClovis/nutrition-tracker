@@ -74,13 +74,13 @@ test.describe('authenticated Metrics ChoiceField visual contract', () => {
         };
       });
 
-      expect(styles.triggerRadius).toBe('14px');
+      expect(styles.triggerRadius).toBe('0px');
       expect(styles.sheetRadius).toBe('22px');
       expect(styles.sheetBackdrop).not.toBe('none');
       expect(styles.sheetBackground).not.toBe('rgba(0, 0, 0, 0)');
       expect(styles.scrollWidth).toBe(styles.viewportWidth);
-      expect(styles.triggerBackground).toBe(theme === 'light' ? 'rgb(247, 246, 242)' : 'rgb(38, 38, 36)');
-      await expect(activityTrigger.locator('[data-choice-field-chevron] path')).toHaveAttribute('stroke-width', '1.35');
+      expect(styles.triggerBackground).toBe(theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(28, 28, 26)');
+      await expect(activityTrigger.locator('[data-choice-field-chevron] path')).toHaveAttribute('stroke-width', '1.9');
 
       const selectedActivity = sheet.locator('[role="option"][aria-selected="true"]').first();
       await expect(selectedActivity).toBeVisible();
