@@ -104,6 +104,7 @@
 
     function ChoiceField({
       renderTrigger,
+      radioSheet = false,
       id,
       label,
       value,
@@ -126,24 +127,28 @@
       const helpId = helperText ? `${baseId}-help` : undefined;
       const listId = `${baseId}-listbox`;
       const normalizedOptions = normalizeOptions(options);
-      const mode = resolveChoiceFieldMode(normalizedOptions);
+      const mode = radioSheet ? "sheet" : resolveChoiceFieldMode(normalizedOptions);
       const selectedIndex = normalizedOptions.findIndex(option => option.value === String(value));
       const selectedOption = selectedIndex >= 0 ? normalizedOptions[selectedIndex] : null;
       const [open, setOpen] = React.useState(false);
       const [activeIndex, setActiveIndex] = React.useState(Math.max(selectedIndex, 0));
       const triggerRef = React.useRef(null);
       const dialogRef = React.useRef(null);
+      const modalRef = React.useRef(null);
       const optionRefs = React.useRef([]);
 
       React.useEffect(() => {
         if (!open || typeof document === "undefined") return undefined;
+        const modal = modalRef.current;
         const previousOverflow = document.body.style.overflow;
         if (mode === "sheet") document.body.style.overflow = "hidden";
+        if (modal && !modal.open) modal.showModal();
         const focusIndex = selectedIndex >= 0 ? selectedIndex : normalizedOptions.findIndex(option => !option.disabled);
         setActiveIndex(Math.max(focusIndex, 0));
         const frame = requestAnimationFrame(() => optionRefs.current[Math.max(focusIndex, 0)]?.focus());
         return () => {
           cancelAnimationFrame(frame);
+          modal?.close();
           if (mode === "sheet") document.body.style.overflow = previousOverflow;
         };
       }, [open, mode]);
@@ -155,7 +160,7 @@
       function closeField({ restoreFocus = true } = {}) {
         setOpen(false);
         if (restoreFocus && typeof requestAnimationFrame === "function") {
-          requestAnimationFrame(() => triggerRef.current?.focus());
+          requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: radioSheet }));
         }
       }
 
@@ -176,10 +181,10 @@
       }
 
       function handleOptionKeyDown(event, index, option) {
-        if (event.key === "ArrowDown") {
+        if (event.key === "ArrowDown" || (radioSheet && event.key === "ArrowRight")) {
           event.preventDefault();
           moveFocus(index, 1);
-        } else if (event.key === "ArrowUp") {
+        } else if (event.key === "ArrowUp" || (radioSheet && event.key === "ArrowLeft")) {
           event.preventDefault();
           moveFocus(index, -1);
         } else if (event.key === "Home" || event.key === "End") {
@@ -205,7 +210,7 @@
           return;
         }
         if (event.key !== "Tab" || !dialogRef.current) return;
-        const focusable = Array.from(dialogRef.current.querySelectorAll("button:not(:disabled)"));
+        const focusable = Array.from(dialogRef.current.querySelectorAll(radioSheet ? "button:not(:disabled):not([tabindex='-1'])" : "button:not(:disabled)"));
         if (!focusable.length) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -223,16 +228,16 @@
           ref: node => { optionRefs.current[index] = node; },
           key: option.value,
           type: "button",
-          role: "option",
+          role: radioSheet ? "radio" : "option",
           disabled: option.disabled,
-          "aria-selected": option.value === String(value),
+          [radioSheet ? "aria-checked" : "aria-selected"]: option.value === String(value),
           tabIndex: index === activeIndex ? 0 : -1,
           "data-choice-field-option": "true",
           "data-choice-field-tone": option.tone || undefined,
           onFocus: () => setActiveIndex(index),
           onKeyDown: event => handleOptionKeyDown(event, index, option),
           onClick: () => selectOption(option)
-        }, option.tone ? React.createElement("span", {
+        }, radioSheet ? React.createElement("span", { "aria-hidden":true, "data-choice-radio":true }) : option.tone ? React.createElement("span", {
           "data-choice-field-indicator": "true",
           "aria-hidden": "true"
         }) : null, React.createElement("span", {
@@ -241,7 +246,7 @@
           "data-choice-field-option-label": "true"
         }, option.label), option.description ? React.createElement("span", {
           "data-choice-field-option-description": "true"
-        }, option.description) : null), option.value === String(value)
+        }, option.description) : null), !radioSheet && option.value === String(value)
           ? React.createElement("span", { "data-choice-field-selection": "true" }, React.createElement(SelectionIcon))
           : null);
       }
@@ -259,9 +264,9 @@
         id: triggerId,
         type: "button",
         disabled,
-        "aria-haspopup": "listbox",
+        "aria-haspopup": radioSheet ? "dialog" : "listbox",
         "aria-expanded": open,
-        "aria-controls": open ? listId : undefined,
+        "aria-controls": open ? (radioSheet ? baseId+"-dialog" : listId) : undefined,
         "aria-describedby": describedBy,
         "data-choice-field-trigger": "true",
         onClick: () => open ? closeField({ restoreFocus: false }) : openField(),
@@ -293,20 +298,30 @@
             closeField();
           }
         }
-      }, normalizedOptions.map(renderOption)) : null, open && mode === "sheet" ? React.createElement("div", {
+      }, normalizedOptions.map(renderOption)) : null, open && mode === "sheet" ? React.createElement(radioSheet ? "dialog" : "div", {
+        ...(radioSheet ? {
+          ref: modalRef, id:baseId+"-dialog", "aria-labelledby":titleId, "data-radio-sheet":true,
+          onCancel:event=>{event.preventDefault(); closeField();}
+        } : {}),
         "data-choice-field-overlay": "true",
         onMouseDown: event => {
-          if (event.target === event.currentTarget) closeField();
+          if (event.target === event.currentTarget) {
+            if (radioSheet) event.preventDefault();
+            closeField();
+          }
         }
       }, React.createElement("section", {
         ref: dialogRef,
-        role: "dialog",
-        "aria-modal": "true",
+        role: radioSheet ? undefined : "dialog",
+        "aria-modal": radioSheet ? undefined : "true",
         "aria-labelledby": titleId,
         "aria-describedby": helpId,
         "data-choice-field-sheet": "true",
         onKeyDown: handleDialogKeyDown
-      }, React.createElement("div", {
+      }, radioSheet ? React.createElement("button", {
+        type:"button", "data-choice-field-close":"true", "aria-label":closeLabel,
+        onClick:()=>closeField()
+      }, React.createElement("span", {"data-choice-field-handle":"true","aria-hidden":true})) : React.createElement("div", {
         "data-choice-field-handle": "true",
         "aria-hidden": "true"
       }), React.createElement("div", {
@@ -315,14 +330,14 @@
         id: titleId
       }, label), helperText ? React.createElement("p", {
         id: helpId
-      }, helperText) : null), React.createElement("button", {
+      }, helperText) : null), !radioSheet && React.createElement("button", {
         type: "button",
         "aria-label": closeLabel,
         "data-choice-field-close": "true",
         onClick: () => closeField()
       }, React.createElement(CloseIcon))), React.createElement("div", {
         id: listId,
-        role: "listbox",
+        role: radioSheet ? "radiogroup" : "listbox",
         "aria-labelledby": titleId,
         "data-choice-field-options": "true"
       }, normalizedOptions.map(renderOption)))) : null);

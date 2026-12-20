@@ -311,7 +311,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-29 | Pesagem · Inclusão e erro | D4/D6 · entrada, erro e foco | em andamento |
 | RV-30 | Pesagem · Medidas e edição | D4/D6 · unidades e edição | em andamento |
 | RV-31 | Metas · Perfil | D7 · perfil e campos | em andamento |
-| RV-32 | Metas · Seletores | D7/D6 · seletores e teclado | não iniciado |
+| RV-32 | Metas · Seletores | D7/D6 · seletores e teclado | em andamento |
 | RV-33 | Metas · Nutrientes | D7 · distribuição e totais | não iniciado |
 | RV-34 | Metas · Entrada numérica | D7/D6 · precisão e confirmação | não iniciado |
 | RV-35 | Revisão integrada | D1–D7 · regressão cruzada e conferência da publicação | não iniciado |
@@ -1044,13 +1044,17 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 
 ### [RV-32] - Metas · Seletores
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Tornar a escolha única visível e acessível.
 - **O que se planeja fazer:** Atividade e objetivo em folhas inferiores, rádio, recuos e fechamento.
-- **Recursos/arquivos principais envolvidos:** metrics-screen.js, choice-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js, choice-field.js, nutrition-tracker-controller.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
 - **Prova de saída:** Testar todas as opções e a última linha com fonte maior. Confirmar seleção única, retorno e posição do fundo.
+- **Validação prevista:** Chromium local interativo em claro e escuro, celular e desktop. Capturar menu aberto, foco, seleção e rolagem antes de fechar, pois o fechamento remove a evidência do DOM. Comparar com as telas 20 e 21 sem usar a conta autenticada.
+- **Entrega local:** painéis de atividade e objetivo com seleção única, confirmação localizada da mudança e fechamento sem gravação ao repetir o valor. A alça fecha o painel, com Escape, toque externo e retorno ao controle de origem. O modo de rádio é exclusivo destes dois seletores.
+- **Verificação:** 34/34 testes focados e 1.737/1.737 unitários. Preflight sem avisos, build Vite de 852 módulos, 16 arquivos permitidos e CSP aprovado. Chromium interativo com dados locais em 320, 384, 396, 768, 1024, 1280 e 1440 px, temas claro e escuro, cinco atividades e três objetivos. PT com fonte a 150% e altura de 370 px para a última opção, EN nas comparações e ES por teclado. Verificados foco, posição da página e chamadas locais de gravação. Evidência em UI_visuals/auditoria-device/2026-12-20-RV32-Chromium com 42 capturas e quatro comparações.
+- **Referências 20 e 21:** em 396 × 812 px, topo em y419 e y547, alturas 393 e 265 px, linhas de 60 px, anel de 22 px e miolo de 10 px. Cores amostradas do painel, seleção e centro coincidem nos dois temas. Fundo escuro sob a máscara com diferença de um nível em vermelho e verde. Mantidos os textos reais dos níveis de atividade conforme FLOW §5.4. No desktop o painel fica centralizado na base com até 520 px, adaptação sem arte própria. Pendentes prova autenticada, CI e Galaxy no RV-35.
 
 ### [RV-33] - Metas · Nutrientes
 
@@ -1073,6 +1077,8 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 - **Prova de saída:** Alternar proteína por kg, proteína diária, energia e água. Validar decimal e cancelamento sem teclado duplicado.
 
 ### [RV-35] - Revisão integrada
+
+- **Marco aprovado em 20/12/2026:** após validar RV-34 e integrar as correções, gerar a AAB 38 para teste interno. Usar essa versão no RV-35 para a auditoria física no Galaxy nos dois temas, confrontando os 90 pares e 308 apontamentos com as referências e a revisão desktop. Geração, publicação e conferência física pendentes.
 
 - **Status:** não iniciado — **Chat:** Trofia-UIUX.
 - **Data de início:** não iniciado.

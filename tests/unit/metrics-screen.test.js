@@ -228,8 +228,11 @@ contractTest("renders complete goal profile and delegates profile decisions", Me
   const saved = [];
   let height;
   let fatTarget;
+  const notices = [];
   const props = baseProps({
     metricsSection: "goals",
+    notify: message => notices.push(message),
+    activityLevels: { ...baseProps().activityLevels, light: { en:"Light", descEn:"Light activity" } },
     nutritionPrefs: {
       activityLevel: "moderate",
       goalType: "loss",
@@ -263,13 +266,18 @@ contractTest("renders complete goal profile and delegates profile decisions", Me
   const goal = findNodes(screen, node => node.type === ChoiceField && node.props.id === "metrics-goal")[0];
   assert.ok(activity);
   assert.ok(goal);
-  assert.equal(activity.props.options.length, 1);
+  assert.equal(activity.props.options.length, 2);
   assert.equal(activity.props.options[0].description, "Active");
   assert.equal(goal.props.options.length, 3);
   assert.ok(goal.props.options.every(option => option.description));
   assert.equal(findNodes(screen, node => node.type === "select").length, 0);
+  assert.equal(activity.props.radioSheet, true);
+  assert.equal(goal.props.radioSheet, true);
   activity.props.onChange("moderate");
+  assert.equal(saved.length, 0);
+  activity.props.onChange("light");
   goal.props.onChange("gain");
+  assert.deepEqual(notices, ["Physical activity set to Light. Targets updated.", "Goal set to Weight gain. Targets updated."]);
   const rows = findNodes(screen, node => node.type?.name === "ProfileNumber");
   const field = key => rows.find(row => row.props.field === key).props;
   assert.equal(rows.length, 6);
@@ -278,7 +286,7 @@ contractTest("renders complete goal profile and delegates profile decisions", Me
   field("height").save("180");
   field("bodyFatGoal").save("13");
 
-  assert.equal(saved[0].activityLevel, "moderate");
+  assert.equal(saved[0].activityLevel, "light");
   assert.equal(saved[1].goalType, "gain");
   assert.equal(height, "180");
   assert.equal(fatTarget, "13");

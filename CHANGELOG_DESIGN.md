@@ -7,6 +7,13 @@ experiência do usuário. Bugs técnicos continuam catalogados separadamente em
 Cada rodada deve receber uma seção datada, um título curto e uma tabela com o
 escopo, os principais arquivos afetados e a referência de implementação.
 
+## 2026-12-20 — RV-32 · Seletores de Metas em validação local
+
+| Escopo | Arquivos | Referência |
+| --- | --- | --- |
+| Seleção de atividade e objetivo, foco e confirmação | choice-field.js, metrics-screen.js, nutrition-tracker-controller.js, one-ui.css | MetricsScreen.dc.html, FLOW §5.4 e imagens 20 e 21 em claro e escuro |
+| Testes de seleção e geometria | tests/unit/metrics-screen.test.js, tests/smoke/metrics-choice-field.visual.spec.js | Sete larguras no Chromium local. Prova autenticada pendente. |
+
 ## 2026-12-20 — RV-31 · Metas e perfil em validação local
 
 | Escopo | Arquivos | Referência |

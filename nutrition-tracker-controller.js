@@ -7170,6 +7170,7 @@
         text,
         activityLevels: ACTIVITY_LEVELS,
         nutritionPrefs,
+        notify,
         saveNutritionPrefs,
         profileData,
         saveProfileHeight,

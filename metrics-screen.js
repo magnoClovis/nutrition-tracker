@@ -325,6 +325,7 @@
       text,
       activityLevels,
       nutritionPrefs,
+      notify,
       saveNutritionPrefs,
       profileData,
       saveProfileHeight,
@@ -391,6 +392,10 @@
         decimal: uiText("Separador decimal", "Decimal separator", "Separador decimal"),
         invalid
       });
+      const frequency = {
+        light: uiText("Treino 1–3 vezes por semana", "Exercise 1–3 days a week", "Ejercicio 1–3 días por semana"),
+        moderate: uiText("Treino 3–5 vezes por semana", "Exercise 3–5 days a week", "Ejercicio 3–5 días por semana")
+      };
       const activityOptions = Object.entries(activityLevels).map(([key, data]) => ({
         value: key,
         label: uiText(data.pt, data.en, data.es),
@@ -402,7 +407,7 @@
           label: uiText("Manutenção", "Maintenance", "Mantenimiento"),
           description: uiText(
             "Manter o peso e a composição atuais",
-            "Maintain your current weight and body composition",
+            "Keep current weight and composition",
             "Mantener el peso y la composición actuales"
           )
         },
@@ -562,8 +567,16 @@
         function choice(id, label, field, options) {
           return h(ChoiceField, {id, label, value:prefs[field] || "", options,
             placeholder:choicePlaceholder, closeLabel:choiceCloseLabel,
-            onChange:v=>saveNutritionPrefs({...prefs,[field]:v}),
-            renderTrigger:option=>profileLine(label, field==="activityLevel" && option?.description, option?.label || choicePlaceholder)});
+            radioSheet:true,
+            onChange:v=>{
+              if (v === prefs[field]) return;
+              saveNutritionPrefs({...prefs,[field]:v});
+              const selected = options.find(option=>option.value===v);
+              const activity = field === "activityLevel";
+              notify?.(label + t(activity ? " definida para " : " definido para ", " set to ", activity ? " establecida en " : " establecido en ") + selected.label +
+                t(". Metas atualizadas.", ". Targets updated.", ". Metas actualizadas."));
+            },
+            renderTrigger:option=>profileLine(label, field==="activityLevel" && (frequency[option?.value] || option?.description), option?.label || choicePlaceholder)});
         }
         function row(field, label, unit, limits, detail, fallback) {
           const height = field === "height";
