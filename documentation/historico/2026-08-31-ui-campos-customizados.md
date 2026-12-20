@@ -3055,11 +3055,12 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
 - **Propósito:** Reunir a nova abertura e as revisões visuais até as pesagens para conferência física.
-- **O que se planeja fazer:** Validar o pacote web e a persistência na conta de testes, preparar versionCode 37 em árvore de release separada, compilar o bundle e verificar assinatura e recursos. Publicação fora desta etapa.
+- **O que se planeja fazer:** Validar o pacote web e a persistência na conta de testes, preparar versionCode 37 em árvore de release separada, compilar o bundle e verificar assinatura e recursos. Após aprovação, publicar somente no teste interno do Google Play e conferir a disponibilidade da versão 37.
 - **Recursos/arquivos principais envolvidos:** Vite, Chromium, Capacitor, Gradle, android/app/build.gradle e verificador de segurança Android.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
 - **PRs/commits relacionados:** sem PR nesta etapa.
 - **O que foi feito (20/12/2026):** AAB 37, versão 0.11.0-beta, gerada em 45 s a partir de 0121a54 com versionCode isolado no commit 79fabb8. Inclui I4, abertura H2 (53ee6f4) e RV-28 a RV-30. Preflight sem avisos, 1.731 unitários, CSP, persistência autenticada e duas verificações de segurança Android aprovadas. Conferidos certificado igual ao da 36, integridade do arquivo, animação, Métricas e 16 arquivos idênticos ao build Vite. Cópia verificada em Downloads, trofia-0.11.0-beta-v37-RV00-30.aab, 17.988.235 bytes.
 - **SHA-256:** `D5064123695D0F046CEE4EE274137F7CE3550CA0EFC8ADA82C5410CEC379A5AB`.
-- **Pendências:** Publicação interna e revisão física no Galaxy. As 336 capturas de RV-28 a RV-30 são de Chromium com dados sintéticos. Nenhum deploy web ou envio à loja nesta etapa.
+- **Publicação (20/12/2026):** Google Play Console confirmou a versão 37 (0.11.0-beta) do Trofia como disponível para testadores internos. Dois avisos sem bloqueio por ausência de arquivo de desofuscação e de símbolos de depuração nativos.
+- **Pendências:** Instalação e revisão física no Galaxy. As 336 capturas de RV-28 a RV-30 são de Chromium com dados sintéticos. Sem deploy web ou lançamento em produção.
