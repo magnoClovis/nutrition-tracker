@@ -1,3 +1,4 @@
+const { installPantryFixture } = require('./meal-suggestion-pantry');
 const { test, expect } = require('./app-check-fixture');
 const {
   AUTH_STATE_PATH,
@@ -42,6 +43,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
 
   test('matches the approved light/dark sheet on desktop and mobile', async ({ page }) => {
     test.setTimeout(60000);
+    await installPantryFixture(page);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
     await setAppLanguage(page, 'pt');

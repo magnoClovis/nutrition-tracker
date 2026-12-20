@@ -11,8 +11,9 @@
 - **O que foi feito:** seletor de draft, comando test:focus e fila compartilhada implementados. UIUX avisada. 1.668 unitários, build Vite (16 arquivos), preflight sem avisos e 4 casos públicos locais verdes. Validação remota, integração e medição pendentes. [Guia operacional](../estado-atual/CI_INCREMENTAL.md).
 - A primeira tentativa local encontrou o bloqueio preventivo da conta ocupada. Os dois specs públicos autorizados agora executam sem credenciais, sem dependência de login e sem lease. Validação Chromium: carregamento legado desktop 3/3 e retorno no cadastro Vite móvel 1/1. O caso de backup foi apenas listado. YAML validado localmente; proteção da main não alterada. O PR de infraestrutura exige matriz integral e aguarda fila livre.
 - **Tempo decorrido:** pendente de merge
-- **Minutos de CI:** 0 min; não iniciado
-- **PRs/commits relacionados:** pendentes. Referência para o problema: PR #366, sem alterar sua execução.
+- **Minutos de CI:** primeira execução: 25 min 59 s somados (leve 24 s, pesada 25 min 35 s em paralelo). Total final pendente.
+- **PRs/commits relacionados:** #367, 7e577dd, runs 50649977242 e 50649977225. Referência: #366, sem alterar sua execução.
+- O plano integral foi selecionado corretamente. Legado: 197 aprovados, 2 falhas na linha 155 de choice-field.visual.spec.js (desktop e mobile); Vite/CSP não executado. O seletor de refeição alvo não apareceu. A execução isolada de openMealSuggestions comprovou o bloqueio com despensa vazia e abertura com alimento. Não há registro do conteúdo remoto naquele instante. Extraída a fixture de selection-controls para garantir essa pré-condição nos dois temas, mantendo expectativas e limites. Chromium isolado confirmou leitura e escrita locais e reinicialização após reload. Falta comprovação autenticada.
 
 ### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
 

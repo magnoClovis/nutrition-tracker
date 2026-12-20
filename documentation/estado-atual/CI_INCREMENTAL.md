@@ -39,4 +39,6 @@ Para ampliar o mapa, revisar as dependências e adicionar contrato unitário, ve
 
 ## Evidências e medição
 
+No [run integral do #367](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50649977225), o mesmo cenário ChoiceField falhou em desktop e mobile antes de Vite/CSP. Para abrir a sugestão de refeições, instale a fixture de tests/smoke/meal-suggestion-pantry.js antes da primeira navegação. Ela intercepta get/set de pantry_v2 no documento e é reinstalada a cada recarga. Não pressupor que outro teste deixou alimentos na conta. Validar o cenário e selection-controls nos dois projetos, depois a matriz integral. O recorte não substitui a matriz.
+
 Na validação local isolada, 3 casos de carregamento desktop legado e 1 de cadastro móvel Vite passaram sem usar a conta. O filtro do backup selecionou o setup e somente o cenário desktop solicitado em --list, sem executar esse teste autenticado. Ainda faltam validação remota do workflow e adoção. Comparar por modo duração de fila, duração dos jobs e total por PR incluindo falhas; não extrapolar economia a partir dos testes locais.

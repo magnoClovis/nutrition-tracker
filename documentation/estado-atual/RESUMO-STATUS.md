@@ -2,6 +2,8 @@
 
 ### [CI-INCREMENTAL] - Validação proporcional do Trofia
 
+- **Incidente #367:** o legado falhou em dois projetos no mesmo seletor de sugestões. A despensa fictícia agora é compartilhada com o teste de controles e isolada por página. Revalidação autenticada pendente.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
