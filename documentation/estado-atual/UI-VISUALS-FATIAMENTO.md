@@ -305,7 +305,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-23 | Semana · Gráficos | D5 · WeekScreen, eixos e legendas | não iniciado |
 | RV-24 | Semana · Comparações e refeições | D5 · WeekScreen, comparação e detalhe | não iniciado |
 | RV-25 | Métricas · Progresso | D4 · MetricsScreen, progresso e cartões | em andamento |
-| RV-26 | Métricas · Composição | D4 · MetricsScreen, distribuição e unidades | não iniciado |
+| RV-26 | Métricas · Composição | D4 · MetricsScreen, distribuição e unidades | em andamento |
 | RV-27 | Métricas · Previsão | D4 · MetricsScreen, projeção e legenda | não iniciado |
 | RV-28 | Métricas · Histórico e relatórios | D4 · MetricsScreen, histórico e exportação | não iniciado |
 | RV-29 | Pesagem · Inclusão e erro | D4/D6 · entrada, erro e foco | não iniciado |
@@ -967,13 +967,15 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 
 ### [RV-26] - Métricas · Composição
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Relacionar composição e alvo corporal sem inventar medidas.
 - **O que se planeja fazer:** Ordem dos blocos, grade de composição, alvo e meta de gordura.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
 - **Prova de saída:** Comparar com e sem dados e histórico longo. Obter evidência própria da composição expandida no escuro.
+- **O que foi feito:** Gráficos, composição, previsão e histórico em sequência. Grade de quatro medidas, contagem de registros de gordura, barra desde a primeira medição, estimativa com e sem tendência, entrada direta de gordura na pesagem e teclado de meta de 3 a 60%. O título expande os detalhes anteriores. No desktop a composição ocupa a coluna do peso. O modelo conserva o peso da última medição de gordura mesmo após uma entrada apenas de cintura. A interface avisa quando reduzir a meta muda o objetivo nutricional.
+- **Validação local (20/12/2026):** 1.725 unitários aprovados, zero falhas ou pulos. Chromium isolado com dados sintéticos e callback de gravação simulado, 84 capturas em RV-26 para 320, 360, 384, 396, 768, 1024 e 1280 px em claro e escuro. Verificados valores de 2 e 61 bloqueados, envio de 14,5, cancelamento e abertura da pesagem sem medida. Referências 02 e 24 de trofia-metrics-journey. A 396 px nos dois temas, cartão 368 × 313, células 164 × 54, meta 102 × 32, barra 336 × 8 e teclado 396 × 466. Corrigidas a altura herdada de 50 px na meta e a ausência de fundo escurecido. Desktop adaptado sem PNG próprio. Sem prova autenticada da nova meta, contraprova física, CI ou publicação nesta etapa.
 
 ### [RV-27] - Métricas · Previsão
 

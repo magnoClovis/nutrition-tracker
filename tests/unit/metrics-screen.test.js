@@ -549,3 +549,21 @@ contractTest("RV-25 distinguishes maintenance, crossed targets and incompatible 
   assert.match(textContent(journey("gain",4,82,-0.2)), /50%.*Not enough trend/);
   assert.match(textContent(journey("loss","",79,-0.5)), /Set a target in Goals/);
 });
+
+contractTest("RV-26 shows only measured values and delegates target editing", MetricsScreen => {
+  const props = baseProps({normalizedWeightEntries:[{weight:78,date:"2026-10-04"}],bodyMetrics:{hasWeightHistory:true}});
+  const card = tree => findNodes(tree,n=>n.props?.className==="mj-composition")[0];
+  const empty = card(MetricsScreen(props));
+  assert.equal((textContent(empty).match(/—/g)||[]).length,4);
+  assert.match(textContent(empty),/Log body fat/);
+  let saved;
+  const full = card(MetricsScreen({...props, updateBodyFatGoalTarget:v=>{saved=v;},
+    bodyComposition:{...props.bodyComposition,currentFatPct:18.2,targetPct:15,fatKg:14.2,leanMassKg:63.8,
+      weightTarget:75.1,fatToLose:2.9,fatChartData:[{bodyFatPct:22.4},{bodyFatPct:18.2}]}}));
+  assert.match(textContent(full),/2 measurements.*18.2%.*14.2 kg.*63.8 kg.*75.1 kg.*Not enough body-fat/);
+  assert.equal(findNodes(full,n=>n.props?.role==="progressbar")[0].props["aria-valuenow"],57);
+  const target=findNodes(full,n=>n.props?.id==="metrics-fat-target")[0];
+  assert.deepEqual([target.props.minValue,target.props.maxValue],[3,60]);
+  target.props.onChange("14.5");
+  assert.equal(saved,"14.5");
+});

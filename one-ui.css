@@ -2913,7 +2913,7 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
 [data-tutorial="metrics-current"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
 [data-tutorial="weight-chart"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
 [data-tutorial="bmr-chart"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
-[data-tutorial="body-composition"],
+[data-tutorial="body-composition"]:not(.mj-composition),
 [data-tutorial="metrics-progress"] {
   background: var(--focus-surface) !important;
   background-image: var(--focus-sheen) !important;
@@ -4735,7 +4735,7 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
 [data-tutorial="metrics-current"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
 [data-tutorial="weight-chart"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
 [data-tutorial="bmr-chart"]:not(.metrics-current-tiles,.metrics-journey-log,.mj-chart),
-[data-tutorial="body-composition"],
+[data-tutorial="body-composition"]:not(.mj-composition),
 [data-tutorial="metrics-progress"] {
   padding: 18px !important;
   margin-top: 14px !important;
@@ -7832,3 +7832,70 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
   [data-one-ui-root] .foods-workspace .pantry-library-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   [data-one-ui-root] .foods-workspace .pantry-library-filters button{white-space:normal;overflow-wrap:anywhere}
 }
+
+/* RV-26 · Body composition and target editor */
+.mj-composition:not([hidden]) {
+  display:grid;gap:12px;padding:16px;border-radius:22px;background:var(--mj-card);
+  color:var(--mj-text);font:400 14px/17px "Diary Inter",sans-serif;font-variant-numeric:tabular-nums;
+}
+.mj-composition strong {font-weight:600}
+.mj-composition button.mc-heading {display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  min-height:17px;border:none;padding:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.mc-heading span {font-size:12px;color:var(--mj-sub);text-align:right}
+.mc-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mc-grid>div {padding:10px 12px;border-radius:14px;background:var(--mj-inner);font-size:11.5px;line-height:14px;color:var(--mj-sub)}
+.mc-grid strong {display:block;color:var(--mj-text);font-size:17px;line-height:20px;overflow-wrap:anywhere}
+.mc-grid [data-tone=fat] {color:var(--mj-fat-ink)}
+.mc-grid [data-tone=lean] {color:var(--metrics-positive-ink)}
+.mc-grid [data-tone=target] {color:var(--metrics-weight-ink)}
+.mc-goal {display:grid;gap:8px;border-top:1px solid var(--mj-line);padding-top:10px;font-size:13px}
+.mc-goal .mj-row {gap:10px}
+.mc-goal p {margin:0;color:var(--mj-sub);font:400 12.5px/19px "Diary Inter",sans-serif}
+.mc-goal button.mj-link {background:none;border:none;color:var(--metrics-positive-ink);text-decoration:underline;cursor:pointer}
+.mc-bar {height:8px;background:var(--mj-line);border-radius:999px}
+.mc-bar div {height:100%;border-radius:inherit;background:var(--mj-fat)}
+.mc-goal .mc-field {width:auto;margin:0;flex:none}
+.mc-field>label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-one-ui-root] .mc-field #metrics-fat-target-trigger {
+  position:relative;min-height:32px!important;width:auto;min-width:0;padding:0 12px!important;border:0!important;background:var(--mj-inner)!important;box-shadow:none;
+  color:var(--mj-text)!important;font:600 12px "Diary Inter",sans-serif;white-space:nowrap;cursor:pointer
+}
+.mc-field #metrics-fat-target-trigger::after {content:"";position:absolute;inset:-6px 0}
+.mc-field dialog[data-quantity-pad]::backdrop {background:rgba(14,20,16,.38)}
+[data-theme=dark] .mc-field dialog[data-quantity-pad]::backdrop {background:rgba(6,10,8,.58)}
+[data-one-ui-root] .mc-field [data-quantity-pad] [data-numeric-keypad] button[data-numeric-keypad-backspace] {color:var(--mj-text)!important}
+.mc-heading span {line-height:16px}
+.mc-heading strong {line-height:16px}
+.mc-goal .mc-field {font-variant-numeric:normal}
+.mc-field {--qty-sheet:var(--mj-card);--qty-ink:var(--mj-text);--qty-key:var(--mj-inner);
+  --qty-muted:var(--mj-sub);--qty-on-accent:var(--mj-on);--qty-accent:var(--mj-green)}
+[data-one-ui-root] .mc-field dialog[data-quantity-pad] {padding:10px 16px calc(18px + var(--app-safe-bottom));gap:12px;border-radius:28px 28px 0 0}
+.mc-field [data-quantity-pad] [data-temporal-field-handle] {width:38px;height:4px;margin:0 auto;opacity:.6}
+.mc-field [data-quantity-pad] [data-numeric-keypad] {gap:0;position:relative}
+.mc-field [data-numeric-keypad-heading] {height:23px}
+.mc-field [data-numeric-keypad-heading] h2 {margin:0;font:600 19px/23px "Diary Inter",sans-serif}
+.mc-field [data-numeric-keypad-heading] button:not(:focus-visible) {position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0}
+.mc-field [data-quantity-pad] [data-numeric-keypad] [data-numeric-keypad-value] {
+  box-sizing:border-box;height:119px;padding:18px 0 0;margin:0;border:0;background:none;color:var(--mj-text);
+  display:flex;align-items:baseline;justify-content:center;gap:6px;font:700 46px/58px "Diary Inter",sans-serif
+}
+.mc-field [data-numeric-keypad-value]::after {content:"%";font:500 17px "Diary Inter",sans-serif;color:var(--mj-sub)}
+.mc-field [data-numeric-keypad-error] {position:absolute;top:102px;inset-inline:0;text-align:center;color:var(--mj-fat-ink)}
+.mc-field [data-numeric-keypad-grid] {gap:6px;margin:0}
+[data-one-ui-root] .mc-field [data-quantity-pad] [data-numeric-keypad] button {min-height:50px;height:50px}
+[data-one-ui-root] .mc-field [data-quantity-pad] [data-numeric-keypad] button[data-numeric-keypad-confirm] {margin-top:12px;border-radius:999px!important}
+[data-one-ui-root] .mc-field [data-quantity-pad] button[data-numeric-keypad-confirm]:disabled {opacity:.45!important;cursor:default}
+.metrics-journey-screen .mj-composition + [data-tutorial="metrics-progress"] {margin-top:12px!important}
+.mc-goal #metrics-fat-target-trigger span {letter-spacing:-.08px}
+.mc-field [data-quantity-pad] [data-numeric-keypad-heading] h2 {font-weight:600}
+.mc-heading {position:relative}
+.mc-heading::after {content:"";position:absolute;inset:-12px 0}
+@media(min-width:1024px){
+  .metrics-journey-screen .mj-composition + [data-tutorial="metrics-progress"] {margin-top:0!important}
+}
+@media(min-width:1024px){
+  .metrics-journey-screen:has(.metrics-journey-card)>.mj-composition {grid-column:1;grid-row:5}
+  [data-one-ui-root] .mc-field dialog[data-quantity-pad] {border-radius:28px}
+}
+
+.metrics-journey-screen [data-tutorial="metrics-progress"] + div:has([data-history-card]) {margin-top:12px}

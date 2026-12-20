@@ -4969,7 +4969,7 @@
       function updateBodyFatGoalTarget(value) {
         const targetPct = Number(value || 0);
         const currentFatPct = Number(bodyComposition.currentFatPct || 0);
-        const baseWeight = Number(bodyComposition.latest?.weight || currentWeight || 0);
+        const baseWeight = Number(bodyComposition.fatEntries.at(-1)?.weight || currentWeight || 0);
         const nextPrefs = {
           ...nutritionPrefs,
           bodyFatGoal: value
