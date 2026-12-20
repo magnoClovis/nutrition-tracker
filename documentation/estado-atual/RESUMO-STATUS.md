@@ -2967,6 +2967,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Tempo decorrido:** não iniciado.
 - **Minutos de CI:** não iniciado.
 - **Registro local (20/12/2026):** Preparação da versão 36. Preflight verde, 1.714 unitários verdes. Vite autenticado serial com 5 aprovações e 2 falhas no seletor de fechamento. Corrigido o teste da entrada de foto para o nome acessível Fechar, revalidado isoladamente nos dois projetos. Sem nova CI remota.
+- **Registro local (20/12/2026):** Versão 36 (0.11.0-beta) publicada exclusivamente no teste interno e confirmada disponível no Play Console. Base 5565f35, pacote 681b429. Gradle offline aprovado, 2 verificações de segurança, 16 arquivos web conferidos e certificado igual ao da 35. SHA-256 07100988192CD8FBDFC7D190B05CD2FFC7430EED7C21D145A266A224B1A97851. Dois avisos sobre ausência de mapa de desofuscação e símbolos nativos. Sem publicação em produção.
 
 ### [RV-22] - Semana · Visão geral
 
