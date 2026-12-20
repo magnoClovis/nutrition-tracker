@@ -1,5 +1,21 @@
 # Resumo de status do Trofia
 
+### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
+
+- [CI 50634328848](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50634328848) em 6b24dd4: legado aprovado, Vite 208/209. No desktop o menu mostrava “Copia y restauración” e o teste de backup buscava apenas PT/EN. Ajustado o teste para os três idiomas, exigindo o título específico da tela aberta em vez de texto genérico. Sem alteração de produto, conta ou timeout. Nova CI pendente.
+
+- Status: em andamento — Chat: Trofia-Principal
+- Data de início: 20/12/2026
+- Data de conclusão: não concluído
+- Propósito: permitir concluir o perfil sem excluir a identidade já criada.
+- O que se planeja fazer: preparar App Check antes da criação e repetição, recuperar perfil ausente após login confirmado, testar regressões, validar CI e depois conferir no Android da Play.
+- Recursos/arquivos principais envolvidos: login-screen.js, src/App.jsx, gate de perfil, Firebase Auth e Firestore.
+- O que foi feito: triagem somente leitura confirmou identidade criada sem perfil salvo. Cadastro não aguardava App Check antes da escrita; não há trace que prove a causa da recusa. Nenhuma alteração na conta ou nas regras.
+- Implementado: Vite aguarda App Check antes de criar a identidade e ao repetir, confere o UID do checkpoint e conserva o mesmo ID de medição. Login com perfil incompleto oferece conclusão explícita em PT/EN/ES, sem recriar a conta. Não há formulário automático em erro de leitura.
+- Validação local: 72/72 focados, 1.667/1.667 unitários, build Vite (16 arquivos permitidos), preflight e diff. Pendentes CI remota, revisão, merge e prova em versão distribuída.
+- PR #366, [CI 50626850398](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50626850398): no legado, desktop e celular não encontraram o seletor de refeição alvo do Diário; Vite não executou. O teste não preparava a despensa. Em simulação do controlador, despensa vazia impede abrir sugestões; com a fixture isolada de selection-controls o painel abre nas duas inicializações sem gravar no servidor. Os artefatos não comprovam o conteúdo da despensa remota. ChoiceField passa a compartilhar essa fixture, mantendo verificações e prazos. Revalidação autenticada pendente.
+
+
 ### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
 
 - **Status:** concluído — **Chat:** Trofia-Principal.

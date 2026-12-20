@@ -381,12 +381,21 @@
               entryId: Date.now().toString(),
               today: localToday(new Date())
             };
+            registrationStage = 'attestation';
+            await authService.prepareRegistration?.();
             if (!registrationCheckpoint) {
-              await fbSignUp(checkpoint.email, password, {remember: isNativePlatform()});
-              sessionStorage.setItem(NEW_ACCOUNT_SESSION_KEY, 'true');
+              registrationStage = 'create';
+              const credential = await fbSignUp(checkpoint.email, password, {remember: isNativePlatform()});
+              checkpoint.uid = credential?.user?.uid;
               setRegistrationCheckpoint(checkpoint);
             }
+            if (checkpoint.uid && authService.currentUid && authService.currentUid() !== checkpoint.uid) {
+              setLoading(false);
+              setError(pickLang(normalizedLoginLang, 'Entre novamente com a conta criada para concluir o cadastro.', 'Sign back in with the account you created to finish setup.', 'Vuelve a iniciar sesión con la cuenta creada para terminar el registro.'));
+              return;
+            }
             registrationStage = 'profile';
+            sessionStorage.setItem(NEW_ACCOUNT_SESSION_KEY, 'true');
             localStorage.setItem('fb_email', checkpoint.email);
             await fbUpdateProfile(checkpoint.name);
             if (checkpoint.weight || checkpoint.height) {
@@ -412,7 +421,9 @@
             onPendingVerification(checkpoint.email, checkpoint.name);
           }
         } catch(err) {
-          setError(registrationStage === 'profile' ? S.errOnboardingSave : friendlyError(err.message));
+          setError(registrationStage === 'attestation'
+            ? pickLang(normalizedLoginLang, 'Não foi possível validar o aplicativo. Verifique a conexão e tente novamente.', 'Could not verify the app. Check your connection and try again.', 'No se pudo validar la aplicación. Comprueba la conexión e inténtalo de nuevo.')
+            : registrationStage === 'profile' ? S.errOnboardingSave : friendlyError(err.message));
         }
         setLoading(false);
       }
