@@ -1069,3 +1069,15 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 - **O que se planeja fazer:** Repassar as 90 comparações e os percursos completos no dispositivo. Reabrir divergências na origem.
 - **Recursos/arquivos principais envolvidos:** Inventario.csv, Matriz-blocos.csv, Trofia-auditoria-integral.pdf, Git e Android.
 - **Prova de saída:** Conferir os 308 apontamentos, as adaptações aprovadas e as lacunas de captura separadamente antes de recomendar versão de teste.
+
+### [MARCA-J] - Trofia · Ícone I4 e assinatura H2
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Unificar a identidade aprovada da web e do Android sem alterar a navegação.
+- **O que se planeja fazer:** Aplicar o I4 aos ícones, ao lançamento e à abertura, usar a H2 em claro e escuro, verificar os recursos Android e a apresentação em Chromium móvel e desktop.
+- **Recursos/arquivos principais envolvidos:** Rodada J, assets/brand, gerador de ícones, HTML, one-ui.css, telas de entrada e cabeçalho, manifest.json e recursos nativos Android.
+- **O que foi feito:** O ícone I4 passou a identificar o launcher Android, a abertura, o favicon e a instalação web. As camadas adaptativas preservam o ajuste aprovado de 1,6%. A assinatura H2 em curvas usa as variantes clara e escura da biblioteca I8 na abertura, na entrada e onde o cabeçalho exibe Trofia. Os títulos das seções permanecem intactos. A abertura fica acima do login e o formulário permite rolagem em telas baixas.
+- **Validação local (20/12/2026):** 1.728 unitários aprovados, Vite com 852 módulos e 16 arquivos na allowlist, CSP aprovada no navegador e recursos Android compilados com processDebugResources. O setup global exigiu App Check antes de iniciar os testes. A execução pública isolada do mesmo spec em Chromium passou em 6/6 cenários Vite e 6/6 legados, em desktop e celular. Abertura e login conferidos em 320, 396 e 1280 px nos dois temas, com troca de tema e cabeçalho desktop verificado isoladamente.
+- **Pendências:** Conferência física do launcher e da transição nativa, integração e publicação. Sem alteração na ficha da loja.

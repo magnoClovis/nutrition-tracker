@@ -427,6 +427,7 @@
       ) : props.library && isMobileView ? libraryHeading(props.library, true) : section ? h("h1", { "data-header-title": "true" }, section.label) : h("div", null,
         h("div", {
           "data-header-title": "true",
+          className: title === "Trofia" ? "trofia-wordmark trofia-header-brand" : undefined,
           style: {
             fontSize: 17,
             fontWeight: 600,

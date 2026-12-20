@@ -7,6 +7,13 @@ experiência do usuário. Bugs técnicos continuam catalogados separadamente em
 Cada rodada deve receber uma seção datada, um título curto e uma tabela com o
 escopo, os principais arquivos afetados e a referência de implementação.
 
+## 2026-12-20 — MARCA-J · Identidade Trofia no Android e na web
+
+| Item | Mudança aprovada | Arquivos principais | Referência |
+|---:|---|---|---|
+| 1 | Ícone I4 em degradê, variante temática monocromática e abertura nativa com superfícies diurna e noturna. | `android/app/src/main/res`, `assets/brand`, `scripts/generate-brand-icons.mjs`, `manifest.json` | Rodada J, pacote oficial I4 |
+| 2 | Assinatura H2 em curvas nos dois temas da abertura, entrada e cabeçalho com nome do app. | `index.html`, `one-ui.css`, `login-screen.js`, `app-header-navigation.js` | H2 aprovada, biblioteca I8 Livre |
+
 ## 2026-10-12 — I4-B antecipada em paralelo
 
 Referência geral: depois do fechamento da I4-A, o usuário antecipou expressamente a orquestração do sheet Adicionar sem interromper I8-A e I10-A. A alteração não muda a prioridade geral das quatro abas nem inclui Barcode.

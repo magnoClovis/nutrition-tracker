@@ -55,6 +55,9 @@ test.describe('I1 branded initial loading', () => {
         return {
           theme: document.documentElement.dataset.theme,
           background: getComputedStyle(layer).backgroundColor,
+          topLayer: layer.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2)),
+          markImage: markStyle.backgroundImage,
+          wordImage: getComputedStyle(document.querySelector('.initial-loading-wordmark')).backgroundImage,
           markWidth: Number.parseFloat(markStyle.width),
           markHeight: Number.parseFloat(markStyle.height),
           markAnimation: getComputedStyle(mark).animationName,
@@ -67,6 +70,9 @@ test.describe('I1 branded initial loading', () => {
 
       expect(visual.theme).toBe(scenario.theme);
       expect(visual.background).not.toBe('rgba(0, 0, 0, 0)');
+      expect(visual.topLayer).toBe(true);
+      expect(visual.markImage).toMatch(/trofia-mark\.svg|bcec80/i);
+      expect(visual.wordImage).toMatch(scenario.theme === 'dark' ? /trofia-wordmark-escuro\.svg|fff9de/i : /trofia-wordmark-claro\.svg|174b37/i);
       expect(visual.markWidth).toBe(82);
       expect(visual.markHeight).toBe(82);
       expect(visual.minimum).toBe(900);

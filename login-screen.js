@@ -475,7 +475,7 @@
       const loginTheme = loginDark
         ? {'--bg':'#111','--surface':'#161616','--input':'#1e1e1e','--border2':'#2a2a2a','--text':'#e8e0d5','--text3':'#c9bfb0','--muted':'#8a8a8a','--btn-ok':'#1e2e1e','--btn-ok-border':'#3a5a3a','--btn-ok-text':'#7ec87e','--btn-info':'#1a1e2a','--btn-info-border':'#3a3a6a','--btn-info-text':'#8a9ec8','--btn-inactive':'#191919','--btn-warn-text':'#c87e7e'}
         : {'--bg':'#f2f1ed','--surface':'#ffffff','--input':'#f5f3ef','--border2':'#b8b4ac','--text':'#252220','--text3':'#3a3733','--muted':'#6a6662','--btn-ok':'#e8f4e8','--btn-ok-border':'#a8cfa8','--btn-ok-text':'#2a6a2a','--btn-info':'#e8eaf4','--btn-info-border':'#a8aed0','--btn-info-text':'#3a4a8a','--btn-inactive':'#ede9e3','--btn-warn-text':'#8a2a2a'};
-      const loginVars = Object.assign({position:'fixed',inset:0,background:loginDark?'#111':'#f2f1ed',display:'flex',alignItems:'center',justifyContent:'center',padding:24,zIndex:99999}, loginTheme);
+      const loginVars = Object.assign({position:'fixed',inset:0,background:loginDark?'#111':'#f2f1ed',display:'flex',alignItems:'center',justifyContent:'center',padding:24,zIndex:99999,overflowY:'auto'}, loginTheme);
       const stepTitleStyle = {fontSize:24,lineHeight:1.2,color:'var(--text)',margin:'0 0 8px',fontWeight:650};
       const stepTextStyle = {fontSize:13,lineHeight:1.55,color:'var(--muted)',margin:'0 0 22px'};
       const labelStyle = {display:'block',fontSize:12,color:'var(--muted)',marginBottom:6};
@@ -553,7 +553,7 @@
       }
 
       return React.createElement('div', {'data-safe-area-dialog':'24', style: loginVars},
-        React.createElement('div', {style:{width:'100%',maxWidth:380}},
+        React.createElement('div', {style:{width:'100%',maxWidth:380,marginBlock:'auto'}},
           React.createElement('div', {style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,marginBottom:16}},
             React.createElement('button', {onClick:toggleLoginDark,'aria-label':loginDark?S.lightTheme:S.darkTheme,style:{background:'none',border:'1px solid var(--border2)',color:'var(--muted)',borderRadius:6,padding:'5px 10px',fontSize:13,cursor:'pointer',fontFamily:'inherit'}}, loginDark ? '\u2600' : '\u263e'),
             React.createElement('div', {style:{display:'flex',gap:6,flexWrap:'wrap',justifyContent:'flex-end'}},
@@ -565,7 +565,7 @@
             )
           ),
           React.createElement('div', {style:{textAlign:'center',marginBottom:32}},
-            React.createElement('div', {style:{fontSize:11,letterSpacing:1,color:'var(--muted)',textTransform:'uppercase',marginBottom:6}}, S.title),
+            React.createElement('div', {className:'trofia-wordmark trofia-login-brand'}, S.title),
             React.createElement('div', {style:{fontSize:22,color:'var(--text3)',fontWeight:400,marginBottom:8}}, mode === 'login' ? S.login : registrationStep < 0 ? S.register : P.intro),
             React.createElement('p', {style:{fontSize:13,color:'var(--muted)',margin:0,lineHeight:1.5}}, mode === 'login' ? S.subtitle : registrationStep < 0 ? P.editAccount : P.why)
           ),

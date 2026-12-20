@@ -7933,3 +7933,30 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
   .mf-tiles>div {padding-inline:8px}
   .mf-tiles strong {font-size:14px}
 }
+
+/* Marca J. A palavra continua disponível como texto acessível. */
+.initial-loading-mark {
+  background: url("./assets/brand/trofia-mark.svg") center / contain no-repeat;
+}
+.initial-loading-wordmark, .trofia-wordmark {
+  width: 134px;
+  max-width: 100%;
+  aspect-ratio: 422 / 154;
+  background: url("./assets/brand/trofia-wordmark-claro.svg") left center / contain no-repeat;
+  white-space: nowrap;
+  overflow: hidden;
+  text-indent: 110%;
+}
+[data-theme="dark"] :is(.initial-loading-wordmark,.trofia-wordmark) {
+  background-image: url("./assets/brand/trofia-wordmark-escuro.svg");
+}
+.trofia-login-brand { margin: 0 auto 10px; }
+.trofia-header-brand { width: 94px; }
+@media (forced-colors: active) {
+  .initial-loading-wordmark, .trofia-wordmark {
+    background: none;
+    text-indent: 0;
+    width: auto;
+    aspect-ratio: auto;
+  }
+}
