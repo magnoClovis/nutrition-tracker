@@ -1205,6 +1205,7 @@ contractTest("RV-19 scales snapshots and legacy quantities without changing the 
   assert.equal(closed,1);
   assert.deepEqual(writes[0].map(e=>[e.qty,e.kcal,e.protein]),[[100,131,2],[2,160,14]]);
   assert.notEqual(writes[0][0].id,writes[0][1].id);
+  assert.deepEqual(writes[0].map(e=>e.time),["19:30","19:30"]);
   snapshots.set("today",{Dinner:[{id:"old"},...writes[0],{id:"later"}]});
   await undo();
   assert.deepEqual(writes[1],[{id:"old"},{id:"later"}]);

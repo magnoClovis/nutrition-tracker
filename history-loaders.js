@@ -213,7 +213,7 @@
         return {...row, isTraining:trainingByDate[row.date] ?? true,
           mealNames:Object.keys(log).filter(key => Array.isArray(log[key]) && log[key].length),
           water:valid && water.length ? water.reduce((total,e) => total + e.ml,0)/1000 : null,
-          waterGoal:waterGoal > 0 ? waterGoal/1000 : null};
+          waterGoal:row.waterGoal ?? (waterGoal > 0 ? waterGoal/1000 : null)};
       });
     }
 

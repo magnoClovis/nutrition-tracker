@@ -9,6 +9,16 @@
   const mean = (rows, key) => rows.length ? sum(rows, key) / rows.length : null;
   const civil = day => new Date(day.date + "T12:00:00");
 
+  function weekText(raw) {
+    return String(raw || "").split(/\r?\n/).map(line => line.trim()
+      .replace(/^(?:[-*_]\s*){3,}$/, "")
+      .replace(/^#{1,6}\s+/, "")
+      .replace(/^[-*+]\s+/, "• ")
+      .replace(/\*\*|__|\x60/g, "")
+      .replace(/\*([^*]+)\*/g, "$1"))
+      .join("\n").replace(/\n{3,}/g,"\n\n").trim();
+  }
+
   function createWeekScreen({ React, pickLang }) {
     const h = React.createElement;
     const box = (className, ...children) => h("div", { className }, ...children);
@@ -35,32 +45,37 @@
       const empty = t("Sem registros","No entries","Sin registros");
       const goal = t("meta","goal","meta");
       const color = key => ({ "--bar":"var(--"+key+")","--bar-ink":"var(--"+key+"i)" });
-      const value = (m,v) => v == null ? "—" : fmt(v,m[0]==="water"?1:0)+m[3];
-      const available = (d,id) => (d.hasData || id==="water") && Number.isFinite(d[id]);
+      const metricNumber = (id,v) => id==="water" ? v.toLocaleString(locale,{minimumFractionDigits:1,maximumFractionDigits:3}) : fmt(v);
+      const value = (m,v) => v == null ? "—" : metricNumber(m[0],v)+m[3];
+      const coverage = (d,id) => d.nutrientCoverage?.[id];
+      const partial = (d,id) => coverage(d,id)?.missingItemCount > 0 && coverage(d,id).knownItemCount > 0;
+      const partialLabel = t("parcial","partial","parcial");
+      const available = (d,id) => (d.hasData || id==="water") && Number.isFinite(d[id]) && coverage(d,id)?.knownItemCount !== 0;
       const open = d => setPanel(d);
       function chart(m) {
         const [id,key,label] = m;
         const target = id+"Goal";
-        const logged = past.filter(d=>available(d,id));
+        const logged = past.filter(d=>available(d,id) && !partial(d,id));
         const avg = id==="kcal" ? fmt(mean(logged,id)) : value(m,mean(logged,id));
         const goals = [...new Set(days.slice().sort((a,b)=>Number(b.isTraining)-Number(a.isTraining)).map(d=>d[target]).filter(v=>v>0))];
         const max = Math.max(1,...days.flatMap(d=>[d[id]||0,d[target]||0]))*1.12;
         const avgLabel = t("méd.","avg","prom.");
-        const goalText = goals.map(v=>fmt(v,id==="water"?1:0)).join(" / ") + (goals.length && id!=="kcal" ? m[3] : "") || "—";
+        const goalText = goals.map(v=>metricNumber(id,v)).join(" / ") + (goals.length && id!=="kcal" ? m[3] : "") || "—";
         return h("article",{className:"wk-card wk-chart",key:id,style:color(key),
           "data-tutorial":key==="p"?"week-protein-chart":key==="k"?"week-calories-chart":undefined,
           "aria-label":[label,avgLabel,avg,goal,goalText].join(" ")},
           box("wk-row",box("wk-metric",h("i"),label),h("span",null,avgLabel+" ",h("b",null,avg)," · "+goal+" "+goalText)),
-          h("div",{className:"wk-plot",style:{gridTemplateColumns:"repeat("+days.length+",minmax(0,1fr))"}},
+          h("div",{className:"wk-plot",ref:node=>{if(node && !node.dataset.positioned){node.scrollLeft=node.scrollWidth;node.dataset.positioned="true";}},style:{gridTemplateColumns:"repeat("+days.length+",minmax(44px,1fr))"}},
             days.map(d=>{
               const has = available(d,id);
-              const caption = dateLabel(d)+", "+label+" "+(has?value(m,d[id]):empty)+", "+goal+" "+value(m,d[target]);
+              const caption = dateLabel(d)+", "+label+" "+(has?value(m,d[id])+(partial(d,id)?" "+partialLabel:""):empty)+", "+goal+" "+value(m,d[target]);
               return button("wk-day",()=>open(d),h(React.Fragment,null,
-                box("wk-scale",h("i",{style:{height:has?100*d[id]/max+"%":"3px",background:has?"var(--bar)":"var(--line2)",opacity:d.isToday && has ? .45 : 1}}),
+                box("wk-scale",partial(d,id)&&h("small",{"aria-hidden":true},"*"),h("i",{style:{height:has?100*d[id]/max+"%":"3px",background:has?"var(--bar)":"var(--line2)",opacity:d.isToday && has ? .45 : 1}}),
                   d[target]>0 && h("em",{style:{bottom:100*d[target]/max+"%"}})),
                 civil(d).toLocaleDateString(locale,{weekday:"narrow"}).toLocaleUpperCase(locale)),
                 {key:d.date,"data-week-date":d.date,"aria-current":d.isToday?"date":undefined,title:caption,"aria-label":caption});
             })),
+          days.some(d=>partial(d,id)) && h("small",null,"* "+t("Registro parcial fora da média","Partial entry excluded from average","Registro parcial fuera del promedio")),
           !days.some(d=>d.hasData) && t("Registre refeições para ver a semana.","Log meals to see your week.","Registra comidas para ver tu semana."));
       }
       function picker() {
@@ -82,7 +97,7 @@
           box("wk-row",box("",h("h2",{id:"wk-dialog-title"},dateLabel(d)),status),box("wk-chip"+(d.isTraining?" wk-training":""),d.isTraining?t("Treino","Training day","Entrenamiento"):t("Descanso","Rest day","Descanso"))),
           logged ? box("wk-breakdown", [1,0,2,3,5].map(i=>{
             const m=metrics[i], [id,key,label]=m, amount=available(d,id)?d[id]:null, target=d[id+"Goal"];
-            return h("div",{key:id,style:color(key)},box("wk-row",label,h("span",null,h("b",null,value(m,amount))," / "+value(m,target))),
+            return h("div",{key:id,style:color(key)},box("wk-row",label,h("span",null,h("b",null,value(m,amount)+(partial(d,id)?" ("+partialLabel+")":""))," / "+value(m,target))),
               progress(target>0?amount/target:0));
           })) : box("wk-empty",t("Nada registrado neste dia.","Nothing logged this day.","No hay registros este día.")),
           names.join(" · "),
@@ -138,7 +153,9 @@
             h("small",null,target>0?fmt(m.avgProtein*100/target)+t("% da meta de proteína · ","% of protein goal · ","% de la meta de proteína · "):"",count(m.count)))))),
         past.length>0 && h(Analysis,{props,t,key:days[days.length-1].date}));
     }
+    // Keep responses as text. Never interpret model output as HTML.
     function Analysis({props,t}) {
+      const [expanded,setExpanded]=React.useState(false);
       const [busy,setBusy]=React.useState(false);
       const [error,setError]=React.useState(false);
       const [saved,setSaved]=React.useState(props.patternsSaved && props.feedbackSaved);
@@ -151,19 +168,30 @@
         const responses=await Promise.allSettled([props.onGenerateWeekFeedback(),props.onGeneratePatterns()]);
         const next=responses.map(r=>r.status==="fulfilled"?r.value:"");
         setError(!next.every(Boolean));
-        if (next.some(Boolean)) {setResult(next);setSaved(false);}
+        if (next.some(Boolean)) {setExpanded(false);setResult(next);setSaved(false);}
         setBusy(false);
       }
       const explain=t("Feedback da semana e padrões alimentares dos últimos 30 dias em uma só leitura.","Weekly feedback plus the eating patterns from your last 30 days, in one read.","Resumen semanal y patrones alimentarios de los últimos 30 días en una sola lectura.");
-      const save=()=>{props.onSaveWeekNote(result.filter(Boolean).join("\n\n"));setSaved(true);};
+      const clean=result.map(weekText);
+      const save=()=>{props.onSaveWeekNote(clean.filter(Boolean).join("\n\n"));setSaved(true);};
+      const titles=[t("Esta semana","This week","Esta semana"),t("Padrões · últimos 30 dias","Patterns · last 30 days","Patrones · últimos 30 días")];
+      const isLong=clean.some(str=>str.length>235 || str.split("\n").length>5);
+      const panel=(str,i)=>{
+        const lines=str.split("\n").filter(Boolean);
+        const facts=lines.filter(line=>/^(?:•|\d+[.)])\s/.test(line));
+        const preview=(facts.length ? facts : lines).slice(0,i?4:2);
+        const limit=i?80:120;
+        const body=expanded || (str.length<=235 && lines.length<=5) ? str : preview.map(line=>line.length<=limit?line:line.slice(0,limit).replace(/\s+\S*$/,"")+"…").join("\n");
+        return h("div",{key:i,className:"wk-result"},h("b",null,titles[i]),body||t("Indisponível","Unavailable","No disponible"));
+      };
       return h("article",{className:"wk-analysis","aria-busy":loading},
-        h("h2",null,"✧ ",t("Analisar semana","Analyze week","Analizar semana")),
+        h("h2",null,"✦ ",t("Analisar semana","Analyze week","Analizar semana")),
         !has && !error && explain,
-        has && box("wk-result",h("b",null,t("Esta semana","This week","Esta semana")),result[0]||t("Resumo indisponível","Feedback unavailable","Resumen no disponible")),
-        has && box("wk-result",h("b",null,t("Padrões · últimos 30 dias","Patterns · last 30 days","Patrones · últimos 30 días")),result[1]||t("Padrões indisponíveis","Patterns unavailable","Patrones no disponibles")),
+        has && clean.map(panel),
+        has && isLong && button("wk-expand",()=>setExpanded(!expanded),expanded?t("Ver resumo","Show summary","Ver resumen"):t("Ver análise completa","Show full analysis","Ver análisis completo"),{"aria-expanded":expanded}),
         error && !loading && h("span",{role:"alert"},t("Não foi possível concluir a análise.","Couldn't complete the analysis.","No se pudo completar el análisis.")),
         loading ? h("div",{className:"wk-busy",role:"status"},t("Lendo 7 dias e padrões de 30 dias…","Reading 7 days and 30-day patterns…","Leyendo 7 días y patrones de 30 días…")) :
-          h(React.Fragment,null,
+          box("wk-actions",
             has && button("wk-save",save,saved?t("✓ Salvo nas notas de hoje","✓ Saved to today's notes","✓ Guardado en las notas de hoy"):t("Salvar nas notas de hoje","Save to today's notes","Guardar en las notas de hoy"),{disabled:saved}),
             button(has?"wk-refresh":"wk-save",analyze,error?t("Tentar novamente","Try again","Reintentar"):has?t("Atualizar","Refresh","Actualizar"):t("Analisar","Analyze","Analizar"))));
     }
@@ -207,5 +235,5 @@
     }
     return {WeekScreen};
   }
-  return {createWeekScreen};
+  return {createWeekScreen, weekText};
 });

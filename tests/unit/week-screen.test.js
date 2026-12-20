@@ -192,3 +192,9 @@ contractTest("keeps daily navigation in chart context and compares only past log
   assert.deepEqual(calls,["2026-07-22"]);
   assert.match(textContent(view),/Rest · 1 day1,800.*Breakfast25 g350 kcal/);
 });
+
+test("weekly analysis removes formatting from notes without dropping the full content", () => {
+  const {weekText}=require("../../week-screen.js");
+  assert.equal(weekText("### Título\r\n- **Resumo:** 2,65 L\n---\n1. **Final**"),"Título\n• Resumo: 2,65 L\n\n1. Final");
+  assert.equal(weekText("**0 g**\n* sem dados\n-12 kcal"),"0 g\n• sem dados\n-12 kcal");
+});

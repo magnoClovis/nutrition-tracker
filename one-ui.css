@@ -5609,6 +5609,10 @@ html[data-theme="dark"] .metrics-journey-screen {
 .pantry-library-filters {
   display:flex; gap:6px; margin:10px -14px 0; padding:0 14px; overflow-x:auto; scrollbar-width:none;
 }
+@media(max-width:600px){
+  [data-one-ui-root] .foods-workspace .pantry-library-filters{flex-wrap:wrap;gap:4px;margin-inline:0;padding:0}
+  [data-one-ui-root] .foods-workspace .pantry-library-filters button{flex:1 0 auto;padding-inline:5px}
+}
 .pantry-library-filters::-webkit-scrollbar, .pantry-library-tabs::-webkit-scrollbar { display:none; }
 [data-one-ui-root] .pantry-library-filters button {
   flex:none; min-height:36px; padding:0 13px; border:0; border-radius:999px;
@@ -7612,7 +7616,10 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
 .wk .wk-top{padding:0 4px;align-items:flex-end;color:var(--sub)}
 .wk .wk-top h1{font:700 30px/1.15 "Diary Inter",sans-serif;letter-spacing:-.01em;color:var(--ink);margin:0 0 2px}
 .wk .wk-chip{background:var(--inner);border-radius:99px;display:inline-flex;align-items:center;padding:0 12px;min-height:32px;font-size:12.5px;text-align:center}
-[data-section-header] ~ * .wk-top .wk-chip{min-height:20px;padding:0 2px}
+[data-section-header] ~ * .wk-top{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+[data-section-header] ~ * .wk-top>div:first-child{display:contents}
+[data-section-header] ~ * .wk-top h1{grid-area:1/1/2/-1;padding-right:98px;min-height:40px}
+[data-section-header] ~ * .wk-top .wk-chip{grid-area:2/2;max-width:44vw;padding:0 8px}
 .wk-summary,.wk-bank,.wk-tiles article{display:flex;flex-direction:column;gap:10px}
 .wk-bank{padding:18px;border-radius:24px;gap:6px;color:var(--sub);background:var(--card)}
 .wk-bank summary{display:grid;place-items:center;width:32px;height:32px;background:var(--inner);border-radius:50%;font-weight:600;cursor:pointer;list-style:none}
@@ -7642,13 +7649,17 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
 .wk-metric{display:flex;align-items:center;gap:7px;color:var(--ink);font-size:14px;font-weight:600}
 .wk-metric i{width:9px;height:9px;border-radius:50%;background:var(--bar)}
 .wk-chart b,.wk-breakdown b{color:var(--bar-ink);font-weight:600}
-.wk-plot{display:grid}
+.wk-plot{display:grid;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;margin-inline:-10px}
+@media(max-width:391px){.wk-plot{margin-inline:-15px}}
+.wk-scale small{position:absolute;top:0;left:2px;color:var(--ink)}
+.wk .wk-day:focus-visible{outline-offset:-2px}
+@media(min-width:850px){.wk-plot{margin-inline:0}}
 .wk .wk-day{display:grid;gap:6px;justify-items:center;font-size:11px;color:var(--sub)}
 .wk-day[aria-current]{color:var(--accent-ink);font-weight:700}
 .wk-scale{position:relative;width:100%;height:110px;display:flex;justify-content:center;align-items:end}
 .wk-scale i{width:min(24px,76%);border-radius:6px}
 .wk-scale em{position:absolute;height:2px;width:min(32px,97%);background:var(--ink);opacity:.55}
-.wk .wk-empty{padding:24px;border:1px dashed var(--line2);border-radius:18px;color:var(--sub);text-align:center}
+[data-one-ui-root] .wk .wk-empty{padding:24px;border:1px dashed var(--line2);border-radius:18px!important;color:var(--sub);text-align:center}
 .wk-sheet{width:min(100%,520px);max-width:100%;max-height:90dvh;padding:10px 16px calc(20px + var(--app-safe-bottom,0px));border-radius:28px 28px 0 0;background:var(--card);color:var(--sub);margin:auto auto 0;border:0;overscroll-behavior:contain}
 .wk-sheet[open],.wk-breakdown{display:flex;flex-direction:column;gap:12px}
 .wk-sheet[open]{animation:wk-in .28s ease-out}
@@ -7663,8 +7674,15 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
 .wk-choice[aria-checked=true]>span{background:var(--green);color:white;border:none}
 .wk-choice small{margin-left:auto}
 .wk .wk-primary,.wk .wk-alt{flex:1 0 auto;min-height:46px;border-radius:99px;font-weight:600;color:var(--ink)}
-.wk .wk-primary{background:var(--green);color:var(--on)}
-.wk-breakdown{padding:16px;border-radius:18px}
+.wk .wk-primary{background:#507e1b;color:var(--on)}
+[data-theme=dark] .wk .wk-primary{background:var(--green)}
+.wk-breakdown{padding:14px 16px;gap:7px;border-radius:18px}
+.wk-breakdown .wk-row{flex-wrap:wrap;row-gap:2px}
+.wk .wk-sheet .wk-alt{flex:0 1 auto;padding-inline:16px}
+.wk .wk-sheet .wk-primary{flex:1 1 auto;min-height:50px}
+.wk .wk-sheet>.wk-primary{min-height:52px}
+.wk .wk-sheet .wk-choice[aria-checked=true]>span{background:#507e1b}
+[data-theme=dark] .wk .wk-sheet .wk-choice[aria-checked=true]>span{background:var(--green);color:var(--on)}
 .wk-track{height:5px;border-radius:9px;background:var(--track);margin-top:7px}
 .wk-track i{display:block;height:100%;background:var(--bar,var(--p));border-radius:inherit}
 .wk .wk-training{background:var(--tonal);color:var(--accent-ink)}
@@ -7712,3 +7730,20 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
 @keyframes wk-spin{to{transform:rotate(360deg)}}
 @media(min-width:850px){.wk-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.wk-skeleton,.wk-busy:before{animation:none}}
+
+.wk-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wk-actions .wk-save{flex:1 1 auto;padding:8px 14px}
+@media(min-width:850px){
+  .wk-analysis:has(.wk-result){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .wk-analysis>:not(.wk-result){grid-column:1/-1}
+  .wk-analysis .wk-expand{justify-self:start}
+  .wk-actions{width:min(100%,440px)}
+  [data-one-ui-root] .wk-analysis button{min-height:46px}
+}
+.wk-analysis .wk-refresh,.wk-analysis .wk-expand{background:none;color:inherit;padding:6px 8px}
+.wk-analysis .wk-expand{align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+.wk-analysis .wk-save:disabled{opacity:1}
+@media(max-width:350px){
+  [data-one-ui-root] .foods-workspace .pantry-library-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-one-ui-root] .foods-workspace .pantry-library-filters button{white-space:normal;overflow-wrap:anywhere}
+}

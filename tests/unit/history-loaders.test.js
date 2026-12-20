@@ -412,13 +412,14 @@ contractTest("week reuses granular water and distinguishes missing, zero, and to
         return {log:{Lunch:[{protein:30}],Dinner:[]},waterIntake:date.endsWith("21")?[{ml:0}]:[]};
       }
     },
-    aggregateWeekRows:({dayDescriptors,today})=>dayDescriptors.map(({date})=>({date,isToday:date===today}))
+    aggregateWeekRows:({dayDescriptors,today})=>dayDescriptors.map(({date})=>({date,isToday:date===today,waterGoal:date.endsWith("21")?2.65:undefined}))
   }));
   const rows=await loadWeekRows({today:"2026-07-22",todayLog:{},todayWater:[{ml:250},{ml:500}],waterGoal:2500,trainingByDate:{"2026-07-21":false},goalContext:{}});
   assert.equal(new Set(reads).size,7);
   assert.equal(reads.length,7);
   assert.equal(rows[5].water,null);
   assert.equal(rows[6].water,0);
+  assert.equal(rows[6].waterGoal,2.65);
   assert.equal(rows[6].isTraining,false);
   assert.deepEqual(rows[6].mealNames,["Almoço"]);
   assert.equal(rows[7].water,.75);

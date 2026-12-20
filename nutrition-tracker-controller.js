@@ -1888,7 +1888,7 @@
           loadWeekData();
         }
 
-      }, [tab, loaded, TODAY, log, waterIntake, waterGoal, trainingByDate, goalHistory, weightHistory, customGoals, nutritionPrefs, historyRevision]);
+      }, [tab, loaded, TODAY, log, waterIntake, waterGoal, trainingByDate, goalHistory, weightHistory, currentWeight, currentHeight, customGoals, nutritionPrefs, historyRevision]);
       async function loadWeekData() {
         const days = await loadWeekRows({
           today: TODAY,
@@ -1897,6 +1897,7 @@
           todayLog: log,
           trainingByDate,
           goalContext: {
+            buildDailyGoalModel,
             weightHistory,
             currentWeight,
             currentHeight,
@@ -3447,9 +3448,9 @@
           ));
         } catch (_) {
           notify(uiText(
-            "Não foi possível salvar a refeição. Verifique a conexão e tente novamente.",
-            "Could not save the meal. Check your connection and try again.",
-            "No se pudo guardar la comida. Comprueba la conexión e inténtalo de nuevo."
+            "Erro ao salvar a refeição. Confira o Diário antes de tentar novamente.",
+            "Error saving the meal. Check the Diary before trying again.",
+            "Error al guardar la comida. Revisa el Diario antes de volver a intentarlo."
           ), 8000);
           return null;
         } finally {

@@ -2776,6 +2776,45 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Registro local (20/12/2026):** Galaxy atualizado pela Play Store com versionCode 36 confirmado. Doze capturas em UI_visuals/auditoria-device/2026-12-20-v36-RV22-24, seis estados nos dois temas. Oito colunas, saldo, seleção de dois, quatro e zero gráficos e detalhe vazio. Conta sem refeições na semana, portanto faltam os estados físicos com dados e análise. Contador próximo aos controles superiores e cartão vazio mais arredondado que o protótipo. Diário claro e seleção padrão recuperados. Tela e Não Perturbe conferidos com os valores anteriores.
 - **Registro local (20/12/2026):** Auditoria da Semana no Galaxy 36 em UI_visuals/auditoria-device/2026-12-20-v36-RV22-24/Trofia-v36-auditoria-Android.pdf, 73 páginas, 16 estados em dois temas, 32 pares e 66 medições. Cinco lançamentos em quatro datas na conta de teste. Saldo +5.834 kcal, 3/7 fechados registrados, 532 kcal e 21 g em média, hoje parcial excluído. Análise gerada e salva nos dois temas. Pendem meta hídrica fixa de 2,5 L divergente do Diário (2,65 e 3,0 L), ausência tratada como zero, marcação literal e texto extenso, gravação de modelo falhando duas vezes sem causa isolada, contraste claro 3,44 para 1, alvos e ajustes visuais. Contraprova da 35 nos dois temas para cabeçalho, categorias vazias, menu e busca. Filtro Escaneados cortado, retorno da câmera sem contraprova física nesta sessão. Lançamentos, alimento e notas de prova retirados, 0/7 após reabrir, dois gráficos e configurações do Galaxy restaurados. Sem alterações no aplicativo ou nova CI.
 
+### [RV-24.36.1] - Análise e notas
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** resolver os achados da auditoria física 36 por prioridade.
+- **O que se planeja fazer:** Recompor resumo, padrões, leitura integral e ações sem marcação literal. Comparar claro e escuro no Chromium móvel e desktop.
+- **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, PDF 36, referências originais e Chromium.
+- **PRs/commits relacionados:** auditoria 57e493c.
+- **O que foi feito:** Resumo expansível, limpeza de marcação, ações lado a lado e dois painéis no desktop. Verificados texto longo, abertura, recolhimento, nota integral e falha de atualização com respostas simuladas. Chromium local em claro e escuro, Semana a 360, 384, 396 e 1280 px. 1.719 testes unitários aprovados no conjunto. Contraprova física e persistência autenticada pendentes.
+
+### [RV-24.36.2] - Dados e interação
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** resolver os achados da auditoria física 36 por prioridade.
+- **O que se planeja fazer:** Alinhar água histórica, cobertura de nutrientes, alvos e contraste. Investigar falha de refeição salva sem presumir sua causa. Comparar claro e escuro no Chromium móvel e desktop.
+- **Recursos/arquivos principais envolvidos:** history-loaders.js, week-aggregator.js, week-screen.js, nutrition-tracker-controller.js, PDF 36, referências originais e Chromium.
+- **PRs/commits relacionados:** auditoria 57e493c.
+- **O que foi feito:** Metas congeladas ou calculadas pelo modelo do Diário, precisão em litros, cobertura ausente, parcial e zero informado, largura mínima de 44 px e contraste do botão claro. O teste de receita mista falhou em UMD e ESM por falta de horário antes da correção em food-entry.js. Agora cada ingrediente recebe horário e o aviso de erro usa a cor de falha. Sem confirmação de que o caso físico original tinha essa causa. Chromium local em claro e escuro, Semana a 360, 384, 396 e 1280 px. 1.719 testes unitários aprovados no conjunto. Contraprova física e persistência autenticada pendentes.
+
+### [RV-24.36.3] - Acabamento
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** resolver os achados da auditoria física 36 por prioridade.
+- **O que se planeja fazer:** Conferir contador, seletor, vazio, detalhe, ícone e filtros de Alimentos. Comparar claro e escuro no Chromium móvel e desktop.
+- **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, PDF 36, referências originais e Chromium.
+- **PRs/commits relacionados:** auditoria 57e493c.
+- **O que foi feito:** Contador separado dos controles, seletor com ação principal maior, vazio de raio 18, detalhe compacto e filtros de Alimentos sem corte. Filtros conferidos em 320, 360, 384, 396 e 1280 px nos dois temas. Chromium local em claro e escuro, Semana a 360, 384, 396 e 1280 px. 1.719 testes unitários aprovados no conjunto. Contraprova física e persistência autenticada pendentes.
+
 ### [RV-22] - Semana · Visão geral
 
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
