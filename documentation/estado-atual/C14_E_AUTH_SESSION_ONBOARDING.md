@@ -1,5 +1,20 @@
 # C14-E — Auth, sessão e onboarding recuperável
 
+### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
+
+- Status: em andamento — Chat: Trofia-Principal
+- Data de início: 20/12/2026
+- Data de conclusão: não concluído
+- Propósito: permitir concluir o perfil sem excluir a identidade já criada.
+- O que se planeja fazer: preparar App Check antes da criação e repetição, recuperar perfil ausente após login confirmado, testar regressões, validar CI e depois conferir no Android da Play.
+- Recursos/arquivos principais envolvidos: login-screen.js, src/App.jsx, gate de perfil, Firebase Auth e Firestore.
+- O que foi feito: triagem somente leitura confirmou identidade criada sem perfil salvo. Cadastro não aguardava App Check antes da escrita; não há trace que prove a causa da recusa. Nenhuma alteração na conta ou nas regras.
+- Implementado: Vite aguarda App Check antes de criar a identidade e ao repetir, confere o UID do checkpoint e conserva o mesmo ID de medição. Login com perfil incompleto oferece conclusão explícita em PT/EN/ES, sem recriar a conta. Não há formulário automático em erro de leitura.
+- Validação local: 72/72 focados, 1.667/1.667 unitários, build Vite (16 arquivos permitidos), preflight e diff. Pendentes CI remota, revisão, merge e prova em versão distribuída.
+- Roteiro de recuperação: entrar com a identidade original, reenviar a verificação se necessário, confirmar o e-mail e escolher Concluir cadastro. A ação verifica novamente e-mail, App Check e perfil no servidor. Se já completo, não sobrescrever. Se parcial, completar nascimento, gênero, atividade, objetivo e parâmetros aplicáveis. Só liberar após releitura válida. Nome e medidas não persistidos devem ser conferidos no perfil; não reconstruir dados por inferência.
+- Regressão: validar criação limpa, indisponibilidade antes de Auth, repetição após erro parcial, troca de usuário, reinício e falha de leitura. Não confundir êxito em simulação com prova física.
+
+
 ## Estado
 
 - **Status:** concluído.
