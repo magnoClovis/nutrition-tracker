@@ -2,6 +2,8 @@
 
 ### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
 
+- [CI 50634328848](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50634328848) em 6b24dd4: legado aprovado, Vite 208/209. No desktop o menu mostrava “Copia y restauración” e o teste de backup buscava apenas PT/EN. Ajustado o teste para os três idiomas, exigindo o título específico da tela aberta em vez de texto genérico. Sem alteração de produto, conta ou timeout. Nova CI pendente.
+
 - Status: em andamento — Chat: Trofia-Principal
 - Data de início: 20/12/2026
 - Data de conclusão: não concluído

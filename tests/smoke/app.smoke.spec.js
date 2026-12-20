@@ -226,9 +226,12 @@ test.describe('authenticated app smoke tests', () => {
     const errors = await openApp(page);
 
     await clickByTutorialKeyOrText(page, 'menu-settings', /Settings|Configura/i);
-    await clickFirstButtonMatching(page, /Backup e restaurar|Backup & restore/i);
-
-    await expect(page.getByText(/Backup|Importar|Exportar|Restore|Import|Export/i).first()).toBeVisible();
+    // The restored session may use any supported language. The Spanish
+    // menu label differs from the title of the backup screen.
+    await clickFirstButtonMatching(page, /Backup e restaurar|Backup & restore|Copia y restauración/i);
+    await expect(page.getByRole('heading', {
+      level: 2, name: /^(Backup e restaurar|Backup & restore|Backup y restauración)$/i
+    })).toBeVisible();
 
     await expectNoCriticalErrors(errors);
   });
