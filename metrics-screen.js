@@ -187,7 +187,11 @@
       const bad = invalid(active) && !!draft[selected];
       const invalidDate = !draft.date || draft.date>today;
       const existing = entries.some(e=>e.date===draft.date && e.date!==editing);
-      const ready = !invalidDate && !(editing && existing) && !fields.some(invalid);
+      // A decimal separator or trailing zero alone does not change a measurement.
+      const measurement = value => value === "" ? null : Number(value);
+      const changed = !editing || draft.date !== initial.date ||
+        fields.some(({key}) => measurement(draft[key]) !== measurement(initial[key]));
+      const ready = changed && !invalidDate && !(editing && existing) && !fields.some(invalid);
       React.useEffect(()=>{
         const el=panel.current;
         el.showModal();

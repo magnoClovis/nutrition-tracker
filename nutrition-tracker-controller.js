@@ -1929,7 +1929,7 @@
           setNotification("");
         }, duration));
       }
-      function notifyWithAction(message, actionLabel, onAction, duration = 8000) {
+      function notifyWithAction(message, actionLabel, onAction, duration = 8000, presentation) {
         const activeTimer = notificationTimers.get(setNotification);
         if (activeTimer) clearTimeout(activeTimer);
         const dismiss = () => {
@@ -1940,6 +1940,7 @@
         };
         setNotification({
           text: message,
+          ...(presentation && { presentation }),
           actionLabel,
           onAction: async () => {
             dismiss();
@@ -4048,7 +4049,7 @@
             if (!before) return history.filter(e=>e.date!==after.date);
             return upsertWeightEntry(history,before,after?.date);
           });
-        },3000);
+        },3000,"weigh-in");
       }
 
       function saveWeight(draft, previousDate) {

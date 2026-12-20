@@ -9,6 +9,14 @@ experiência do usuário. Bugs técnicos continuam catalogados separadamente em
 Cada rodada deve receber uma seção datada, um título curto e uma tabela com o
 escopo, os principais arquivos afetados e a referência de implementação.
 
+## 2026-12-20 — Auditoria 37 · Abertura e Métricas
+
+| Item | Ajuste local | Arquivos principais | Referência |
+|---:|---|---|---|
+| 1 | Estabilidade do centro antes da pulsação no Android | index.html e fixture legada | H2 e gravações do Galaxy |
+| 2 | Confirmação flutuante, contraste de relatórios e edição com mudança válida | app-header-navigation.js, nutrition-tracker-controller.js, metrics-screen.js e one-ui.css | Metrics Journey 05, 11 e 12 |
+| 3 | Preferência de idioma na sessão restaurada | i18n.js e entradas Vite e legada | Auditoria 37 |
+
 ## 2026-12-20 — RV-28 a RV-30 · Histórico e pesagens
 
 | Item | Mudança aprovada | Arquivos principais | Referência |

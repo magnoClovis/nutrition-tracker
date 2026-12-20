@@ -292,6 +292,7 @@
       return h("div", {
         role: "status",
         "aria-live": "polite",
+        "data-weigh-in-notice": content.presentation === "weigh-in" ? "true" : undefined,
         "data-app-notification": content.actionLabel ? "action" : "status",
         style: {
           margin: "8px 16px 0",

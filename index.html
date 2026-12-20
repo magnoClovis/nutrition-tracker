@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
   <meta charset="UTF-8"/>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-6RE1AqpFWHBdzc1+qf0yZsPiDOHH5DTojvE4pFLunzQ=' 'sha256-meAv+kAUYc4agRcI+aCxWlhYJSCnDIe3wCTnzRsTXBk=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://apis.google.com/js/api.js https://apis.google.com/_/scs/; style-src 'self' 'sha256-bNTTGKjFRAvj+XH/2fBkzw4adRW/PLh4wPpwUlh0ttY='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.google.com/images/cleardot.gif; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://apis.google.com/js/gen_204 https://trofia-ai-proxy.cmagno-dev.workers.dev https://europe-southwest1-nutrition-tracker-780b3.cloudfunctions.net https://world.openfoodfacts.org; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://nutrition-tracker-780b3.firebaseapp.com; worker-src 'self' blob:; manifest-src 'self'"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-6RE1AqpFWHBdzc1+qf0yZsPiDOHH5DTojvE4pFLunzQ=' 'sha256-ZIpCStsUDki8ovY5+M6lUa4BvEBdZAzghzww6dWL0Pc=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://apis.google.com/js/api.js https://apis.google.com/_/scs/; style-src 'self' 'sha256-bNTTGKjFRAvj+XH/2fBkzw4adRW/PLh4wPpwUlh0ttY='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.google.com/images/cleardot.gif; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://apis.google.com/js/gen_204 https://trofia-ai-proxy.cmagno-dev.workers.dev https://europe-southwest1-nutrition-tracker-780b3.cloudfunctions.net https://world.openfoodfacts.org; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://nutrition-tracker-780b3.firebaseapp.com; worker-src 'self' blob:; manifest-src 'self'"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -227,6 +227,33 @@
   window.initialLoadingStartedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   window.initialLoadingHideTimer = null;
   window.initialLoadingHideRequested = false;
+
+  // Android can dispatch successive window inset changes on a cold start.
+  // Paint the gradient immediately, then reveal the mark at its settled centre.
+  (function settleAndroidBrand(){
+    if (!/Android/i.test(navigator.userAgent)) return;
+    var layer = document.getElementById('loading');
+    var mark = layer.querySelector('.initial-loading-mark');
+    mark.style.visibility = 'hidden';
+    mark.style.animationPlayState = 'paused';
+    var previous = '', stableSince = 0;
+    function frame(now){
+      if (!mark.isConnected) return;
+      var rect = layer.getBoundingClientRect();
+      var geometry = [rect.top, rect.left, rect.width, rect.height].join(',');
+      if (geometry !== previous) {
+        previous = geometry;
+        stableSince = now;
+      }
+      if (now - stableSince < 100 && now - window.initialLoadingStartedAt < 300) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      mark.style.removeProperty('visibility');
+      mark.style.removeProperty('animation-play-state');
+    }
+    requestAnimationFrame(frame);
+  })();
 
   document.getElementById('app-version-footer').textContent = window.APP_VERSION_LABEL;
 

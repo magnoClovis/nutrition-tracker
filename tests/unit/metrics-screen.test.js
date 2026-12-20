@@ -211,7 +211,7 @@ function contractTest(name, callback) {
         ChoiceField,
         NumericField
       });
-      return callback(MetricsScreen);
+      return callback(MetricsScreen, createMetricsScreen);
     });
   });
 }
@@ -325,6 +325,32 @@ contractTest("renders and delegates the custom-goal and hidden body-goal editors
   assert.equal(bodyPatch.currentFatPct, "21");
   assert.equal(bodySaved, 1);
   assert.match(textContent(screen), /Suggested healthy pace: about 10 weeks/);
+});
+
+contractTest("editing only enables saving for a valid change, including the date", (_, createMetricsScreen) => {
+  const entry = {date:"2026-07-22",weight:70,waistCm:80};
+  let draft;
+  const hooks = {...React, useEffect() {}, useRef: () => ({current:null}),
+    useState: initial => [typeof initial === "object" ? {...initial,...draft} : initial, () => {}]};
+  const {MetricsScreen} = createMetricsScreen({
+    React:hooks, pickLang, formatDateDMY, BodyMetricChart, WeightTrendChart, BmrTrendChart,
+    BodyFatTrendChart, ChoiceField, NumericField, NumericKeypad: NumericField
+  });
+  const sheet = findNodes(MetricsScreen(baseProps({
+    normalizedWeightEntries:[entry], editingWeightId:entry.date
+  })), n=>n.type?.name==="WeighInSheet")[0];
+  function disabled(changes) {
+    draft=changes;
+    return findNodes(sheet.type(sheet.props), n=>n.props?.className==="mw-save")[0].props.disabled;
+  }
+  assert.equal(disabled({}),true);
+  assert.equal(disabled({weight:"70.00"}),true);
+  assert.equal(disabled({weight:"70."}),true);
+  assert.equal(disabled({weight:"70.1"}),false);
+  assert.equal(disabled({waistCm:""}),false);
+  assert.equal(disabled({waistCm:"2"}),true);
+  assert.equal(disabled({date:"2026-07-20"}),false);
+  assert.equal(disabled({date:"2026-07-24"}),true);
 });
 
 contractTest("weigh-in uses four draft fields and preloads the exact historical entry", MetricsScreen => {

@@ -206,6 +206,33 @@
   window.initialLoadingHideTimer = null;
   window.initialLoadingHideRequested = false;
 
+  // Android can dispatch successive window inset changes on a cold start.
+  // Paint the gradient immediately, then reveal the mark at its settled centre.
+  (function settleAndroidBrand(){
+    if (!/Android/i.test(navigator.userAgent)) return;
+    var layer = document.getElementById('loading');
+    var mark = layer.querySelector('.initial-loading-mark');
+    mark.style.visibility = 'hidden';
+    mark.style.animationPlayState = 'paused';
+    var previous = '', stableSince = 0;
+    function frame(now){
+      if (!mark.isConnected) return;
+      var rect = layer.getBoundingClientRect();
+      var geometry = [rect.top, rect.left, rect.width, rect.height].join(',');
+      if (geometry !== previous) {
+        previous = geometry;
+        stableSince = now;
+      }
+      if (now - stableSince < 100 && now - window.initialLoadingStartedAt < 300) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      mark.style.removeProperty('visibility');
+      mark.style.removeProperty('animation-play-state');
+    }
+    requestAnimationFrame(frame);
+  })();
+
   document.getElementById('app-version-footer').textContent = window.APP_VERSION_LABEL;
 
   window.setInitialLoadingText = function(text){

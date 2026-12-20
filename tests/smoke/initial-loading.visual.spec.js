@@ -106,6 +106,41 @@ test.describe('I1 branded initial loading', () => {
     });
   }
 
+  for (const theme of ['light', 'dark']) {
+    test('Android inset changes before pulse • ' + theme, async ({ page, isMobile }) => {
+      await page.addInitScript(theme => {
+        localStorage.setItem('appThemePolicyVersion', '2');
+        localStorage.setItem('appThemePreference', theme);
+        window.brandFrames = [];
+        let start;
+        function sample(now) {
+          const mark = document.querySelector('.initial-loading-mark');
+          if (mark) {
+            // At 1080/384 scale these changes move the centre by -96 and +69 px.
+            if (start === undefined) start = now;
+            const elapsed = now - start;
+            mark.parentNode.style.bottom = elapsed < 35 ? '-19.2px' : elapsed < 70 ? '49px' : '';
+            const box = mark.getBoundingClientRect();
+            if (getComputedStyle(mark).visibility === 'visible') {
+              window.brandFrames.push({ elapsed, dy: box.top + box.height / 2 - innerHeight / 2 });
+            }
+          }
+          if (window.brandFrames.length < 5) requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      }, theme);
+      await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.brandFrames.length >= 3);
+      const positions = await page.evaluate(() => window.brandFrames);
+      if (isMobile) {
+        expect(positions[0].elapsed).toBeGreaterThanOrEqual(70);
+        expect(positions.every(p => Math.abs(p.dy) < .35)).toBe(true);
+      } else {
+        expect(positions[0].elapsed).toBe(0);
+      }
+    });
+  }
+
   test('startup failure stays readable during the reveal', async ({ page }) => {
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => window.hideInitialLoading());

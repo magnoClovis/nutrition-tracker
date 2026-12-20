@@ -243,6 +243,11 @@ contractTest("renders an optional accessible notification action without changin
   const action = findNodes(notification, node => node.props?.["data-notification-action"] === "true")[0];
   assert.equal(notification.props.role, "status");
   assert.equal(notification.props["aria-live"], "polite");
+  assert.equal(notification.props["data-weigh-in-notice"], undefined);
+  const weight = AppHeaderNavigation(baseProps({
+    notification: {text:"Saved", presentation:"weigh-in", actionLabel:"Undo", onAction:noOp}
+  }));
+  assert.equal(findNodes(weight, node => node.props?.["data-weigh-in-notice"] === "true").length, 1);
   assert.match(textContent(notification), /Meal logged againUndo/);
   action.props.onClick();
   assert.equal(actions, 1);

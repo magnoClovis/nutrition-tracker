@@ -7900,7 +7900,10 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
 .mj-reports p {margin:3px 0 0;color:var(--mj-sub);font-size:12.5px;line-height:1.45}
 .mj-reports button {border:none;background:var(--mj-inner);border-radius:999px;font:inherit;font-size:12.5px;font-weight:600;padding:0 13px;color:var(--mh-link);min-height:44px;cursor:pointer}
 .mj-reports:has(button:enabled) {border-style:solid}
-.mj-reports button:disabled {min-height:36px!important;color:var(--mh-muted);cursor:default;opacity:1}
+.mj-reports button:disabled {
+  min-height:36px!important;color:var(--mj-sub);cursor:default;opacity:1;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mj-sub) 32%,transparent);
+}
 @media(max-width:359px){.mj-reports {flex-direction:column;align-items:flex-start}}
 
 @media(min-width:1024px){.metrics-journey-screen:has(.metrics-journey-card)>:is(.mj-reports,.mj-history){margin-top:0}}
@@ -8009,3 +8012,21 @@ dialog.mw-sheet {
 @media(max-width:359px){.mw-sheet .mw-fields button{padding-inline:4px}.mw-fields strong{font-size:12px}}
 .mw-sheet button.mw-delete:enabled{background:var(--mw-danger)!important;color:var(--mw-error)}
 @media(max-width:359px){.mw-sheet footer button {padding-inline:10px;font-size:14px}}
+
+/* RV-30 • Keep the weight acknowledgement out of the header layout. */
+[data-one-ui-root] [data-weigh-in-notice] {
+  position:fixed; z-index:10050; top:calc(14px + var(--app-safe-top,0px));
+  left:calc(16px + var(--app-safe-left,0px)); right:calc(16px + var(--app-safe-right,0px));
+  max-width:560px; min-height:52px; margin:0 auto !important; padding:4px 8px 4px 16px !important;
+  border:0 !important; border-radius:18px !important; box-shadow:0 12px 30px rgba(0,0,0,.25);
+  background:#1c1c1a !important; color:#f1efe8 !important; font:500 14px "Diary Inter",system-ui,sans-serif !important; gap:10px !important;
+  justify-content:space-between !important; text-align:left !important; overflow-wrap:anywhere;
+  --undo-ink:#97c459;
+}
+[data-one-ui-root][data-theme="dark"] [data-weigh-in-notice] {
+  background:#f1efe8 !important; color:#1c1c1a !important; --undo-ink:#27500a;
+}
+[data-one-ui-root] [data-weigh-in-notice] [data-notification-action] {
+  flex:none; min-height:44px !important; padding:0 14px !important; font:600 13.5px "Diary Inter",system-ui,sans-serif !important;
+  color:var(--undo-ink) !important; background:transparent !important;
+}
