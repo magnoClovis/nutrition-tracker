@@ -14,6 +14,20 @@
 - **Alinhamento:** escopo aprovado atendido. Métricas compartilhadas do #359, não cumulativas entre achados.
 - **PRs/commits relacionados:** #359, 702bc9a → 4248b85 → 72b3a3f. Leves 50017830353 e 50125993897; pesados 50017830285 (duas tentativas) e 50125993877 (verde, 205/205 Vite). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
 
+### [LANCAMENTO-GRATUITO] - Gate gratuito e auditoria de consumo de IA
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge
+- **Minutos de CI:** 0 min; não iniciado
+- **Propósito:** evitar que a cobrança bloqueie a estreia ou que a gratuidade seja confundida com IA ilimitada.
+- **O que se planeja fazer:** revisar marcos, estimar capacidade e explicitar decisões antes da abertura.
+- **Recursos/arquivos principais envolvidos:** ROADMAP, VERSIONING, RESUMO-STATUS, AUDITORIA_CUSTOS_IA e configuração versionada do Worker.
+- **O que foi feito:** C16 e C25 agora precedem C30. Revisados avisos PT/EN/ES. O cenário de 200 usuários ativos com dois pedidos por dia esgota a cota global do código; preços por token e hipóteses discriminados no relatório. Consumo real não aferido. Não houve mudança de runtime, preço, conta, cota ou campanha.
+- **Alinhamento:** pendente de integração documental. A oferta de fundadores não foi aprovada.
+- **PRs/commits relacionados:** base 5e4bdf5.
+
 ### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status real ao vivo e tolerância histórica de proteína
 
 - **Status:** concluído.

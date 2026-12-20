@@ -11,6 +11,16 @@
 - **O que foi feito:** após downloads de 63,275 s e 64,123 s na tentativa 2, a exportação diária passou a usar lotes de seis datas. Simulação com saída idêntica, 1.602 unitários e build verdes.
 - **Alinhamento:** escopo aprovado atendido. #359 (72b3a3f), total compartilhado: 11 h 51 min 47 s; CI do PR: 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
 
+### [LANCAMENTO-GRATUITO] - Gate gratuito e auditoria de consumo de IA
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** separar a estreia gratuita da cobrança e identificar o risco de custo e indisponibilidade da IA.
+- **O que se planeja fazer:** revisar ordem e versões, auditar limites e custos por cenário, distinguir configurações versionadas de consumo real e registrar decisões pendentes. Não ativar cobrança ou mudar cotas.
+- **Recursos/arquivos principais envolvidos:** ROADMAP, VERSIONING, Worker, Gemini e C14-F1.
+- **O que foi feito:** C16 e C25 precedem C30; [auditoria dos custos de IA](AUDITORIA_CUSTOS_IA.md) separa capacidade de gasto e registra cenários não medidos.
+
 ### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
 
 - **Status:** concluído — **Chat:** Trofia-Principal.
@@ -425,12 +435,14 @@
 ### Indispensável antes do lançamento público
 
 - **C14:** revisão geral de segurança — em andamento; decisões de escopo aprovadas em 01/09/2026 e execução sequencial autorizada a partir da C14-B.
-- **C26-A/B:** C26-A (toast seguro) não iniciada; C26-B iniciou somente Tarefa 0 em 11/10/2026, sem implementação de lembretes. Ambas permanecem no pré-lançamento; C26-C push/backend segue pós-lançamento.
-- **C30:** assinaturas, cobranças e direitos de acesso — não iniciado; depende de C14 e antecede a documentação e o gate finais.
-- **C16:** documentação técnica e de manutenção — parcial; deve fechar depois de C14, C26-A/B e C30.
-- **C25:** gate da versão pública — parcial e dependente de C14, C26-A/B, C30 e C16.
+- **C26-A/B:** avisos internos integrados no #354. Lembretes locais em draft no #329; validar no candidato Android. C26-C permanece pós-lançamento.
+- **IA:** validar capacidade, custo e comportamento ao atingir os limites antes de divulgar a versão gratuita.
+- **C16:** fechar a documentação da operação gratuita após C14 e C26-A/B.
+- **C25:** gate gratuito após C14, C26-A/B e C16, independente da cobrança.
 
 ### Backlog pós-lançamento
+
+- **C30-A–E:** não iniciadas. Reavaliar a monetização em torno de 30 dias após a estreia pública, sem ativação automática ou oferta de fundadores aprovada. Esta decisão substitui o planejamento pré-lançamento de setembro.
 
 - C26-C push/backend, N01 voz, C21 porções fracionadas, C29 reclassificação assistida por foto, N03 leitura de rótulos, N09 jejum, C17 e-mails, C13 feedback nativo, C10 relatórios, N07 compartilhamento profissional, N02 banco nutricional, N05 recalibração dinâmica, C15 limpeza ampla do legado, C27 widgets, N04 receitas, N06 planejamento alimentar, C12 iOS, C18 integrações de saúde e N08 exercícios/hábitos.
 - Partes deliberadamente adiadas: C26-C (push/backend) e C27-B (widget funcional com escrita direta).
