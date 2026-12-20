@@ -1306,3 +1306,44 @@ contractTest("persists the selected category for custom and barcode foods withou
   }
   assert.deepEqual(items.map(i=>[i.source,i.category]),[["custom","Dairy"],["scanned","Drinks"],["custom",undefined]]);
 });
+
+test("weigh-ins preserve unrelated dates, protect the last entry and scope undo to the saved change", () => {
+  const src = require("node:fs").readFileSync(require.resolve("../../nutrition-tracker-controller.js"), "utf8");
+  const vm = require("node:vm");
+  const {createBodyMetricsModel}=require("../../body-metrics-model.js");
+  const model=createBodyMetricsModel({computeGoals:()=>({bmr:1400}),formatDateDM:x=>x,differenceInCivilDays:()=>1,createMeasurementId:()=>"test"});
+  const A={date:"2026-04-04",weight:72,id:"A",height:177,bodyFatPct:20,waistCm:83,extra:"test"};
+  const B={date:"2026-04-06",weight:71,id:"B",height:180};
+  const c={...model,TODAY:"2026-04-09",formatDateDMY:x=>x,currentHeight:181,bmrMeasurementContext:{},calculateBmrForMeasurement:()=>1400,
+  weightHistory:[A,B],uiText:(a,b)=>b,notifyWithAction:(m,l,undo)=>c.undo=undo,setWeightHistory:f=>c.weightHistory=f(c.weightHistory),setWeighInField:()=>{},setEditingWeightId:k=>c.editingWeightId=k};
+  vm.runInNewContext(src.slice(src.indexOf('function weightNotice'),src.indexOf('// Export/Import',src.indexOf('function weightNotice'))),c);
+  c.saveWeight({date:"2026-04-08",weight:"70.3"});
+  assert.equal(c.weightHistory[2].bodyFatPct,null);
+  assert.equal(c.weightHistory[2].height,181);
+  c.undo();
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.saveWeight({date:A.date,weight:"71.2"});
+  assert.equal(c.weightHistory[0].waistCm,83);
+  c.undo();
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.startEditWeight(A);
+  c.saveWeightEdit({date:B.date,weight:"70"});
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.saveWeightEdit({date:"2026-04-05",weight:"71.5",waistCm:"84"});
+  assert.equal(c.weightHistory[0].height,177);
+  assert.equal(c.weightHistory[0].extra,"test");
+  c.undo();
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.startEditWeight(A);
+  c.deleteWeight();
+  assert.deepEqual(c.weightHistory,[B]);
+  c.startEditWeight(B);
+  c.deleteWeight();
+  assert.deepEqual(c.weightHistory,[B]);
+  c.undo();
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.saveWeight({date:B.date,weight:"71.2"});
+  c.weightHistory[1]={...c.weightHistory[1],weight:75};
+  c.undo();
+  assert.equal(c.weightHistory[1].weight,75);
+});

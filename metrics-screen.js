@@ -49,6 +49,7 @@
     BmrTrendChart,
     BodyFatTrendChart,
     ChoiceField,
+    NumericKeypad,
     NumericField
   }) {
     if (!React || typeof React.createElement !== "function"
@@ -169,6 +170,88 @@
             h("button",{type:"button",className:"metrics-journey-log",onClick:()=>dialog.current.close()},t("Pronto","Done","Listo")))));
     }
 
+    function WeighInSheet({fields, initial, today, activeKey, t, dateLabel, last, entries, close, save, editing, remove}) {
+      const h = React.createElement;
+      const panel = React.useRef(null);
+      const touch = React.useRef(null);
+      const [draft, setDraft] = React.useState(initial);
+      const [selected, select] = React.useState(activeKey);
+      const active = fields.find(f=>f.key===selected);
+      const separator = t(",",".",",");
+      const display = value => String(value || "").replace(".",separator);
+      const invalid = field => {
+        const value = draft[field.key];
+        if (!value) return field.key === "weight";
+        return !Number.isFinite(Number(value)) || Number(value)<field.min || Number(value)>field.max;
+      };
+      const bad = invalid(active) && !!draft[selected];
+      const invalidDate = !draft.date || draft.date>today;
+      const existing = entries.some(e=>e.date===draft.date && e.date!==editing);
+      const ready = !invalidDate && !(editing && existing) && !fields.some(invalid);
+      React.useEffect(()=>{
+        const el=panel.current;
+        el.showModal();
+        const previous = document.body.style.overflow;
+        document.body.style.overflow="hidden";
+        return ()=>{document.body.style.overflow=previous;el.close();};
+      },[]);
+      React.useEffect(()=>{
+        panel.current.querySelector("[data-numeric-keypad]").focus({preventScroll:true});
+      },[selected]);
+      const label = editing ? t("Editar","Edit","Editar")+" · "+dateLabel(editing) : t("Registrar pesagem","Log weigh-in","Registrar pesaje");
+      const hint = bad ? active.error : selected==="weight"
+        ? last ? t("Último: ","Last: ","Último: ")+display(Number(last.weight).toFixed(1))+" kg"+t(" em "," on "," el ")+dateLabel(last.date) : t("Obrigatório","Required","Obligatorio")
+        : t("Opcional","Optional","Opcional");
+      return h("dialog",{className:"mw-sheet",ref:panel,"aria-labelledby":"mw-title",
+        onCancel:e=>{e.preventDefault();close();},
+        onClick:e=>{
+          if(e.target!==panel.current) return;
+          const box=panel.current.getBoundingClientRect();
+          if(e.clientY<box.top || e.clientX<box.left || e.clientX>box.right || e.clientY>box.bottom) close();
+        },
+        onTouchStart:e=>{touch.current=panel.current.scrollTop===0?e.touches[0].clientY:null;},
+        onTouchEnd:e=>{if(touch.current!==null && e.changedTouches[0].clientY-touch.current>80)close();touch.current=null;}},
+        h("button",{type:"button",className:"mw-handle",onClick:close,"aria-label":t("Cancelar","Cancel","Cancelar")}),
+        h("header",null,h("h2",{id:"mw-title"},label),
+          h("label",{className:"mw-date"},draft.date===today?t("Hoje","Today","Hoy"):draft.date?dateLabel(draft.date):"—"," ▾",
+            h("input",{type:"date",max:today,value:draft.date,"aria-label":t("Data","Date","Fecha"),
+              onClick:e=>{if(e.target.showPicker && e.isTrusted)e.target.showPicker();},
+              onChange:e=>setDraft({...draft,date:e.target.value})}))),
+        (existing || invalidDate) && h("p",{className:"mw-note",role:"status"},invalidDate?t("Confira a data","Check date","Revisa la fecha"):
+          editing ? t("Já existe uma pesagem nessa data.","This date already has a weigh-in.","Ya hay un pesaje en esta fecha.") : t("Substitui o registro de ","Replaces the entry from ","Sustituye el registro del ")+dateLabel(draft.date)),
+        h("div",{className:"mw-fields"},fields.map(field=>h("button",{
+          type:"button",key:field.key,id:"metrics-"+field.id+"-trigger",
+          "aria-pressed":selected===field.key,"aria-invalid":!!draft[field.key] && invalid(field),
+          onClick:()=>select(field.key)},h("span",null,field.label),h("strong",null,draft[field.key]?display(draft[field.key])+" "+field.unit:"—")))),
+        h("div",{className:"mw-value","data-state":bad?"invalid":draft[selected]?"valid":"neutral",role:"status"},
+          h("b",null,display(draft[selected])||"—"),active.unit),
+        h("p",{className:"mw-hint",role:"status"},hint),
+        h(NumericKeypad,{key:selected,quantityPad:true,draftMode:true,value:draft[selected],decimalMark:separator,
+          allowDecimal:true,minValue:active.min,maxValue:active.max,maxLength:6,maxDecimals:2,
+          decimalLabel:t("Separador decimal","Decimal separator","Separador decimal"),
+          backspaceLabel:t("Apagar dígito","Delete digit","Borrar dígito"),
+          onCancel:close,onConfirm:()=>panel.current.querySelector(".mw-save").focus(),
+          onDraftChange:value=>setDraft(old=>({...old,[selected]:value}))}),
+        editing && entries.length===1 && h("p",{className:"mw-note"},t("Mantenha ao menos uma pesagem","Keep at least one weigh-in","Conserva al menos un pesaje")),
+        h("footer",null,
+          editing && h("button",{type:"button",className:"mw-delete",disabled:entries.length<=1,onClick:remove},t("Excluir","Delete","Eliminar")),
+          h("button",{type:"button",disabled:!ready,className:"mw-save",onClick:()=>{if(ready)save(draft);}},
+          editing ? t("Salvar alterações","Save changes","Guardar cambios") : t("Salvar pesagem","Save weigh-in","Guardar pesaje"))));
+    }
+
+    function HistoryNextPage({onNext}) {
+      const sentinel = React.useRef(null);
+      React.useEffect(() => {
+        if (typeof IntersectionObserver === "undefined") return;
+        const observer = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) onNext();
+        }, {rootMargin:"160px"});
+        observer.observe(sentinel.current);
+        return () => observer.disconnect();
+      }, [onNext]);
+      return React.createElement("div",{ref:sentinel,"aria-hidden":true});
+    }
+
     /**
      * Renders the Metrics tab from controller-owned data and callbacks.
      *
@@ -219,8 +302,8 @@
       setGoalDraft,
       customGoals,
       calorieAdjustmentWarning,
-      weightForm,
-      setWeightForm,
+      weighInField,
+      setWeighInField,
       currentWeight,
       today: TODAY,
       saveWeight,
@@ -236,15 +319,13 @@
       bodyMetrics,
       normalizedWeightEntries,
       editingWeightId,
-      editWeightForm,
-      setEditWeightForm,
-      expandedWeightHistoryIds,
-      setExpandedWeightHistoryIds,
-      historyFieldAvailability,
+      setEditingWeightId,
+      deleteWeight,
+      historyLimit = 5,
+      setHistoryLimit,
       saveWeightEdit,
       startEditWeight,
-      setWeightHistory,
-      weightHistory,
+
       bodyCompositionOpen,
       setBodyCompositionOpen,
       bodyGoalForm,
@@ -360,15 +441,26 @@
           "No weigh-ins recorded.",
           "No hay pesajes registrados."
         );
-      function openExistingWeighInFlow(field = "weight") {
-        if (typeof document === "undefined") return;
-        const legacyForm = document.getElementById("metrics-weigh-in-legacy");
-        if (legacyForm) {
-          legacyForm.style.display = "block";
-          legacyForm.scrollIntoView({ block: "nearest" });
-        }
-        const trigger = document.getElementById(field === "fat" ? "metrics-body-fat-trigger" : "metrics-weight-trigger");
-        if (trigger) trigger.click();
+      function openExistingWeighInFlow(field) {
+        setWeighInField(field==="fat" ? "bodyFatPct" : "weight");
+      }
+      function weighIn() {
+        const original = entries.find(e=>e.date===editingWeightId);
+        if (!weighInField && !original) return null;
+        const t=uiText;
+        const fields=[
+          {key:"weight",id:"weight",unit:"kg",min:.01,max:400,label:t("Peso","Weight","Peso"),error:t("Informe um peso maior que zero e até 400 kg.","Enter a weight above zero up to 400 kg.","Indica un peso mayor que cero y hasta 400 kg.")},
+          {key:"bodyFatPct",id:"body-fat",unit:"%",min:1,max:70,label:t("Gordura","Body fat","Grasa"),error:t("Informe um valor entre 1 e 70%.","Enter a value between 1 and 70%.","Indica un valor entre 1 y 70%.")},
+          {key:"waistCm",id:"waist",unit:"cm",min:30,max:Infinity,label:t("Cintura","Waist","Cintura"),error:t("Informe pelo menos 30 cm.","Enter at least 30 cm.","Indica al menos 30 cm.")},
+          {key:"muscleMassKg",id:"muscle-mass",unit:"kg",min:.01,max:Infinity,label:t("Músculo","Muscle","Músculo"),error:t("Informe um valor maior que zero.","Enter a value greater than zero.","Indica un valor mayor que cero.")}
+        ];
+        const initial={date:original?.date || TODAY};
+        for (const {key} of fields) initial[key]=String(original?.[key] ?? "");
+        return h(WeighInSheet,{fields,t,entries,initial,activeKey:weighInField || "weight",
+          today:TODAY,last:latestEntry,dateLabel:date=>date.slice(0,4)===TODAY.slice(0,4)?shortDate(date):formatDateDMY(date),
+          editing:editingWeightId, remove:deleteWeight,
+          close:()=>original?setEditingWeightId(null):setWeighInField(null),
+          save:original?saveWeightEdit:saveWeight});
       }
       const h = React.createElement;
       const position = maintenance ? Math.min(100, Math.max(0, 50 + weightChange * 50)) : journeyProgress;
@@ -672,46 +764,56 @@
               "cambio semanal según los pesos recientes. El agua y la sal afectan al peso diario. Observa la dirección."))));
       }
 
-  function renderReportsCard() {
-    const reportsUnavailable = !reportsEnabled;
-    return /*#__PURE__*/React.createElement("div", {
-      "data-tutorial": "advanced-reports",
-      style: {
-        display: metricsSection === "tracking" ? "flex" : "none",
-        marginTop: 16,
-        background: "var(--surface)",
-        border: "1px solid var(--border)",
-        borderRadius: 8,
-        padding: "14px 16px",
-        gap: 12,
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap"
+      function renderReportsCard() {
+        if (metricsSection !== "tracking") return null;
+        return h("section", {className:"mj-reports", "data-tutorial":"advanced-reports"},
+          h("div", null, h("strong", null, uiText("Relatórios avançados","Advanced reports","Informes avanzados")),
+            h("p", null, reportsEnabled
+              ? uiText("Gere relatórios em HTML ou PDF com gráficos e análise do período.","Generate HTML or PDF reports with charts and period analysis.","Genera informes en HTML o PDF con gráficos y análisis del período.")
+              : uiText("Em manutenção. Os relatórios voltarão quando houver um servidor seguro.","Under maintenance. Reports return once a secure server is set up.","En mantenimiento. Los informes volverán cuando haya un servidor seguro."))),
+          h("button", {type:"button", disabled:!reportsEnabled, onClick:reportsEnabled ? onOpenAdvancedReports : undefined},
+            reportsEnabled ? uiText("Gerar relatório","Generate report","Generar informe") : uiText("Indisponível","Unavailable","No disponible")));
       }
-    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 14,
-        letterSpacing: 1,
-        color: "var(--muted)",
-        textTransform: "uppercase",
-        marginBottom: 6
+
+      function renderHistory() {
+        if (metricsSection !== "tracking" || !entries.length) return null;
+        const count = entries.length;
+        const visible = historyLimit > 5 ? (count > 60 ? historyLimit : count) : 5;
+        const all = visible >= count;
+        const height = e => Number(e.height) || Number(currentHeight);
+        function row(e, index) {
+          const previous = entries[count - index - 2];
+          const change = previous ? Math.round((e.weight - previous.weight) * 100) / 100 : 0;
+          const toward = maintenance ? Math.abs(change) <= .3 : change * goalDirection > 0;
+          const details = [
+            e.bodyFatPct > 0 && uiText("Gordura ","Fat ","Grasa ") + decimal(e.bodyFatPct) + "%",
+            e.waistCm > 0 && uiText("Cintura ","Waist ","Cintura ") + decimal(e.waistCm,Number.isInteger(e.waistCm)?0:1) + " cm",
+            e.muscleMassKg > 0 && uiText("Músculo ","Muscle ","Músculo ") + decimal(e.muscleMassKg) + " kg"
+          ].filter(Boolean).join(" · ");
+          const extra = details || (height(e)>0 ? uiText("IMC ","BMI ","IMC ") + decimal(e.weight/(height(e)/100)**2) : uiText("Só peso","Weight only","Solo peso"));
+          const date = e.date.slice(0,4) === TODAY.slice(0,4) ? shortDate(e.date) : formatDateDMY(e.date);
+          return h("button", {key:e.date,type:"button",className:"mh-row","data-history-row":"true",onClick:()=>startEditWeight(e)},
+            h("span", null, h("time",{dateTime:e.date},date),h("small",null,extra)),
+            h("span", null, h("strong",null,decimal(Number(e.weight))+" kg"),
+              h("small", {className: Math.abs(change)<.05 ? "" : toward ? "mh-good" : "mh-away"},
+                previous ? (Math.abs(change)<.05 ? "±" : change>0 ? "+" : "−")+decimal(Math.abs(change)) : uiText("inicial","first","inicial"))),
+            h("svg",{width:16,height:16,viewBox:"0 0 24 24","aria-hidden":true},h("path",{d:"M9 6l6 6-6 6"})));
+        }
+        const title = uiText("Histórico","History","Historial");
+        return h("section",{className:"mj-history","aria-label":title},
+          h("div",{className:"mh-title"},h("strong",null,title),
+            h("span",null,count+" "+uiText(count===1?"registro":"registros",count===1?"entry":"entries",count===1?"registro":"registros"))),
+          h("div",{id:"mh-list"}, entries.slice(-visible).reverse().map(row)),
+          count>5 && h("button",{type:"button",className:"mh-more","aria-controls":"mh-list","aria-expanded":visible>5,
+            disabled:!!editingWeightId,
+            onClick:event=>{
+              if (all) event.currentTarget.closest(".mj-history").scrollIntoView({block:"start"});
+              setHistoryLimit(all ? 5 : visible===5 ? 30 : visible+30);
+            }}, visible===5 ? uiText("Ver todos os ","Show all ","Ver los ")+count :
+              all ? uiText("Mostrar menos","Show less","Mostrar menos") : uiText("Ver mais","Show more","Ver más")),
+          visible>5 && !all && h(HistoryNextPage,{key:visible,onNext:()=>setHistoryLimit(limit=>limit===visible?limit+30:limit)}));
       }
-    }, uiText("Relatórios avançados", "Advanced reports", "Informes avanzados")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 14,
-        color: "var(--dim)",
-        lineHeight: 1.45
-      }
-    }, reportsUnavailable ? uiText("Recurso em manutenção. Os relatórios avançados voltarão quando um servidor seguro estiver configurado.", "Feature under maintenance. Advanced reports will return when a secure server is configured.", "Recurso en mantenimiento. Los informes avanzados volverán cuando haya un servidor seguro configurado.") : uiText("Gere relatórios em HTML ou PDF com gráficos e análise do período.", "Generate HTML or PDF reports with charts and period analysis.", "Genera informes en HTML o PDF con gráficos y análisis del período."))), /*#__PURE__*/React.createElement("button", {
-      disabled: reportsUnavailable,
-      onClick: onOpenAdvancedReports,
-      style: {
-        ...sBtn("var(--btn-info)", "var(--btn-info-border)", "var(--btn-info-text)"),
-        opacity: reportsUnavailable ? 0.55 : 1,
-        cursor: reportsUnavailable ? "not-allowed" : "pointer"
-      }
-    }, reportsUnavailable ? uiText("Em manutenção", "Under maintenance", "En mantenimiento") : uiText("Gerar relatório", "Generate report", "Generar informe")));
-  }
+
       return /*#__PURE__*/React.createElement("div", {
     "data-screen": "metricas",
     className: "metrics-journey-screen"
@@ -969,132 +1071,7 @@
       borderRadius: 6,
       fontSize: 12
     }
-  }, calorieAdjustmentWarning)), /*#__PURE__*/React.createElement("div", {
-    id: "metrics-weigh-in-legacy",
-    style: {
-      display: "none",
-      marginBottom: 16
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      letterSpacing: 1,
-      color: "var(--muted)",
-      textTransform: "uppercase",
-      marginBottom: 10
-    }
-  }, text('logMeasurements')), /*#__PURE__*/React.createElement("div", {
-    "data-i10-legacy-measures": true,
-    style: {
-      display: "flex",
-      gap: 8,
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement(NumericField, {
-    id: "metrics-weight",
-    label: pickLang(lang, "Peso (kg)", "Weight (kg)", "Peso (kg)"),
-    unit: "kg",
-    value: weightForm.weight,
-    onChange: nextValue => setWeightForm(f => ({
-      ...f,
-      weight: nextValue
-    })),
-    placeholder: currentWeight ? String(currentWeight) : text('weightPh'),
-    minValue: 0.01,
-    maxLength: 6,
-    maxDecimals: 2,
-    strings: numericStrings(
-      uiText("Informar peso", "Enter weight", "Indicar peso"),
-      uiText("Informe um peso maior que zero.", "Enter a weight greater than zero.", "Indica un peso mayor que cero.")
-    ),
-    style: { flex: 1 }
-  }), /*#__PURE__*/React.createElement("div", {
-    style: {
-      flex: 1,
-      display: "none"
-    }
-  }, /*#__PURE__*/React.createElement("label", {
-    style: lbl
-  }, pickLang(lang, "Altura (cm)", "Height (cm)", "Altura (cm)")), /*#__PURE__*/React.createElement("input", {
-    type: "number",
-    value: weightForm.height,
-    onChange: e => setWeightForm(f => ({
-      ...f,
-      height: e.target.value
-    })),
-    placeholder: currentHeight ? String(currentHeight) : text('heightPh'),
-    style: inp
-  }))), /*#__PURE__*/React.createElement("div", {style:{marginTop:8}}, /*#__PURE__*/React.createElement("label", {style:lbl}, pickLang(lang, "Data", "Date", "Fecha")), /*#__PURE__*/React.createElement("input", {
-    type: "date",
-    max: TODAY,
-    value: weightForm.date || TODAY,
-    onChange: e => setWeightForm(f => ({...f, date: e.target.value})),
-    style: {...inp, colorScheme:"dark"}
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 10,
-      padding: "10px 12px",
-      border: "1px solid var(--border3)",
-      borderRadius: 8,
-      background: "var(--surface)",
-      display: "grid",
-      gridTemplateColumns: isMobileView ? "1fr" : "repeat(3, 1fr)",
-      gap: 8
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      gridColumn: isMobileView ? "auto" : "1 / -1",
-      color: "var(--muted)",
-      fontSize: 12,
-      lineHeight: 1.4
-    }
-  }, pickLang(lang, "Medidas opcionais de composição corporal para gráficos de tendência e estimativas.", "Optional body-composition measurements for trend charts and estimates.", "Medidas opcionales de composición corporal para gráficos de tendencia y estimaciones.")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(NumericField, {
-    id: "metrics-body-fat",
-    label: pickLang(lang, "Gordura corporal %", "Body fat %", "Grasa corporal %"),
-    unit: "%",
-    value: weightForm.bodyFatPct,
-    onChange: nextValue => setWeightForm(f => ({...f, bodyFatPct: nextValue})),
-    placeholder: bodyComposition.currentFatPct ? String(Math.round(bodyComposition.currentFatPct * 10) / 10) : "",
-    minValue: 1,
-    maxValue: 70,
-    maxLength: 5,
-    maxDecimals: 2,
-    strings: numericStrings(
-      uiText("Informar gordura corporal", "Enter body fat", "Indicar grasa corporal"),
-      uiText("Informe um valor entre 1 e 70%.", "Enter a value between 1 and 70%.", "Indica un valor entre 1 y 70%.")
-    )
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(NumericField, {
-    id: "metrics-waist",
-    label: pickLang(lang, "Cintura (cm)", "Waist (cm)", "Cintura (cm)"),
-    unit: "cm",
-    value: weightForm.waistCm,
-    onChange: nextValue => setWeightForm(f => ({...f, waistCm: nextValue})),
-    placeholder: bodyComposition.latest?.waistCm ? String(bodyComposition.latest.waistCm) : "",
-    minValue: 30,
-    maxLength: 6,
-    maxDecimals: 2,
-    strings: numericStrings(
-      uiText("Informar cintura", "Enter waist", "Indicar cintura"),
-      uiText("Informe uma medida de pelo menos 30 cm.", "Enter a measurement of at least 30 cm.", "Indica una medida de al menos 30 cm.")
-    )
-  })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(NumericField, {
-    id: "metrics-muscle-mass",
-    label: pickLang(lang, "Massa muscular (kg)", "Muscle mass (kg)", "Masa muscular (kg)"),
-    unit: "kg",
-    value: weightForm.muscleMassKg,
-    onChange: nextValue => setWeightForm(f => ({...f, muscleMassKg: nextValue})),
-    placeholder: bodyComposition.latest?.muscleMassKg ? String(bodyComposition.latest.muscleMassKg) : "",
-    minValue: 1,
-    maxLength: 6,
-    maxDecimals: 2,
-    strings: numericStrings(
-      uiText("Informar massa muscular", "Enter muscle mass", "Indicar masa muscular"),
-      uiText("Informe uma massa maior que zero.", "Enter a mass greater than zero.", "Indica una masa mayor que cero.")
-    )
-  }))), /*#__PURE__*/React.createElement("button", {
-    onClick: saveWeight,
-    style: btn
-  }, text('suppLogToday'))), currentWeight && /*#__PURE__*/React.createElement("div", {
+  }, calorieAdjustmentWarning)), weighIn(), currentWeight && /*#__PURE__*/React.createElement("div", {
     "data-i10-legacy-current": true,
     style: {
       display: "none",
@@ -1177,224 +1154,7 @@
     entries, uiText, shortDate, locale, target: targetWeight, fatGoal: Number(nutritionPrefs.bodyFatGoal) || null,
     read: readChartPreference, save: saveChartPreference, visible: metricsSection === "tracking"
   }, h(WeightTrendChart, {data:weightChartData}), h(BmrTrendChart, {data:bmrChartData}),
-    bodyMetricChartConfigs.map(config => h(BodyMetricChart, {key:config.key,config}))), renderComposition(), renderForecast(), bodyMetrics.hasWeightHistory && /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: metricsSection === "tracking" ? "block" : "none"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      letterSpacing: 1,
-      color: "var(--dim)",
-      textTransform: "uppercase",
-      marginBottom: 8
-    }
-  }, uiText("Histórico", "History", "Historial")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      overflowX: "auto",
-      maxHeight: 285,
-      borderTop: "1px solid var(--border3)",
-      borderBottom: "1px solid var(--border3)"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "none",
-      gridTemplateColumns: isMobileView ? "92px 82px 72px 84px 86px 96px 84px 104px" : "1fr 1fr 1fr 1fr 1fr 1fr 1fr 120px",
-      gap: 10,
-      minWidth: isMobileView ? 740 : 0,
-      alignItems: "center",
-      padding: "8px 6px",
-      fontSize: 11,
-      letterSpacing: 1,
-      color: "var(--dim)",
-      textTransform: "uppercase",
-      borderBottom: "1px solid var(--border3)",
-      position: "sticky",
-      top: 0,
-      background: "var(--bg)",
-      zIndex: 1
-    }
-  }, [uiText("Data", "Date", "Fecha"), uiText("Peso", "Weight", "Peso"), text('bmi'), uiText("Gordura", "Fat", "Grasa"), uiText("Músculo", "Muscle", "Músculo"), uiText("Cintura", "Waist", "Cintura"), uiText("Proteína", "Protein", "Proteína"), ""].map(label => /*#__PURE__*/React.createElement("span", {
-    key: label || "actions"
-  }, label))), [...normalizedWeightEntries].reverse().map(e => {
-    const bE = e.height ? (e.weight / (e.height / 100) ** 2).toFixed(1) : null;
-    const isEd = editingWeightId === e.date;
-    return /*#__PURE__*/React.createElement("div", {
-      key: e.date,
-      "data-history-card": "true",
-      style: {
-        borderBottom: "none",
-        padding: "0",
-        marginBottom: 8
-      }
-    }, isEd ? /*#__PURE__*/React.createElement("div", {
-      style: {
-        padding: "10px 0"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 8,
-        marginBottom: 8
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        flex: 1
-      }
-    }, /*#__PURE__*/React.createElement("label", {
-      style: lbl
-    }, uiText("Data", "Date", "Fecha")), /*#__PURE__*/React.createElement("input", {
-      type: "date",
-      max: TODAY,
-      value: editWeightForm.date,
-      onChange: ev => setEditWeightForm(f => ({
-        ...f,
-        date: ev.target.value
-      })),
-      style: {
-        ...inp,
-        colorScheme: "dark"
-      }
-    })), /*#__PURE__*/React.createElement(NumericField, {
-      id: `metrics-edit-weight-${e.id || e.date}`,
-      label: uiText("Peso (kg)", "Weight (kg)", "Peso (kg)"),
-      unit: "kg",
-      value: editWeightForm.weight,
-      onChange: nextValue => setEditWeightForm(f => ({
-        ...f,
-        weight: nextValue
-      })),
-      minValue: 0.01,
-      maxLength: 6,
-      maxDecimals: 2,
-      strings: numericStrings(
-        uiText("Informar peso", "Enter weight", "Indicar peso"),
-        uiText("Informe um peso maior que zero.", "Enter a weight greater than zero.", "Indica un peso mayor que cero.")
-      ),
-      style: { flex: 1 }
-    }), /*#__PURE__*/React.createElement("div", {
-      style: {
-        flex: 1
-      }
-    }, /*#__PURE__*/React.createElement("label", {
-      style: lbl
-    }, uiText("Altura (cm)", "Height (cm)", "Altura (cm)")), /*#__PURE__*/React.createElement("input", {
-      type: "number",
-      value: editWeightForm.height,
-      onChange: ev => setEditWeightForm(f => ({
-        ...f,
-        height: ev.target.value
-      })),
-      style: inp
-    }))), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "grid",
-        gridTemplateColumns: isMobileView ? "1fr" : "repeat(3, 1fr)",
-        gap: 8,
-        marginBottom: 8
-      }
-    }, [
-      { key: "bodyFatPct", label: uiText("Gordura %", "Body fat %", "Grasa %"), unit: "%", minValue: 1, maxValue: 70, title: uiText("Informar gordura corporal", "Enter body fat", "Indicar grasa corporal"), invalid: uiText("Informe um valor entre 1 e 70%.", "Enter a value between 1 and 70%.", "Indica un valor entre 1 y 70%.") },
-      { key: "waistCm", label: uiText("Cintura (cm)", "Waist (cm)", "Cintura (cm)"), unit: "cm", minValue: 30, title: uiText("Informar cintura", "Enter waist", "Indicar cintura"), invalid: uiText("Informe uma medida de pelo menos 30 cm.", "Enter a measurement of at least 30 cm.", "Indica una medida de al menos 30 cm.") },
-      { key: "muscleMassKg", label: uiText("Massa muscular (kg)", "Muscle mass (kg)", "Masa muscular (kg)"), unit: "kg", minValue: 1, title: uiText("Informar massa muscular", "Enter muscle mass", "Indicar masa muscular"), invalid: uiText("Informe uma massa maior que zero.", "Enter a mass greater than zero.", "Indica una masa mayor que cero.") }
-    ].map(({ key, label, unit, minValue, maxValue, title, invalid }) => /*#__PURE__*/React.createElement("div", {
-      key
-    }, /*#__PURE__*/React.createElement(NumericField, {
-      id: `metrics-edit-${key}-${e.id || e.date}`,
-      label,
-      unit,
-      value: editWeightForm[key] || "",
-      onChange: nextValue => setEditWeightForm(f => ({
-        ...f,
-        [key]: nextValue
-      })),
-      minValue,
-      maxValue,
-      maxLength: 6,
-      maxDecimals: 2,
-      strings: numericStrings(title, invalid)
-    })))), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 8
-      }
-    }, /*#__PURE__*/React.createElement("button", {
-      onClick: saveWeightEdit,
-      style: {
-        ...btn,
-        flex: 1,
-        marginTop: 0,
-        padding: "8px"
-      }
-    }, uiText("Salvar", "Save", "Guardar")), /*#__PURE__*/React.createElement("button", {
-      onClick: () => setEditingWeightId(null),
-      style: {
-        flex: 1,
-        background: "none",
-        border: "1px solid var(--border2)",
-        color: "var(--muted)",
-        padding: "8px",
-        borderRadius: 6,
-        fontSize: 14,
-        textTransform: "uppercase",
-        cursor: "pointer"
-      }
-    }, uiText("Cancelar", "Cancel", "Cancelar")))) : /*#__PURE__*/React.createElement("div", {
-      "data-history-entry": "true",
-      "aria-expanded": !!expandedWeightHistoryIds[e.date]
-    }, /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      "data-history-row": "true",
-      onClick: () => setExpandedWeightHistoryIds(current => ({...current, [e.date]: !current[e.date]})),
-      "aria-expanded": !!expandedWeightHistoryIds[e.date],
-      style: {
-        width: "100%",
-        display: "flex",
-        gap: 8,
-        alignItems: "center",
-        padding: "10px 12px",
-        background: "transparent",
-        border: "none",
-        color: "var(--text-primary)",
-        cursor: "pointer",
-        textAlign: "left"
-      }
-    }, /*#__PURE__*/React.createElement("span", null, formatDateDMY(e.date)), /*#__PURE__*/React.createElement("span", {
-      "aria-hidden": "true",
-      style: { color: "var(--text-muted)" }
-    }, "—"), /*#__PURE__*/React.createElement("strong", {
-      style: { fontWeight: 600 }
-    }, e.weight, " kg"), /*#__PURE__*/React.createElement("span", {
-      "aria-hidden": "true",
-      style: { marginLeft: "auto", color: "var(--text-muted)" }
-    }, expandedWeightHistoryIds[e.date] ? "▲" : "▼")), /*#__PURE__*/React.createElement("div", {
-      "data-history-details": "true",
-      style: {
-        maxHeight: expandedWeightHistoryIds[e.date] ? 180 : 0,
-        opacity: expandedWeightHistoryIds[e.date] ? 1 : 0,
-        overflow: "hidden",
-        transition: "max-height var(--dur-base) var(--ease-spring), opacity var(--dur-fast) var(--ease-spring)"
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        flexWrap: "wrap",
-        gap: "8px 16px",
-        padding: "4px 12px 12px",
-        color: "var(--text-secondary)",
-        fontSize: 12
-      }
-    }, historyFieldAvailability.bmi && bE && /*#__PURE__*/React.createElement("span", null, "IMC: ", bE), historyFieldAvailability.bodyFatPct && e.bodyFatPct && /*#__PURE__*/React.createElement("span", null, uiText("Gordura: ", "Fat: ", "Grasa: "), e.bodyFatPct, "%"), historyFieldAvailability.muscleMassKg && e.muscleMassKg && /*#__PURE__*/React.createElement("span", null, uiText("Músculo: ", "Muscle: ", "Músculo: "), e.muscleMassKg, " kg"), historyFieldAvailability.waistCm && e.waistCm && /*#__PURE__*/React.createElement("span", null, uiText("Cintura: ", "Waist: ", "Cintura: "), e.waistCm, " cm"), /*#__PURE__*/React.createElement("div", {
-      style: { display: "flex", gap: 6, flexBasis: "100%", marginTop: 2 }
-    }, /*#__PURE__*/React.createElement("button", {
-      onClick: () => startEditWeight(e),
-      style: { background: "transparent", border: "1px solid var(--text-muted)", color: "var(--text-secondary)", padding: "5px 10px", cursor: "pointer" }
-    }, text('editItem')), /*#__PURE__*/React.createElement("button", {
-      onClick: () => setWeightHistory(h => h.filter(x => x.date !== e.date)),
-      "aria-label": uiText("Excluir registro", "Delete entry", "Eliminar registro"),
-      style: { background: "transparent", border: "none", color: "var(--text-muted)", padding: "5px 10px", cursor: "pointer" }
-    }, "\xD7"))))));
-  }))), metricsSection === "tracking" && !entries.length && /*#__PURE__*/React.createElement("div", {
+    bodyMetricChartConfigs.map(config => h(BodyMetricChart, {key:config.key,config}))), renderComposition(), renderForecast(), renderHistory(), metricsSection === "tracking" && !entries.length && /*#__PURE__*/React.createElement("div", {
     style: {
       color: "var(--faint)",
       fontSize: 14,

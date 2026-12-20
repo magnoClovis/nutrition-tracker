@@ -2082,7 +2082,7 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
 }
 
 /* Keep viewport-fixed temporal/numeric sheets outside the animated Metrics containing block. */
-[data-app-main="metricas"]:has([data-temporal-field-overlay="true"]) {
+[data-app-main="metricas"]:has([data-temporal-field-overlay="true"], .mw-sheet[open]) {
   animation: none !important;
   transform: none !important;
 }
@@ -4572,28 +4572,7 @@ body:has([data-diary-create-menu]) [data-app-main="diario"] {
   background: var(--focus-kcal) !important;
 }
 
-[data-pantry-food="true"],
-[data-history-card="true"] {
-  border-radius: var(--radius-control);
-}
-
-[data-history-card="true"] {
-  margin-bottom: 6px !important;
-  background: var(--focus-surface-alt) !important;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  overflow: hidden;
-}
-
-[data-history-row="true"] {
-  min-height: 44px !important;
-  border-radius: 0 !important;
-  font-size: 13px !important;
-}
-
-[data-history-details="true"] {
-  border-top: 1px solid color-mix(in srgb, var(--text-muted) 12%, transparent);
-}
+[data-pantry-food="true"] { border-radius: var(--radius-control); }
 
 /* The existing food-detail dialog follows the same mobile sheet language as the
    Diary references; it remains a dialog so keyboard dismissal and focus return
@@ -7898,7 +7877,33 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
   [data-one-ui-root] .mc-field dialog[data-quantity-pad] {border-radius:28px}
 }
 
-.metrics-journey-screen [data-tutorial="metrics-progress"] + div:has([data-history-card]) {margin-top:12px}
+/* RV-28 · Chronological measurements and reports */
+.mj-history,.mj-reports {margin-top:12px;border-radius:22px;color:var(--mj-text);font:400 14px/17px "Diary Inter",sans-serif;--mh-muted:#9a988f;--mh-link:#27500a}
+[data-theme="dark"] :is(.mj-history,.mj-reports) {--mh-muted:#6b6a64;--mh-link:#97c459}
+.mj-history {background:var(--mj-card);overflow:hidden;scroll-margin-top:96px}
+.mh-title,.mj-history .mh-row,.mj-reports {display:flex;align-items:center;gap:12px}
+.mh-title {align-items:baseline;justify-content:space-between;padding:14px 16px 6px}
+.mh-title span,.mh-row small {display:block;font-size:12px;font-weight:400;color:var(--mj-sub)}
+.mj-history strong,.mj-reports strong {font-weight:600}
+.mj-history button.mh-row,.mj-history button.mh-more {width:100%;border:0;border-top:1px solid var(--mj-line);border-radius:0!important;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.mj-history button.mh-row {min-height:56px;padding:6px 16px;text-align:left;font-weight:500}
+.mh-row span:first-child,.mj-reports>div {flex:1;min-width:0}
+.mh-row span:first-child small {margin-top:2px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh-row span:nth-child(2) {text-align:right;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mh-row span:nth-child(2) small {font-size:11.5px;line-height:14px}
+.mh-row svg {flex:none;fill:none;stroke:var(--mh-muted);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mh-row .mh-good {color:var(--metrics-positive-ink)}
+.mh-row .mh-away {color:var(--metrics-warning-ink)}
+.mj-history button.mh-more {min-height:48px;color:var(--mh-link);font-size:13.5px;font-weight:600}
+.mj-history button:focus-visible {outline-offset:-3px}
+.mj-reports {padding:16px;border:1px dashed color-mix(in srgb,var(--mj-text) 20%,transparent)}
+.mj-reports p {margin:3px 0 0;color:var(--mj-sub);font-size:12.5px;line-height:1.45}
+.mj-reports button {border:none;background:var(--mj-inner);border-radius:999px;font:inherit;font-size:12.5px;font-weight:600;padding:0 13px;color:var(--mh-link);min-height:44px;cursor:pointer}
+.mj-reports:has(button:enabled) {border-style:solid}
+.mj-reports button:disabled {min-height:36px!important;color:var(--mh-muted);cursor:default;opacity:1}
+@media(max-width:359px){.mj-reports {flex-direction:column;align-items:flex-start}}
+
+@media(min-width:1024px){.metrics-journey-screen:has(.metrics-journey-card)>:is(.mj-reports,.mj-history){margin-top:0}}
 
 /* RV-27 · progress and forecast */
 .mj-forecast {
@@ -7957,3 +7962,50 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
     aspect-ratio: auto;
   }
 }
+
+/* RV-29/30 · measurement sheet */
+dialog.mw-sheet {
+  --mw-accent:#eaf3de;--mw-dim:#9a988f;--mw-error:#a32d2d;--mw-danger:#fcebeb;
+  position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,480px);max-width:100%;
+  max-height:calc(100dvh - var(--app-safe-top,0px) - 8px);overscroll-behavior:contain;
+  background:var(--mj-card);color:var(--mj-text);border:0;border-radius:28px 28px 0 0;
+  padding:0 16px calc(18px + var(--app-safe-bottom,0px));box-sizing:border-box;font:400 14px/1.2 "Diary Inter",sans-serif;
+}
+[data-theme="dark"] .mw-sheet {--mw-accent:#173404;--mw-dim:#6b6a64;--mw-error:#f4a3a3;--mw-danger:#3a1616}
+.mw-sheet[open]{animation:mwIn .28s ease-out}
+.mw-sheet::backdrop{background:rgba(14,20,16,.38)}
+[data-theme="dark"] .mw-sheet::backdrop{background:rgba(6,10,8,.58)}
+@keyframes mwIn{from{opacity:0;transform:translateY(30px)}}
+@media(prefers-reduced-motion:reduce){.mw-sheet[open]{animation:none}}
+@media(min-width:768px){dialog.mw-sheet{inset:0;margin:auto;border-radius:28px;padding-bottom:20px}}
+.metrics-journey-screen dialog.mw-sheet button{transition:none!important}
+.mw-sheet button{border:0;background:var(--mj-inner);font:inherit;color:inherit;padding:0;cursor:pointer}
+.mw-sheet button.mw-handle{display:grid;place-items:center;min-height:0!important;height:26px;width:100%;background:none}
+.mw-handle::after{content:"";width:38px;height:4px;background:var(--mj-text);opacity:.2;border-radius:4px}
+.mw-sheet header,.mw-sheet footer {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mw-sheet h2{margin:0;font:600 19px/23px "Diary Inter",sans-serif;color:inherit}
+.mw-date {position:relative;display:flex;align-items:center;gap:4px;min-height:34px;background:var(--mj-inner);border-radius:24px;padding:0 12px;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden}
+.mw-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.mw-date:focus-within{outline:2px solid var(--mj-green)}
+.mw-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.mw-sheet .mw-fields button{display:grid;align-content:center;gap:3px;text-align:left;min-height:58px!important;padding:5px 9px;border-radius:14px!important;font-size:11px;color:var(--mj-sub)}
+.mw-fields button[aria-pressed=true]{background:var(--mw-accent);box-shadow:inset 0 0 0 1.5px var(--mj-green)}
+.mw-fields button[aria-invalid=true]:not([aria-pressed=true]){box-shadow:inset 0 0 0 1.5px var(--mw-error)}
+.mw-fields strong {font-size:14px;font-weight:600;color:var(--mj-text);overflow-wrap:anywhere}
+.mw-value {display:flex;align-items:baseline;justify-content:center;gap:5px;font-size:18px;color:var(--mj-sub);margin:18px 0 12px}
+.mw-value b {font-size:46px;font-weight:700;line-height:58px;color:var(--mj-text);font-variant-numeric:tabular-nums}
+.mw-value[data-state=neutral] b {color:var(--mw-dim)}
+.mw-hint,.mw-note {text-align:center;margin:0 0 14px;font-size:12.5px;line-height:16px;color:var(--mj-sub)}
+.mw-note {margin:6px 0 0}
+.mw-value[data-state=invalid]+.mw-hint {color:var(--mw-error)}
+.mw-sheet [data-numeric-keypad] {outline:0}
+.mw-sheet [data-numeric-keypad-grid] {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0}
+.mw-sheet [data-numeric-keypad-grid] button {min-height:50px!important;border-radius:14px!important;font:500 20px "Diary Inter",sans-serif;background:var(--mj-inner)!important;color:var(--mj-text)}
+.mw-sheet footer{margin-top:12px}
+.mw-sheet footer button {min-height:50px!important;border-radius:999px;font-size:15px;font-weight:600;padding:0 16px}
+.mw-sheet button.mw-save{flex:1}
+.mw-sheet button.mw-save:enabled{background:var(--mj-green)!important;color:var(--mj-on)}
+.mw-sheet footer button:disabled{background:var(--mj-inner)!important;color:var(--mw-dim);opacity:1;cursor:default}
+@media(max-width:359px){.mw-sheet .mw-fields button{padding-inline:4px}.mw-fields strong{font-size:12px}}
+.mw-sheet button.mw-delete:enabled{background:var(--mw-danger)!important;color:var(--mw-error)}
+@media(max-width:359px){.mw-sheet footer button {padding-inline:10px;font-size:14px}}

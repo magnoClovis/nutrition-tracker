@@ -7,6 +7,14 @@ experiência do usuário. Bugs técnicos continuam catalogados separadamente em
 Cada rodada deve receber uma seção datada, um título curto e uma tabela com o
 escopo, os principais arquivos afetados e a referência de implementação.
 
+## 2026-12-20 — RV-28 a RV-30 · Histórico e pesagens
+
+| Item | Mudança aprovada | Arquivos principais | Referência |
+|---:|---|---|---|
+| 1 | Histórico compacto, variação conforme a meta, paginação e disponibilidade de relatórios | `metrics-screen.js`, `one-ui.css` | Metrics Journey 05–06 |
+| 2 | Teclado integrado, rascunho com quatro campos, data e validação | `temporal-field.js`, `metrics-screen.js`, `one-ui.css` | 07–10 |
+| 3 | Edição preenchida, preservação da altura, proteção do último registro e desfazer | `nutrition-tracker-controller.js`, `metrics-screen.js` | 11–12 e FLOW |
+
 ## 2026-12-20 — MARCA-J-MOV · Abertura e entrada no Diário
 
 | Item | Mudança aprovada | Arquivos principais | Referência |

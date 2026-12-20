@@ -2468,9 +2468,9 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-25 | Métricas · Progresso | D4 · MetricsScreen, progresso e cartões | em andamento |
 | RV-26 | Métricas · Composição | D4 · MetricsScreen, distribuição e unidades | em andamento |
 | RV-27 | Métricas · Previsão | D4 · MetricsScreen, projeção e legenda | em andamento |
-| RV-28 | Métricas · Histórico e relatórios | D4 · MetricsScreen, histórico e exportação | não iniciado |
-| RV-29 | Pesagem · Inclusão e erro | D4/D6 · entrada, erro e foco | não iniciado |
-| RV-30 | Pesagem · Medidas e edição | D4/D6 · unidades e edição | não iniciado |
+| RV-28 | Métricas · Histórico e relatórios | D4 · MetricsScreen, histórico e exportação | em andamento |
+| RV-29 | Pesagem · Inclusão e erro | D4/D6 · entrada, erro e foco | em andamento |
+| RV-30 | Pesagem · Medidas e edição | D4/D6 · unidades e edição | em andamento |
 | RV-31 | Metas · Perfil | D7 · perfil e campos | não iniciado |
 | RV-32 | Metas · Seletores | D7/D6 · seletores e teclado | não iniciado |
 | RV-33 | Metas · Nutrientes | D7 · distribuição e totais | não iniciado |
@@ -3082,30 +3082,37 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 
 ### [RV-28] - Métricas · Histórico e relatórios
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Dar acesso cronológico a medidas e identificar indisponibilidade.
 - **O que se planeja fazer:** Sequência, lista completa, datas, variações, expansão e indisponibilidade dos relatórios.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **O que foi feito:** Cartão com cinco registros recentes, comparação com o anterior por direção da meta, medidas ou IMC, lista expansível e lotes de 30 acima de 60. A linha abre edição. Relatórios desativados ficam indisponíveis e os ativos usam o callback existente.
+- **Validação local (20/12/2026):** 1.730 unitários aprovados. Referências 05 e 06, 84 capturas sintéticas no Chromium, 320 a 1280 px em sete larguras, PT/EN/ES e dois temas. Conferidas listas de 0, 1, 26 e 95 registros, expansão, retorno, abertura do registro e relatórios. Ajustados divisores curvos, tipografia e margem desktop. A 396 px, histórico de 368 × 366, linhas de 56, botão de 48 e relatórios em inglês de 368 × 90. Desktop de 1280 px com cartão de 992. Edição em painel e exclusão protegida no RV-30.
 
 ### [RV-29] - Pesagem · Inclusão e erro
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Preservar rascunho e validar o campo certo antes de salvar.
 - **O que se planeja fazer:** Data, rascunho, peso, teclado, unidade, valor anterior e ação de salvar. Reutilizar somente a grade validada em 12.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, temporal-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **O que foi feito:** Painel de pesagem com seletor de data, quatro campos e grade numérica compartilhada em modo de rascunho. A seleção de campo não grava. O peso válido é obrigatório. A inclusão usa apenas o registro da mesma data para preservar medidas, evitando copiar valores de outro dia.
+- **Validação local (20/12/2026):** 168 capturas em Chromium nos dois temas, sete larguras e PT/EN/ES, referências 07–10. A 396 px, quatro campos de 58, teclado e ação de 50. Corrigidos o reinício do buffer a cada dígito e a cor transitória da ação desabilitada. Testados zero, 77,8, troca de campo, gordura 75%, fechamento e confirmação sem envio. Callback simulado, sem dados reais.
 
 ### [RV-30] - Pesagem · Medidas e edição
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Evitar sobrescrever medidas ou excluir o registro errado.
 - **O que se planeja fazer:** Medidas opcionais, altura existente, edição histórica, cancelar, salvar e exclusão protegida.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, temporal-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
+- **O que foi feito:** A edição abre o painel com valores do registro e preserva a altura. A última pesagem não pode ser excluída. O desfazer se limita à alteração indicada e preserva mudanças posteriores. A troca para outra data já ocupada é bloqueada para evitar perda de dados.
+- **Validação local (20/12/2026):** Referência 12 e FLOW. 84 capturas de edição e último registro nas mesmas sete larguras, dois temas e três idiomas. Conferidos preenchimento real, cancelamento, data ocupada, data futura, mudança parcial e bloqueio da última exclusão. O protótipo ilustra edição vazia e a especificação exige preenchimento com os dados gravados. O teste autenticado de abertura em PT/EN/ES passou. A primeira verificação de geometria detectou transformação residual da aba. A correção incluiu o painel na regra que suspende a animação de fundo. Revalidação focada verde nos dois temas, celular e desktop. Teste unitário de desfazer com inclusão, troca de data, edição, exclusão e alteração posterior.
+- **Persistência autenticada (20/12/2026):** Inserção em data livre, leitura após recarregar, exclusão pelo painel e comparação do histórico com o original aprovadas. Lock e portas liberados. 1.731 unitários aprovados, zero falhas ou pulos. Sem CI remota.
 
 ### [RV-31] - Metas · Perfil
 
@@ -3174,3 +3181,12 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Recursos/arquivos principais envolvidos:** Curvas H2, vídeos aprovados, index.html, fixture legada, CSS, Chromium e Capacitor.
 - **O que foi feito:** As curvas da H2 compõem um SVG na camada inicial. A pulsação aguarda o sinal real de prontidão. O recorte libera as letras da direita para a esquerda, seguido do pingo e da dissolução sobre a tela carregada. Movimento reduzido mostra a assinatura estática. Uma falha cancela a saída e mantém o erro disponível.
 - **Validação local (20/12/2026):** 1.728 unitários, 8 cenários públicos no Vite e 8 no legado, sem falhas. Build de 852 módulos, allowlist 16, CSP no Chromium, cópia Capacitor e processDebugResources aprovados. Revisão a 320, 396 e 1280 px em claro e escuro revelou contato transitório do f com a folha, removido ao retardar o crescimento do f. Conferência local até a entrada pública. Diário autenticado e transição física Android pendentes.
+
+### [RV-30 Android] - AAB 37 de revisão visual
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Reunir a nova abertura e as revisões visuais até as pesagens para conferência física.
+- **O que se planeja fazer:** Validar o pacote web e a persistência na conta de testes, preparar versionCode 37 em árvore de release separada, compilar o bundle e verificar assinatura e recursos. Publicação fora desta etapa.
+- **Recursos/arquivos principais envolvidos:** Vite, Chromium, Capacitor, Gradle, android/app/build.gradle e verificador de segurança Android.

@@ -282,6 +282,7 @@ const {
 const {
   TemporalField,
   DateField,
+  NumericKeypad,
   NumericField,
 } = TemporalFieldModule.createTemporalField({ React });
 
@@ -714,6 +715,7 @@ const {
   BmrTrendChart,
   BodyFatTrendChart,
   ChoiceField,
+  NumericKeypad,
   NumericField,
 });
 

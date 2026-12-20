@@ -1411,14 +1411,6 @@
         date: TODAY
       });
       const [editingWeightId, setEditingWeightId] = useState(null);
-      const [editWeightForm, setEditWeightForm] = useState({
-        weight: "",
-        height: "",
-        bodyFatPct: "",
-        waistCm: "",
-        muscleMassKg: "",
-        date: ""
-      });
       const [bodyGoalForm, setBodyGoalForm] = useState({
         currentFatPct: "",
         targetFatPct: "",
@@ -1473,7 +1465,8 @@
       const [addTemplateSearch, setAddTemplateSearch] = useState("");
       const [expandedTemplateIds, setExpandedTemplateIds] = useState({});
       const [expandedPantryIds, setExpandedPantryIds] = useState({});
-      const [expandedWeightHistoryIds, setExpandedWeightHistoryIds] = useState({});
+      const [weighInField,setWeighInField] = useState(null);
+      const [historyLimit, setHistoryLimit] = useState(5);
       const [browsedWeek, setBrowsedWeek] = useState(null);
       const [weekMarkers, setWeekMarkers] = useState({});
       const weekGestureRef = useRef(null);
@@ -4045,65 +4038,55 @@
         });
       }, [loaded, profileData.birthDate, profileData.gender, profileData.height]);
 
-      // Saves the daily measurement record. Optional body-composition fields stay in
-      // the same weightHistory entry so charts, forecasts and exports can read one
-      // chronological source of truth.
-      function saveWeight() {
-        if (!weightForm.weight && !weightForm.height && !weightForm.bodyFatPct && !weightForm.waistCm && !weightForm.muscleMassKg) return;
-        const entryDate = weightForm.date || TODAY;
-        const existing = getWeightForDate(weightHistory, entryDate);
+      function weightNotice(message, before, after) {
+        notifyWithAction(message,uiText("Desfazer","Undo","Deshacer"),()=>{
+          setWeightHistory(history=>{
+            const current = history.find(e=>e.date===(after || before).date);
+            // Undo only the change shown, never a later edit or another date.
+            if (after ? !current || Object.keys(after).some(k=>current[k]!==after[k]) : current) return history;
+            if (before && after && before.date!==after.date && history.some(e=>e.date===before.date)) return history;
+            if (!before) return history.filter(e=>e.date!==after.date);
+            return upsertWeightEntry(history,before,after?.date);
+          });
+        },3000);
+      }
+
+      function saveWeight(draft, previousDate) {
+        if (!draft.date || draft.date > TODAY || !(Number(draft.weight)>0 && Number(draft.weight)<=400)) return;
+        const existing = weightHistory.find(item=>item.date===(previousDate || draft.date));
+        if (previousDate && (!existing || (previousDate!==draft.date && weightHistory.some(e=>e.date===draft.date)))) return;
+        const measurement = key => optionalNumber(draft[key]) ?? (previousDate ? null : existing?.[key] ?? null);
         const entry = {
+          ...existing,
           id: existing?.id || Date.now().toString(),
-          date: entryDate,
-          weight: optionalNumber(weightForm.weight) ?? existing?.weight ?? currentWeight ?? null,
-          height: optionalNumber(weightForm.height) ?? existing?.height ?? currentHeight ?? null,
-          bodyFatPct: optionalNumber(weightForm.bodyFatPct) ?? existing?.bodyFatPct ?? null,
-          waistCm: optionalNumber(weightForm.waistCm) ?? existing?.waistCm ?? null,
-          muscleMassKg: optionalNumber(weightForm.muscleMassKg) ?? existing?.muscleMassKg ?? null
+          date: draft.date,
+          weight: Number(draft.weight),
+          height: existing?.height ?? currentHeight ?? null,
+          bodyFatPct: measurement("bodyFatPct"),
+          waistCm: measurement("waistCm"),
+          muscleMassKg: measurement("muscleMassKg")
         };
         entry.bmr = calculateBmrForMeasurement(entry, bmrMeasurementContext) ?? existing?.bmr ?? null;
-        setWeightHistory(h => upsertWeightEntry(normalizeWeightHistory(h), entry));
-        setWeightForm({
-          weight: "",
-          height: "",
-          bodyFatPct: "",
-          waistCm: "",
-          muscleMassKg: "",
-          date: TODAY
-        });
-        notify(uiText("Peso atualizado.", "Weight updated.", "Peso actualizado."));
+        setWeightHistory(h => upsertWeightEntry(normalizeWeightHistory(h), entry, previousDate));
+        setWeighInField(null);
+        setEditingWeightId(null);
+        const message = previousDate ? uiText("Pesagem atualizada","Weigh-in updated","Pesaje actualizado")
+          : uiText("Pesagem salva","Weigh-in saved","Pesaje guardado");
+        weightNotice(message+" · "+entry.weight.toLocaleString(uiText("pt-BR","en-US","es-ES"),{minimumFractionDigits:1,maximumFractionDigits:2})+" kg",existing,entry);
       }
       function startEditWeight(e) {
         setEditingWeightId(e.date);
-        setEditWeightForm({
-          weight: String(e.weight),
-          height: e.height ? String(e.height) : "",
-          bodyFatPct: e.bodyFatPct ? String(e.bodyFatPct) : "",
-          waistCm: e.waistCm ? String(e.waistCm) : "",
-          muscleMassKg: e.muscleMassKg ? String(e.muscleMassKg) : "",
-          date: e.date
-        });
       }
-      // Updates an existing measurement while keeping optional fields nullable.
-      // Null values mean "not measured", not zero.
-      function saveWeightEdit() {
-        if (!editWeightForm.weight) return;
-        const original = weightHistory.find(e => e.date === editingWeightId) || {};
-        const entry = {
-          ...original,
-          id: original.id || Date.now().toString(),
-          date: editWeightForm.date || original.date || TODAY,
-          weight: optionalNumber(editWeightForm.weight),
-          height: optionalNumber(editWeightForm.height) ?? original.height ?? null,
-          bodyFatPct: optionalNumber(editWeightForm.bodyFatPct),
-          waistCm: optionalNumber(editWeightForm.waistCm),
-          muscleMassKg: optionalNumber(editWeightForm.muscleMassKg)
-        };
-        entry.bmr = calculateBmrForMeasurement(entry, bmrMeasurementContext) ?? original.bmr ?? null;
-
-        setWeightHistory(h => upsertWeightEntry(normalizeWeightHistory(h), entry, editingWeightId));
+      function saveWeightEdit(draft) {
+        if (editingWeightId) saveWeight(draft,editingWeightId);
+      }
+      function deleteWeight() {
+        const original=weightHistory.find(e=>e.date===editingWeightId);
+        if (!original || !weightHistory.some(e=>e.date!==editingWeightId)) return;
+        setWeightHistory(history => history.some(e=>e.date!==editingWeightId)
+          ? history.filter(e=>e.date!==editingWeightId) : history);
         setEditingWeightId(null);
-        notify(uiText("Registro atualizado.", "Record updated.", "Registro actualizado."));
+        weightNotice(uiText("Pesagem excluída","Weigh-in deleted","Pesaje eliminado")+" · "+formatDateDMY(original.date), original, null);
       }
 
       // Export/Import
@@ -5511,6 +5494,7 @@
 
       const nutritionBackStateRef = useRef(null);
       nutritionBackStateRef.current = () => {
+        if (weighInField) { setWeighInField(null); return true; }
         const resolution = resolveBackAction({
           mealReviewHelpOpen,
           showSaveTemplateModal,
@@ -7205,8 +7189,8 @@
         setGoalDraft,
         customGoals,
         calorieAdjustmentWarning,
-        weightForm,
-        setWeightForm,
+        weighInField,
+        setWeighInField,
         currentWeight,
         today: TODAY,
         saveWeight,
@@ -7232,15 +7216,12 @@
         bodyMetrics,
         normalizedWeightEntries,
         editingWeightId,
-        editWeightForm,
-        setEditWeightForm,
-        expandedWeightHistoryIds,
-        setExpandedWeightHistoryIds,
-        historyFieldAvailability,
+        setEditingWeightId,
+        deleteWeight,
+        historyLimit,
+        setHistoryLimit,
         saveWeightEdit,
         startEditWeight,
-        setWeightHistory,
-        weightHistory,
         bodyCompositionOpen,
         setBodyCompositionOpen,
         bodyGoalForm,

@@ -327,51 +327,22 @@ contractTest("renders and delegates the custom-goal and hidden body-goal editors
   assert.match(textContent(screen), /Suggested healthy pace: about 10 weeks/);
 });
 
-contractTest("reuses NumericField for frequent measurement entry and history editing", MetricsScreen => {
-  let newFormPatch;
-  let editFormPatch;
-  const entry = {
-    id: "measurement-1",
-    date: "2026-07-22",
-    weight: 70,
-    height: 175,
-    bodyFatPct: 18,
-    waistCm: 80,
-    muscleMassKg: 55
-  };
-  const screen = MetricsScreen(baseProps({
-    bodyMetrics: { hasWeightHistory: true },
-    normalizedWeightEntries: [entry],
-    editingWeightId: entry.date,
-    editWeightForm: {
-      weight: "70", height: "175", bodyFatPct: "18",
-      waistCm: "80", muscleMassKg: "55", date: entry.date
-    },
-    setWeightForm: updater => { newFormPatch = updater(baseProps().weightForm); },
-    setEditWeightForm: updater => { editFormPatch = updater(baseProps().editWeightForm); }
-  }));
-  const numericFields = findNodes(screen, node => node.type === NumericField);
-  const ids = numericFields.map(node => node.props.id);
-
-  assert.deepEqual(ids, [
-    "metrics-weight",
-    "metrics-body-fat",
-    "metrics-waist",
-    "metrics-muscle-mass",
-    "metrics-edit-weight-measurement-1",
-    "metrics-edit-bodyFatPct-measurement-1",
-    "metrics-edit-waistCm-measurement-1",
-    "metrics-edit-muscleMassKg-measurement-1"
-  ]);
-  assert.ok(numericFields.every(node => node.props.strings.cancel === "Cancel"));
-  assert.ok(numericFields.every(node => node.props.maxDecimals === 2));
-  assert.equal(numericFields[1].props.maxValue, 70);
-  assert.equal(numericFields[2].props.minValue, 30);
-
-  numericFields[0].props.onChange("72.5");
-  numericFields[6].props.onChange("82.4");
-  assert.equal(newFormPatch.weight, "72.5");
-  assert.equal(editFormPatch.waistCm, "82.4");
+contractTest("weigh-in uses four draft fields and preloads the exact historical entry", MetricsScreen => {
+  const entry = {id:"measurement-1", date:"2026-07-22", weight:70, height:175, bodyFatPct:18, waistCm:80, muscleMassKg:55};
+  const sheet = overrides => findNodes(MetricsScreen(baseProps({
+    normalizedWeightEntries:[entry], ...overrides
+  })),n=>n.type?.name==="WeighInSheet")[0].props;
+  const create = sheet({weighInField:"weight"});
+  const edit = sheet({editingWeightId:entry.date});
+  assert.equal(create.initial.weight,"");
+  assert.equal(create.initial.date,"2026-07-23");
+  assert.deepEqual(edit.initial,{date:entry.date,weight:"70",bodyFatPct:"18",waistCm:"80",muscleMassKg:"55"});
+  for(const props of [create,edit]){
+    assert.deepEqual(props.fields.map(f=>[f.id,f.min,f.max]),[
+      ["weight",.01,400],["body-fat",1,70],["waist",30,Infinity],["muscle-mass",.01,Infinity]
+    ]);
+  }
+  assert.equal(sheet({weighInField:"bodyFatPct"}).activeKey,"bodyFatPct");
 });
 
 contractTest("preserves absent tracking data and complete history/chart presentation", MetricsScreen => {
@@ -514,9 +485,11 @@ contractTest("keeps the advanced-reports card disabled or callback-only without 
   const disabled = MetricsScreen(baseProps({ reportsEnabled: false }));
   const disabledButton = findNodes(
     disabled,
-    node => node.type === "button" && textContent(node) === "Under maintenance"
+    node => node.type === "button" && textContent(node) === "Unavailable"
   )[0];
   assert.equal(disabledButton.props.disabled, true);
+  assert.match(textContent(disabled), /Under maintenance/);
+  assert.equal(disabledButton.props.onClick, undefined);
 
   const enabledProps = baseProps({
     reportsEnabled: true,
@@ -592,4 +565,28 @@ contractTest("RV-27 uses the remaining weight and keeps the full adherence value
   assert.match(textContent(card(100,"loss",0.31)),/Not enough trend/);
   assert.doesNotMatch(textContent(card(0,"maintenance")),/Weekly target|Adherence/);
   assert.match(textContent(card(0,"loss",0,0)),/Log past days/);
+});
+
+contractTest("uses descending history, adjacent changes and safe paging", MetricsScreen => {
+  const entries = Array.from({length:95}, (_,i)=>({
+    date:new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10),weight:80-i/10
+  }));
+  let selected, limit;
+  const render = (overrides={}) => MetricsScreen(baseProps({
+    normalizedWeightEntries:entries, today:"2026-04-05", historyLimit:limit,
+    startEditWeight:e=>{ selected=e; }, setHistoryLimit:n=>{ limit=n; }, ...overrides
+  }));
+  const rows = view=>findNodes(view,n=>n.props?.className==="mh-row");
+  const button = view=>findNodes(view,n=>n.props?.className==="mh-more")[0];
+  const preview=render();
+  assert.equal(rows(preview).length,5);
+  assert.match(textContent(rows(preview)[4]),/−0.1/);
+  rows(preview)[0].props.onClick();
+  assert.equal(selected, entries[94]);
+  button(preview).props.onClick();
+  assert.equal(rows(render()).length,30);
+  button(render()).props.onClick();
+  assert.equal(rows(render()).length,60);
+  assert.equal(rows(render({normalizedWeightEntries:[]})).length,0);
+  assert.match(textContent(rows(render({historyLimit:120}))[94]),/first/);
 });

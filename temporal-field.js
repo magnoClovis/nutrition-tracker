@@ -120,7 +120,7 @@
     }
 
     function NumericKeypad({
-      decimalMark, disableInvalid,
+      decimalMark, disableInvalid, draftMode = false, onDraftChange,
       quantityPad = false,
       titleId,
       label,
@@ -144,12 +144,13 @@
       const bufferRef = React.useRef(allowDecimal ? keypadValue.replace(".", ",") : keypadValue);
       const replaceOnNextDigit = React.useRef(true);
       React.useEffect(() => {
+        if (draftMode) return;
         const nextBuffer = allowDecimal ? keypadValue.replace(".", ",") : keypadValue;
         bufferRef.current = nextBuffer;
         setBuffer(nextBuffer);
         setInteracted(false);
         replaceOnNextDigit.current = true;
-      }, [value, allowDecimal]);
+      }, [value, allowDecimal, draftMode]);
       function parseBuffer(currentBuffer) {
         const normalized = currentBuffer.replace(",", ".").replace(/\.$/, "");
         const numeric = normalized === "" ? NaN : Number(normalized);
@@ -172,11 +173,12 @@
         } else {
           const decimalIndex = current.indexOf(",");
           if (decimalIndex < 0 || current.length - decimalIndex - 1 < maxDecimals) {
-            if (current.replace(",", "").length < maxLength) next = current === "0" ? digit : `${current}${digit}`;
+            if ((draftMode ? current : current.replace(",", "")).length < maxLength) next = current === "0" ? digit : `${current}${digit}`;
           }
         }
         bufferRef.current = next;
         setBuffer(next);
+        if (draftMode) onDraftChange(next.replace(",", "."));
       }
 
       function appendDecimal() {
@@ -187,9 +189,10 @@
         if (replaceOnNextDigit.current) {
           replaceOnNextDigit.current = false;
           next = "0,";
-        } else if (!current.includes(",")) next = `${current || "0"},`;
+        } else if (!current.includes(",") && (!draftMode || current.length < maxLength)) next = `${current || "0"},`;
         bufferRef.current = next;
         setBuffer(next);
+        if (draftMode) onDraftChange(next.replace(",", "."));
       }
 
       function removeLastDigit() {
@@ -198,6 +201,7 @@
         const next = bufferRef.current.slice(0, -1);
         bufferRef.current = next;
         setBuffer(next);
+        if (draftMode) onDraftChange(next.replace(",", "."));
       }
 
       function attemptConfirm() {
@@ -227,24 +231,7 @@
         }
       }
 
-      return React.createElement("div", {
-        tabIndex: quantityPad ? -1 : undefined,
-        "data-numeric-keypad": "true",
-        onKeyDown: handleKeyDown
-      }, React.createElement("div", {
-        "data-numeric-keypad-heading": "true"
-      }, React.createElement("h2", { id: titleId }, label), React.createElement("button", {
-        type: "button",
-        onClick: onCancel
-      }, cancelLabel)), React.createElement("div", {
-        role: "status",
-        "aria-live": "polite",
-        "data-numeric-keypad-value": "true",
-        "data-state": visualState,
-        "data-invalid": visualState === "invalid" ? "true" : "false"
-      }, (decimalMark ? buffer.replace(",", decimalMark) : buffer) || "–"), visualState === "invalid" ? React.createElement("div", {
-        "data-numeric-keypad-error": "true"
-      }, invalidLabel) : null, React.createElement("div", {
+      const grid = React.createElement("div", {
         "data-numeric-keypad-grid": "true"
       }, ["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(digit => React.createElement("button", {
         key: digit,
@@ -265,7 +252,28 @@
         "aria-label": backspaceLabel,
         "data-numeric-keypad-backspace": "true",
         onClick: removeLastDigit
-      }, quantityPad ? "⌫" : React.createElement(BackspaceIcon))), React.createElement("button", {
+      }, quantityPad ? "⌫" : React.createElement(BackspaceIcon)));
+      if (draftMode) {
+        return React.createElement("div", {tabIndex:-1, "data-numeric-keypad":"true", onKeyDown:handleKeyDown}, grid);
+      }
+      return React.createElement("div", {
+        tabIndex: quantityPad ? -1 : undefined,
+        "data-numeric-keypad": "true",
+        onKeyDown: handleKeyDown
+      }, React.createElement("div", {
+        "data-numeric-keypad-heading": "true"
+      }, React.createElement("h2", { id: titleId }, label), React.createElement("button", {
+        type: "button",
+        onClick: onCancel
+      }, cancelLabel)), React.createElement("div", {
+        role: "status",
+        "aria-live": "polite",
+        "data-numeric-keypad-value": "true",
+        "data-state": visualState,
+        "data-invalid": visualState === "invalid" ? "true" : "false"
+      }, (decimalMark ? buffer.replace(",", decimalMark) : buffer) || "–"), visualState === "invalid" ? React.createElement("div", {
+        "data-numeric-keypad-error": "true"
+      }, invalidLabel) : null, grid, React.createElement("button", {
         type: "button",
         "data-numeric-keypad-confirm": "true",
         disabled: disableInvalid ? !valid : undefined,
