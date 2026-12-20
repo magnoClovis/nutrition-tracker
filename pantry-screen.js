@@ -949,7 +949,7 @@
         h("div", {className:"pantry-library-search" + (pantrySearch.trim() ? " is-active" : "")},
           icon("M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M20 20l-4.2-4.2",isMobileView ? 18 : 24),
           h("input", {value:pantrySearch, onChange:e => changeQuery(e.target.value),
-            placeholder:isMobileView ? searchLabel : uiText("Buscar alimentos salvos","Search saved foods","Buscar alimentos guardados"),
+            placeholder:isMobileView ? uiText("Buscar alimentos e na base","Search foods and database","Buscar alimentos y en la base") : uiText("Buscar alimentos salvos","Search saved foods","Buscar alimentos guardados"),
             "aria-label":searchLabel}),
           pantrySearch && h("button", {type:"button", className:"pantry-library-search-clear",
             onClick:e => { e.currentTarget.previousElementSibling.focus(); changeQuery(""); },
@@ -1081,7 +1081,7 @@
   },h("div",{className:"fr-heading"},
       h("h2",null,categoryEntries.length+" ",categoryEntries.length === 1 ?
         uiText("categoria","category","categoría") : uiText("categorias","categories","categorías")),
-      h("span",null,isMobileView ? uiText("Toque para ver os alimentos","Tap to see its foods","Toca para ver sus alimentos") :
+      categoryEntries.length > 0 && h("span",null,isMobileView ? uiText("Toque para ver os alimentos","Tap to see its foods","Toca para ver sus alimentos") :
         uiText("Selecione para ver os alimentos","Select to see its foods","Selecciona para ver sus alimentos"))),
     categoryEntries.length ? h("div",{className:"pantry-category-grid",lang},categoryEntries.map(key =>
       h("button",{key,type:"button","data-pantry-category-tile":key || uncategorizedLabel,

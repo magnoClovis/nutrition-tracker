@@ -400,3 +400,27 @@ contractTest("reuses the storage subscription port for a complete history window
   unsubscribe();
   assert.equal(calls.at(-1), "stop");
 });
+
+contractTest("week reuses granular water and distinguishes missing, zero, and today's intake", async createHistoryLoaders => {
+  const reads=[];
+  const {loadWeekRows}=createHistoryLoaders(baseDependencies({
+    normalizeMealKeys: normalizeLocalizedMealKeys,
+    storage:{
+      get:async()=>assert.fail('unexpected extra read'),
+      async readDailyStateCompatible(date) {
+        reads.push(date);
+        return {log:{Lunch:[{protein:30}],Dinner:[]},waterIntake:date.endsWith("21")?[{ml:0}]:[]};
+      }
+    },
+    aggregateWeekRows:({dayDescriptors,today})=>dayDescriptors.map(({date})=>({date,isToday:date===today}))
+  }));
+  const rows=await loadWeekRows({today:"2026-07-22",todayLog:{},todayWater:[{ml:250},{ml:500}],waterGoal:2500,trainingByDate:{"2026-07-21":false},goalContext:{}});
+  assert.equal(new Set(reads).size,7);
+  assert.equal(reads.length,7);
+  assert.equal(rows[5].water,null);
+  assert.equal(rows[6].water,0);
+  assert.equal(rows[6].isTraining,false);
+  assert.deepEqual(rows[6].mealNames,["Almoço"]);
+  assert.equal(rows[7].water,.75);
+  assert.equal(rows[7].waterGoal,2.5);
+});

@@ -2746,11 +2746,38 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Distribuição:** correção c982f5d e ajuste de teste 12d3046. Versão 35 em 043d87b, pacote gerado a partir de f1014c7. A sincronização inicial gerou caminhos locais do Capacitor. Confirmada a equivalência das dependências e restaurados os caminhos portáveis antes da compilação. Gradle bundleRelease aprovado, duas verificações de segurança, certificado igual ao da 34 e 16/16 arquivos web conferidos por hash. SHA-256 do pacote 0365F64504C6D33127F453602A46910C2D443B75AEB32104E312A4675DD0D800.
 - **Alinhamento:** entrega interna confirmada pelo Play Console em 20/12/2026 às 06h41 de Madrid, 35 (0.11.0-beta) disponível para testadores internos, notas em pt-BR, en-US e es-ES. Dois avisos não impeditivos por ausência de arquivo de desofuscação e de símbolos nativos. Sem produção ou merge na main. A contraprova física no Galaxy permanece separada e pendente.
 
+### [RV-21.35] - Auditoria física e correções antes de Semana
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** separar as falhas críticas do Galaxy das diferenças leves antes de Semana.
+- **O que se planeja fazer:** comparar os dois temas no PDF, registrar os achados, corrigir os críticos e validar no Chromium móvel e desktop. Leves na abertura do RV-22. Manter a validação de disparo e análise pendente de alimento e autorização.
+- **Recursos/arquivos principais envolvidos:** Galaxy USB, UI_visuals/auditoria-device/2026-12-20-v35-RV00-21, protótipos, Chromium e Playwright.
+- **O que foi feito:** 119 imagens, 59 pares mais uma confirmação de remoção no escuro. Item de prova e registro retirados. Controle passado ao Principal com instrução de devolver sem restaurar. UIUX responsável pela restauração ao final.
+- **PRs/commits relacionados:** versão 35 em f1014c7.
+- **Tempo decorrido:** pendente.
+- **Minutos de CI:** sem execução.
+- **Registro local (20/12/2026):** PDF de 242 páginas. Ajustados retorno da foto ao menu, fundo da busca, limite para quebra do título Alimentos e orientação sem categorias. 200 testes unitários verdes e 36 capturas de cabeçalho no Chromium. Revalidação física pendente.
+
+### [RV-24 Android] - AAB 36 e revisão física da Semana
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** verificar a correção da auditoria 35 e a Semana antes do RV-25.
+- **O que se planeja fazer:** após RV-22, RV-23 e RV-24 validados em celular e desktop nos dois temas, validar integração, gerar e publicar a AAB 36 apenas no teste interno. Após devolução pelo Principal e confirmação da versão instalada, auditar no Galaxy e restaurar os ajustes originais ao final.
+- **Recursos/arquivos principais envolvidos:** WeekScreen.dc.html, PNGs, Chromium, Gradle, Play Console e Galaxy.
+- **PRs/commits relacionados:** pendentes.
+- **Tempo decorrido:** não iniciado.
+- **Minutos de CI:** não iniciado.
+- **Registro local (20/12/2026):** Preparação da versão 36. Preflight verde, 1.714 unitários verdes. Vite autenticado serial com 5 aprovações e 2 falhas no seletor de fechamento. Corrigido o teste da entrada de foto para o nome acessível Fechar, revalidado isoladamente nos dois projetos. Sem nova CI remota.
+
 ### [RV-22] - Semana · Visão geral
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Explicitar a base de dias usados no saldo.
 - **O que se planeja fazer:** Completar o saldo e o selo identificados no bloco 02, médias, cumprimento e acesso diário.
 - **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, WeekScreen.dc.html e PNGs dos dois temas.
@@ -2758,12 +2785,14 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Comparar semana vazia, parcial e completa. Conferir dias sem dado e dias com zero. Não presumir regra de saldo.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+- **Registro local (20/12/2026):** Decisão do usuário para RV-22 a RV-24. Mostrar sete dias anteriores e hoje parcial em oito colunas. Saldo, médias e cumprimento usam apenas os sete anteriores com registro. Hoje entra após a mudança de data. Manter as barras, com 45% de opacidade para hoje. Validar também a virada de dia.
+- **O que foi feito:** Semana móvel e desktop nos temas claro e escuro. Saldo e metas verificados na troca de data por dados simulados. Acesso a ontem pelo gráfico e persistência de refeição conferidos no Vite autenticado.
 
 ### [RV-23] - Semana · Gráficos
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Distinguir falta de registro, zero e progresso parcial.
 - **O que se planeja fazer:** Barras, metas, cores, iniciais, médias e espaço para o quadro seguinte.
 - **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, WeekScreen.dc.html e PNGs dos dois temas.
@@ -2771,12 +2800,14 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Conferir sete dias, um vazio e um zero real. Ver uma e duas séries e o acesso ao detalhe.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+- **Registro local (20/12/2026):** Oito colunas conforme decisão do usuário. Leitura de água junto ao histórico da semana e preferência local por usuário, sem mudança das regras remotas.
+- **O que foi feito:** Barras, seletor, metas, água, detalhe diário, seleção vazia e parcial. Testes UMD e ESM distinguem ausência e zero. A preferência de gráficos é local por conta neste navegador.
 
 ### [RV-24] - Semana · Comparações e refeições
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Permitir comparar tipos de dia e contribuição das refeições.
 - **O que se planeja fazer:** Treino e descanso, participação por refeição e ação de análise no fim da rolagem.
 - **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, WeekScreen.dc.html e PNGs dos dois temas.
@@ -2784,6 +2815,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Testar apenas treino, apenas descanso e semana mista. Conferir o último cartão sem duplicar a ação existente.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
+- **Registro local (20/12/2026):** Treino e descanso somente em dias fechados, médias de refeições de 30 dias e análise conjunta. Gráficos validados em Chromium nas larguras 360, 384, 396 e 1280 nos dois temas.
+- **O que foi feito:** Comparação de treino, descanso e semana mista. Médias de refeições e nota combinada com respostas simuladas, inclusive falha ao atualizar. Revisão em Chromium a 360, 384, 396 e 1280 px em ambos os temas. Prova física e análise externa não realizadas nesta etapa.
 
 ### [RV-25] - Métricas · Progresso
 

@@ -45,7 +45,7 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
 
   assert.equal((source.match(/\buseState\s*\(/g) || []).length, 168); // Includes last-taken history.
   assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 44);
-  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 32);
+  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 33);
 });
 
 contractTest("ignores duplicate requests and stale dish estimates after returning to the menu", async createControllerModule => {
@@ -765,7 +765,9 @@ contractTest("delegates the image meal category to the shared result sheet", cre
   const { NutritionTracker } = createController(createNutritionTrackerController);
   const source = NutritionTracker.toString();
   const start = source.indexOf("React.createElement(imageMealFeature.ImageMealScreen");
-  const end = source.indexOf("onClose: closeImageMealMode", start);
+  const end = source.indexOf("onClose: imageMealFromMenu.current ? backToCreateMenu : closeImageMealMode", start);
+  assert.ok(end > start);
+  assert.match(source, /imageMealFromMenu\.current = fromDiary/);
   const screenBlock = source.slice(start, end);
 
   assert.ok(start >= 0);

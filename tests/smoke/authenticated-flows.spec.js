@@ -269,6 +269,9 @@ test.describe('authenticated critical data flows', () => {
     // CAM-RED-7 moves meal selection into the result sheet. The idle camera
     // entry point must not expose the old pre-capture category control.
     await expect(imageScreen.locator('#image-meal-category-trigger')).toHaveCount(0);
+    await imageScreen.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await expect(page.locator('[data-diary-create-menu]:visible')).toBeVisible();
+    await expect(imageScreen).toHaveCount(0);
     await expectNoCriticalErrors(errors);
   });
 
@@ -366,10 +369,14 @@ test.describe('authenticated critical data flows', () => {
     await dismissTutorialIfVisible(page);
     await clickByTutorialKeyOrText(page, 'tab-semana', /Semana/i);
 
-    const yesterdayLabel = yesterday.slice(5).split('-').reverse().join('-');
-    const yesterdayCard = page.locator('[data-tutorial="week-days"] > div').filter({ hasText: yesterdayLabel }).first();
+    const yesterdayCard = page.locator(`[data-tutorial="week-days"] [data-week-date="${yesterday}"]`).first();
     await expect(yesterdayCard).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('.wk-chart').first().locator('[data-week-date]')).toHaveCount(8);
+    await expect(page.locator('.wk-chart').first().locator('[aria-current="date"]')).toHaveCount(1);
     await yesterdayCard.click();
+    const openDay = page.locator(`dialog:modal [data-open-week-day="${yesterday}"]`);
+    await expect(openDay).toBeVisible();
+    await openDay.click();
     await expect(page.getByText(fixture.name, { exact: true }).filter({ visible: true })).toBeVisible();
     await expectNoCriticalErrors(errors);
   });

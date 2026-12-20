@@ -1128,6 +1128,7 @@
       const mealRegistrationSavingRef = useRef(false);
       const [imageMealOpen, setImageMealOpen] = useState(false);
       const [imageMealState, setImageMealState] = useState(null);
+      const imageMealFromMenu = useRef(false);
       const imageMealFlowRef = useRef(null);
       const imageMealUnsubscribeRef = useRef(null);
       const imageMealClosePromiseRef = useRef(null);
@@ -1135,6 +1136,7 @@
       const imageMealPreviousPhaseRef = useRef(null);
       function openTab(nextTab, opts = {}) {
         const normalizedTab = normalizeTabKey(nextTab);
+        if (normalizedTab === "semana" && tab === normalizedTab) window.scrollTo?.(0,0);
         setTab(currentTab => {
           tabHistoryRef.current = resolveNextTabHistory(tabHistoryRef.current, {
             currentTab,
@@ -1886,10 +1888,12 @@
           loadWeekData();
         }
 
-      }, [tab, loaded, log, trainingByDate, goalHistory, weightHistory, customGoals, nutritionPrefs, historyRevision]);
+      }, [tab, loaded, TODAY, log, waterIntake, waterGoal, trainingByDate, goalHistory, weightHistory, customGoals, nutritionPrefs, historyRevision]);
       async function loadWeekData() {
         const days = await loadWeekRows({
           today: TODAY,
+          todayWater: tab === "semana" ? waterIntake : undefined,
+          waterGoal,
           todayLog: log,
           trainingByDate,
           goalContext: {
@@ -2362,6 +2366,7 @@
         setAddTemplatesOpen(false);
         setDescribeMode(false);
         setBatchMode(false);
+        imageMealFromMenu.current = fromDiary;
         setImageMealOpen(true);
         if (fromDiary) void imageMealFlowRef.current.openEmbeddedFromDiary?.();
       }
@@ -2710,6 +2715,8 @@
             return;
           }
           setPatternsText(result.text);
+          setPatternsLoading(false);
+          return result.text;
         } catch (_) {
           notify(pickLang(lang, "Erro: ", "Error: ", "Error: ") + (_.message || pickLang(lang, "Não foi possível analisar.", "Could not analyze.", "No se pudo analizar.")), 8000);
         }
@@ -3024,7 +3031,7 @@
               ]))
             },
             week: weekData.map(day => ({
-              hasData: day.hasData,
+              hasData: day.hasData && !day.isToday,
               date: day.date,
               protein: day.protein,
               proteinGoal: day.proteinGoal,
@@ -3052,6 +3059,8 @@
             return;
           }
           setFeedbackText(result.text);
+          setFeedbackLoading(false);
+          return result.text;
         } catch (_) {
           notify(pickLang(lang, "Erro: ", "Error: ", "Error: ") + (_.message || pickLang(lang, "Não foi possível gerar o feedback.", "Could not generate feedback.", "No fue posible generar el feedback.")), 8000);
         }
@@ -5646,7 +5655,7 @@
             mealValue: staged.meal,
             mealOptions: MEALS.map(meal => ({ value: meal, label: mealLabel(meal) })),
             onMealChange: value => setStaged(current => ({ ...current, meal: value })),
-            onClose: closeImageMealMode,
+            onClose: imageMealFromMenu.current ? backToCreateMenu : closeImageMealMode,
             onRequestReauthentication: requestReauthenticationAfterSessionExpired,
             onCapture: async () => {
               const next = await imageMealFlowRef.current?.captureFromCamera();
@@ -5789,7 +5798,7 @@
       };
       // Only the visual background follows the origin. Navigation and persistence
       // still belong to Add until the user exits the description.
-      const diaryBehindDescription = descriptionOpen && mealRegistrationOriginRef.current?.tab === "diario";
+      const diaryBehindDescription = (descriptionOpen || mobileSearch || (imageMealOpen && imageMealFromMenu.current)) && mealRegistrationOriginRef.current?.tab === "diario";
       const headerTab = diaryBehindDescription ? "diario" : tab;
       const mobileDiary = isMobileView && headerTab === "diario";
       const diaryScreenProps = {
@@ -7108,6 +7117,7 @@
         getMealLabel: mealLabel,
         chartTheme: CT,
         weekData,
+        registerBackHandler, backHandlerPriority,
         mealAverages,
         goals,
         latestWeekPoint,
@@ -7126,31 +7136,33 @@
         feedbackText,
         feedbackPeriod,
         feedbackSaved,
-        showExportPanel,
-        exportResult,
+        readWeekCharts() {
+          try {
+            const account = localStorage.getItem("fb_email");
+            return account ? JSON.parse(localStorage.getItem("weekCharts:"+account)) : null;
+          } catch { return null; }
+        },
+        saveWeekCharts(next) {
+          try {
+            const account = localStorage.getItem("fb_email");
+            if (account) localStorage.setItem("weekCharts:"+account, JSON.stringify(next));
+          } catch { /* Selection is still usable in memory. */ }
+        },
         onOpenDay: date => {
           openTab("diario", { skipTutorial: true });
           changeViewDate(date);
         },
-        onToggleWeekExport: () => setShowExportPanel(showExportPanel === "week" ? null : "week"),
-        onRunWeekExport: format => runExport("week", format),
-        onDismissExportResult: () => setExportResult(null),
-        onCopyExportResult: () => {
-          navigator.clipboard.writeText(exportResult.content).then(() => {
-            setExportResult(r => ({
-              ...r,
-              copied: true
-            }));
-            setTimeout(() => setExportResult(r => r ? {
-              ...r,
-              copied: false
-            } : r), 3000);
-          }).catch(() => notify(text('selectCopyManual')));
-        },
         onGeneratePatterns: generateFoodPatterns,
         onSavePatterns: savePatterns,
         onGenerateWeekFeedback: () => generateFeedback("week"),
-        onSaveFeedback: saveFeedbackAsNote
+        onSaveFeedback: saveFeedbackAsNote,
+        onSaveWeekNote: content => {
+          if (!content) return;
+          setTodayNote(previous => [previous,content].filter(Boolean).join("\n\n"));
+          setPatternsSaved(true);
+          setFeedbackSaved(true);
+          notify(pickLang(lang,"Salvo nas notas de hoje","Saved to today's notes","Guardado en las notas de hoy"));
+        }
       }), tab === "metricas" && /*#__PURE__*/React.createElement(MetricsScreen, {
         titleInHeader,
         lang,

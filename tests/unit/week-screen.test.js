@@ -146,132 +146,49 @@ function contractTest(name, callback) {
   });
 }
 
-contractTest("renders the complete weekly summary, charts, averages, and shared results", WeekScreen => {
-  const screen = WeekScreen(baseProps());
-  const copy = textContent(screen);
-  assert.equal(screen.props["data-screen"], "semana");
-  assert.match(copy, /90gAverage protein/);
-  assert.match(copy, /\+600 kcalCalorie bank/);
-  assert.match(copy, /Breakfast/);
-  assert.match(copy, /2 logged days/);
-  assert.match(copy, /Pattern result/);
-  assert.match(copy, /Feedback result/);
-  assert.match(copy, /week\.txt/);
-  assert.equal(findNodes(screen, node => node.type === "LineChart").length, 2);
-  assert.equal(findNodes(screen, node => node.type === "ReferenceLine").length, 2);
+contractTest("excludes today from all summary metrics and keeps results available to the analysis", WeekScreen => {
+  const view=WeekScreen(baseProps());
+  assert.equal(view.props["data-screen"],"semana");
+  assert.match(textContent(view),/1 of 7 days logged.*Calorie banki\+200 kcal.*Avg protein100 gAvg calories1,800Protein goal1\/1 days.*Breakfast/);
+  const a=findNodes(view,n=>n.type?.name==="Analysis")[0];
+  assert.equal(a.props.props.patternsText,"Pattern result");
+  assert.equal(a.props.props.feedbackText,"Feedback result");
+  assert.doesNotMatch(textContent(view),/week\.txt/);
 });
-
-contractTest("deduplicates yesterday across the past and today tooltip segments", WeekScreen => {
-  const screen = WeekScreen(baseProps());
-  const tooltips = findNodes(screen, node => node.type === "Tooltip");
-  const proteinTooltip = tooltips[0].props.content({
-    active: true,
-    label: "Wed",
-    payload: [
-      { dataKey: "proteinPastLine", value: 100 },
-      { dataKey: "proteinTodayLine", value: 100 }
-    ]
-  });
-  const calorieTooltip = tooltips[1].props.content({
-    active: true,
-    label: "Wed",
-    payload: [
-      { dataKey: "kcalPastLine", value: 1800 },
-      { dataKey: "kcalTodayLine", value: 1800 }
-    ]
-  });
-
-  assert.equal(textContent(proteinTooltip), "WedProtein: 100g");
-  assert.equal(textContent(calorieTooltip), "WedCalories: 1800 kcal");
-  assert.equal(findNodes(proteinTooltip, node => node.props?.["data-week-tooltip"] === "protein").length, 1);
-  assert.equal(findNodes(calorieTooltip, node => node.props?.["data-week-tooltip"] === "calories").length, 1);
+contractTest("rolling window drops the oldest day and promotes yesterday exactly once", WeekScreen=>{
+  const days=Array.from({length:9},(_,i)=>({...baseProps().weekData[0],date:"2026-07-"+(10+i),protein:99+i,kcal:1900+i}));
+  const render=end=>WeekScreen(baseProps({weekData:days.slice(0,end).map((d,i)=>({...d,isToday:i===end-1}))}));
+  for(const end of [8,9]){
+    const view=render(end);
+    const {past,days:visible}=findNodes(view,n=>n.type?.name==="Charts")[0].props.context;
+    assert.equal(visible.length,8);
+    assert.deepEqual(past.map(d=>d.date),days.slice(end-8,end-1).map(d=>d.date));
+    assert.equal(new Set(visible.map(d=>d.date)).size,8);
+    assert.ok(textContent(view).includes(end===8?"+679 kcal":"+672 kcal"));
+    assert.ok(textContent(view).includes(end===8?"6/7 days":"7/7 days"));
+  }
 });
-
-contractTest("preserves loading and empty-data rendering gates", WeekScreen => {
-  const loading = WeekScreen(baseProps({ weekData: [], mealAverages: {}, latestWeekPoint: null }));
-  assert.equal(textContent(loading), "Loading");
-
-  const empty = WeekScreen(baseProps({
-    weekData: [{
-      date: "2026-07-23",
-      label: "Today",
-      isToday: true,
-      hasData: false,
-      metProtein: false,
-      protein: 0,
-      kcal: 0,
-      proteinGoal: 100,
-      kcalGoal: 2000
-    }],
-    mealAverages: {},
-    latestWeekPoint: { proteinGoal: 100, kcalGoal: 2000 },
-    patternsText: "",
-    feedbackText: "",
-    showExportPanel: null,
-    exportResult: null,
-    weekSummary: {
-      avgProtein: 0,
-      avgKcal: 0,
-      daysMetProtein: 0,
-      daysWithData: [],
-      calorieBank: 0,
-      calorieBankDays: []
-    }
-  }));
-  assert.match(textContent(empty), /Analyze patterns/);
-  assert.doesNotMatch(textContent(empty), /Analyze week|Escolha o formato/);
+contractTest("preserves loading and empty-data rendering gates",WeekScreen=>{
+  const loading=WeekScreen(baseProps({weekData:[]}));
+  assert.equal(loading.props.role,"status");
+  assert.equal(textContent(loading),"Loading");
+  const empty=WeekScreen(baseProps({weekData:baseProps().weekData.map(d=>({...d,hasData:false}))}));
+  assert.match(textContent(empty),/0 of 7 days logged.*Log a few days/);
+  assert.doesNotMatch(textContent(empty),/Training vs rest|Meal averages/);
+  assert.equal(findNodes(empty,n=>n.type?.name==="Analysis").length,0);
 });
-
-contractTest("renders the existing independent AI loading states", WeekScreen => {
-  const screen = WeekScreen(baseProps({
-    patternsLoading: true,
-    patternsText: "",
-    feedbackLoading: true,
-    feedbackText: "",
-    feedbackPeriod: "week"
-  }));
-  const copy = textContent(screen);
-  assert.match(copy, /Analyzing patterns/);
-  assert.match(copy, /Analyzing feedback/);
+contractTest("distinguishes zero from absent intakes with exact targets",WeekScreen=>{
+  const day=baseProps().weekData[0];
+  const render=kcal=>WeekScreen(baseProps({weekData:[{...day,kcal,protein:99,metProtein:true}]}));
+  assert.match(textContent(render(2000)),/banki0 kcal.*0\/1 days/);
+  assert.match(textContent(render(2100)),/banki-100 kcalOver/);
+  assert.match(textContent(render(0)),/banki\+2,000 kcal/);
 });
-
-contractTest("delegates navigation, export, clipboard, patterns, and feedback actions", WeekScreen => {
-  const calls = [];
-  const callbacks = {
-    onOpenDay: date => calls.push(["day", date]),
-    onToggleWeekExport: () => calls.push(["toggle"]),
-    onRunWeekExport: format => calls.push(["export", format]),
-    onDismissExportResult: () => calls.push(["dismiss"]),
-    onCopyExportResult: () => calls.push(["copy"]),
-    onGeneratePatterns: () => calls.push(["patterns"]),
-    onSavePatterns: () => calls.push(["save-patterns"]),
-    onGenerateWeekFeedback: () => calls.push(["feedback"]),
-    onSaveFeedback: () => calls.push(["save-feedback"])
-  };
-  const screen = WeekScreen(baseProps(callbacks));
-  const buttons = findNodes(screen, node => node.type === "button");
-  const clickableDay = findNodes(
-    screen,
-    node => node.type === "div" && typeof node.props.onClick === "function" && textContent(node).includes("Wed")
-  )[0];
-  clickableDay.props.onClick();
-  buttons.find(button => textContent(button) === "\u2193 Exportar semana").props.onClick();
-  buttons.find(button => textContent(button).startsWith("JSON")).props.onClick();
-  findNodes(screen, node => node.props.onClick === callbacks.onDismissExportResult)[0].props.onClick();
-  findNodes(screen, node => node.props.onClick === callbacks.onCopyExportResult)[0].props.onClick();
-  findNodes(screen, node => node.props.onClick === callbacks.onGeneratePatterns)[0].props.onClick();
-  findNodes(screen, node => node.props.onClick === callbacks.onSavePatterns)[0].props.onClick();
-  findNodes(screen, node => node.props.onClick === callbacks.onGenerateWeekFeedback)[0].props.onClick();
-  findNodes(screen, node => node.props.onClick === callbacks.onSaveFeedback)[0].props.onClick();
-  assert.deepEqual(calls, [
-    ["day", "2026-07-22"],
-    ["toggle"],
-    ["export", "json"],
-    ["dismiss"],
-    ["copy"],
-    ["patterns"],
-    ["save-patterns"],
-    ["feedback"],
-    ["save-feedback"]
-  ]);
+contractTest("keeps daily navigation in chart context and compares only past logged days",WeekScreen=>{
+  const calls=[];
+  const view=WeekScreen(baseProps({onOpenDay:day=>calls.push(day)}));
+  const {props,past}=findNodes(view,n=>n.type?.name==="Charts")[0].props.context;
+  props.onOpenDay(past[0].date);
+  assert.deepEqual(calls,["2026-07-22"]);
+  assert.match(textContent(view),/Rest · 1 day1,800.*Breakfast25 g350 kcal/);
 });

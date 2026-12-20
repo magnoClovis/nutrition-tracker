@@ -1,826 +1,211 @@
-/**
- * Read-only weekly nutrition screen.
- *
- * The UMD module exposes a `createWeekScreen` factory. React, Recharts, and
- * `pickLang` from `i18n.js` are injected explicitly. The component owns no
- * persistence, loaders, or durable state: weekly aggregation and AI generation
- * remain in `NutritionTracker`.
- *
- * IMPORTANT: `feedbackText`/`feedbackPeriod` are shared with the Diary
- * screen, while `showExportPanel`/`exportResult` are shared with the Add
- * screen. They remain controller-owned and enter this view only through props.
- * Existing overlapping-loader races and the lack of meal-key normalization are
- * intentionally preserved in their controller/model layers.
- *
- * @module WeekScreen
- */
+/** Rolling week. The controller owns reads, account preferences and notes. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.WeekScreenModule = api;
 })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
+  const sum = (rows, key) => rows.reduce((total, d) => total + d[key], 0);
+  const mean = (rows, key) => rows.length ? sum(rows, key) / rows.length : null;
+  const civil = day => new Date(day.date + "T12:00:00");
 
-  /**
-   * Creates the weekly screen with explicit presentation dependencies.
-   *
-   * @param {Object} dependencies Injected dependencies.
-   * @param {Object} dependencies.React React runtime supplied by the host.
-   * @param {Object} dependencies.Recharts Recharts runtime supplied by the host.
-   * @param {function(string,string,string,string): string} dependencies.pickLang Language picker from `i18n.js`.
-   * @returns {{WeekScreen: function(Object): Object}} Weekly screen API.
-   */
-  function createWeekScreen({ React, Recharts, pickLang }) {
-    if (!React || typeof React.createElement !== "function" || !Recharts || typeof pickLang !== "function") {
-      throw new TypeError("WeekScreen requires React, Recharts, and pickLang");
-    }
-    const {
-      LineChart,
-      Line,
-      XAxis,
-      YAxis,
-      Tooltip,
-      ResponsiveContainer,
-      ReferenceLine
-    } = Recharts;
-    const inp = {
-      width: "100%",
-      background: "var(--input)",
-      border: "1px solid var(--border2)",
-      color: "var(--text2)",
-      padding: "9px 12px",
-      borderRadius: 6,
-      fontSize: 14,
-      fontFamily: "inherit",
-      boxSizing: "border-box",
-      outline: "none",
-      marginTop: 3
-    };
-    const btn = {
-      width: "100%",
-      background: "var(--btn-ok)",
-      border: "1px solid var(--btn-ok-border)",
-      color: "var(--btn-ok-text)",
-      padding: "11px",
-      borderRadius: 6,
-      fontSize: 14,
-      letterSpacing: 1,
-      textTransform: "uppercase",
-      cursor: "pointer",
-      fontFamily: "inherit",
-      marginTop: 4
-    };
-
-    /**
-     * Renders weekly summaries, charts, meal averages, exports, and AI results.
-     *
-     * @param {Object} props Screen data and controller-owned callbacks.
-     * @param {string} props.lang Active language.
-     * @param {boolean} props.isMobileView Whether mobile layout is active.
-     * @param {function(string): string} props.text Existing translation getter.
-     * @param {function(string): string} props.getMealLabel Localized meal-label getter.
-     * @param {Object} props.chartTheme Chart color snapshot.
-     * @param {Array<Object>} props.weekData Aggregated weekly rows.
-     * @param {Object<string,Object>} props.mealAverages Thirty-day meal averages.
-     * @param {Object} props.goals Effective nutrition goals.
-     * @param {?Object} props.latestWeekPoint Last weekly row used for chart goals.
-     * @param {Object} props.weekSummary Weekly summary metrics.
-     * @param {boolean} props.patternsLoading Whether patterns generation is running.
-     * @param {string} props.patternsText Generated eating-pattern text.
-     * @param {boolean} props.patternsSaved Whether patterns were saved.
-     * @param {boolean} props.feedbackLoading Whether feedback generation is running.
-     * @param {string} props.feedbackText Shared generated feedback text.
-     * @param {?string} props.feedbackPeriod Shared feedback period.
-     * @param {boolean} props.feedbackSaved Whether feedback was saved.
-     * @param {?string} props.showExportPanel Shared active export-panel identifier.
-     * @param {?Object} props.exportResult Shared export result.
-     * @param {function(string): void} props.onOpenDay Opens one day in Diary.
-     * @param {function(): void} props.onToggleWeekExport Toggles weekly export options.
-     * @param {function(string): void} props.onRunWeekExport Runs one export format.
-     * @param {function(): void} props.onDismissExportResult Dismisses the export result.
-     * @param {function(): void} props.onCopyExportResult Copies the current export.
-     * @param {function(): void} props.onGeneratePatterns Starts patterns generation.
-     * @param {function(): void} props.onSavePatterns Saves generated patterns.
-     * @param {function(): void} props.onGenerateWeekFeedback Starts weekly feedback.
-     * @param {function(): void} props.onSaveFeedback Saves generated feedback.
-     * @returns {Object} React element for the weekly screen.
-     */
-    function WeekScreen({
-      lang,
-      isMobileView,
-      text,
-      getMealLabel,
-      chartTheme: CT,
-      weekData,
-      mealAverages,
-      goals,
-      latestWeekPoint,
-      weekSummary,
-      patternsLoading,
-      patternsText,
-      patternsSaved,
-      feedbackLoading,
-      feedbackText,
-      feedbackPeriod,
-      feedbackSaved,
-      showExportPanel,
-      exportResult,
-      onOpenDay,
-      onToggleWeekExport,
-      onRunWeekExport,
-      onDismissExportResult,
-      onCopyExportResult,
-      onGeneratePatterns,
-      onSavePatterns,
-      onGenerateWeekFeedback,
-      onSaveFeedback
-    }) {
-      const {
-        avgProtein,
-        avgKcal,
-        daysMetProtein,
-        daysWithData,
-        calorieBank,
-        calorieBankDays
-      } = weekSummary;
-      const uiText = (pt, en, es) => pickLang(lang, pt, en, es);
-      function renderMetricTooltip({ active, payload, label }, metric) {
-        if (!active || !Array.isArray(payload)) return null;
-        const firstValue = payload.find(item => item && item.value != null);
-        if (!firstValue) return null;
-        return /*#__PURE__*/React.createElement("div", {
-          "data-week-tooltip": metric.key,
-          style: {
-            background: CT.bg,
-            border: "1px solid " + CT.border,
-            borderRadius: 4,
-            padding: "8px 10px",
-            fontSize: 14,
-            color: CT.label
-          }
-        }, /*#__PURE__*/React.createElement("div", {
-          style: {
-            color: CT.label,
-            marginBottom: 4
-          }
-        }, label), /*#__PURE__*/React.createElement("div", {
-          style: {
-            color: metric.color
-          }
-        }, metric.label, ": ", firstValue.value, metric.unit));
+  function createWeekScreen({ React, pickLang }) {
+    const h = React.createElement;
+    const box = (className, ...children) => h("div", { className }, ...children);
+    const button = (className, onClick, label, props) => h("button", {type:"button", className, onClick, ...props}, label);
+    const defaults = ["protein","kcal"];
+    function Charts({context}) {
+      const {props,days,past,t,locale,fmt} = context;
+      const metrics = [
+        ["protein","p",t("Proteína","Protein","Proteína")," g"],
+        ["kcal","k",t("Calorias","Calories","Calorías")," kcal"],
+        ["carbs","c",t("Carboidratos","Carbs","Carbohidratos")," g"],
+        ["fat","f",t("Gordura","Fat","Grasas")," g"],
+        ["fiber","fib",t("Fibra","Fiber","Fibra")," g"],
+        ["water","w",t("Água","Water","Agua")," L"]
+      ];
+      const [selection,setSelection] = React.useState(() => {
+        const saved = props.readWeekCharts?.();
+        return Array.isArray(saved) ? metrics.map(m=>m[0]).filter(id=>saved.includes(id)) : defaults;
+      });
+      const choose = next => {setSelection(next);props.saveWeekCharts?.(next);};
+      const [panel,setPanel] = React.useState(null);
+      const shown = selection.length+t(" visíveis"," shown"," visibles");
+      const dateLabel = d => civil(d).toLocaleDateString(locale,{weekday:"long",month:"short",day:"numeric"});
+      const empty = t("Sem registros","No entries","Sin registros");
+      const goal = t("meta","goal","meta");
+      const color = key => ({ "--bar":"var(--"+key+")","--bar-ink":"var(--"+key+"i)" });
+      const value = (m,v) => v == null ? "—" : fmt(v,m[0]==="water"?1:0)+m[3];
+      const available = (d,id) => (d.hasData || id==="water") && Number.isFinite(d[id]);
+      const open = d => setPanel(d);
+      function chart(m) {
+        const [id,key,label] = m;
+        const target = id+"Goal";
+        const logged = past.filter(d=>available(d,id));
+        const avg = id==="kcal" ? fmt(mean(logged,id)) : value(m,mean(logged,id));
+        const goals = [...new Set(days.slice().sort((a,b)=>Number(b.isTraining)-Number(a.isTraining)).map(d=>d[target]).filter(v=>v>0))];
+        const max = Math.max(1,...days.flatMap(d=>[d[id]||0,d[target]||0]))*1.12;
+        const avgLabel = t("méd.","avg","prom.");
+        const goalText = goals.map(v=>fmt(v,id==="water"?1:0)).join(" / ") + (goals.length && id!=="kcal" ? m[3] : "") || "—";
+        return h("article",{className:"wk-card wk-chart",key:id,style:color(key),
+          "data-tutorial":key==="p"?"week-protein-chart":key==="k"?"week-calories-chart":undefined,
+          "aria-label":[label,avgLabel,avg,goal,goalText].join(" ")},
+          box("wk-row",box("wk-metric",h("i"),label),h("span",null,avgLabel+" ",h("b",null,avg)," · "+goal+" "+goalText)),
+          h("div",{className:"wk-plot",style:{gridTemplateColumns:"repeat("+days.length+",minmax(0,1fr))"}},
+            days.map(d=>{
+              const has = available(d,id);
+              const caption = dateLabel(d)+", "+label+" "+(has?value(m,d[id]):empty)+", "+goal+" "+value(m,d[target]);
+              return button("wk-day",()=>open(d),h(React.Fragment,null,
+                box("wk-scale",h("i",{style:{height:has?100*d[id]/max+"%":"3px",background:has?"var(--bar)":"var(--line2)",opacity:d.isToday && has ? .45 : 1}}),
+                  d[target]>0 && h("em",{style:{bottom:100*d[target]/max+"%"}})),
+                civil(d).toLocaleDateString(locale,{weekday:"narrow"}).toLocaleUpperCase(locale)),
+                {key:d.date,"data-week-date":d.date,"aria-current":d.isToday?"date":undefined,title:caption,"aria-label":caption});
+            })),
+          !days.some(d=>d.hasData) && t("Registre refeições para ver a semana.","Log meals to see your week.","Registra comidas para ver tu semana."));
       }
-      return React.createElement("div", {
-    "data-screen": "semana"
-  }, weekData.length === 0 ? /*#__PURE__*/React.createElement("div", {
-    style: {
-      textAlign: "center",
-      color: "var(--faint)",
-      fontSize: 14,
-      marginTop: 40,
-      fontStyle: "italic"
-    }
-  }, text('loading')) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    "data-tutorial": "week-summary",
-    style: {
-      display: "grid",
-      gridTemplateColumns: calorieBankDays.length ? (isMobileView ? "1fr 1fr" : "repeat(4, minmax(0, 1fr))") : "repeat(3, minmax(0, 1fr))",
-      gap: 0,
-      background: "var(--surface)",
-      border: "1px solid var(--border)",
-      borderRadius: 8,
-      margin: "0 16px 16px",
-      overflow: "hidden"
-    }
-  }, [{
-    l: text('avgProtein'),
-    v: `${avgProtein}g`,
-    c: "var(--accent-protein-text)",
-    bg: "var(--accent-protein-bg)"
-  }, {
-    l: text('avgCalories'),
-    v: String(avgKcal),
-    c: "var(--accent-kcal-text)",
-    bg: "var(--accent-kcal-bg)"
-  }, {
-    l: text('daysProtGoal'),
-    v: `${daysMetProtein}/${daysWithData.length}`,
-    c: "var(--accent-protein-text)",
-    bg: "var(--accent-protein-bg)"
-  }, {
-    l: uiText("Banco de calorias", "Calorie bank", "Banco de calorías"),
-    v: calorieBankDays.length ? `${calorieBank > 0 ? "+" : ""}${calorieBank} kcal` : "—",
-    c: calorieBank >= 0 ? "var(--accent-kcal-text)" : "var(--accent-danger-text)",
-    bg: "var(--accent-kcal-bg)",
-    detail: `${calorieBankDays.length}/7 ${uiText("dias registrados", "logged days", "días registrados")}`
-  }].filter(x => x.v !== "—").map((x, i) => /*#__PURE__*/React.createElement("div", {
-    key: x.l,
-    style: {
-      flex: 1,
-      padding: "12px 8px",
-      textAlign: "center",
-      background: x.bg,
-      borderRight: !isMobileView && i < 3 ? "1px solid var(--border)" : i % 2 === 0 ? "1px solid var(--border)" : "none",
-      borderBottom: isMobileView && i < 2 ? "1px solid var(--border)" : "none"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 18,
-      color: x.c
-    }
-  }, x.v), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--muted)",
-      letterSpacing: 1,
-      marginTop: 3,
-      textTransform: "uppercase"
-    }
-  }, x.l), x.detail && /*#__PURE__*/React.createElement("div", {style: {fontSize: 11, color: "var(--dim)", marginTop: 6}}, x.detail), i === 2 && /*#__PURE__*/React.createElement("div", {
-    title: uiText("Meta de proteína por dia", "Protein goal by day", "Meta de proteína por día"),
-    style: {
-      display: "flex",
-      justifyContent: "center",
-      gap: 4,
-      marginTop: 8
-    }
-  }, weekData.filter(d => !d.isToday).slice(-7).map(d => /*#__PURE__*/React.createElement("span", {
-    key: d.date,
-    style: {
-      width: 6,
-      height: 6,
-      borderRadius: "50%",
-      background: d.hasData && d.metProtein ? "var(--btn-ok-text)" : "var(--border2)",
-      display: "inline-block"
-    }
-  })))))), /*#__PURE__*/React.createElement("div", {
-    "data-tutorial": "week-days",
-    style: {
-      display: "flex",
-      gap: 10,
-      overflowX: "auto",
-      padding: "0 16px 10px",
-      margin: "0 auto 16px",
-      justifyContent: "center",
-      boxSizing: "border-box",
-      maxWidth: "100%"
-    }
-  }, weekData.map(d => /*#__PURE__*/React.createElement("div", {
-    key: d.date,
-    onClick: () => onOpenDay(d.date),
-    style: {
-      minWidth: 68,
-      background: d.isToday ? "var(--btn-ok)" : "var(--surface3)",
-      border: `1px solid ${d.isToday ? "var(--btn-ok-border)" : "var(--border)"}`,
-      borderRadius: 8,
-      padding: "10px 6px",
-      textAlign: "center",
-      cursor: "pointer",
-      flexShrink: 0
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--muted)",
-      textTransform: "uppercase"
-    }
-  }, d.label), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: d.hasData ? d.metProtein ? "var(--btn-ok-text)" : "#c8a96e" : "var(--dim)",
-      marginTop: 6,
-      fontWeight: 600
-    }
-  }, d.hasData ? `${d.protein}g` : "—"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: d.hasData ? "#8ec8c8" : "var(--dim)",
-      marginTop: 2
-    }
-  }, d.hasData ? d.kcal : ""), d.hasData && /*#__PURE__*/React.createElement("div", {
-    style: {
-      width: 6,
-      height: 6,
-      borderRadius: "50%",
-      background: d.metProtein ? "var(--btn-ok-text)" : "var(--muted)",
-      margin: "6px auto 0"
-    }
-  })))), /*#__PURE__*/React.createElement("div", {
-    "data-tutorial": "week-protein-chart",
-    style: {
-      background: "var(--surface)",
-      border: "1px solid var(--border)",
-      borderRadius: 8,
-      padding: "14px",
-      margin: "0 16px 12px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      letterSpacing: 1,
-      color: "var(--muted)",
-      textTransform: "uppercase",
-      marginBottom: 10
-    }
-  }, uiText("Proteína (g) \u2014 últimos 7 dias", "Protein (g) \u2014 last 7 days", "Proteína (g) \u2014 últimos 7 días")), /*#__PURE__*/React.createElement(ResponsiveContainer, {
-    width: "100%",
-    height: 130
-  }, /*#__PURE__*/React.createElement(LineChart, {
-    data: weekData
-  }, /*#__PURE__*/React.createElement(XAxis, {
-    dataKey: "label",
-    tick: {
-      fontSize: 14,
-      fill: CT.tick
-    },
-    axisLine: false,
-    tickLine: false
-  }), /*#__PURE__*/React.createElement(YAxis, {
-    tick: {
-      fontSize: 14,
-      fill: CT.tick
-    },
-    axisLine: false,
-    tickLine: false,
-    domain: [0, "auto"],
-    width: 30
-  }), /*#__PURE__*/React.createElement(Tooltip, {
-    content: tooltipProps => renderMetricTooltip(tooltipProps, {
-      key: "protein",
-      label: text('protein'),
-      unit: "g",
-      color: "#c8a96e"
-    })
-  }), latestWeekPoint && /*#__PURE__*/React.createElement(ReferenceLine, {
-    y: latestWeekPoint.proteinGoal,
-    stroke: "#c8a96e",
-    strokeDasharray: "3 3",
-    strokeOpacity: 0.65,
-    label: {
-      value: uiText("meta ", "goal ", "meta ") + latestWeekPoint.proteinGoal + "g",
-      fill: CT.label,
-      fontSize: 11,
-      position: "insideTopRight",
-      dx: -10,
-      dy: -8
-    }
-  }), /*#__PURE__*/React.createElement(Line, {
-    type: "monotone",
-    dataKey: "proteinPastLine",
-    stroke: "#c8a96e",
-    strokeWidth: 2,
-    dot: {
-      fill: "#c8a96e",
-      r: 3
-    },
-    activeDot: {
-      r: 5
-    },
-    connectNulls: false
-  }), /*#__PURE__*/React.createElement(Line, {
-    type: "monotone",
-    dataKey: "proteinTodayLine",
-    stroke: "#c8a96e",
-    strokeWidth: 2,
-    strokeDasharray: "5 5",
-    dot: {
-      fill: "#c8a96e",
-      r: 3
-    },
-    activeDot: {
-      r: 5
-    },
-    connectNulls: false
-  })))), /*#__PURE__*/React.createElement("div", {
-    "data-tutorial": "week-calories-chart",
-    style: {
-      background: "var(--surface)",
-      border: "1px solid var(--border)",
-      borderRadius: 8,
-      padding: "14px",
-      margin: "0 16px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      letterSpacing: 1,
-      color: "var(--muted)",
-      textTransform: "uppercase",
-      marginBottom: 10
-    }
-  }, uiText("Calorias \u2014 últimos 7 dias", "Calories \u2014 last 7 days", "Calorías \u2014 últimos 7 días")), /*#__PURE__*/React.createElement(ResponsiveContainer, {
-    width: "100%",
-    height: 130
-  }, /*#__PURE__*/React.createElement(LineChart, {
-    data: weekData
-  }, /*#__PURE__*/React.createElement(XAxis, {
-    dataKey: "label",
-    tick: {
-      fontSize: 14,
-      fill: CT.tick
-    },
-    axisLine: false,
-    tickLine: false
-  }), /*#__PURE__*/React.createElement(YAxis, {
-    tick: {
-      fontSize: 14,
-      fill: CT.tick
-    },
-    axisLine: false,
-    tickLine: false,
-    domain: [0, "auto"],
-    width: 35
-  }), /*#__PURE__*/React.createElement(Tooltip, {
-    content: tooltipProps => renderMetricTooltip(tooltipProps, {
-      key: "calories",
-      label: text('calories'),
-      unit: " kcal",
-      color: "#8ec8c8"
-    })
-  }), latestWeekPoint && /*#__PURE__*/React.createElement(ReferenceLine, {
-    y: latestWeekPoint.kcalGoal,
-    stroke: "#8ec8c8",
-    strokeDasharray: "3 3",
-    strokeOpacity: 0.65,
-    label: {
-      value: uiText("meta ", "goal ", "meta ") + latestWeekPoint.kcalGoal + " kcal",
-      fill: CT.label,
-      fontSize: 11,
-      position: "insideTopRight",
-      dx: -10,
-      dy: -8
-    }
-  }), /*#__PURE__*/React.createElement(Line, {
-    type: "monotone",
-    dataKey: "kcalPastLine",
-    stroke: "#8ec8c8",
-    strokeWidth: 2,
-    dot: {
-      fill: "#8ec8c8",
-      r: 3
-    },
-    activeDot: {
-      r: 5
-    },
-    connectNulls: false
-  }), /*#__PURE__*/React.createElement(Line, {
-    type: "monotone",
-    dataKey: "kcalTodayLine",
-    stroke: "#8ec8c8",
-    strokeWidth: 2,
-    strokeDasharray: "5 5",
-    dot: {
-      fill: "#8ec8c8",
-      r: 3
-    },
-    activeDot: {
-      r: 5
-    },
-    connectNulls: false
-  })))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--faint)",
-      textAlign: "center",
-      marginTop: 10,
-      fontStyle: "italic"
-    }
-  }, uiText("Clica num dia para ver o detalhe", "Click a day to see details", "Haz clic en un día para ver el detalle")), Object.keys(mealAverages).length > 0 && /*#__PURE__*/React.createElement("div", {
-    "data-tutorial": "week-meal-averages",
-    style: {
-      margin: "20px 16px 0"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      letterSpacing: 1,
-      color: "var(--muted)",
-      textTransform: "uppercase",
-      marginBottom: 10
-    }
-  }, uiText("Médias por refeição (últimos 30 dias)", "Meal averages (last 30 days)", "Promedios por comida (últimos 30 días)")), Object.entries(mealAverages).sort((a, b) => b[1].avgProtein - a[1].avgProtein).map(([meal, d]) => {
-    const maxProt = Math.max(1, ...Object.values(mealAverages).map(item => item.avgProtein || 0));
-    const daysLabel = uiText(
-      d.count + " dia" + (d.count !== 1 ? "s" : "") + " registrado" + (d.count !== 1 ? "s" : ""),
-      d.count + " logged day" + (d.count !== 1 ? "s" : ""),
-      d.count + " día" + (d.count !== 1 ? "s" : "") + " registrado" + (d.count !== 1 ? "s" : "")
-    );
-    return /*#__PURE__*/React.createElement("div", {
-      key: meal,
-      style: {
-        marginBottom: 12,
-        background: "var(--surface)",
-        border: "1px solid var(--border)",
-        borderRadius: 6,
-        padding: "10px 14px"
+      function picker() {
+        return h(React.Fragment,null,box("wk-row",h("h2",{id:"wk-dialog-title"},t("Gráficos visíveis","Charts to show","Gráficos visibles")),shown),
+          metrics.map(([id,key,label])=>{
+            const checked = selection.includes(id);
+            return button("wk-choice",()=>choose(checked?selection.filter(k=>k!==id):selection.concat(id)),
+              h(React.Fragment,null,h("span",{"aria-hidden":true},checked?"✓":""),box("wk-metric",h("i"),label),defaults.includes(id)&&h("small",null,t("padrão","default","predeterminado"))),
+              {key:id,style:color(key),role:"checkbox","aria-checked":checked});
+          }),
+          box("wk-row",button("wk-alt",()=>choose(defaults),t("Redefinir","Reset","Restablecer")),button("wk-primary",()=>open(null),t("Pronto","Done","Listo"))));
       }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "baseline",
-        marginBottom: 6
+      function detail(d) {
+        const names = (d.mealNames||[]).map(name=>props.getMealLabel(name));
+        const logged = d.hasData || d.water != null;
+        const status = !logged?empty:d.isToday?t("Hoje · em andamento","Today · still logging","Hoy · en curso"):
+          names.length+(names.length===1?t(" refeição"," meal logged"," comida"):t(" refeições"," meals logged"," comidas"));
+        return h(React.Fragment,null,
+          box("wk-row",box("",h("h2",{id:"wk-dialog-title"},dateLabel(d)),status),box("wk-chip"+(d.isTraining?" wk-training":""),d.isTraining?t("Treino","Training day","Entrenamiento"):t("Descanso","Rest day","Descanso"))),
+          logged ? box("wk-breakdown", [1,0,2,3,5].map(i=>{
+            const m=metrics[i], [id,key,label]=m, amount=available(d,id)?d[id]:null, target=d[id+"Goal"];
+            return h("div",{key:id,style:color(key)},box("wk-row",label,h("span",null,h("b",null,value(m,amount))," / "+value(m,target))),
+              progress(target>0?amount/target:0));
+          })) : box("wk-empty",t("Nada registrado neste dia.","Nothing logged this day.","No hay registros este día.")),
+          names.join(" · "),
+          button("wk-primary",()=>{open(null);props.onOpenDay(d.date);},d.hasData?t("Abrir no Diário","Open in Diary","Abrir en Diario"):t("Registrar no Diário","Log this day in Diary","Registrar en Diario"),{"data-open-week-day":d.date}));
       }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontSize: 14,
-        color: "var(--text3)"
+      return h(React.Fragment,null,
+        box("wk-row",h("h2",null,t("Gráficos","Charts","Gráficos")),button("wk-chip",()=>open("pick"),shown+" ▾",{"aria-haspopup":"dialog"})),
+        h("section",{className:"wk-charts","data-tutorial":"week-days"},
+          selection.length?metrics.filter(m=>selection.includes(m[0])).map(chart):button("wk-empty",()=>open("pick"),t("Nenhum gráfico. Toque para escolher.","No charts selected. Tap to choose.","Sin gráficos. Toca para elegir."))),
+        panel && h(Sheet,{props,close:()=>open(null)},panel==="pick"?picker():detail(panel)));
+    }
+    function progress(ratio) {
+      return box("wk-track",h("i",{style:{width:Math.max(0,Math.min(1,ratio||0))*100+"%"}}));
+    }
+    function Sheet({props,close,children}) {
+      const ref=React.useRef(null), start=React.useRef(null);
+      React.useEffect(()=>{
+        const el=ref.current, before=document.body.style.overflow;
+        document.body.style.overflow="hidden";
+        el.showModal();
+        const off=props.registerBackHandler?.({id:"week-sheet",priority:(Number(props.backHandlerPriority)||0)+1,handler:()=>{close();return true;}});
+        return ()=>{off?.();el.close();document.body.style.overflow=before;};
+      },[]);
+      return h("dialog",{ref,className:"wk-sheet","aria-labelledby":"wk-dialog-title",onCancel:close,
+        onClick:e=>{if(e.target===ref.current && (e.clientY < ref.current.getBoundingClientRect().top || e.clientX < ref.current.getBoundingClientRect().left || e.clientX > ref.current.getBoundingClientRect().right)) close();},
+        onTouchStart:e=>{start.current=ref.current.scrollTop===0?e.touches[0].clientY:null;},
+        onTouchEnd:e=>{if(start.current!==null && e.changedTouches[0].clientY-start.current>80)close();}},
+        box("wk-handle"),children);
+    }
+    function details({props,past,t,fmt,days}) {
+      if (!days.some(d=>d.hasData)) return null;
+      const count = n => fmt(n)+(n===1?t(" dia"," day"," día"):t(" dias"," days"," días"));
+      const heading = (title,subtitle)=>box("wk-row",h("h2",null,title),subtitle);
+      const group = training=>{
+        const rows=past.filter(d=>Boolean(d.isTraining)===training);
+        return box("wk-group"+(training?" wk-training":""),
+          h("b",null,training?t("Treino","Training","Entrenamiento"):t("Descanso","Rest","Descanso")," · ",count(rows.length)),
+          rows.length?h(React.Fragment,null,
+            box("",h("b",{className:"wk-cal"},fmt(mean(rows,"kcal")))," / "+fmt(mean(rows,"kcalGoal"))+" kcal"),
+            box("",h("b",{className:"wk-prot"},fmt(mean(rows,"protein"))+" g"),t(" de proteína"," protein"," de proteína"))):
+            t("Ainda sem dias","No days yet","Aún sin días"));
+      };
+      const meals=Object.entries(props.mealAverages||{}).filter(([,v])=>v.count>0).sort((a,b)=>b[1].avgProtein-a[1].avgProtein);
+      const target=days[days.length-1].proteinGoal;
+      return h(React.Fragment,null,box("wk-details",
+        box("wk-card",heading(t("Treino e descanso","Training vs rest","Entrenamiento y descanso"),t("médias diárias","daily averages","medias diarias")),
+          box("wk-groups",group(true),group(false))),
+        meals.length>0 && h("article",{className:"wk-card","data-tutorial":"week-meal-averages"},
+          heading(t("Médias por refeição","Meal averages","Medias por comida"),t("últimos 30 dias","last 30 days","últimos 30 días")),
+          meals.map(([key,m])=>h("div",{key,className:"wk-meal"},
+            box("wk-row",h("span",null,props.getMealLabel(key)),h("b",{className:"wk-prot"},fmt(m.avgProtein)+" g"),h("b",{className:"wk-cal"},fmt(m.avgKcal)+" kcal")),
+            progress(m.avgProtein/Math.max(1,meals[0][1].avgProtein)),
+            h("small",null,target>0?fmt(m.avgProtein*100/target)+t("% da meta de proteína · ","% of protein goal · ","% de la meta de proteína · "):"",count(m.count)))))),
+        past.length>0 && h(Analysis,{props,t,key:days[days.length-1].date}));
+    }
+    function Analysis({props,t}) {
+      const [busy,setBusy]=React.useState(false);
+      const [error,setError]=React.useState(false);
+      const [saved,setSaved]=React.useState(props.patternsSaved && props.feedbackSaved);
+      const [result,setResult]=React.useState([props.feedbackPeriod==="week"?props.feedbackText:"",props.patternsText]);
+      const loading=busy || props.patternsLoading || props.feedbackLoading;
+      const has=result.some(Boolean);
+      async function analyze() {
+        if (loading) return;
+        setBusy(true);
+        const responses=await Promise.allSettled([props.onGenerateWeekFeedback(),props.onGeneratePatterns()]);
+        const next=responses.map(r=>r.status==="fulfilled"?r.value:"");
+        setError(!next.every(Boolean));
+        if (next.some(Boolean)) {setResult(next);setSaved(false);}
+        setBusy(false);
       }
-    }, getMealLabel(meal)), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontSize: 14,
-        color: "var(--muted)"
-      }
-    }, daysLabel)), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 16,
-        marginBottom: 6,
-        fontSize: 11
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: "#c8a96e"
-      }
-    }, d.avgProtein, "g prot"), /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: "#8ec8c8"
-      }
-    }, d.avgKcal, " kcal"), d.avgCarbs > 0 && /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: "#a96ec8"
-      }
-    }, d.avgCarbs, "g carbs"), /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: "var(--muted)",
-        marginLeft: "auto"
-      }
-    }, Math.round(d.avgProtein / goals.protein * 100), uiText("% meta prot", "% protein goal", "% meta prot"))), /*#__PURE__*/React.createElement("div", {
-      style: {
-        height: 4,
-        background: "var(--track)",
-        borderRadius: 4
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        height: "100%",
-        width: Math.min(d.avgProtein / maxProt * 100, 100) + "%",
-        borderRadius: 4,
-        background: "#c8a96e",
-        transition: "width 0.4s ease"
-      }
-    })));
-  })), weekData.some(d => d.hasData) && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 16,
-      borderTop: "1px solid var(--border3)",
-      paddingTop: 14
+      const explain=t("Feedback da semana e padrões alimentares dos últimos 30 dias em uma só leitura.","Weekly feedback plus the eating patterns from your last 30 days, in one read.","Resumen semanal y patrones alimentarios de los últimos 30 días en una sola lectura.");
+      const save=()=>{props.onSaveWeekNote(result.filter(Boolean).join("\n\n"));setSaved(true);};
+      return h("article",{className:"wk-analysis","aria-busy":loading},
+        h("h2",null,"✧ ",t("Analisar semana","Analyze week","Analizar semana")),
+        !has && !error && explain,
+        has && box("wk-result",h("b",null,t("Esta semana","This week","Esta semana")),result[0]||t("Resumo indisponível","Feedback unavailable","Resumen no disponible")),
+        has && box("wk-result",h("b",null,t("Padrões · últimos 30 dias","Patterns · last 30 days","Patrones · últimos 30 días")),result[1]||t("Padrões indisponíveis","Patterns unavailable","Patrones no disponibles")),
+        error && !loading && h("span",{role:"alert"},t("Não foi possível concluir a análise.","Couldn't complete the analysis.","No se pudo completar el análisis.")),
+        loading ? h("div",{className:"wk-busy",role:"status"},t("Lendo 7 dias e padrões de 30 dias…","Reading 7 days and 30-day patterns…","Leyendo 7 días y patrones de 30 días…")) :
+          h(React.Fragment,null,
+            has && button("wk-save",save,saved?t("✓ Salvo nas notas de hoje","✓ Saved to today's notes","✓ Guardado en las notas de hoy"):t("Salvar nas notas de hoje","Save to today's notes","Guardar en las notas de hoy"),{disabled:saved}),
+            button(has?"wk-refresh":"wk-save",analyze,error?t("Tentar novamente","Try again","Reintentar"):has?t("Atualizar","Refresh","Actualizar"):t("Analisar","Analyze","Analizar"))));
     }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: onToggleWeekExport,
-    style: {
-      ...btn,
-      background: "var(--btn-info)",
-      border: "1px solid var(--btn-info-border)",
-      color: "var(--btn-info-text)",
-      marginTop: 0,
-      display: "none"
+    function WeekScreen(props) {
+      const {lang, weekData} = props;
+      const t = (...labels) => pickLang(lang, ...labels);
+      const locale = t("pt-BR","en-US","es-ES");
+      const fmt = (n, decimals = 0) => n == null ? "—" : n.toLocaleString(locale, {minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+      const days = weekData.slice(-8);
+      const attrs = {"data-screen":"semana", className:"wk", lang};
+      if (!days.length) return h("section", {...attrs, role:"status"}, h("span",{className:"wk-loading"},props.text("loading")),box("wk-skeleton"),box("wk-tiles",...[1,2,3].map(key=>h("article",{key}))),box("wk-skeleton"),box("wk-skeleton"));
+      const past = days.filter(d => !d.isToday && d.hasData);
+      const n = past.length;
+      const met = past.map(d => d.protein >= d.proteinGoal);
+      const bank = sum(past,"kcalGoal") - sum(past,"kcal");
+      const start = civil(days[0]), end = civil(days[days.length-1]);
+      const range = start.toLocaleDateString(locale,{month:"short",day:"numeric"}) + " – " +
+        end.toLocaleDateString(locale,{month:start.getMonth() === end.getMonth() ? undefined : "short",day:"numeric"});
+      const base = n + t(" de 7 dias registrados"," of 7 days logged"," de 7 días registrados");
+      const sign = bank < 0 ? t("Acima","Over","Por encima") : t("Abaixo","Under","Por debajo");
+      const note = !n ? t("Registre alguns dias para ver o saldo","Log a few days to see your bank","Registra algunos días para ver el saldo") :
+        (bank === 0 ? t("Na meta","On target","En la meta") : sign+t(" das metas"," your goals"," de tus metas")) +
+        t(" em "," across "," en ") + n + (n===1 ? t(" dia registrado"," logged day"," día registrado") : t(" dias registrados"," logged days"," días registrados"));
+      const tile = (label,value,ink,extra) => h("article",null,h("span",null,label),h("strong",{style:{color:ink}},value),extra);
+      const context = {props,days,past,t,locale,fmt};
+      return h("section", attrs,
+        box("wk-top",box("",h("h1",null,t("Semana","Week","Semana")),range+t(" · 7 dias + hoje"," · 7 days + today"," · 7 días + hoy")),box("wk-chip",base)),
+        box("wk-summary",
+          box("wk-bank",box("wk-row",t("Saldo calórico","Calorie bank","Saldo calórico"),
+            h("details",null,h("summary",{"aria-label":t("O que é o saldo calórico?","What is the calorie bank?","¿Qué es el saldo calórico?")},"i"))),
+            h("strong",{style:{color:bank<0?"var(--negative)":"var(--ki)"}},n ? (bank>0?"+":"")+fmt(bank)+" kcal" : "—"),note,
+            box("wk-info",t("Somamos a meta menos o consumo de cada dia registrado antes de hoje. Saldo positivo indica consumo abaixo das metas. Hoje só entra quando terminar.","The calorie bank adds up (goal − eaten) for every logged day before today. Positive means you ate less than your goals overall; today is not counted until it ends.","Sumamos la meta menos lo consumido en cada día registrado antes de hoy. Un saldo positivo indica un consumo inferior a tus metas. Hoy se incluye al terminar el día."))),
+          h("section",{className:"wk-tiles","data-tutorial":"week-summary"},
+            tile(t("Prot. média","Avg protein","Prot. media"),n?fmt(mean(past,"protein"))+" g":"—","var(--pi)"),
+            tile(t("Kcal médias","Avg calories","Kcal medias"),fmt(mean(past,"kcal")),"var(--ki)"),
+            tile(t("Meta de prot.","Protein goal","Meta de prot."),n?h(React.Fragment,null,met.filter(Boolean).length+"/"+n,h("small",null,t(" dias"," days"," días"))):"—","var(--ink)",
+              n?box("wk-dots",met.map((ok,i)=>h("i",{key:i,style:{background:ok?"var(--green)":"var(--line2)"}}))):null))),
+        h(Charts,{context}),
+        details(context)
+      );
     }
-  }, "\u2193 Exportar semana"), showExportPanel === "week" && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 8,
-      background: "var(--surface)",
-      border: "1px solid var(--border)",
-      borderRadius: 6,
-      padding: "12px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--muted)",
-      letterSpacing: 1,
-      textTransform: "uppercase",
-      marginBottom: 8
-    }
-  }, "Escolha o formato"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 6
-    }
-  }, [["json", "JSON", uiText("dados completos", "full data", "datos completos")], ["csv", "CSV", uiText("para Excel", "for Excel", "para Excel")], ["html", "HTML", uiText("relatório", "report", "informe")], ["txt", "TXT", uiText("texto simples", "plain text", "texto simple")]].map(([fmt, label, desc]) => /*#__PURE__*/React.createElement("button", {
-    key: fmt,
-    onClick: () => onRunWeekExport(fmt),
-    style: {
-      background: "var(--input)",
-      border: "1px solid var(--border2)",
-      borderRadius: 6,
-      padding: "8px 10px",
-      cursor: "pointer",
-      textAlign: "left"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--text3)",
-      fontWeight: 600
-    }
-  }, label), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--muted)",
-      marginTop: 2
-    }
-  }, desc))))), exportResult && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 8,
-      background: "var(--surface)",
-      border: "1px solid #2a3a2a",
-      borderRadius: 6,
-      padding: "12px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 8
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      color: "var(--btn-ok-text)"
-    }
-  }, "\u2713 ", exportResult.filename), /*#__PURE__*/React.createElement("button", {
-    onClick: onDismissExportResult,
-    style: {
-      background: "none",
-      border: "none",
-      color: "var(--muted)",
-      cursor: "pointer",
-      fontSize: 14
-    }
-  }, "\xD7")), /*#__PURE__*/React.createElement("textarea", {
-    readOnly: true,
-    value: exportResult.content,
-    style: {
-      ...inp,
-      height: 100,
-      fontSize: 14,
-      fontFamily: "monospace",
-      resize: "vertical",
-      marginTop: 0,
-      color: "var(--muted2)"
-    }
-  }), /*#__PURE__*/React.createElement("button", {
-    onClick: onCopyExportResult,
-    style: {
-      ...btn,
-      marginTop: 8,
-      background: "var(--btn-ok)",
-      border: "1px solid var(--btn-ok-border)",
-      color: "var(--btn-ok-text)",
-      fontSize: 14,
-      letterSpacing: 1
-    }
-  }, exportResult.copied ? pickLang(lang, "Copiado!", "Copied!", "Copiado!") : pickLang(lang, "Copiar para área de transferência", "Copy to clipboard", "Copiar al portapapeles")))), /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 16,
-      borderTop: "1px solid var(--border3)",
-      paddingTop: 14
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: onGeneratePatterns,
-    "data-action-insight": "true",
-    disabled: patternsLoading,
-    style: {
-      width: "100%",
-      background: "var(--btn-info)",
-      border: "1px solid var(--btn-info-border)",
-      color: patternsLoading ? "#555" : "#c8a0e8",
-      padding: "10px",
-      borderRadius: 6,
-      fontSize: 14,
-      letterSpacing: 1,
-      textTransform: "uppercase",
-      cursor: patternsLoading ? "default" : "pointer",
-      fontFamily: "inherit"
-    }
-  }, patternsLoading ? text('analyzingPatterns') : text('aiPatterns')), patternsText && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 12,
-      background: "var(--surface)",
-      border: "1px solid var(--border2)",
-      borderRadius: 8,
-      padding: "14px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      letterSpacing: 1,
-      color: "var(--muted)",
-      textTransform: "uppercase",
-      marginBottom: 10
-    }
-  }, pickLang(lang, "Padrões — últimos 30 dias", "Patterns — last 30 days", "Patrones — últimos 30 días")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--text3)",
-      lineHeight: 1.7,
-      whiteSpace: "pre-wrap"
-    }
-  }, patternsText), patternsSaved ? /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 10,
-      fontSize: 14,
-      color: "#3a6a3a",
-      textAlign: "center",
-      padding: "8px",
-      background: "var(--btn-ok)",
-      borderRadius: 6,
-      border: "1px solid var(--btn-ok-border)"
-    }
-  }, pickLang(lang, "✓ Salvo nas notas", "✓ Saved to notes", "✓ Guardado en notas")) : /*#__PURE__*/React.createElement("button", {
-    onClick: onSavePatterns,
-    style: {
-      ...btn,
-      marginTop: 12,
-      background: "var(--btn-info)",
-      border: "1px solid var(--btn-info-border)",
-      color: "#7e9ec8",
-      fontSize: 14,
-      letterSpacing: 1
-    }
-  }, text('savedNote'))), weekData.some(d => d.hasData) && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 16
-    }
-  }, /*#__PURE__*/React.createElement("button", {
-    onClick: onGenerateWeekFeedback,
-    "data-action-insight": "true",
-    disabled: feedbackLoading && feedbackPeriod === "week",
-    style: {
-      width: "100%",
-      background: "var(--btn-info)",
-      border: "1px solid var(--btn-info-border)",
-      color: feedbackLoading && feedbackPeriod === "week" ? "#555" : "#c8a0e8",
-      padding: "10px",
-      borderRadius: 6,
-      fontSize: 14,
-      letterSpacing: 1,
-      textTransform: "uppercase",
-      cursor: "pointer",
-      fontFamily: "inherit"
-    }
-  }, feedbackLoading && feedbackPeriod === "week" ? text('analyzing') : text('aiAnalyzeWeek')), feedbackText && feedbackPeriod === "week" && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 12,
-      background: "var(--surface)",
-      border: "1px solid var(--border2)",
-      borderRadius: 8,
-      padding: "14px"
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      letterSpacing: 1,
-      color: "var(--muted)",
-      textTransform: "uppercase",
-      marginBottom: 10
-    }
-  }, pickLang(lang, "Feedback semanal", "Weekly feedback", "Feedback semanal")), /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      color: "var(--text3)",
-      lineHeight: 1.7,
-      whiteSpace: "pre-wrap"
-    }
-  }, feedbackText), feedbackSaved ? /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 10,
-      fontSize: 14,
-      color: "#3a6a3a",
-      textAlign: "center",
-      padding: "8px",
-      background: "var(--btn-ok)",
-      borderRadius: 6,
-      border: "1px solid var(--btn-ok-border)"
-    }
-  }, pickLang(lang, "✓ Já salvo nas notas", "✓ Already saved to notes", "✓ Ya guardado en notas")) : /*#__PURE__*/React.createElement("button", {
-    onClick: onSaveFeedback,
-    style: {
-      ...btn,
-      marginTop: 12,
-      background: "var(--btn-info)",
-      border: "1px solid var(--btn-info-border)",
-      color: "#7e9ec8",
-      fontSize: 14,
-      letterSpacing: 1
-    }
-  }, pickLang(lang, "Salvar nas notas de hoje", "Save to today's notes", "Guardar en las notas de hoy")))))));
-    }
-
-    return { WeekScreen };
+    return {WeekScreen};
   }
-
-  return { createWeekScreen };
+  return {createWeekScreen};
 });
