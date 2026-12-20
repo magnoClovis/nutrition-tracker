@@ -163,7 +163,7 @@
       for (const date of candidates.slice(0, 7)) {
         if (cancelled() || !pending.size) break;
         const entries = storage.listDailyEntriesCompatible
-          ? await storage.listDailyEntriesCompatible("supplement",date)
+          ? (await storage.listDailyEntriesCompatible("supplement",date)).map(document => document.entry)
           : JSON.parse((await storage.get("suppLog_"+date)).value);
         for (const entry of entries) {
           const k = key(entry);

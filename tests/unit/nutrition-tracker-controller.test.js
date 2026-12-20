@@ -1255,7 +1255,7 @@ contractTest("uses the last compatible supplement by name and unit, bounded to s
     async listDailyEntriesCompatible(kind,date) {
       assert.equal(kind,"supplement");
       reads.push(date);
-      return [{name:"D",unit:date.endsWith("18") ? "mg" : "UI"}];
+      return [{id:"entry",date,entry:{name:"D",unit:date.endsWith("18") ? "mg" : "UI"}}];
     }
   };
   const lookup = (list=items) => readSupplementHistory(storage,"2026-12-19",list,()=>false);

@@ -300,6 +300,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-19 | Alimentos · Refeições salvas | D3 · FoodsScreen, ações por refeição | em andamento |
 | RV-20 | Alimentos · Suplementos | D3 · FoodsScreen, dose e lista | em andamento |
 | RV-21 | Alimentos · Categorias | D3 · FoodsScreen, seleção e categorias | em andamento |
+| RV-21 Android | Teste interno 35 | Persistência, integração, assinatura e entrega interna | em andamento |
 | RV-22 | Semana · Visão geral | D5 · WeekScreen, período e cartões | não iniciado |
 | RV-23 | Semana · Gráficos | D5 · WeekScreen, eixos e legendas | não iniciado |
 | RV-24 | Semana · Comparações e refeições | D5 · WeekScreen, comparação e detalhe | não iniciado |
@@ -824,6 +825,21 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 - **O que foi feito:** Grade em três colunas com cores por família e contagem localizada. Cartões por frequência de uso, expansão, edição e registro pela mesma lista de Alimentos. A volta restaura foco e rolagem. Cadastro manual, leitura de código de barras e edição oferecem a categoria. Nomes personalizados continuam disponíveis e itens antigos sem metadados aparecem em Sem categoria.
 - **Comparação visual:** FoodsScreen 09–10 nos dois temas a 396 × 812 px. Grade em x 14 e y 234,1 contra y 234 no desenho. Cartões de 117,3 × 78 px, raio de 18 px e intervalo de 8 px. Voltar mede 36 × 36 px. Lista em y 252,1, com linhas de 60 px. No recorte de 368 × 578 px a partir de (14,142), diferença acima de 16 níveis em algum canal RGB em 1,00% e 1,41% no claro e 1,43% e 1,89% no escuro (grade e lista). Ajuda e ajustes preservados fora do recorte. Em espanhol a 360 px o texto dos cartões usa 12,5 px para evitar partir palavras. O D3 não especifica a grade aberta. Desktop usa o painel principal completo, três colunas, linhas de 72 px e a mesma origem horizontal de D3 em x 35, 41 ou 161 conforme a largura. A lista inicia em y 482, contra y 416 na visão geral, para acomodar o título e o retorno.
 - **Validação local:** 126 capturas em RV-21/index.html na pasta de visualizações da frente. Chromium com dados controlados em 360, 396, 412, 1024, 1280, 1440 e 1920 px, claro e escuro. Conferidos uma, duas e sete categorias, título longo, categoria vazia, detalhe, escolha no cadastro e edição, ordenação e retorno ao 47º cartão de 60 com foco e rolagem restaurados. Preflight sem avisos, 1.712/1.712 unitários, build Vite com 852 módulos e 16 arquivos permitidos. Persistência autenticada, integração, AAB 35 e contraprova no Galaxy pendentes. Sem PR, CI ou publicação desta etapa.
+
+### [RV-21 Android] - Validação integrada e teste interno 35
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** conferir persistência autenticada e entregar os ajustes da versão 34 e RV-16 a RV-21 para a contraprova física.
+- **O que se planeja fazer:** integrar RV-MET, validar com conta descartável e reabertura em sessão independente, verificar limpeza e executar os testes aplicáveis. Gerar o bundle assinado, comparar assinatura e recursos, publicar exclusivamente no teste interno se verde e registrar o estado real do envio.
+- **Recursos/arquivos principais envolvidos:** branch codex/rv34-ajustes, Playwright Vite, Android Gradle, assinatura de upload local e Play Console.
+- **PRs/commits relacionados:** base 5e4bdf5, RV-21 em 9ae65f3, integração de ed91022 em 9566018. A prova de RV-MET anterior não será somada nem repetida.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min, não iniciado.
+- **Persistência autenticada:** no recorte Vite local rv35persist3 passaram 3/3 (preparação, desktop e móvel) com conta descartável. Busca, favoritos de alimento, refeição e suplemento, troca de categoria e dose dupla de 10 g conferidos após reabrir em contexto independente. Limpeza verificada nos dois projetos, lock e quatro portas livres.
+- **Diagnóstico:** rv35persist1 esbarrou em marcadores iguais para alimento e refeição. rv35persist2 revelou que a consulta compatível devolve documentos com o conteúdo em entry. Corrigidos o leitor do histórico de suplementos, a simulação unitária e a prova local. As duas doses identificadas da tentativa anterior foram removidas e a ausência foi conferida. Sem alteração em Auth, Firestore, regras ou limites.
+- **Base de desenvolvimento:** 1.712/1.712 unitários. A primeira execução com configuração de distribuição local falhou em dois contratos que exigem versionCode 2 e ausência de keystore.properties. Mantidos os contratos e separada a cópia de distribuição, como na AAB 34.
 
 ### [RV-22] - Semana · Visão geral
 
