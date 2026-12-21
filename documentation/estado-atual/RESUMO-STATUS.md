@@ -1,5 +1,17 @@
 # Resumo de status do Trofia
 
+> 21/12/2026 · Principal: evidências do #297 conciliadas nas seções de C14-F2, C14-G e INC-I2-AUTH-T0 e nos respectivos documentos, preservando as conclusões posteriores.
+
+### [CI-INCREMENTAL] - Validação proporcional do Trofia
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir repetições em rascunhos sem substituir a validação integral.
+- **O que se planeja fazer:** classificar impacto, isolar casos afetados, serializar testes autenticados e validar a integração completa antes de aprovar.
+- **Recursos/arquivos principais envolvidos:** workflows, scripts/ci-incremental.js e CI_INCREMENTAL.md do ramo #367.
+- **O que foi feito:** o PR #367 em `7e577dd` selecionou CI integral; dois cenários de ChoiceField falharam. Correção local `e04ef02` ainda precisa ser conciliada com a fixture do #366. A main não adotou o fluxo parcial.
+
 ### Revisão editorial 1.2 dos snapshots de setembro e novembro de 2026
 
 - **Status:** concluído — **Chat:** Trofia-Docs.
@@ -51,7 +63,7 @@
 - **Propósito:** separar a estreia gratuita da cobrança e identificar o risco de custo e indisponibilidade da IA.
 - **O que se planeja fazer:** revisar ordem e versões, auditar limites e custos por cenário, distinguir configurações versionadas de consumo real e registrar decisões pendentes. Não ativar cobrança ou mudar cotas.
 - **Recursos/arquivos principais envolvidos:** ROADMAP, VERSIONING, Worker, Gemini e C14-F1.
-- **O que foi feito:** C16 e C25 precedem C30; [auditoria dos custos de IA](AUDITORIA_CUSTOS_IA.md) separa capacidade de gasto e registra cenários não medidos.
+- **O que foi feito:** C16 e C25 precedem C30; [auditoria dos custos de IA](AUDITORIA_CUSTOS_IA.md) separa capacidade de gasto e registra cenários não medidos. Planejamento integrado no #369 (`c721e3d`), sem alterar cotas ou ativar cobrança.
 
 ### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
 
@@ -96,7 +108,7 @@
 - **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
 - **O que se planeja fazer:** Normalizar nomes, códigos e bases nutricionais; classificar candidatos com dados suficientes e medir custo.
 - **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
-- **O que foi feito:** food-entry.js: índice por nome, código e faixas de energia; comparação somente entre bases compatíveis, sem converter ausência em zero. #361: CI verde em f5cc971; nova validação pendente após integrar a main.
+- **O que foi feito:** food-entry.js: índice por nome, código e faixas de energia; comparação somente entre bases compatíveis, sem converter ausência em zero. PR #361 integrado em `354981c` após CI verde em `6918d99`. Main: preflight `50764278963` e CI `50764278973` verdes na conclusão da segunda tentativa; revisão em dispositivo pendente.
 
 ### [DEDUP-B] - Revisão antes de salvar
 
@@ -106,7 +118,7 @@
 - **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
 - **O que se planeja fazer:** Mostrar diferenças em PT/EN/ES e distinguir revisar, descartar o novo cadastro ou as alterações, pular um item de importação e salvar mesmo assim.
 - **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
-- **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. O editor RV-09 volta ao registro sem selecionar um ID descartado. #361: CI verde em f5cc971; nova validação pendente após integrar a main.
+- **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. O editor RV-09 volta ao registro sem selecionar um ID descartado. PR #361 integrado em `354981c` após CI verde em `6918d99`. Main: preflight `50764278963` e CI `50764278973` verdes na conclusão da segunda tentativa; revisão em dispositivo pendente.
 
 ### [DEDUP-C] - Importação em lote
 
@@ -116,7 +128,7 @@
 - **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
 - **O que se planeja fazer:** Comparar a entrada com a despensa e itens anteriores do lote antes da escrita, preservando a semântica de restauração.
 - **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
-- **O que foi feito:** food-entry.js, backup-modal.js e firebase-backup-internal.js: CSV e restauração JSON com decisões antes da escrita, proteção do ID existente em Anexar e rechecagem da despensa. CSV restrito ao editor vazio da biblioteca, fora do registro de refeição. #361: CI verde em f5cc971; nova validação pendente após integrar a main.
+- **O que foi feito:** food-entry.js, backup-modal.js e firebase-backup-internal.js: CSV e restauração JSON com decisões antes da escrita, proteção do ID existente em Anexar e rechecagem da despensa. CSV restrito ao editor vazio da biblioteca, fora do registro de refeição. PR #361 integrado em `354981c` após CI verde em `6918d99`. Main: preflight `50764278963` e CI `50764278973` verdes na conclusão da segunda tentativa; revisão em dispositivo pendente.
 
 ### [DEDUP-D] - Auditoria da despensa existente
 
@@ -579,13 +591,13 @@
 
 ### [C26-B] - Lembretes locais
 
-- **Status:** em andamento somente na Tarefa 0; implementação não iniciada — **Chat:** Trofia-Principal.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 11/10/2026 (auditoria).
 - **Data de conclusão:** não concluído.
 - **Propósito:** oferecer lembretes úteis de água e acompanhamento diário com o app fechado antes do lançamento público.
 - **O que se planeja fazer:** implementar consentimento, preferências, janela ativa/silenciosa, agendamento local contextual, cancelamento/reagendamento e navegação ao tocar.
 - **Recursos/arquivos principais envolvidos:** `@capacitor/local-notifications`, metas e registros locais, idioma/fuso, preferências, Android, Data Safety e testes físicos.
-- **O que foi feito:** Tarefa 0 auditou Capacitor 8/Android 36, ausência do plugin/permissão/agendador, fontes de água e ciclo de vida, limites de dados obsoletos com o app fechado e decisões de consentimento/horários; contrato e gates propostos em [`C26_B_LEMBRETES_LOCAIS_AUDITORIA.md`](C26_B_LEMBRETES_LOCAIS_AUDITORIA.md). Nenhum código, permissão ou deploy foi alterado.
+- **O que foi feito:** A auditoria #328 entrou na main (`e17c5e7`). O #329 (`a523181`) contém lembretes Android opcionais; o candidato local `a7f019c` integra `2e30fcf`. Não está na main. Faltam CI do candidato integrado e prova física.
 
 ### [C26-C] - Push e backend de notificações
 
@@ -2184,7 +2196,7 @@
 - **Propósito:** reduzir privilégios e dependências somente após conhecer o estado administrativo real.
 - **O que se planeja fazer:** reconfirmar IAM, invocadores, Functions/Tasks, segredos e lockfiles; preparar grants mínimos, validar primeiro a identidade do processador isoladamente e depois cada consumidor restante. Na etapa autorizada de 04/10, migrar controladamente a identidade de build das três Functions e provar um retry com falha induzida apenas em conta nova descartável, preservando baseline e rollback antes de qualquer revogação.
 - **Recursos/arquivos principais envolvidos:** Google Cloud IAM/Run/Scheduler/Tasks/Artifact Registry, Firebase Functions, Cloudflare Wrangler, `functions/src/config.js`, `functions/test/infrastructure.test.js`, manifests/lockfiles e inventário administrativo.
-- **O que foi feito:** PRs #258/#265/#288 prepararam IAM/dependências; #292 isolou o processador e #298 isolou o callable, ambos publicados e comprovados com conta descartável. O #299 foi mesclado em `a763951` com CI autenticado verde também na `main` (`37204746549`). O reconciliador foi publicado seletivamente na revisão `00003-zip` com runtime `trofia-del-reconcile`, e o Scheduler usa `trofia-scheduler-oidc`; os invocadores da baseline foram restaurados após efeito colateral do deploy. A execução natural de 04/10 às 15:26 UTC respondeu HTTP 200, sem 401/403 nos metadados; o registro documental #300 foi mesclado em `55a45c9`. Nova busca Cloud Asset/IAM encontrou 139 recursos pesquisáveis e um `run.invoker` residual da conta padrão no reconciliador. As três Functions passaram para `trofia-functions-build`, com runtimes, tráfego e invocadores preservados; uma conta descartável comprovou falha induzida, retry automático, exclusão e limpeza. Outra conta nova comprovou a chamada legítima do callable pós-build com Auth recente/App Check e limpeza completa. O Scheduler invocou a revisão pós-build às 22:26 UTC com HTTP 200 e sem 401/403. Em 05/10, foi retirado somente o invocador Compute residual do reconciliador; a primeira agenda natural posterior, às 19:26 UTC, retornou HTTP 200 na revisão `00004-kaf`, zero 401/403, com apenas `trofia-scheduler-oidc` como invocador. `roles/editor` permanece intacto e sua revogação exige decisão separada.
+- **O que foi feito:** PRs #258/#265/#288 prepararam IAM/dependências; #292 isolou o processador e #298 isolou o callable, ambos publicados e comprovados com conta descartável. O #299 foi mesclado em `a763951` com CI autenticado verde também na `main` (`37204746549`). O reconciliador foi publicado seletivamente na revisão `00003-zip` com runtime `trofia-del-reconcile`, e o Scheduler usa `trofia-scheduler-oidc`; os invocadores da baseline foram restaurados após efeito colateral do deploy. A execução natural de 04/10 às 15:26 UTC respondeu HTTP 200, sem 401/403 nos metadados; o registro documental #300 foi mesclado em `55a45c9`. Nova busca Cloud Asset/IAM encontrou 139 recursos pesquisáveis e um `run.invoker` residual da conta padrão no reconciliador. As três Functions passaram para `trofia-functions-build`, com runtimes, tráfego e invocadores preservados; uma conta descartável comprovou falha induzida, retry automático, exclusão e limpeza. Outra conta nova comprovou a chamada legítima do callable pós-build com Auth recente/App Check e limpeza completa. O Scheduler invocou a revisão pós-build às 22:26 UTC com HTTP 200 e sem 401/403. Em 05/10, foi retirado somente o invocador Compute residual do reconciliador; a primeira agenda natural posterior, às 19:26 UTC, retornou HTTP 200 na revisão `00004-kaf`, zero 401/403, com apenas `trofia-scheduler-oidc` como invocador. `roles/editor` permanece intacto e sua revogação exige decisão separada. Métricas de #296 e #298 reconciliadas no histórico e no inventário C14-F2.
 
 - **Fechamento em 09/10:** o rollout das três Functions, o build/runtime dedicados, invocadores, retry descartável, callable e Scheduler foram comprovados; a revisão das dependências em produção consta em `C14-F2-DEPLOY-DEPENDENCIAS`. O PR #311 foi mesclado em `75c5c0e`, com registro pós-merge nesta atualização. A possível retirada de `roles/editor` foi movida para `SEC-IAM-EDITOR-RESIDUAL`, sem revogação ou atestado de risco eliminado.
 
@@ -2236,13 +2248,13 @@
 
 ### [C14-H] - Staging, validação final e rollout
 
-- **Status:** em andamento; Tarefa 0 concluída e projeto staging criado — **Chat:** Trofia-Principal.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 09/10/2026.
 - **Data de conclusão:** não concluído.
 - **Propósito:** validar o endurecimento completo fora da produção e preparar o gate de lançamento.
 - **O que se planeja fazer:** criar Firebase staging e executar matriz cross-account, App Check, payloads, rate limit, cache, backup, exclusão, IAM e rollback.
 - **Recursos/arquivos principais envolvidos:** projeto Firebase staging, emuladores, CI, Pages, Worker, Functions, AAB Play e runbooks.
-- **O que foi feito:** a Tarefa 0 identificou apenas produção no inventário inicial e vínculos de produção no cliente legado/Vite, Worker, Functions, CSP, Android, CI e Pages. Após aprovação, em 09/10 foi criado o projeto Firebase/Cloud separado `trofia-staging` (número `31822846339`), sem organização, com Gemini e Analytics opcionais desativados. O projeto foi vinculado à mesma conta pagadora da produção, `Pagamento do Firebase`; o Console Cloud confirmou o vínculo. Foi criado alerta mensal somente para staging de €1,00, com avisos em 50/90/100% para responsáveis de faturamento e proprietários do projeto; não é teto de gasto. O primeiro gate técnico recusa um build Vite staging enquanto as fontes de execução ainda apontarem à produção, sem alterar o build de produção. Uma corrida no teste visual I1 foi estabilizada sem mudar o runtime; `npm test` local, o CI autenticado do SHA técnico `35fc7cf` e o CI do SHA documental final `bea367e` passaram, com cutover local pós-integração 60/60. O PR #320 foi mesclado em `240d4d4`; o contrato completo ainda está pendente. Não foram criados apps, site, dados, secrets, IAM, Worker ou deploy. A matriz e as barreiras de isolamento estão em `C14_H_STAGING_AUDITORIA.md`.
+- **O que foi feito:** Em andamento: o ambiente privado foi exercitado com artefatos próprios; `codex/c14-h-isolation-gates` em `b7e9566` não está integrada à main. Ver [evidências e limites](C14_H_STAGING_AUDITORIA.md).
 - **Gate documental:** PRs #315, #317, #318, #319, #320, #325, #327, #330 e #331 mesclados. O #327 integrou manifesto staging ainda incompleto e verificador fail-closed em `5190239` após preflights `38142982636`/`38150520859` e CI autenticados `38142982607`/`38150520819` verdes; **tempo decorrido 5 h 19 min 18 s; CI 1 h 48 min 45 s (57 s leve + 1 h 47 min 48 s pesado)**, idênticos à descrição do PR. Seu CI da `main` também passou. O #330 integrou o recorte Web em `74a988a` após preflight `38168186082` e CI autenticado `38168186248` verdes; **tempo decorrido 1 h 47 min 25 s; CI 46 min 0 s (28 s leve + 45 min 32 s pesado)**, idênticos à descrição do PR. O #331 registrou essas métricas em três documentos: **tempo decorrido 5 h 52 min 19 s; CI 0 min 30 s (30 s leve + 0 s pesado)**, idênticos à descrição do PR, com preflight da `main` verde. Restam parametrização dos demais consumidores, apps/recursos isolados, lane de CI staging, matriz funcional e decisão do artefato Android antes do rollout. Nenhum deploy de staging foi feito.
 - **Recorte Web integrado (11/10):** o resolver Firebase recusa alvo desconhecido, staging sem projeto/chave Web válidos e divergência build/runtime; o Vite lê a configuração Web do manifesto validado no build. Testes focados 22/22, build de produção e suíte integral final passaram: preflight 0 avisos, 1.549/1.549 unitários, smokes locais com skips autenticados esperados e cutover 60/60. O CI autenticado do PR #330 também passou. O teste negativo confirmou que o manifesto ainda incompleto bloqueia staging. Web app/chave e os demais consumidores ainda faltam; não houve publicação de staging. O usuário autorizou os merges necessários da C14-H, condicionados aos gates verdes.
 - **Recorte Functions em preparação (12/10):** `.firebaserc` ganhou alias explícito de staging e o código de Functions passou a selecionar contas de serviço locais ao projeto somente quando alvo e `GCLOUD_PROJECT` concordam. Divergência, alvo inválido ou Firebase Admin inicializado para outro projeto abortam antes dos handlers; produção e emulador permanecem preservados. Passaram infraestrutura 8/8, Functions puros 65 com 12 skips exclusivos de emulador, emuladores finais 77/77 e `npm test` completo com preflight sem avisos, 1.549 unitários, smokes locais verdes com skips autenticados esperados e cutover 60/60. CI remoto pende. Contas, IAM, fila e Scheduler OIDC staging ainda não foram criados nem publicados.
@@ -2270,7 +2282,7 @@
 - **Propósito:** estabelecer identidades de app Web e Android exclusivas do projeto staging antes de qualquer publicação.
 - **O que se planeja fazer:** inventariar o projeto `trofia-staging`, registrar ou confirmar apps Web/Android, Auth e provedores App Check próprios; preencher no manifesto apenas IDs e valores públicos comprovados, preservar campos de recursos ainda ausentes e validar que o build staging continue fail-closed.
 - **Recursos/arquivos principais envolvidos:** Firebase staging, Auth, App Check, `config/staging-environment.json`, `scripts/verify-staging-manifest.js` e documentação C14-H.
-- **O que foi feito:** projeto staging ACTIVE confirmado; apps Web/Android exclusivos registrados e Hosting padrão confirmado. IDs, chave pública Web, origem Hosting e site key reCAPTCHA Enterprise própria/restrita ao host staging foram registrados no manifesto; App Check Web está configurado sem enforcement. Auth staging foi inicializado com e-mail/senha obrigatório e domínios próprios autorizados. Verificação de identidades parciais reforçada. O PR técnico #343 foi mesclado em `04a77bc`: preflight `38379212507` (34 s) e CI `38379212622` (49 min 19 s) passaram, com 1.565 unitários, Worker 47, Functions 77, legado 181 + 10 skips, Vite 191, CSP browser e `SMOKE_OUTCOME: success`; o preflight main `39069843038` e o CI main `39069842944` também passaram. Tempo do primeiro commit `b92d32f` ao merge: **4 dias 12 h 52 min 9 s**; CI do PR: **49 min 53 s (34 s leve + 49 min 19 s pesado)**, idênticos ao corpo do #343. Android Play Integrity permanece sem fingerprint/artefato distribuído; Worker/callable/Functions ainda vazios. Staging segue fail-closed; não houve deploy, IAM, enforcement App Check ou produção.
+- **O que foi feito:** O #343 (`04a77bc`) registrou os apps Web e Android separados. A configuração Android de App Check avançou no #350. Não confundir cadastro dos apps com atestação física completa.
 
 ### [C14-H-ANDROID] - Artefato Android staging separado
 
@@ -2280,17 +2292,17 @@
 - **Propósito:** produzir artefato distinguível sem enfraquecer a validação release da produção.
 - **O que se planeja fazer:** introduzir variante Android de staging com `applicationId` exclusivo, configuração Firebase local segregada e validações de mistura; registrar o provedor Play Integrity somente depois de obter a impressão SHA-256 do certificado de staging e aceitar explicitamente seus termos; prova física/Play Integrity e qualquer distribuição ou envio à Play permanecem gates separados.
 - **Recursos/arquivos principais envolvidos:** `android/app/build.gradle`, manifesto staging, `google-services.json` de staging quando provisionado, testes e Galaxy.
-- **O que foi feito:** em 01/11/2026, a leitura do Firebase confirmou o App Check Web; após autorização explícita, o Android `com.hermegas.trofia.staging` foi registrado com Play Integrity e TTL de token de uma hora, sem enforcement. O PR técnico #350 introduziu build type `staging`, `applicationIdSuffix`, `versionNameSuffix`, fallback explícito dos plugins Capacitor para `release`, arquivo Firebase local ignorado e verificador que exige alvo explícito, projeto `trofia-staging` (número `31822846339`) e pacote esperado. Após o `google-services.json` local ser fornecido fora do Git, `verifyStagingSecurityConfig` e `assembleStaging` passaram; o último gerou somente APK local de validação, assinado pela chave debug. O PR foi mesclado em `7b8d202`; preflight técnico `41341490162` passou em 23 s, CI técnico `41341490172` em 55 min 13 s, totalizando **55 min 36 s** e **13 h 9 min 52 s** do primeiro commit ao merge, valores idênticos ao corpo do #350. Na main, o preflight `41413864353` passou em 27 s. A primeira CI `41413864374` foi cancelada externamente; a segunda falhou somente em três smokes compartilhados com abortos Firestore durante bootstrap/troca de idioma; a terceira tentativa do mesmo run passou integralmente em 55 min 43 s, com preflight, 1.581 unitários, Worker, Functions e Playwright verdes. Nenhum deploy, IAM, enforcement, distribuição, AAB ou envio à Play ocorreu.
+- **O que foi feito:** O #350 (`7b8d202`) isolou a identidade nativa. Em 20/12, o APK segregado abriu o Diário no Galaxy após a recusa inicial de App Check. O acesso não comprova emissão nova de token Play Integrity nem valida o pacote Play.
 
 ### [C14-H-ISOLAMENTO] - Recursos, CI e matriz staging
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 04/11/2026.
-- **Data de conclusão:** não iniciado.
+- **Data de conclusão:** não concluído.
 - **Propósito:** comprovar isolamento remoto antes de qualquer rollout público.
 - **O que se planeja fazer:** provisionar apps/host, Worker/DO, Functions/Tasks/Scheduler/IAM mínimos e lane de CI isolados; executar matriz cross-account, App Check, payloads, rate limit, cache, backup, exclusão e rollback, sem reutilizar dados/credenciais de produção.
 - **Recursos/arquivos principais envolvidos:** projeto `trofia-staging`, Firebase Hosting/Auth/App Check, Cloudflare, Functions, CI, runbooks e Android.
-- **O que foi feito:** a preparação somente em leitura confirmou projeto, apps e Hosting exclusivos já ativos; confirmou que o Worker staging ainda não existe e que os bindings remotos obrigatórios continuam vazios no manifesto. Foram registrados o mapa de lacunas, ordem de provisionamento, critérios de aceite, rollback e autorizações externas no runbook C14-H. Não houve criação de recurso, deploy, alteração de IAM, enforcement App Check, AAB ou Play.
+- **O que foi feito:** O #357 (`0c2628e`) registrou apenas preparação em 04/11. Na sequência de staging, Worker, fila e Functions foram exercitados; a Web privada recusou anônimos nos 16 arquivos, validou a sessão QA e bloqueou o cookie revogado. A prova de duas contas remotas, cache, restauração e reversão continua pendente.
 
 ### [DOC-C14-H-315] - Métricas e preparação de staging pós-auditoria
 
@@ -2346,7 +2358,7 @@
 - **Propósito:** definir destinos e exclusões com evidência antes de modificar a estrutura.
 - **O que se planeja fazer:** mapear cada arquivo da raiz, referências, duplicações, branches/worktrees e riscos em uma matriz de migração.
 - **Recursos/arquivos principais envolvidos:** raiz, `src/`, `documentation/`, `tests/`, configs Vite/Firebase/Capacitor, Git e `ORG_PLANO_REORGANIZACAO_REPOSITORIO.md`.
-- **O que foi feito:** a baseline `origin/main` em `3f3557b` mostrou 129 arquivos na raiz, ausência de README raiz e contratos legado/Vite que impedem uma mudança em massa; a matriz por arquivo ainda falta.
+- **O que foi feito:** O inventário do #289 (`48b495d`, preflight `36534452251`) foi preservado em `ORG_0_INVENTARIO_RAIZ.md` e `ORG_0_BRANCHES.md` (184 referências históricas). Em `cd97e61` são 131 arquivos na raiz: 129 originais mais README e política de tema. Revisar consumidores antes de movimentar; nenhuma exclusão autorizada.
 
 ### [ORG-1] - Documentação, README, scripts e worktrees
 
