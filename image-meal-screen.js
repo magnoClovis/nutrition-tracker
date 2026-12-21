@@ -510,7 +510,7 @@
           color: "var(--text2)"
         }
       },
-      React.createElement("header", {
+      !(phase === "error" && content?.type === ImageMealAnalysisScreen) && React.createElement("header", {
         style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16 }
       },
       React.createElement("div", null,

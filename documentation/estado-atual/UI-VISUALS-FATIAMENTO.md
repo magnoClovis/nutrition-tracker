@@ -314,7 +314,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 | RV-32 | Metas · Seletores | D7/D6 · seletores e teclado | em andamento |
 | RV-33 | Metas · Nutrientes | D7 · distribuição e totais | em andamento |
 | RV-34 | Metas · Entrada numérica | D7/D6 · precisão e confirmação | em andamento |
-| RV-35 | Revisão integrada | D1–D7 · regressão cruzada e conferência da publicação | não iniciado |
+| RV-35 | Revisão integrada | D1–D7 · regressão cruzada e conferência da publicação | em andamento |
 
 ### [RV-00] - Preservar a versão auditada
 
@@ -1093,15 +1093,141 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 - **Execução autorizada em 20/12/2026 — em andamento:** validar a persistência autenticada de Métricas após a auditoria 37 e no RV-34, confirmar a restauração dos dados de teste, integrar as correções e conferir a CI do código integrado. Com as validações verdes, gerar a AAB 38 assinada e publicar somente no teste interno. O usuário atualizará o Galaxy e conectará o aparelho para a auditoria RV-35.
 - **Persistência autenticada em 20/12/2026 — Trofia-UIUX.** Em 9e380b1, com 401b01f integrado, o recorte Vite passou 5/5 (preparação e quatro casos). Desktop claro em português e móvel escuro em espanhol na pesagem. Após recarregar, o idioma e o registro persistiram, o aviso permaneceu fixo na inclusão e salvar sem mudanças ficou desativado. A remoção exclusiva da pesagem temporária restituiu o histórico inicial nos dois projetos. A meta de nutriente persistiu após recarregar e voltou ao automático, com as personalizações originais conferidas após nova recarga nos dois projetos. Lock liberado e portas 8765, 8766, 8775 e 8776 livres. Preflight sem avisos e build Vite de 852 módulos. CI integral, AAB 38 e auditoria física ainda pendentes.
 - **Revisão do PR #368 em 20/12/2026 — em andamento.** A CI 50654667102 de 1eccf60 registrou 187 aprovações, 10 saltos e 24 falhas no legado. Vite não executou na CI. A correção aguarda a hidratação do Diário antes de comparar os dados restaurados, simula a estimativa no cliente apenas no legado e impede o corte de 1 px ao passar o ponteiro nos filtros da Despensa. A integração local fd07976 incorporou a preparação de sugestões do #366. O teste fecha o seletor de imagem antes do painel Adicionar e exige altura CSS exata, verificando a geometria com quatro casas decimais.
-- **Validação proporcional local.** Legado 49/49 antes da integração. A suspensão do Windows interrompeu o primeiro recorte Vite. Na retomada, 46 aprovações e 3 falhas. Após os ajustes, Vite 5/5 e legado 7/7 nos cenários afetados, incluindo uma preparação por execução. Lock e portas liberados. Os recortes não se somam nem substituem a CI integral. AAB 38 interna pendente. Auditoria RV-35 adiada até a reconexão do Galaxy.
+- **Validação proporcional local.** Legado 49/49 antes da integração. A suspensão do Windows interrompeu o primeiro recorte Vite. Na retomada, 46 aprovações e 3 falhas. Após os ajustes, Vite 5/5 e legado 7/7 nos cenários afetados, incluindo uma preparação por execução. Lock e portas liberados. Os recortes não se somam nem substituem a CI integral. AAB 38 (0.11.0-beta) assinada a partir de 22c552a sobre 593e2ae, publicada em 20/12/2026 por autorização explícita antes do resultado da CI integral. O Google Play confirmou disponibilidade exclusiva para testadores internos. SHA-256 do bundle 2334cf344391556da3f2325effefe0bab0af6b40d27884b5982577559e216475. Galaxy reconectado em 20/12/2026.
+- **RV-35 em andamento • prova física 38.** SM-S938B, Play Store, espanhol, temas claro e escuro. Na matriz de 90 pares, 48 capturas diretas, 32 contextos parciais e 10 sem captura (alimento pessoal, categoria, disparo, análise e resultado). Dos 308 apontamentos, 144 com captura direta, 130 parciais e 34 sem prova. Cobertura não equivale a aprovação. Mais 12 comparações de Métricas. Evidência local em UI_visuals/auditoria-device/2026-12-20-v38-RV35, PDF de 112 páginas, índice e matriz. Desktop usa evidência anterior do Chromium. Abertura clara com salto de 32 px para cima e 23 px para baixo em 360 × 780. Primeira exclusão da pesagem temporária não persistiu na reabertura. Após nova remoção, oito originais confirmadas na partida a frio e no fim. Investigar persistência e falha intermitente da busca. Ajustes de hierarquia, dose e câmera pendentes. Sem envio de foto. Restaurados tema claro, Diário, gráfico original, tela de 30 s e Não Perturbe desligado. ADB encerrado.
 
-- **Status:** não iniciado — **Chat:** Trofia-UIUX.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+**RV-35 • auditoria complementar 38 (20/12/2026, em andamento).** Em UI_visuals/auditoria-device/2026-12-20-v38-RV35, Trofia-38-auditoria-consolidada.pdf reúne 190 páginas novas e as 112 anteriores. Complementar/Indice-complementar-38.csv registra 154 pares claro/escuro (74 Galaxy, 17 Chromium local e 63 simulações com dados fictícios). Inclui 36 passos de ajuda. Galaxy com painéis brancos no escuro, idioma misto e problemas de leitura e teclado. No Chromium, Cancelar sobrepõe a ação secundária em 37 px em seis erros de foto e a saudação de verificação perde contraste. Confirmar no fluxo integrado. Removidos os lançamentos acidentais de 250 ml e uma refeição. Diário vazio após reabertura e configurações restauradas. Sem envio de imagens. Permanecem pendentes os contextos parciais, alimento próprio expandido, categoria preenchida, disparo, análise e resultado reais, permissões e demais fluxos externos ou sensíveis listados no PDF. Simulações não encerram pendências físicas. Sem alteração funcional.
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Detectar regressões entre fluxos e temas antes de qualquer recomendação.
 - **O que se planeja fazer:** Repassar as 90 comparações e os percursos completos no dispositivo. Reabrir divergências na origem.
 - **Recursos/arquivos principais envolvidos:** Inventario.csv, Matriz-blocos.csv, Trofia-auditoria-integral.pdf, Git e Android.
 - **Prova de saída:** Conferir os 308 apontamentos, as adaptações aprovadas e as lacunas de captura separadamente antes de recomendar versão de teste.
+
+**Plano de correções de 21/12/2026.** Validar cada ajuste nos dois temas no Chromium, em viewport móvel e desktop, antes de avançar. A publicação da 38 permanece registrada. Nenhuma nova publicação prevista nesta etapa.
+
+### [RV-35.01] - Pesagem após exclusão
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar reaparecimento de registros.
+- **O que se planeja fazer:** Reproduzir a reabertura e verificar sincronização antes de corrigir. Usar só entrada temporária autorizada e comparar os originais.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js e nutrition-tracker-controller.js.
+- **O que foi feito em 21/12/2026:** Pesagem passa a aguardar a gravação ao excluir. Antes, reabrir após 120 ms recuperava a linha nas quatro combinações. Com armazenamento simulado foram conferidas falha, exclusão e reabertura com 9 de 10 registros.
+- **Validação complementar:** Recorte Vite autenticado aprovado em desktop e móvel. Inclusão, recarga, exclusão e comparação do histórico original aprovadas na conta de testes. A primeira exclusão física continua como caso para rechecagem.
+
+### [RV-35.02] - Erros de reconhecimento
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Separar comandos concorrentes.
+- **O que se planeja fazer:** Retirar Cancelar residual em seis erros, unificar fechamento e testar foco e toque, preservando cancelamento durante o processamento.
+- **Recursos/arquivos principais envolvidos:** image-meal-analysis-screen.js e image-meal-screen.js.
+- **O que foi feito em 21/12/2026:** Removidos controles concorrentes nos erros de foto. Verificados seis erros simulados e processamento por combinação, com destinos de clique distintos. Sem envio de imagem.
+
+### [RV-35.03] - Verificação de e-mail
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Garantir leitura da saudação.
+- **O que se planeja fazer:** Confirmar contraste na montagem integrada e garantir que texto e fundo tenham cores distintas.
+- **Recursos/arquivos principais envolvidos:** verify-email-screen.js.
+- **O que foi feito em 21/12/2026:** Corrigidas as cores do aviso de e-mail e a quebra de texto. Conferidos texto #1C1C1A sobre #FFFFFF e #F1EFE8 sobre #1C1C1A.
+
+### [RV-35.04] - Abertura (verificação preventiva)
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Verificar se o T permanece estável após 401b01f, integrado à AAB 38.
+- **O que se planeja fazer:** O usuário não observa mais a tremida. Manter a abertura e conferir a frio nos dois temas. Só reabrir a correção mediante reprodução. Preservar a evidência histórica.
+- **Recursos/arquivos principais envolvidos:** Android, WebView e identidade I4/H2.
+- **O que foi feito em 21/12/2026:** Verificação preventiva, sem mudança na animação. Dez quadros por combinação com recuos simulados e deslocamento vertical máximo de 0,008 px CSS. Falta partida física.
+
+### [RV-35.05] - Registros de água
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Editar ou remover cada registro de água no Diário sem aumentar a linha.
+- **O que se planeja fazer:** Manter o registro compacto com lápis para hora e/ou volume e × para exclusão confirmada. Conferir total, cronologia e reabertura com volumes repetidos.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, one-ui.css e nutrition-tracker-controller.js.
+- **O que foi feito em 21/12/2026:** Lápis e × no fim da linha de hoje, na linha do tempo móvel e na área de água desktop. Sem painel adicional. Lápis abre a edição de hora e volume, × exige confirmação com hora e volume. Testadas alterações separadas e conjuntas, cancelamento e remoção seletiva entre dois registros de mesmo volume. Histórico somente leitura.
+- **Validação complementar:** Recorte Vite autenticado aprovado nos dois projetos. Registro temporário de 150 ml alterado para 173 ml às 08h23, recarregado, preservado ao cancelar e excluído após confirmação. Nova leitura após recarga idêntica ao conjunto original.
+- **Diagnóstico inicial:** diagnóstico pela captura AguaDetalhe/Claro.png e pelo código. O painel recolhido omite os registros. O × de 14 px sem preenchimento próprio chama removeWater pelo identificador.
+
+### [RV-35.06] - Seleção dos gráficos
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Manter a leitura depois do gesto.
+- **O que se planeja fazer:** Fixar ponto, data e valor após toque ou arraste. Separar passagem do mouse de seleção. Preservar rolagem vertical, teclado e independência das cinco séries. Reavaliar a seleção ao mudar período ou dados.
+- **Recursos/arquivos principais envolvidos:** body-metrics-charts.js e metrics-screen.js.
+- **O que foi feito em 21/12/2026:** Seleção por data separada da passagem do ponteiro. Testados arraste, soltura, saída e teclado no gráfico de peso. Pendente conferir todas as séries no Galaxy.
+- **Validação complementar:** Cinco séries com toque ou mouse e teclado em quatro combinações de tela e tema. Com o gráfico centralizado antes do gesto, todos preservaram a seleção.
+- **Diagnóstico inicial:** Chromium local, largura 384, cinco valores de exemplo no componente real. Índices 4 → 2 → 1 → 4 ao soltar. pointerleave limpa cursor após pointerup e apaga a leitura. Mouse também volta ao último índice ao sair. Sem alteração funcional.
+
+### [RV-35.07] - Sugestão de refeições
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Destacar os ingredientes antes dos indicadores.
+- **O que se planeja fazer:** Adotar Lista com porções. Alternar opções com nomes e quantidades primeiro, proteína e kcal menores por item, totais, impacto e saldo após a refeição visíveis. Manter avaliação e percentuais em detalhes e adicionar a opção escolhida ao Diário sem mudar o algoritmo.
+- **Recursos/arquivos principais envolvidos:** ga-result-card.js e diary-screen.js.
+- **O que foi feito em 21/12/2026:** Proposta 1 aplicada. Lista com porções antes do impacto e do saldo. Cenário local de uma sugestão com alimentos de exemplo, detalhes e inclusão.
+- **Validação complementar:** Cenário sintético com limites de 800 kcal e 40 g de proteína produziu cinco opções no algoritmo real. Alternância para a segunda opção, detalhes e adição simulada passaram nas quatro combinações.
+
+### [RV-35.08] - Temas e idioma
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Uniformizar superfícies e comandos.
+- **O que se planeja fazer:** Revisar configurações, privacidade, senha, exclusão, IA, avisos e 36 passos de ajuda. Conferir realce dos alvos, textos e decimais em PT, EN e ES, sem mudar o código de confirmação.
+- **Recursos/arquivos principais envolvidos:** settings-panel.js, privacy-panel.js, tutorial-overlay.js, meal-review-modal.js e one-ui.css.
+- **O que foi feito em 21/12/2026:** Painéis usam as cores do tema. Corrigidos comandos em espanhol e notas localizadas. Conferidas configurações, privacidade, avisos e início do tutorial em PT, EN e ES. DELETE preservado em espanhol.
+- **Validação complementar:** Corrigidos os destinos de ajuda para controles visíveis de Adicionar, Alimentos e Metas. Na Semana e em Composição, destaque limitado ao alvo específico. Percorridos 36 passos em português × 4 configurações no Chromium. Os quatro passos sem alvo por desenho permaneceram sem destaque. Não houve sobreposição medida nos demais.
+
+### [RV-35.09] - Formulários e refeições
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar campos difíceis de ler e ações encobertas.
+- **O que se planeja fazer:** Corrigir contraste dos nutrientes, alinhamento e edição de dose, teclado, revisão de porção, ingredientes expandidos e controles da câmera. Verificar nomes extensos e última ação acessível.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js, diary-screen.js, add-screen.js e one-ui.css.
+- **O que foi feito em 21/12/2026:** Rótulos de nutrientes, dose e unidade alinhadas a 50 px, registro junto à dose, composição explícita na expansão e ação primária em linha inteira na revisão. Conferidas expansão e dose, inclusive altura móvel reduzida a 470 px.
+- **Validação complementar:** Revisão de porção simulada nos quatro cenários, com registro ocupando a linha antes da avaliação. Teclado nativo e câmera física pendentes.
+
+### [RV-35.10] - Busca e estados da IA
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Distinguir indisponibilidade, ausência de resultados e estado da sessão.
+- **O que se planeja fazer:** Reproduzir a busca intermitente, separar configuração de IA de verificação da sessão e corrigir somente causas confirmadas.
+- **Recursos/arquivos principais envolvidos:** pantry-screen.js e settings-panel.js.
+- **O que foi feito em 21/12/2026:** Configuração da IA diferenciada da verificação da sessão. Simulações de HTTP 503 e resposta vazia mostraram mensagens distintas. Causa da intermitência externa ainda não comprovada.
+- **Validação complementar:** A consulta real por avena recebeu HTTP 503. Sem prova de que a causa no aparelho foi a mesma. O serviço desaconselha busca por digitação (https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/). Filtro local imediato, envio externo explícito via botão ou Enter na Despensa e na bandeja. Simulações de 503, 429 e vazio passaram nas quatro combinações por tela, sem consulta ao digitar. Disponibilidade externa não garantida.
+
+### [RV-35.11] - Regressão do conjunto
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Revalidar as correções sem confundir simulações com provas físicas.
+- **Marco autorizado em 21/12/2026:** integrar a main após #361, preservar deduplicação, leitura e limpeza do código de barras e busca externa explícita. Validar o conjunto local e na CI sem concorrência autenticada. Somente após o sinal verde, gerar a AAB 39 e publicar no teste interno. Conferência física posterior, sem instalar agora.
+- **O que se planeja fazer:** Comparar temas e referências em celular e desktop, repetir no Galaxy os casos físicos disponíveis e registrar lacunas, incluindo alimento próprio, categoria preenchida, câmera e resultado reais. Não enviar mídia sem autorização.
+- **Recursos/arquivos principais envolvidos:** Chromium, Galaxy e matriz da auditoria 38.
+- **O que foi feito em 21/12/2026:** Chromium local com dados sintéticos, 384 × 832 e 1366 × 900 em claro e escuro. 1.752 testes unitários aprovados, zero pulos. Build Vite com 852 módulos e 16 arquivos permitidos. Evidências locais em UI_visuals/auditoria-device/2026-12-20-v38-RV35/RV35-Fixes.
+- **Validação complementar:** Rodada local em 21/12/2026 com 1.752 unitários sem falha, build Vite de 852 módulos e recorte autenticado 5/5 (preparação e quatro casos). Lease 50763795694 encerrado, lock e quatro portas livres. PR #368 em 593e2ae ainda não inclui esta rodada. Não gerar AAB 39 nem instalar no aparelho antes das correções. Integração e CI do novo código pendentes.
 
 ### [MARCA-J] - Trofia · Ícone I4 e assinatura H2
 

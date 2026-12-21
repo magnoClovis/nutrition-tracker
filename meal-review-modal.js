@@ -83,6 +83,7 @@
       saving
     }) {
       if (!review) return null;
+      const scoreFormat = new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const uiText = (pt, en, es) => pickLang(lang, pt, en, es);
       const result = review.result;
       const availableComponents = Object.values(result.components).filter(component => component.available);
@@ -136,7 +137,7 @@
       ),
       React.createElement("div", { style: { display: "grid", gridTemplateColumns: isMobileView ? "1fr" : "160px 1fr", gap: 12, marginBottom: 14 } },
         React.createElement("div", { style: { background: "var(--bg)", border: "1px solid var(--border3)", borderRadius: 10, padding: 14, textAlign: "center" } },
-          React.createElement("div", { style: { fontSize: 34, fontWeight: 800, color: scoreColor } }, result.score.toFixed(2)),
+          React.createElement("div", { style: { fontSize: 34, fontWeight: 800, color: scoreColor } }, scoreFormat.format(result.score)),
           React.createElement("div", { style: { fontSize: 12, color: "var(--muted)", marginTop: 3 } }, uiText("de 5,00", "out of 5.00", "de 5,00")),
           React.createElement("div", { style: { fontSize: 12, color: scoreColor, marginTop: 5, fontWeight: 700 } }, scoreBand),
           React.createElement("div", { style: { fontSize: 11, color: "var(--dim)", marginTop: 8 } }, getEvaluationText(result))
@@ -198,7 +199,7 @@
       ),
       React.createElement("div", { style: { display: "grid", gridTemplateColumns: isMobileView ? "1fr" : "repeat(auto-fit, minmax(120px, 1fr))", gap: 8, marginBottom: 14 } }, availableComponents.map(component => React.createElement("div", { key: component.key, style: { background: "var(--surface3)", border: "1px solid var(--border3)", borderRadius: 8, padding: "9px 10px" } },
         React.createElement("div", { style: { fontSize: 11, color: "var(--muted)", textTransform: "uppercase", letterSpacing: 0.8 } }, getScoreLabel(component.key)),
-        React.createElement("div", { style: { fontSize: 18, color: component.score >= 0.85 ? "var(--btn-ok-text)" : component.score >= 0.6 ? "#c8a96e" : "#c86e8e", fontWeight: 750, marginTop: 3 } }, (component.score * 5).toFixed(2)),
+        React.createElement("div", { style: { fontSize: 18, color: component.score >= 0.85 ? "var(--btn-ok-text)" : component.score >= 0.6 ? "#c8a96e" : "#c86e8e", fontWeight: 750, marginTop: 3 } }, scoreFormat.format(component.score * 5)),
         React.createElement("div", { style: { fontSize: 11, color: "var(--dim)", marginTop: 4 } },
           Math.round(component.mealAmount * 10) / 10, component.key === "kcal" ? " kcal" : "g",
           " \u00b7 ", uiText("refer\u00eancia para agora ", "reference for now ", "referencia para ahora "), Math.round(component.quota * 10) / 10, component.key === "kcal" ? " kcal" : "g",

@@ -134,6 +134,7 @@ test('wires retry, recovery, close, and quota actions without restarting the cam
     });
     const nodes = [];
     walk(view, node => nodes.push(node));
+    assert.equal(nodes.some(node => node.props?.['data-image-meal-cancel'] === 'true'), false);
     return {
       primary: nodes.find(node => node.props?.['data-image-meal-error-primary'] === 'true'),
       secondary: nodes.find(node => node.props?.['data-image-meal-error-secondary'] === 'true'),

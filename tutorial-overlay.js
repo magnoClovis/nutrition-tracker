@@ -265,7 +265,23 @@
           if (cancelled) return;
           const key = current.highlight;
           if (!key) { setRect(null); return; }
-          const el = document.querySelector('[data-tutorial="' + key + '"]');
+          // Point to the visible entry control when the form or subtab is closed.
+          const entryPoints = {
+            'add-modes': '[data-tutorial="open-log-sheet"]',
+            'pantry-food-name': '.pantry-library-new-button',
+            'pantry-save-button': '.pantry-library-new-button',
+            'barcode-scan-button': '.pantry-library-barcode-button',
+            'pantry-meal-templates': '[data-library-view="meals"]',
+            'pantry-supplements': '[data-library-view="supplements"]',
+            'nutrition-profile': '[data-metrics-section="goals"]',
+            'metrics-target-summary': '[data-metrics-section="goals"]'
+          };
+          let el = document.querySelector('[data-tutorial="' + key + '"]');
+          if (key === 'week-days') el = el?.querySelector?.('.wk-plot') || el;
+          if (key === 'body-composition') el = el?.querySelector?.('.mc-heading') || el;
+          if (entryPoints[key] && !el?.getBoundingClientRect().width) {
+            el = document.querySelector(entryPoints[key]);
+          }
           if (!el) { setRect(null); return; }
           el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
           const r = el.getBoundingClientRect();
@@ -383,7 +399,7 @@
             React.createElement('button', {
               onClick: onDone,
               style:{fontSize:12,color:'var(--muted,#888)',background:'none',border:'none',cursor:'pointer',fontFamily:'inherit',padding:'6px 0',marginRight:'auto'}
-            }, isPt?'Pular':'Skip'),
+            }, isPt?'Pular':isEs?'Saltar':'Skip'),
             !isFirst && React.createElement('button', {
               onClick: () => setStep(s=>s-1),
               style:{fontSize:13,padding:'8px 14px',borderRadius:8,background:'none',border:'1px solid var(--border2,#444)',color:'var(--text2,#aaa)',cursor:'pointer',fontFamily:'inherit'}
@@ -391,7 +407,7 @@
             React.createElement('button', {
               onClick: isLast ? finishTutorial : ()=>setStep(s=>s+1),
               style:{fontSize:13,padding:'8px 18px',borderRadius:8,background:'#7ec87e',border:'none',color:'#111',fontWeight:600,cursor:'pointer',fontFamily:'inherit'}
-            }, isLast ? doneLabel : (isPt?'Próximo':'Next'))
+            }, isLast ? doneLabel : (isPt?'Próximo':isEs?'Siguiente':'Next'))
           )
         )
       );

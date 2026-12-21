@@ -162,20 +162,18 @@
       const term = query.trim();
       const database = filter === "database";
       useTrayViewport(tray);
-      React.useEffect(() => {
-        if (!database || term.length < 2) return;
-        let active = true;
-        setRemote({ rows: [] });
-        const timer = setTimeout(async () => {
-          try {
-            const rows = await searchDatabase(term);
-            if (active) setRemote({ term, rows });
-          } catch {
-            if (active) setRemote({ term, rows: [], error: true });
-          }
-        }, 350);
-        return () => { active = false; clearTimeout(timer); };
-      }, [database, term, searchDatabase]);
+      const request = React.useRef(0);
+      async function submitSearch() {
+        if (!database || term.length < 2 || (remote.term === term && remote.pending)) return;
+        const id = ++request.current;
+        setRemote({ term, rows: [], pending:true });
+        try {
+          const rows = await searchDatabase(term);
+          if (id === request.current) setRemote({ term, rows });
+        } catch (error) {
+          if (id === request.current) setRemote({ term, rows: [], error: true, status:error?.status });
+        }
+      }
       const normalized = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
       const matches = f => normalized(f.name).includes(normalized(term));
       const saved = mealTemplates.filter(matches);
@@ -207,7 +205,9 @@
             icon(item ? "M5 12.5l4.5 4.5L19 7" : "M12 5v14M5 12h14")));
       }
       const empty = database && term.length < 2 ? t("Digite ao menos 2 caracteres para consultar Open Food Facts.", "Type at least 2 characters to search Open Food Facts.", "Escribe al menos 2 caracteres para buscar en Open Food Facts.")
-        : database && remote.term !== term ? t("Buscando…", "Searching…", "Buscando…")
+        : database && remote.term !== term ? ""
+        : database && remote.pending ? t("Buscando…", "Searching…", "Buscando…")
+        : database && remote.status === 429 ? t("Limite de buscas atingido. Aguarde um minuto.","Search limit reached. Wait a minute.","Límite de búsquedas alcanzado. Espera un minuto.")
         : database && remote.error ? t("Base indisponível.", "Database unavailable.", "Base no disponible.")
         : t("Nenhum alimento encontrado. Tente Descrever ou Código.", "No foods found. Try Describe or Barcode.", "Sin resultados. Prueba Describir o Código.");
       const filters = [["all",t("Todos","All","Todos")],["saved",t("Salvas","Saved","Guardadas")],["database",t("Base de dados","Database","Base de datos")]];
@@ -219,12 +219,18 @@
             h("button",{type:"button","data-add-close":true,"aria-label":t("Voltar","Back","Volver"),onClick:onBackToMenu},icon("M19 12H5M11 6l-6 6 6 6")),
             h("label",null,icon("M20 20l-4.2-4.2",18,true),
               h("input",{type:"search",value:query,placeholder,"aria-label":placeholder,
-                onChange:e=>{const value=e.target.value;setAddEntry(a=>({...a,foodSearch:value,foodId:""}));}}))),
+                enterKeyHint:"search",onKeyDown:e=>{
+                  if (database && e.key==="Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); submitSearch(); }
+                },
+                onChange:e=>{const value=e.target.value; request.current++; setRemote({rows:[]}); setAddEntry(a=>({...a,foodSearch:value,foodId:""}));}}))),
           h("div",{className:"tray-filters"},filters.map(([id,label])=>h("button",{key:id,type:"button",
             "aria-pressed":filter===id,onClick:()=>setAddEntry(a=>({...a,filter:id}))},label)))),
         h("div",{className:"tray-list",key:filter+term},
           filter==="saved" ? (saved.length ? saved.map(renderSaved) : h("p",{role:"status"},t("Nenhuma refeição salva encontrada.","No saved meals found.","No se encontraron comidas guardadas.")))
-            : rows.length ? rows.map(row) : h("p",{role:"status"},empty)),
+            : rows.length ? rows.map(row) : h("p",{role:"status"},empty,
+              database && term.length >= 2 && (remote.term !== term || remote.error) &&
+                h("button",{type:"button","data-db-submit":true,onClick:submitSearch},
+                  remote.error ? t("Tentar novamente","Try again","Reintentar") : t("Buscar na base","Search database","Buscar en la base")))),
         h("div",{className:"tray-foot"},
           h("div",{"aria-live":"polite"},
             h("strong",null,mealLabel(staged.meal)," · ",count," ", count===1?t("item","item","elemento"):t("itens","items","elementos")),

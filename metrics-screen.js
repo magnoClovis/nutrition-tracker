@@ -254,6 +254,13 @@
       const panel = React.useRef(null);
       const touch = React.useRef(null);
       const [draft, setDraft] = React.useState(initial);
+      const [deletion, setDeletion] = React.useState("idle");
+      const deleting = deletion === "saving";
+      const deleteEntry = async () => {
+        if (deleting || entries.length <= 1) return;
+        setDeletion("saving");
+        if (await remove() === false) setDeletion("error");
+      };
       const [selected, select] = React.useState(activeKey);
       const active = fields.find(f=>f.key===selected);
       const separator = t(",",".",",");
@@ -286,15 +293,15 @@
         ? last ? t("Último: ","Last: ","Último: ")+display(Number(last.weight).toFixed(1))+" kg"+t(" em "," on "," el ")+dateLabel(last.date) : t("Obrigatório","Required","Obligatorio")
         : t("Opcional","Optional","Opcional");
       return h("dialog",{className:"mw-sheet",ref:panel,"aria-labelledby":"mw-title",
-        onCancel:e=>{e.preventDefault();close();},
+        onCancel:e=>{e.preventDefault();if(!deleting)close();},
         onClick:e=>{
-          if(e.target!==panel.current) return;
+          if(deleting || e.target!==panel.current) return;
           const box=panel.current.getBoundingClientRect();
           if(e.clientY<box.top || e.clientX<box.left || e.clientX>box.right || e.clientY>box.bottom) close();
         },
         onTouchStart:e=>{touch.current=panel.current.scrollTop===0?e.touches[0].clientY:null;},
-        onTouchEnd:e=>{if(touch.current!==null && e.changedTouches[0].clientY-touch.current>80)close();touch.current=null;}},
-        h("button",{type:"button",className:"mw-handle",onClick:close,"aria-label":t("Cancelar","Cancel","Cancelar")}),
+        onTouchEnd:e=>{if(!deleting && touch.current!==null && e.changedTouches[0].clientY-touch.current>80)close();touch.current=null;}},
+        h("button",{type:"button",className:"mw-handle",disabled:deleting,onClick:close,"aria-label":t("Cancelar","Cancel","Cancelar")}),
         h("header",null,h("h2",{id:"mw-title"},label),
           h("label",{className:"mw-date"},draft.date===today?t("Hoje","Today","Hoy"):draft.date?dateLabel(draft.date):"—"," ▾",
             h("input",{type:"date",max:today,value:draft.date,"aria-label":t("Data","Date","Fecha"),
@@ -308,7 +315,8 @@
           onClick:()=>select(field.key)},h("span",null,field.label),h("strong",null,draft[field.key]?display(draft[field.key])+" "+field.unit:"—")))),
         h("div",{className:"mw-value","data-state":bad?"invalid":draft[selected]?"valid":"neutral",role:"status"},
           h("b",null,display(draft[selected])||"—"),active.unit),
-        h("p",{className:"mw-hint",role:"status"},hint),
+        h("p",{className:"mw-hint",role:"status"},deletion==="error"
+          ? t("Não foi possível excluir. Tente novamente.","Could not delete. Try again.","No se pudo eliminar. Inténtalo de nuevo.") : hint),
         h(NumericKeypad,{key:selected,quantityPad:true,draftMode:true,value:draft[selected],decimalMark:separator,
           allowDecimal:true,minValue:active.min,maxValue:active.max,maxLength:6,maxDecimals:2,
           decimalLabel:t("Separador decimal","Decimal separator","Separador decimal"),
@@ -317,8 +325,8 @@
           onDraftChange:value=>setDraft(old=>({...old,[selected]:value}))}),
         editing && entries.length===1 && h("p",{className:"mw-note"},t("Mantenha ao menos uma pesagem","Keep at least one weigh-in","Conserva al menos un pesaje")),
         h("footer",null,
-          editing && h("button",{type:"button",className:"mw-delete",disabled:entries.length<=1,onClick:remove},t("Excluir","Delete","Eliminar")),
-          h("button",{type:"button",disabled:!ready,className:"mw-save",onClick:()=>{if(ready)save(draft);}},
+          editing && h("button",{type:"button",className:"mw-delete",disabled:deleting||entries.length<=1,onClick:deleteEntry},deleting?t("Excluindo…","Deleting…","Eliminando…"):t("Excluir","Delete","Eliminar")),
+          h("button",{type:"button",disabled:deleting||!ready,className:"mw-save",onClick:()=>{if(ready)save(draft);}},
           editing ? t("Salvar alterações","Save changes","Guardar cambios") : t("Salvar pesagem","Save weigh-in","Guardar pesaje"))));
     }
 
@@ -1030,6 +1038,7 @@
     key,
     type: "button",
     role: "tab",
+    "data-metrics-section": key,
     "aria-selected": metricsSection === key,
     className: metricsSection === key ? "is-active" : "",
     onClick: () => setMetricsSection(key),

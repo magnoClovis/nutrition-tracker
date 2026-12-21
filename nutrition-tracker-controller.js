@@ -1377,6 +1377,7 @@
       const [diaryMealEvaluationDetail, setDiaryMealEvaluationDetail] = useState(null);
       const [entryMenuId, setEntryMenuId] = useState(null);
       const [weightHistory, setWeightHistory] = useState([]);
+      const savedDeletion = useRef(null);
       const [profileData, setProfileData] = useState({ birthDate: "", gender: "", height: "" });
       const [goalHistory, setGoalHistory] = useState({});
       const hydratedStorageKeysRef = useRef(new Set());
@@ -1496,7 +1497,7 @@
         dailyEntryPersistenceRef.current = window.DailyEntryPersistence.createDailyEntryPersistence({storage});
       }
       const dailyEntryPersistence = dailyEntryPersistenceRef.current;
-      const { scheduleSave, suspend: suspendAutosaves, resume: resumeAutosaves } = window.AutosaveScheduler.createAutosaveScheduler({
+      const { scheduleSave, saveNow, suspend: suspendAutosaves, resume: resumeAutosaves } = window.AutosaveScheduler.createAutosaveScheduler({
         storage,
         setTimer: (callback, delay) => setTimeout(callback, delay),
         clearTimer: handle => clearTimeout(handle),
@@ -1728,6 +1729,7 @@
         if (loaded && canPersistHydratedKey("trainingByDate", trainingByDate, hydratedStorageKeysRef.current)) scheduleSave("trainingByDate", trainingByDate);
       }, [trainingByDate, loaded]);
       useEffect(() => {
+        if (weightHistory === savedDeletion.current) return;
         if (loaded && canPersistHydratedKey("weightHistory", weightHistory, hydratedStorageKeysRef.current)) scheduleSave("weightHistory", weightHistory);
       }, [weightHistory, loaded]);
       // Update function refs on every render (data refs set later, after activeLog is declared)
@@ -2528,7 +2530,20 @@
         if (isNaN(parsed) || parsed <= 0) return;
         setWaterCustomPreset(parsed);
       }
-      function removeWater(id) {
+      function editWater(id, ml, time) {
+        if (!id || !Number.isInteger(ml) || ml<1 || ml>2000 || (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) return;
+        setWaterIntake(previous=>window.DailyEntryModel.applyEntryListMutation(previous,{
+          type:"update", entryId:id, update:entry=>({...entry,ml,time:time||entry.time})
+        }));
+      }
+      async function removeWater(id) {
+        const entry = waterIntake.find(item=>item.id===id);
+        if (!entry || !await dialog.confirm({
+          title:uiText("Excluir registro de água?", "Delete water entry?", "¿Eliminar registro de agua?"),
+          message:entry.ml+" ml · "+entry.time, tone:"danger",
+          confirmLabel:uiText("Excluir","Delete","Eliminar"),
+          cancelLabel:uiText("Cancelar","Cancel","Cancelar")
+        })) return;
         setWaterIntake(previous => window.DailyEntryModel.applyEntryListMutation(
           previous,
           {type: "remove", entryId: id}
@@ -4074,11 +4089,18 @@
       function saveWeightEdit(draft) {
         if (editingWeightId) saveWeight(draft,editingWeightId);
       }
-      function deleteWeight() {
+      async function deleteWeight() {
         const original=weightHistory.find(e=>e.date===editingWeightId);
         if (!original || !weightHistory.some(e=>e.date!==editingWeightId)) return;
-        setWeightHistory(history => history.some(e=>e.date!==editingWeightId)
-          ? history.filter(e=>e.date!==editingWeightId) : history);
+        const remaining = weightHistory.filter(e=>e.date!==editingWeightId);
+        try {
+          await saveNow("weightHistory",remaining);
+        } catch {
+          return false;
+        }
+        savedDeletion.current = remaining;
+        setWeightHistory(history => history === weightHistory ? remaining :
+          history.filter(e=>e!==original));
         setEditingWeightId(null);
         weightNotice(uiText("Pesagem excluída","Weigh-in deleted","Pesaje eliminado")+" · "+formatDateDMY(original.date), original, null);
       }
@@ -5899,6 +5921,7 @@
         setWaterInput,
         waterIntake: isToday ? waterIntake : historicalSummary?.entries ?? [],
         removeWater,
+        editWater,
         suppLog: isToday || !isMobileView ? suppLog : historicalSummary?.supplements ?? [],
         removeSuppLog,
         entryMenuId,

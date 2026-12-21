@@ -42,7 +42,10 @@
     // Geometry from MetricsScreen.dc.html. Keep strokes and the final dot circular at desktop widths.
     function JourneyPlot({journey}) {
       const {id,label,points,unit,goal,shortDate,locale,t,period,showAll,single} = journey;
-      const [cursor, setCursor] = React.useState(null);
+      const [selection, select] = React.useState(null);
+      const [hover, setHover] = React.useState(null);
+      const [focused, setFocused] = React.useState(false);
+      const drag = React.useRef(null);
       const h = React.createElement;
       const last = points.length-1;
       const card = {className:"mj-chart "+id,"data-tutorial":id+"-chart"};
@@ -62,28 +65,47 @@
       const digits = id==="bmr"?0:1;
       const format = v=>v.toLocaleString(locale,{minimumFractionDigits:digits,maximumFractionDigits:digits})+unit;
       const delta = values[last]-values[0];
-      const inspect = e=>{
+      const pointAt = e=>{
         const rect = e.currentTarget.getBoundingClientRect();
-        setCursor(Math.max(0,Math.min(last,Math.round(((e.clientX-rect.left)*320/rect.width-4)*last/312))));
+        return Math.max(0,Math.min(last,Math.round(((e.clientX-rect.left)*320/rect.width-4)*last/312)));
       };
-      const index = Math.min(cursor??last,last);
+      const pinned = selection==null ? -1 : points.findIndex(p=>p.date===selection);
+      const index = Math.min(hover ?? (pinned<0 ? last : pinned),last);
+      const pin = n=>{setHover(null);select(points[n].date);};
       const tip = shortDate(points[index].date)+" · "+format(values[index]);
       return h("article",card,
         h("div",{className:"mj-row"},name,h("span",null,h("b",null,format(values[last]))," · ",
           delta<0?"−":delta>0?"+":"±",format(Math.abs(delta)),t(" em "," in "," en "),period)),
         h("div",{className:"mj-plot",role:"slider",tabIndex:0,"aria-label":label,"aria-valuemin":0,"aria-valuemax":last,
-          "aria-valuenow":index,"aria-valuetext":tip,onPointerDown:inspect,onPointerMove:inspect,
-          onPointerLeave:()=>setCursor(null),onBlur:()=>setCursor(null),onFocus:()=>setCursor(last),
+          "aria-valuenow":index,"aria-valuetext":tip,
+          onPointerDown:e=>{
+            if (!e.isPrimary || e.button!==0) return;
+            drag.current=e.pointerId;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setHover(pointAt(e));
+          },
+          onPointerMove:e=>{
+            if (drag.current===e.pointerId || (drag.current==null && e.pointerType==="mouse" && pinned<0)) setHover(pointAt(e));
+          },
+          onPointerUp:e=>{
+            if (drag.current!==e.pointerId) return;
+            drag.current=null;
+            pin(pointAt(e));
+          },
+          onLostPointerCapture:()=>{drag.current=null;setHover(null);},
+          onPointerCancel:()=>{drag.current=null;setHover(null);},
+          onPointerLeave:()=>setHover(null),onBlur:()=>{setFocused(false);setHover(null);},onFocus:()=>setFocused(true),
           onKeyDown:e=>{
             const n = {ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:last}[e.key];
-            if (n!=null) { e.preventDefault(); setCursor(Math.max(0,Math.min(last,n))); }
+            if (e.key==="Escape") {select(null);setHover(null);}
+            if (n!=null) { e.preventDefault(); pin(Math.max(0,Math.min(last,n))); }
           }},
           h("svg",{viewBox:"0 0 320 110",preserveAspectRatio:"none","aria-hidden":true},
             h("path",{d:line+"L316 110L4 110Z",fill:"currentColor",opacity:.13}),
             goal!=null && h("path",{d:"M0 "+y(goal)+"H320",stroke:"var(--muted)",strokeWidth:1.5,strokeDasharray:"4 4",vectorEffect:"non-scaling-stroke"}),
             h("path",{d:line,fill:"none",stroke:"currentColor",strokeWidth:2.5,strokeLinejoin:"round",strokeLinecap:"round",vectorEffect:"non-scaling-stroke"})),
           h("i",{style:{left:x(index)/3.2+"%",top:y(values[index])+"px"}}),
-          cursor!=null && h("output",{style:{left:"clamp(72px,"+x(index)/3.2+"%,100% - 72px)"}},tip)),
+          (hover!=null || focused || pinned>=0) && h("output",{style:{left:"clamp(72px,"+x(index)/3.2+"%,100% - 72px)",pointerEvents:"none",top:y(values[index])<45?"74px":"3px"}},tip)),
         h("footer",{className:"mj-row"},h("span",null,shortDate(points[0].date)),goal!=null && h("span",null,t("Meta ","Target ","Meta "),goal,unit),h("span",null,shortDate(points[last].date))));
     }
 

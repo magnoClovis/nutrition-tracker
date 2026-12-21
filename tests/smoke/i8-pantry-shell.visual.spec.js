@@ -111,6 +111,7 @@ test.describe('I8-A Foods shell visual contract', () => {
       await expect(screen.getByText('Nothing saved matches yet.')).toBeVisible();
       const database = screen.locator('.fr-database');
       await expect(database.getByRole('heading', { name: 'Open database' })).toBeVisible();
+      await database.getByRole("button", { name: "Search database" }).click();
       // The shared optional API fixture returns HTTP 503. It must not be reported as zero matches.
       await expect(database.getByRole('status')).toContainText('Database unavailable.');
       await expect(database.getByRole('button', { name: 'Try again' })).toBeVisible();

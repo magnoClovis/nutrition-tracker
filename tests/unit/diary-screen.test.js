@@ -328,13 +328,14 @@ contractTest("keeps water compact by default while exposing the reference quick 
   )[0];
 
   assert.equal(summary.props["aria-expanded"], false);
+  assert.equal(findNodes(view, node=>node.props?.["data-water-edit"]==="water-1").length,1);
   assert.match(textContent(summary), /Add water2 L to go/);
   assert.equal(progress.props.style.height, 4);
   assert.equal(progress.props.style.marginBottom, 0);
   assert.equal(findNodes(view, node => node.props?.["data-water-details"] === "true").length, 0);
   assert.ok(findNodes(view, node => node.props?.["data-water-quick-visible"] === 150)[0]);
   assert.ok(findNodes(view, node => node.props?.["data-water-custom-open"] === "true")[0]);
-  assert.doesNotMatch(textContent(view), /other value in ml|500ml 09:00/);
+  assert.doesNotMatch(textContent(view), /other value in ml/);
   summary.props.onClick();
   assert.equal(typeof toggle, "function");
   assert.equal(toggle(false), true);
@@ -368,7 +369,7 @@ contractTest("expands all existing water controls and delegates their actions", 
   const quickCustom = findNodes(details, node => node.props?.["data-water-quick"] === 750)[0];
   const configure = findNodes(details, node => node.props?.["data-water-configure"] === "true")[0];
   const addCustom = findNodes(details, node => node.props?.["data-water-add-custom"] === "true")[0];
-  const remove = findNodes(details, node => node.props?.["data-water-remove"] === "water-1")[0];
+  const remove = findNodes(view, node => node.props?.["data-water-remove"] === "water-1")[0];
   const adjustGoal = findNodes(
     details,
     node => node.type === "button" && node.props?.["aria-label"] === "Adjust water goal"
@@ -378,7 +379,8 @@ contractTest("expands all existing water controls and delegates their actions", 
   assert.equal(summary.props["aria-expanded"], true);
   assert.ok(details);
   assert.match(textContent(details), /150ml/);
-  assert.match(textContent(details), /500ml 09:00/);
+  assert.match(textContent(view), /09:00 · 500 ml/);
+  assert.equal(remove.props["aria-label"], "Delete water 500 ml · 09:00");
   quick150.props.onClick();
   quickCustom.props.onClick();
   configure.props.onClick();
@@ -1132,6 +1134,22 @@ contractTest("RV-01 shares the creation menu without rendering Diary content on 
   assert.equal(mode, "manual");
   dialogs[0].props.onKeyDown({key: "Escape", preventDefault() {}});
   assert.equal(closed, 1);
+});
+
+contractTest("mobile water actions select only the tapped entry and stay hidden in history", (_, api) => {
+  const events = [];
+  const waterIntake = ["a","b"].map(id => ({ id, ml:250, time:"11:20" }));
+  const props = baseProps({ isToday:true, waterIntake,
+    setWaterAmountOpen: entry => events.push(entry), removeWater: id => events.push(id) });
+  const timeline = api.renderTimeline(props, [], noOp, new Date());
+  for (const action of ["edit","remove"]) {
+    const buttons = findNodes(timeline, node => node.props?.["data-water-" + action] === "b");
+    assert.equal(buttons.length, 1);
+    buttons[0].props.onClick();
+  }
+  assert.deepEqual(events,[waterIntake[1],"b"]);
+  const history = api.renderTimeline({...props,isToday:false},[],noOp);
+  assert.equal(findNodes(history,node => node.props?.className === "water-actions").length,0);
 });
 
 contractTest("interleaves meals, water, supplements and the local clock without inventing timestamps", (DiaryScreen, api) => {

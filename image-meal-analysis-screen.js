@@ -285,7 +285,7 @@
         React.createElement("span", null),
         React.createElement("span", null),
         React.createElement("span", null))),
-        React.createElement("button", {
+        !failure && React.createElement("button", {
           type: "button",
           onClick: onCancel,
           "data-image-meal-cancel": "true"

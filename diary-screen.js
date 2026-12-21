@@ -331,6 +331,22 @@
       return renderTimeline(diary, meals, renderMeal, now);
     }
 
+    function waterActions(diary, entry) {
+      if (!diary.isToday || !entry.id) return null;
+      const h = React.createElement;
+      const label = " " + entry.ml + " ml · " + (entry.time || "—");
+      function action(edit) {
+        const name = edit ? diary.uiText("Editar água","Edit water","Editar agua") : diary.uiText("Excluir água","Delete water","Eliminar agua");
+        return h("button", {type:"button", "aria-label":name+label, title:name,
+          [edit?"data-water-edit":"data-water-remove"]:entry.id,
+          onClick:()=>edit?diary.setWaterAmountOpen(entry):diary.removeWater(entry.id)},
+          h("svg",{width:16,height:16,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.9,
+            strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":true},
+            h("path",{d:edit?"M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1z M14.5 5.5l4 4":"M5 5l14 14M19 5 5 19"})));
+      }
+      return h("span",{className:"water-actions"},action(true),action(false));
+    }
+
     function renderTimeline(diary, meals, renderMeal, now) {
       const { uiText, activeLog, isToday, waterIntake, suppLog, tot, lang, viewDate } = diary;
       const h = React.createElement;
@@ -341,7 +357,7 @@
       waterIntake.forEach((entry, i) => {
         if (!(Number(entry?.ml) > 0)) return;
         events.push({ kind: "water", key: entry.id ?? i, minutes: mealEntryTimeMinutes(entry.time),
-          body: uiText("Água", "Water", "Agua") + " · " + entry.ml + " ml" });
+          body: h(React.Fragment,null,uiText("Água", "Water", "Agua") + " · " + entry.ml + " ml",waterActions(diary,entry)) });
       });
       suppLog.forEach((entry, i) => events.push({
         kind: "supplement", key: entry.id ?? i, minutes: mealEntryTimeMinutes(entry.time),
@@ -570,30 +586,40 @@
       const h = React.createElement;
       const { uiText, addWater, setWaterCustomPreset, setWaterAmountOpen } = diary;
       const bottle = diary.waterCustomPreset || 750;
-      const [draft, setDraft] = React.useState(String(Math.min(bottle, 2000)));
+      const entry = diary.waterAmountOpen?.id ? diary.waterAmountOpen : null;
+      const initialTime = entry?.time ? entry.time.padStart(5,"0") : "";
+      const [time,setTime] = React.useState(initialTime);
+      const [draft, setDraft] = React.useState(String(entry ? entry.ml : Math.min(bottle, 2000)));
       const [save, setSave] = React.useState(false);
       const amount = Number(draft);
       const valid = Number.isInteger(amount) && amount >= 1 && amount <= 2000;
       const close = () => setWaterAmountOpen(false);
       const step = delta => setDraft(String(Math.min(2000, Math.max(50, (valid ? amount : 0) + delta))));
-      const title = uiText("Quantidade personalizada", "Custom amount", "Cantidad personalizada");
-      return h(DiarySheet, { close, trigger: "[data-water-custom-open]", title, uiText, kind: "water-amount" },
+      const changed = !entry || time!==initialTime || amount!==Number(entry.ml);
+      const canSave = valid && changed && (!entry || !!time || !initialTime);
+      const title = entry ? uiText("Editar água","Edit water","Editar agua") : uiText("Quantidade personalizada", "Custom amount", "Cantidad personalizada");
+      return h(DiarySheet, { close, trigger: entry ? "[data-water-edit]" : "[data-water-custom-open]", title, uiText, kind: "water-amount" },
         h("div", { className: "water-step" },
           h("button", { type: "button", disabled: !valid || amount <= 50, onClick: () => step(-50), "aria-label": "−50 ml" }, "−"),
           h("label", null, h("input", { type: "number", min: 1, max: 2000, inputMode: "numeric",
             "aria-label": title + " (ml)", value: draft, onChange: e => setDraft(e.target.value) }), " ml"),
           h("button", { type: "button", disabled: valid && amount >= 2000, onClick: () => step(50), "aria-label": "+50 ml" }, "+")),
         h("small", null, valid ? uiText("Passos de 50 ml", "Steps of 50 ml", "Pasos de 50 ml") : "1 – 2000 ml"),
+        entry ? h("label",{className:"water-edit-time"},uiText("Horário","Time","Hora"),
+          h("input",{type:"time",value:time,onChange:e=>setTime(e.target.value)})) :
         h("label", { className: "water-save" },
           h("input", { type: "checkbox", checked: save, onChange: e => setSave(e.target.checked) }),
           h("span", null, uiText("Salvar como medida rápida", "Save as my quick amount", "Guardar como medida rápida"),
             h("small", null, uiText("Substitui", "Replaces", "Sustituye a"), " ★ ", bottle, " ml"))),
-        h("button", { type: "button", className: "diary-confirm", disabled: !valid, onClick: () => {
-          if (!valid) return;
-          if (save) setWaterCustomPreset(amount);
-          addWater(amount);
+        h("button", { type: "button", className: "diary-confirm", disabled: !canSave, onClick: () => {
+          if (!canSave) return;
+          if (entry) diary.editWater(entry.id,amount,time);
+          else {
+            if (save) setWaterCustomPreset(amount);
+            addWater(amount);
+          }
           close();
-        } }, uiText("Adicionar", "Add", "Añadir"), valid && " " + amount + " ml"));
+        } }, entry ? uiText("Salvar alterações","Save changes","Guardar cambios") : uiText("Adicionar", "Add", "Añadir"), !entry && valid && " " + amount + " ml"));
     }
 
     function SupplementSheet({ diary }) {
@@ -880,6 +906,17 @@
      * @param {Object} props Controlled Diary data, UI state, callbacks, and section.
      * @returns {Object|null} React element tree for ticker, summary, or content.
      */
+    function MealOptions({results,render,uiText}) {
+      const [choice,choose] = React.useState(0);
+      const selected = Math.min(choice,results.length-1);
+      const h = React.createElement;
+      return h("div",null,
+        h("div",{className:"ga-options",role:"group","aria-label":uiText("Sugestões","Suggestions","Sugerencias")},
+          results.map((_,i)=>h("button",{type:"button",key:i,"aria-pressed":i===selected,onClick:()=>choose(i)},
+            uiText("Opção ","Option ","Opción ")+(i+1)))),
+        render(results[selected],selected));
+    }
+
     function DiaryScreen(props) {
       const h = React.createElement;
       if (props.section === "create-menu") return renderCreateMenu(props);
@@ -1558,6 +1595,7 @@
       h("span", null, uiText("Sugestão contextual", "Contextual suggestion", "Sugerencia contextual")),
       h("strong", null, diaryStatus.text || diaryStatus.title),
       renderSuggestionButton())), isMobileView && isToday && renderAnalysis(), showGA && /*#__PURE__*/React.createElement("div", {
+    className:"ga-panel",
     style: {
       marginTop: 10,
       background: "var(--surface)",
@@ -1582,7 +1620,7 @@
       textTransform: "uppercase",
       fontWeight: 700
     }
-  }, uiText("Sugestões de refeição", "Meal suggestions", "Sugerencias de comida")), /*#__PURE__*/React.createElement("div", {
+  }, gaResults.length ? mealLabel(gaTargetMeal || MEALS[1]) : uiText("Sugestões de refeição", "Meal suggestions", "Sugerencias de comida")), !gaResults.length && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 13,
       color: "var(--dim)",
@@ -1605,7 +1643,11 @@
       cursor: "pointer",
       flexShrink: 0
     }
-  }, "\xD7")), /*#__PURE__*/React.createElement("div", {
+  }, "\xD7")),
+  gaResults.length===1 ? renderGAResultCard(gaResults[0],0) : gaResults.length>1 && h(MealOptions,{results:gaResults,render:renderGAResultCard,uiText}),
+  h(gaResults.length?"details":"div",{className:"ga-params"},
+  gaResults.length>0 && h("summary",null,uiText("Ajustar sugestões","Adjust suggestions","Ajustar sugerencias")),
+  /*#__PURE__*/React.createElement("div", {
     style: {
       display: "grid",
       gridTemplateColumns: isMobileView ? "1fr" : "1fr 1fr",
@@ -1668,13 +1710,7 @@
       background: "var(--btn-ok-text)",
       transition: "width 240ms ease"
     }
-  })), gaResults.length > 0 && /*#__PURE__*/React.createElement("div", {
-    style: {
-      marginTop: 12,
-      display: "grid",
-      gap: 10
-    }
-  }, gaResults.map(renderGAResultCard)), gaHasSearched && !gaRunning && gaResults.length === 0 && /*#__PURE__*/React.createElement("div", {
+  }))), gaHasSearched && !gaRunning && gaResults.length === 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       marginTop: 12,
       padding: 10,
@@ -1863,7 +1899,7 @@
       borderRadius: 8,
       padding: "8px 12px"
     }
-  }, calendarOpen && React.createElement(DiaryCalendar, { diary: props }), isToday && isMobileView && props.waterAmountOpen && React.createElement(WaterAmountSheet, { diary: props }),
+  }, calendarOpen && React.createElement(DiaryCalendar, { diary: props }), isToday && props.waterAmountOpen && React.createElement(WaterAmountSheet, { diary: props }),
   h(isMobileView ? React.Fragment : "div", isMobileView ? null : { className: "desktop-log" },
   !isMobileView && h("section", { className: "desktop-meals" }, renderAddAction(), visibleMealCategories.map(renderMeal)),
   isToday && /*#__PURE__*/React.createElement("div", {
@@ -1949,7 +1985,9 @@
       background: totalWater >= goals.water ? "#6ec8a9" : caloriesColor,
       transition: "width 420ms cubic-bezier(0.2,0.8,0.2,1), background-color 220ms ease"
     }
-  })), !waterExpanded && /*#__PURE__*/React.createElement("div", {
+  })), !isMobileView && waterIntake.length>0 && h("div",{className:"water-inline"},
+    waterIntake.map(e=>h("div",{key:e.id},e.time," · ",e.ml," ml",waterActions(props,e)))),
+  !waterExpanded && /*#__PURE__*/React.createElement("div", {
     "data-water-quick-row": "true"
   }, (waterCustomPreset || isMobileView ? [waterCustomPreset || 750] : []).concat([150, 200, 250, 330, 500]).map((ml, index) => /*#__PURE__*/React.createElement("button", {
     key: `${ml}-${index}`,
@@ -1967,7 +2005,7 @@
     style: {
       animation: "softIn 180ms ease-out both"
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  },   /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
       justifyContent: "flex-end",
@@ -2114,39 +2152,7 @@
       fontSize: 14,
       cursor: "pointer"
     }
-  }, "+")), waterIntake.length > 0 && /*#__PURE__*/React.createElement("div", {
-    "data-water-records": "true",
-    style: {
-      marginTop: 8,
-      display: "flex",
-      flexWrap: "wrap",
-      gap: 5
-    }
-  }, waterIntake.map(e => /*#__PURE__*/React.createElement("div", {
-    key: e.id,
-    style: {
-      background: "var(--btn-teal)",
-      border: "1px solid var(--btn-teal-border)",
-      borderRadius: 999,
-      padding: "3px 8px",
-      fontSize: 14,
-      color: darkMode ? "#3ab88a" : "#1a8a6a",
-      display: "flex",
-      gap: 5,
-      alignItems: "center"
-    }
-  }, /*#__PURE__*/React.createElement("span", null, e.ml, "ml ", e.time), /*#__PURE__*/React.createElement("button", {
-    "data-water-remove": e.id,
-    onClick: () => removeWater(e.id),
-    style: {
-      background: "none",
-      border: "none",
-      color: "#3a6a6a",
-      cursor: "pointer",
-      fontSize: 14,
-      padding: 0
-    }
-  }, "\xD7")))))), !isMobileView && suppLog.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "+")))), !isMobileView && suppLog.length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-daily-supplements": true,
     style: {
       marginBottom: 20

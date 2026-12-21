@@ -44,7 +44,7 @@
     async function searchProducts(query) {
       const url = SEARCH_ENDPOINT + "?search_terms=" + encodeURIComponent(query) + "&search_simple=1&action=process&json=1&page_size=8&fields=" + PRODUCT_FIELDS;
       const response = await fetchRequest(url);
-      if (!response.ok) throw new Error("Open Food Facts");
+      if (!response.ok) throw Object.assign(new Error("Open Food Facts"), {status:response.status});
       const data = await response.json();
       if (!Array.isArray(data?.products)) throw new Error("Open Food Facts");
       return data.products.filter(product =>

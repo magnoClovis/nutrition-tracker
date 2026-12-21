@@ -115,26 +115,25 @@
     // The editor and the library have independent lookups and lifecycles.
     function DatabaseResults({term, search, render, lang}) {
       const [result, setResult] = React.useState(null);
-      const [attempt, setAttempt] = React.useState(0);
       const [favorites, setFavorites] = React.useState({});
-      React.useEffect(() => {
-        if (term.length < 2) return;
-        let current = true;
-        const timer = setTimeout(async () => {
-          try {
-            const rows = await search(term);
-            if (current) setResult({rows});
-          } catch {
-            if (current) setResult({error:true});
-          }
-        }, 250);
-        return () => { current = false; clearTimeout(timer); };
-      }, [term, search, attempt]);
+      // The parent keys this component by term, discarding stale responses.
+      async function submit() {
+        if (term.length < 2 || result?.pending) return;
+        setResult({pending:true});
+        try {
+          setResult({rows:await search(term)});
+        } catch (error) {
+          setResult({error:true, status:error?.status});
+        }
+      }
       const t = (pt,en,es) => pickLang(lang,pt,en,es);
       const rows = result?.rows || [];
-      const pending = term.length >= 2 && !result;
+      const pending = !!result?.pending;
       const h = React.createElement;
       const message = term.length < 2 ? t("Digite ao menos 2 caracteres.","Type at least 2 characters.","Escribe al menos 2 caracteres.") :
+        !result ? "" :
+        result.status === 429 ? t("Limite de buscas atingido. Aguarde um minuto.","Search limit reached. Wait a minute.","Límite de búsquedas alcanzado. Espera un minuto.") :
+        result.status >= 500 ? t("Base indisponível. Tente mais tarde.","Database unavailable. Try later.","Base no disponible. Inténtalo más tarde.") :
         pending ? t("Buscando na base…","Searching the database…","Buscando en la base…") :
         result?.error ? t("Base indisponível. Confira a conexão.","Database unavailable. Check your connection.","Base no disponible. Comprueba la conexión.") :
         t("Nenhum resultado. Tente o código de barras ou use + → Descrever.","No matches. Try the barcode or describe it with + → Describe.","Sin resultados. Prueba el código de barras o usa + → Describir.");
@@ -144,8 +143,8 @@
         rows.length ? h("div",{className:"fr-list"},rows.map(food =>
           h("div",{key:food.id},render(food,!!favorites[food.id],()=>setFavorites(prev=>({...prev,[food.id]:!prev[food.id]})))))) :
           h("div",{className:"pantry-library-empty",role:"status"},message,
-            result?.error && h("button",{type:"button",onClick:()=>{setResult(null); setAttempt(n=>n+1);}},
-              t("Tentar novamente","Try again","Reintentar"))));
+            term.length >= 2 && (!result || result.error) && h("button",{type:"button","data-db-submit":true,onClick:submit},
+              result ? t("Tentar novamente","Try again","Reintentar") : t("Buscar na base","Search database","Buscar en la base"))));
     }
 
     const categoryPositions = new WeakMap();
@@ -725,7 +724,7 @@
     key: f.key,
     style: { flex: "1 1 calc(50% - 4px)", minWidth: 120 }
   }, /*#__PURE__*/React.createElement("label", {
-    style: Object.assign({}, lbl, { color: f.sub ? "var(--dim)" : f.required ? "#888" : "#555" },
+    style: Object.assign({}, lbl, { color: f.required ? "var(--text-primary)" : "var(--text-secondary)" },
       f.sub ? { paddingLeft: 8, borderLeft: "2px solid var(--border2)", display: "block" } : {})
   }, f.sub ? "\u21B3 " + f.label : f.label, f.required ? " *" : ""), /*#__PURE__*/React.createElement("input", {
     type: "number", value: form[f.key],
@@ -904,6 +903,8 @@
               h("button",{type:"button",className:"fr-edit","aria-label":editText+" "+name,onClick:edit},
               icon("M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1Z M14 6l4 4",18)))),
           open && h("div",{className:"fr-reveal"},h("div",null,h("div",{className:"fr-body"},
+            meal && ingredients && h("div",{className:"fr-note fr-composition"},
+              h("strong",null,uiText("Ingredientes","Ingredients","Ingredientes")), " · ", ingredients),
             h("div",{className:"fr-step"},uiText("Porção","Portion","Porción"),
               h("span",null,
                 h("button",{type:"button","aria-label":uiText("Menos","Less","Menos"),disabled:qty<=Math.min(initial,step),onClick:()=>change(-step)},"−"),
@@ -948,7 +949,12 @@
       const toolbar = h("div", {className:"foods-toolbar"},
         h("div", {className:"pantry-library-search" + (pantrySearch.trim() ? " is-active" : "")},
           icon("M17.5 11a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M20 20l-4.2-4.2",isMobileView ? 18 : 24),
-          h("input", {value:pantrySearch, onChange:e => changeQuery(e.target.value),
+          h("input", {value:pantrySearch, onChange:e => changeQuery(e.target.value), enterKeyHint:"search",
+            onKeyDown:e=>{
+              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              e.currentTarget.closest("[data-pantry-search-mode]")?.querySelector("[data-db-submit]")?.click();
+            },
             placeholder:isMobileView ? uiText("Buscar alimentos e na base","Search foods and database","Buscar alimentos y en la base") : uiText("Buscar alimentos salvos","Search saved foods","Buscar alimentos guardados"),
             "aria-label":searchLabel}),
           pantrySearch && h("button", {type:"button", className:"pantry-library-search-clear",
@@ -1044,6 +1050,7 @@
     key: viewId,
     type: "button",
     role: "tab",
+    "data-library-view": viewId,
     tabIndex: activeView === viewId ? 0 : -1,
     "aria-selected": activeView === viewId,
     className: activeView === viewId ? "is-active" : "",

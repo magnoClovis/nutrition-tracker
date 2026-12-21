@@ -45,7 +45,7 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
 
   assert.equal((source.match(/\buseState\s*\(/g) || []).length, 167); // RV-33 keeps the nutrient draft in the sheet.
   assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 44);
-  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 33);
+  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 34); // RV-35.01 tracks the acknowledged deletion.
 });
 
 contractTest("updates only the selected nutrient against the latest preferences", createControllerModule => {
@@ -125,7 +125,8 @@ contractTest("routes browser dialog decisions through the injected generic servi
 
   assert.doesNotMatch(source, /window\.(?:alert|confirm|prompt)\s*\(/);
   assert.match(source, /await dialog\.prompt\(\{/);
-  assert.equal((source.match(/await dialog\.confirm\(\{/g) || []).length, 5);
+  assert.equal((source.match(/await dialog\.confirm\(\{/g) || []).length, 6);
+  assert.match(source, /async function removeWater[\s\S]*?await dialog\.confirm[\s\S]*?setWaterIntake/);
   assert.match(source, /tone: "danger"/);
 });
 
@@ -1327,7 +1328,7 @@ contractTest("persists the selected category for custom and barcode foods withou
   assert.deepEqual(items.map(i=>[i.source,i.category]),[["custom","Dairy"],["scanned","Drinks"],["custom",undefined]]);
 });
 
-test("weigh-ins preserve unrelated dates, protect the last entry and scope undo to the saved change", () => {
+test("weigh-ins preserve unrelated dates, protect the last entry and scope undo to the saved change", async () => {
   const src = require("node:fs").readFileSync(require.resolve("../../nutrition-tracker-controller.js"), "utf8");
   const vm = require("node:vm");
   const {createBodyMetricsModel}=require("../../body-metrics-model.js");
@@ -1355,10 +1356,15 @@ test("weigh-ins preserve unrelated dates, protect the last entry and scope undo 
   c.undo();
   assert.deepEqual(c.weightHistory,[A,B]);
   c.startEditWeight(A);
-  c.deleteWeight();
+  c.savedDeletion={current:null};
+  c.saveNow=async()=>{throw Error("offline")};
+  assert.equal(await c.deleteWeight(),false);
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.saveNow=async(key,value)=>{assert.equal(key,"weightHistory");assert.deepEqual(value,[B])};
+  await c.deleteWeight();
   assert.deepEqual(c.weightHistory,[B]);
   c.startEditWeight(B);
-  c.deleteWeight();
+  await c.deleteWeight();
   assert.deepEqual(c.weightHistory,[B]);
   c.undo();
   assert.deepEqual(c.weightHistory,[A,B]);
