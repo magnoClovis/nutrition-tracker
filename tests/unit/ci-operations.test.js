@@ -50,6 +50,35 @@ test('risk is cumulative and a title cannot mask other changes', () => {
   assert.equal(fromGit('--help','main').mode,'full');
 });
 
+test('raw cumulative diff rejects mode changes, links, submodules, unknown bases and deletions', () => {
+  const base = 'a'.repeat(40), head = 'b'.repeat(40), ancestor = 'c'.repeat(40);
+  const raw = (mode,path) => ':100644 '+mode+' '+base+' '+head+' M\0'+path+'\0';
+  const plan = data => fromGit(base,head,(cmd,...args) => {
+    if (cmd === 'merge-base') return ancestor;
+    if (!args.includes(ancestor) || !args.includes(head)) throw Error('missing cumulative diff');
+    return data;
+  });
+  const docs = raw('100644','README.md');
+  assert.equal(plan(docs).risk,'R0');
+  assert.equal(plan(raw('100644','firestore.rules')+docs).risk,'R5');
+  for (const mode of ['100755','120000','160000','000000'])
+    assert.equal(plan(raw(mode,'README.md')).risk,'R5');
+  assert.equal(fromGit(base,head,()=>base+'\n'+ancestor).risk,'R5');
+  assert.equal(plan(docs.slice(0,-1)).risk,'R5');
+});
+
+test('documentation additions are bounded and tests alone cannot hide a technical change', () => {
+  const add = path => ({path,status:'A'});
+  assert.equal(classify([add('documentation/snapshots/2026-11-01/report.pdf')]).risk,'R0');
+  for (const file of ['documentation/PADRAO-DOCUMENTACAO.md','documentation/run.js','index.html','x.pdf'])
+    assert.equal(classify([add(file)]).risk,'R5');
+  const unit = change('tests/unit/diary-screen.test.js');
+  assert.equal(classify([unit]).risk,'R5');
+  const result = classify([unit,change('diary-screen.js')]);
+  assert.equal(result.risk,'R3');
+  assert.ok(result.specs.includes('tests/smoke/authenticated-flows.spec.js'));
+});
+
 test('obsolete queued drafts only, same trusted context with confirmed coverage', () => {
   const old = {repo:'r',workflow:'w',branch:'b',pr:1,event:'pull_request',sequence:1,
     internal:true,scope:'public',draft:true,hasLease:false,cleanupPending:false,

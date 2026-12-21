@@ -31,6 +31,7 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
 - **Propósito:** Dimensionar os gates pelo risco sem publicar artefatos não validados.
+- **21/12 — ensaio histórico:** 30 commits até a0d15f7, 17 documentais e 13 integrais após ajuste de seis classificações documentais. Nenhuma economia técnica comprovada nesta amostra. 21 testes locais verdes, incluindo regras de permissões e alterações cumulativas. Detalhes em CI_OPT_POLITICAS.md.
 - **O que se planeja fazer:** Classificar R0–R5 pelo diff acumulado e consumidores. Validar equivalência confiável antes de reutilizar CI na main, preservando Pages e exigindo integral em caso de dúvida.
 - **Recursos/arquivos principais envolvidos:** CI, Pages, AGENTS.md, PADRAO-DOCUMENTACAO.md.
 - **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** ci-impact.cjs avalia diff acumulado e dependências mapeadas. postMerge exige equivalência e não publica. 19/19 testes do conjunto CI-OPT; integração pendente.

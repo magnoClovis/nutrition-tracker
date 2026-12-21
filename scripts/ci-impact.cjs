@@ -32,9 +32,15 @@ function classify(changes) {
   let level = 0;
   for (const change of changes) {
     const file = change?.path;
-    if (change?.status !== 'M' || typeof file !== 'string' ||
+    if (!['M','A'].includes(change?.status) || typeof file !== 'string' ||
         !/^[\w./-]+$/.test(file) || file.split('/').some(s => !s || s.startsWith('.'))) return full();
-    if (/^documentation\/.+\.md$/.test(file) || ['README.md','ROADMAP.md'].includes(file)) continue;
+    if (file === 'documentation/PADRAO-DOCUMENTACAO.md') return full();
+    if (/^documentation\/.+\.md$/.test(file) ||
+        /^documentation\/snapshots\/\d{4}-\d{2}-\d{2}\/[^/]+\.(pdf|docx)$/.test(file) ||
+        ['README.md','ROADMAP.md','VERSIONING.md','bug-inventory.txt'].includes(file)) continue;
+    if (change.status !== 'M') return full();
+    const unit = /^tests\/unit\/(diary-screen|pantry-screen|metrics-screen)\.test\.js$/.exec(file);
+    if (unit && changes.some(c => c?.path === unit[1]+'.js' && c.status === 'M')) continue;
     if (file === 'index.html' && titleOnly(change.before,change.after)) {
       level = Math.max(level,1);
       include('app-orchestration');
@@ -55,17 +61,19 @@ function classify(changes) {
     specs:[...specs].sort()};
 }
 
-function fromGit(base, head) {
+function fromGit(base, head, readGit) {
   try {
     if (![base,head].every(ref => typeof ref === 'string' && /^[a-f0-9]{40}$/.test(ref))) return full();
-    const git = (...args) => execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+    const git = readGit || ((...args) => execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}));
     const ancestor = git('merge-base','--all',base,head).trim();
     if (!/^[a-f0-9]{40}$/.test(ancestor)) return full();
-    const fields = git('diff','--no-ext-diff','--no-renames','--name-status','-z',ancestor,head).split('\0');
+    const fields = git('diff','--no-ext-diff','--no-renames','--raw','--no-abbrev','-z',ancestor,head).split('\0');
     if (fields.pop() !== '' || fields.length % 2) return full();
     const changes = [];
     for (let i=0; i<fields.length; i+=2) {
-      const item = {status:fields[i],path:fields[i+1]};
+      const meta = /^:(100644|000000) 100644 [a-f0-9]{40} [a-f0-9]{40} ([MA])$/.exec(fields[i]);
+      if (!meta || (meta[1] === '000000') !== (meta[2] === 'A')) return full();
+      const item = {status:meta[2],path:fields[i+1]};
       if (item.path === 'index.html') {
         item.before = git('show',ancestor+':index.html');
         item.after = git('show',head+':index.html');
@@ -75,5 +83,5 @@ function fromGit(base, head) {
     return classify(changes);
   } catch { return full(); }
 }
-if (require.main === module) console.log(JSON.stringify(fromGit(...process.argv.slice(2))));
+if (require.main === module) console.log(JSON.stringify(fromGit(process.argv[2],process.argv[3])));
 module.exports = {classify,fromGit};

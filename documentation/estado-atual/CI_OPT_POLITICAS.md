@@ -10,6 +10,14 @@ Branch local codex/ci-opt-1221 sobre a0d15f7. Não substitui #367, AGENTS ou o g
 - postMerge compara origem, PR, árvore, base, head, ambiente, dependências, workflow, suíte e entradas do build. Mesmo quando elegível, exige prova de integração; publish sempre falso. Faltam verificador independente, proteção contra reuso de atestado e separação explícita do gatilho de Pages em workflow_run. Nunca publicar por agendamento.
 - review em ci-efficiency.cjs compara IDs opacos dos dois relatórios; ausência de correspondência exige inspeção, não exclusão. Ver [garantias exclusivas](CI_OPT_LEGADO.md). Reavaliar IDs por caminho, hierarquia e projeto antes de usar resultados de runs reais.
 
+### Ensaio histórico local — 21/12/2026
+
+`node scripts/ci-impact-replay.cjs a0d15f71e7cf4e8a9934351f3734c2ac6f974808` lê os últimos 30 commits pelo primeiro pai, sem checkout. Cada integração é comparada ao pai anterior. Não simula a fila nem o diff de cada push intermediário.
+
+No protótipo edafa06: 11 R0, 19 R5. Após reconhecer adições Markdown, PDF/DOCX de snapshots datados e nomes documentais específicos: 17 R0, 13 R5. Mudaram ea993ca, 7ca8043, 5a2afd4, c721e3d, 499c7cd e 91858f6. Não são seis CIs economizadas: o workflow atual já exclui documentação. Nenhuma integração técnica da amostra foi rebaixada. A amostra inclui mudanças amplas; não extrapolar economia.
+
+O caso isolado 8d42f4e (Diário + unitário correspondente) sugere R3 e inclui authenticated-flows. Já 5e4bdf5, integração ampla do #365, permanece integral. O plano não dispensa unitários. Alterar o teste isoladamente exige integral. O diff bruto exige arquivos regulares 100644: alterações de permissão, links, submódulos, exclusões, renomeações e base ambígua exigem integral. Mudanças na política documental não recebem R0.
+
 ## Operação (E–J)
 
 - fullDue: milissegundos UTC desde a última integral verde aplicável, 30 dias ou 15 quando houver ao menos 10 merges técnicos nos 15 dias anteriores (limiar piloto). Incidente, release, risco crítico ou evidência ausente exigem integral. Não há agendamento ativo. Checar histórico confiável e não contar tentativas vermelhas.
@@ -20,4 +28,4 @@ Branch local codex/ci-opt-1221 sobre a0d15f7. Não substitui #367, AGENTS ou o g
 
 ## Validação e reversão
 
-19 testes locais de ci-*.test.js, incluindo dados fictícios e navegador simulado. Não há prova de ganho real. Antes da promoção: integrar após estabilização, confrontar relatórios reais sanitizados, testar ausência de seleção indevida e preservar checks integrais, revisão do legado e isolamento. Para voltar à preparação original, não definir a variável. Nenhum módulo consultivo foi ligado ao GitHub Actions.
+21 testes locais de ci-*.test.js, incluindo dados fictícios e navegador simulado. Não há prova de ganho real. Antes da promoção: integrar após estabilização, confrontar relatórios reais sanitizados, testar ausência de seleção indevida e preservar checks integrais, revisão do legado e isolamento. Para voltar à preparação original, não definir a variável. Nenhum módulo consultivo foi ligado ao GitHub Actions.
