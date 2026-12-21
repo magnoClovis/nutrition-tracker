@@ -441,7 +441,8 @@
      * @returns {Promise<{imported: number, skipped: number}>} Completed write and skip counts.
      */
     async function importFullAccountBackup3(rawBackup, options) {
-      if (!getUid()) throw new Error("No authenticated user");
+      const owner = getUid();
+      if (!owner) throw new Error("No authenticated user");
 
       const validation = validateFullAccountBackup3(rawBackup);
       if (!validation.ok) {
@@ -477,6 +478,30 @@
         rows.forEach(({entry, current}) => appendCurrentValues.set(entry, current));
       }
 
+      // Resolve all choices before any write, even for mixed category restores.
+      if (typeof options.reviewPantry === "function") {
+        const pantries = selectedEntries.filter(e => e.targetKey === "pantry_v2");
+        if (pantries.length > 1) throw new Error("Ambiguous pantry backup");
+        for (const entry of pantries) {
+          const current = appendCurrentValues.get(entry);
+          const existing = _backupParsedValue3(current?.value) ?? [];
+          const incoming = _backupParsedValue3(entry.value);
+          if (!Array.isArray(existing) || !Array.isArray(incoming)) throw new Error("Invalid pantry");
+          // Append identities are already protected by the #358 merge contract.
+          const ids = new Set(existing.filter(item => item?.id).map(normalizedIdentity));
+          const candidates = incoming.filter(item => !item?.id || !ids.has(normalizedIdentity(item)));
+          const rows = await options.reviewPantry(existing, candidates);
+          if (!rows) return {cancelled: true};
+          if (getUid() !== owner) throw new Error("Backup account changed");
+          if (selected[entry.category] === "append") {
+            const latest = await _readAppendCurrentValue3(entry.targetKey);
+            if (getUid() !== owner || JSON.stringify(latest?.value) !== JSON.stringify(current?.value)) {
+              throw new Error("Pantry changed during review");
+            }
+          }
+          entry.value = typeof entry.value === "string" ? JSON.stringify(rows) : rows;
+        }
+      }
       let imported = 0;
       let skipped = Object.keys(flat).length - entries.length;
 

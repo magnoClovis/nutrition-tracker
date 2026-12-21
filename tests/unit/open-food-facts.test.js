@@ -50,7 +50,7 @@ contractTest("searches the exact text endpoint and returns valid nutrition produ
   assert.equal(fixture.requests.length, 1);
   assert.equal(
     fixture.requests[0][0],
-    "https://world.openfoodfacts.org/cgi/search.pl?search_terms=arroz%20%26%20feij%C3%A3o&search_simple=1&action=process&json=1&page_size=8&fields=product_name,generic_name,brands,nutriments,quantity"
+    "https://world.openfoodfacts.org/cgi/search.pl?search_terms=arroz%20%26%20feij%C3%A3o&search_simple=1&action=process&json=1&page_size=8&fields=product_name,generic_name,brands,nutriments,quantity,code"
   );
 });
 
@@ -66,7 +66,7 @@ contractTest("looks up a barcode through the exact endpoint and returns its prod
   assert.equal(await fixture.api.getProductByBarcode("5601234567890"), product);
   assert.equal(
     fixture.requests[0][0],
-    "https://world.openfoodfacts.org/api/v2/product/5601234567890.json?fields=product_name,generic_name,brands,nutriments,quantity"
+    "https://world.openfoodfacts.org/api/v2/product/5601234567890.json?fields=product_name,generic_name,brands,nutriments,quantity,code"
   );
 });
 

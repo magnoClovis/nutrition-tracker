@@ -2,13 +2,13 @@
 
 Esta pasta reúne as fontes internas e as versões completas de três documentos de referência: uma apresentação do Trofia para público leigo, uma visão técnica completa e um histórico cronológico detalhado do desenvolvimento.
 
-Os arquivos em `estado-atual/` e `historico/` oferecem fontes classificadas, um resumo confiável do estado corrente e registros históricos rastreáveis. As rodadas completas dos três documentos finais ficam preservadas separadamente em `snapshots/`, sem sobrescrever rodadas anteriores.
+Os arquivos em `estado-atual/` e `historico/` oferecem fontes classificadas, um resumo confiável do estado corrente e registros históricos rastreáveis. As rodadas completas dos documentos finais ficam preservadas separadamente em `snapshots/`, sem sobrescrever rodadas anteriores.
 
 ## Estrutura
 
 - [`estado-atual/`](estado-atual/) contém documentos sobre capacidades, contratos, compliance, operação, riscos e planejamento conhecidos na data da captura.
 - [`historico/`](historico/) contém cronologias de uma frente ou chat específico, sustentadas por commits e pull requests.
-- [`snapshots/`](snapshots/) contém as versões completas dos três documentos finais, agrupadas pela data de geração no formato `AAAA-MM-DD`.
+- [`snapshots/`](snapshots/) contém as versões completas dos documentos finais, agrupadas pela data de geração no formato `AAAA-MM-DD`.
 - [`PADRAO-DOCUMENTACAO.md`](PADRAO-DOCUMENTACAO.md) define a Definition of Done documental obrigatória para todas as frentes.
 - [`estado-atual/ORG_PLANO_REORGANIZACAO_REPOSITORIO.md`](estado-atual/ORG_PLANO_REORGANIZACAO_REPOSITORIO.md) detalha a sequência ORG aprovada, os destinos propostos e os gates de preservação; ainda não há migração estrutural autorizada por esse plano.
 
@@ -16,24 +16,11 @@ Cada subpasta de destino possui um README de responsabilidade. Quando uma fatia 
 
 Os arquivos originais continuam na raiz porque podem ser consumidos por scripts, testes, CI ou processos de publicação. As cópias desta pasta têm cabeçalho de proveniência e não devem ser editadas no lugar do original.
 
-## Snapshots dos três documentos finais
+## Snapshots dos documentos finais
 
-Cada rodada completa deve ser armazenada em uma subpasta própria:
+O [índice de leitura](snapshots/README.md) reúne os links diretos para PDF, Word e Markdown. A rodada de [01/09/2026](snapshots/2026-09-01/) inclui apresentação, arquitetura e histórico. A de [01/11/2026](snapshots/2026-11-01/) também inclui os comparativos para leigos e para o público técnico.
 
-`documentation/snapshots/AAAA-MM-DD/`
-
-A subpasta representa a data em que a rodada foi gerada e deve conter exatamente os três documentos, cada um em Markdown e Word:
-
-- `DOCUMENTO-1-APRESENTACAO-PARA-LEIGOS.md`
-- `DOCUMENTO-1-APRESENTACAO-PARA-LEIGOS.docx`
-- `DOCUMENTO-2-ARQUITETURA-TECNICA-COMPLETA.md`
-- `DOCUMENTO-2-ARQUITETURA-TECNICA-COMPLETA.docx`
-- `DOCUMENTO-3-HISTORICO-CRONOLOGICO.md`
-- `DOCUMENTO-3-HISTORICO-CRONOLOGICO.docx`
-
-A primeira rodada completa está em [`snapshots/2026-09-01/`](snapshots/2026-09-01/).
-
-Para uma nova rodada, crie outra subpasta com a data correspondente e mantenha intactas todas as subpastas anteriores. Não substitua arquivos dentro de um snapshot existente. Se apenas um ou dois documentos forem atualizados durante o trabalho, conclua os três formatos finais antes de registrar a nova rodada completa.
+Cada rodada completa ocupa uma nova pasta `documentation/snapshots/AAAA-MM-DD/`. Use o mesmo nome de arquivo para os três formatos de cada documento, mudando apenas a extensão. Mantenha as rodadas anteriores intactas. A revisão editorial 1.2 de setembro e novembro foi autorizada especificamente para a apresentação dos relatórios, com preservação das fontes Markdown e das datas de corte.
 
 ## Como interpretar os estados
 

@@ -1342,6 +1342,17 @@ html[data-theme="dark"] [data-generic-dialog="true"] {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-action-fill) 18%, transparent);
 }
 
+[data-generic-dialog-kind="pantry"] {
+  max-height: 82dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+[data-generic-dialog-kind="pantry"] [data-generic-dialog-actions] { flex-direction: column; grid-template-columns: 1fr; }
+[data-generic-dialog-kind="pantry"] table { table-layout: fixed; width: 100%; font-size: 14px; }
+[data-generic-dialog-kind="pantry"] :is(th,td) { text-align: start; padding: 5px 2px; }
+[data-generic-dialog-kind="pantry"] details { margin-top: 12px; }
+[data-generic-dialog-kind="pantry"] summary { cursor: pointer; font-weight: 600; }
+
 [data-generic-dialog-actions="true"] {
   display: flex;
   justify-content: flex-end;

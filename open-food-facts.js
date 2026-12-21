@@ -21,7 +21,7 @@
 
   const SEARCH_ENDPOINT = "https://world.openfoodfacts.org/cgi/search.pl";
   const PRODUCT_ENDPOINT = "https://world.openfoodfacts.org/api/v2/product/";
-  const PRODUCT_FIELDS = "product_name,generic_name,brands,nutriments,quantity";
+  const PRODUCT_FIELDS = "product_name,generic_name,brands,nutriments,quantity,code";
 
   /**
    * Creates the Open Food Facts API with the host HTTP implementation.
