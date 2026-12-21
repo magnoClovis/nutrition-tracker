@@ -1,5 +1,19 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CONTRATOS-324] - Validação proporcional dos consumidores
+
+- **Status:** em andamento.
+- **Data de início:** 11/10/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 53 s (53 s leve + 0 min pesado) nos dois primeiros preflights; total final no PR após integração.
+- **Propósito:** evitar regressões ao alterar interfaces, dados ou seletores sem atualizar testes e auxiliares.
+- **O que se planeja fazer:** migrar consumidores, dimensionar evidências, coordenar incidentes anteriores, cobrir plataformas e respeitar o fluxo vigente de CI.
+- **Recursos/arquivos principais envolvidos:** AGENTS.md e documentation/PADRAO-DOCUMENTACAO.md.
+- **O que foi feito:** em 21/12, conciliadas as regras com a main ea993ca e comparadas com a proposta #367. Sem modificação de workflow, runtime ou autorização permanente. Preflight local sem avisos e diff limpo. Revisão final e comunicação às frentes após CI.
+- **Alinhamento:** quatro complementos incorporados; aprovação de merge condicionada aos checks.
+- **PRs/commits relacionados:** #324, início 74d3ebc; preflights 38130015633 e 50779290612.
+
 ## Reconciliação de 21/12/2026 — evidências do #297 sem reabrir etapas superadas
 
 - #294: preflight `36688816423`, CI `36688816425` (1.518 unitários, legado 137 + 10 skips, Vite 147). Na main, `36721651685` falhou duas vezes (8 e 3 falhas Vite; artefatos `11103211872` e `11108085022`). Pages `37197465596` passou em `7219873`: HTML 200 e CSP presente. O recorte com provedor de debug não demonstrou troca de token App Check; não confundir com a prova posterior.
@@ -18,7 +32,7 @@
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 25 min 59 s na primeira execução (24 s leve + 25 min 35 s pesado), não o total definitivo.
 - **Alinhamento:** validação incompleta. Legado com 197 aprovados e duas falhas, sem execução Vite/CSP. A reprodução local demonstrou a dependência de uma despensa não vazia, não o conteúdo da conta remota. Preservar a preparação isolada e a espera do botão habilitado do #366.
-- **PRs/commits relacionados:** #367, preflight `50649977242`, CI `50649977225`. O #324 (`74d3ebc`) propõe a revisão obrigatória dos consumidores de contratos; não é regra mesclada.
+- **PRs/commits relacionados:** #367, preflight `50649977242`, CI `50649977225`. Para revisão dos consumidores de contratos, ver CONTRATOS-324; o #324 não altera workflows.
 
 ### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
 
