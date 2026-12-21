@@ -1,5 +1,67 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-A] - Instrumentação e inicialização
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** Distinguir custo de preparação e execução sem reduzir garantias.
+- **O que se planeja fazer:** Medir esperas, aberturas, recargas e contextos por suíte. Comparar movimento normal e reduzido; antecipar idioma só onde a troca não é testada.
+- **Recursos/arquivos principais envolvidos:** tests/smoke, playwright.config.js, playwright.vite.config.js.
+- **O que foi feito:** revisão das configurações: Vite herda a seleção de specs do legado. Em app.smoke.spec.js há 3 idiomas × 4 abas com recarga; sem alteração dos gates.
+- **Inventário local:** `node scripts/ci-smoke-inventory.cjs` em 28 specs (inclui cutover): 59 ocorrências de openApp, 23 reloads explícitos, 40 chamadas de troca de idioma, 3 contextos e 5 esperas fixas. Contagem textual, não frequência de execução ou prova de redundância. Dois testes unitários do inventário aprovados. Medição em execução e comparação controlada pendentes.
+- **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
+
+### [CI-OPT-B] - Repetição seletiva
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** Evitar repetir casos válidos.
+- **O que se planeja fazer:** Registrar falhas e casos não executados por projeto e ambiente, invalidar resultados afetados e preservar sinal de instabilidade.
+- **Recursos/arquivos principais envolvidos:** relatórios Playwright, GitHub Actions.
+- **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
+
+### [CI-OPT-C] - Impacto e integração
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** Dimensionar os gates pelo risco sem publicar artefatos não validados.
+- **O que se planeja fazer:** Classificar R0–R5 pelo diff acumulado e consumidores. Validar equivalência confiável antes de reutilizar CI na main, preservando Pages e exigindo integral em caso de dúvida.
+- **Recursos/arquivos principais envolvidos:** CI, Pages, AGENTS.md, PADRAO-DOCUMENTACAO.md.
+- **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
+
+### [CI-OPT-D] - Cobertura do legado
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** Eliminar matrizes redundantes com prova de equivalência.
+- **O que se planeja fazer:** Mapear garantias únicas e migrá-las antes de aposentar testes duplicados. Não remover módulos de produção.
+- **Recursos/arquivos principais envolvidos:** tests/fixtures/index.legacy.html, Vite, testes unitários.
+- **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
+
+### [CI-OPT-E] - Concorrência e revisão
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** Reduzir fila sem compartilhar dados mutáveis entre testes.
+- **O que se planeja fazer:** Separar casos independentes, validar isolamento antes de paralelizar contas, auditar obsolescência e exigir integral em 30 dias ou 15 sob atividade intensa.
+- **Recursos/arquivos principais envolvidos:** coordenador autenticado, workflows, relatórios.
+- **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
+
 ### [CONTRATOS-324] - Validação proporcional dos consumidores
 
 - **Status:** concluído.
