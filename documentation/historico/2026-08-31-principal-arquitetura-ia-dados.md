@@ -2,6 +2,8 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa projetos e cenários por identificadores opacos. Soma das durações das tentativas não equivale a tempo de relógio. Não emite títulos, URLs, anexos ou mensagens brutas. Apenas dados sintéticos validados até agora.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
@@ -16,12 +18,13 @@
 
 ### [CI-OPT-B] - Repetição seletiva
 
-- **Status:** não iniciado — **Chat:** Trofia-Principal.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
 - **Propósito:** Evitar repetir casos válidos.
+- **O que foi feito:** protótipo consultivo em `scripts/ci-smoke-report.cjs`. Sem origem confiável, digest correspondente, identidade equivalente e inventário independente exige integral. Ausências, skips, falhas e repetições continuam pendentes. Seis testes locais verdes incluindo inventário. Ainda faltam validação independente da procedência e do ambiente, mapeamento de dependências e integração. Nenhum gate alterado.
 - **O que se planeja fazer:** Registrar falhas e casos não executados por projeto e ambiente, invalidar resultados afetados e preservar sinal de instabilidade.
 - **Recursos/arquivos principais envolvidos:** relatórios Playwright, GitHub Actions.
 - **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
