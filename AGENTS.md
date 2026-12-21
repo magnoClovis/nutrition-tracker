@@ -18,8 +18,10 @@ Toda frente que alterar design, navegação, funcionalidade, processamento em ba
 
 - Identifique os consumidores afetados e registre no PR como foram encontrados, inclusive buscas pelo seletor, função, rota ou estado substituído.
 - Atualize os consumidores para o comportamento novo e remova expectativas obsoletas. Preserve as garantias funcionais; não afrouxe asserções, aumente timeouts ou adicione retries para ocultar uma regressão.
-- Execute os recortes afetados **e** os gates completos aplicáveis sobre o conjunto integrado. Teste novo verde não substitui teste antigo que ainda depende do contrato removido.
-- Se um gate falhar, preserve os artefatos, classifique se há defeito real no app ou consumidor desatualizado, corrija a causa e repita o gate. Não declare a fatia concluída, nem publique ou mescle o PR, enquanto restarem consumidores conhecidos do contrato anterior.
+- **Proporcionalidade:** dimensione a busca e os testes pelo risco e alcance. Uma correção editorial sem mudança de contrato requer revisão e preflight, não auditoria do app. Contrato compartilhado ou impacto incerto exige ampliar a análise.
+- **Falhas preexistentes:** preserve evidência sanitizada e comprove a mesma falha na base antes de classificá-la como anterior. Encaminhe à frente responsável, registre o acompanhamento e prossiga apenas em tarefas independentes. Não ignore consumidores quebrados nem dispense checks obrigatórios.
+- **Plataformas:** avalie Web e Android nas mudanças compartilhadas. Valide os fluxos afetados e justifique exclusões ou lacunas. Inclua iOS quando existir uma implementação aplicável, sem exigir hoje simulador ou aparelho iOS.
+- **CI incremental:** use recortes durante o desenvolvimento conforme o workflow vigente. Não exija uma bateria integral manual por edição. Antes do merge técnico, exija validação integral verde do SHA atual na base integrada. Resultados parciais não se somam nem substituem essa prova. Documentação pura mantém preflight próprio.
 
 Registre no PR e na documentação da fatia a evidência das buscas, dos consumidores atualizados e dos resultados dos gates. O checklist detalhado está em `documentation/PADRAO-DOCUMENTACAO.md`.
 
