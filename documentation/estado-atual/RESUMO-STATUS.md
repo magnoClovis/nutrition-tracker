@@ -2447,14 +2447,24 @@
 
 ### [BUG-DISH-DESCRIPTION-BOUNDARY] - Descrição longa de prato não deve virar indisponibilidade genérica
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 31/10/2026.
+- **Data de conclusão:** 01/11/2026.
+- **Propósito:** evitar que uma estimativa válida de prato seja rejeitada pelo limite de itens da foto.
+- **O que se planeja fazer:** reproduzir a rejeição com dados sintéticos e corrigir a restrição comprovada, mantendo a validação de respostas inválidas.
+- **Recursos/arquivos principais envolvidos:** `worker/src/structured-estimates.js`, `worker/src/image-meal.js` e testes unitários de estimativas e do Worker.
+- **O que foi feito:** o #345 (`f025e47`) separou os limites de prato (24) e foto (12), pediu consolidação de duplicatas e cobriu 13 itens válidos, com CI da main verde (`41259920526`) e fechamento no #346 (`6f796b1`).
+- **Alinhamento:** 100% da correção contratual, com impacto positivo e sem atribuir causa exclusiva à ocorrência no Galaxy.
+
+### [BUG-DESCREVER-PRATO-GALAXY] - Aviso de falha no painel Descrever prato
+
+- **Status:** em andamento — **Chat:** Trofia-Bugs.
+- **Data de início:** 12/10/2026.
 - **Data de conclusão:** não concluído.
-- **Propósito:** classificar e corrigir, se comprovado, o erro recuperável `service-unavailable` observado ao estimar uma descrição longa e repetida de refeição.
-- **O que se planeja fazer:** reproduzir a fronteira somente com entradas sintéticas, distinguir indisponibilidade do provedor de resposta estruturalmente rejeitada e ajustar contrato, prompt ou mensagem somente com evidência; preservar App Check, autenticação, privacidade e o comportamento das descrições curtas aprovadas.
-- **Recursos/arquivos principais envolvidos:** `worker/src/structured-estimates.js`, `worker/src/image-meal.js`, `worker/src/ai-worker.js`, `ai-client.js`, `nutrition-tracker-controller.js`, testes unitários do Worker/cliente e inventário de bugs.
-- **O que foi feito:** a triagem confirmou que descrições curtas funcionam e que a entrada problemática estava repetida. A reprodução sintética passou uma resposta estruturalmente válida com 13 componentes pelo endpoint de prato: o contrato anterior a rejeitaria pelo limite de 12 itens herdado da foto e a converteria em `invalid-provider-response`/5xx, que a interface mostra como `service-unavailable`. A correção separa o limite do prato (24), preserva o limite de foto (12) e orienta o provedor a consolidar duplicatas. O PR #345 foi mesclado em `f025e47` após preflight local sem avisos, 1.567/1.567 unitários, Worker 48 + 9 runtime, smokes legado/Vite verdes com skips autenticados locais esperados e cutover 60/60; o CI da `main` `41259920526` e o preflight `41259920449` também passaram. Como a resposta real do provedor não foi capturada, isso confirma um mecanismo de falha corrigido, não a causa exclusiva da ocorrência observada.
-- **Alinhamento:** 100% da correção mínima, com fail-closed preservado; impacto positivo.
+- **Propósito:** permitir que o usuário perceba e consiga tratar uma falha sem fechar o painel.
+- **O que se planeja fazer:** distinguir falhas de estimativa com segurança e oferecer aviso PT/EN/ES e nova tentativa manual no painel.
+- **Recursos/arquivos principais envolvidos:** Worker, `ai-client.js`, `nutrition-tracker-controller.js`, `add-screen.js` e Galaxy.
+- **O que foi feito:** o trabalho local permanece pausado no snapshot `682fc77` e a validação física no Galaxy após o #345 continua pendente para descrições complexas e visibilidade do aviso.
 
 ### [C08-PRODUCTION-APPCHECK-GATE] - Validação C08 compatível com App Check enforce
 
