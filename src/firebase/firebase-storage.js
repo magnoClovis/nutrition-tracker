@@ -24,6 +24,7 @@ const fbRefreshToken = (...args) => getRuntime().auth.fbRefreshToken(...args);
 const fbToken = (...args) => getRuntime().auth.fbToken(...args);
 const fbSignOut = (...args) => getRuntime().auth.fbSignOut(...args);
 const fbIsLoggedIn = () => runtime?.auth.fbIsLoggedIn() === true;
+export const currentAuthUid = () => runtime?.auth.getUid() ?? null;
 const fbReauthenticate = (...args) => getRuntime().auth.fbReauthenticate(...args);
 const fbUpdatePassword = (...args) => getRuntime().auth.fbUpdatePassword(...args);
 const fbPrepareAccountDeletion = () => getRuntime().auth.flushBeforeAccountDeletion();

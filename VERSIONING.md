@@ -26,14 +26,16 @@ Todos os usuários veem o mesmo aviso de boas-vindas da versão atual.
 | `0.9.0-beta` | Estado atual | UX, C01, C05, C06, C07 e C24 | Pontual: foto, revisão de estimativas e fluxo Adicionar/Diário |
 | `0.10.0-beta` | A | C22 + C23 + C28 | Aviso; ajuda contextual na exclusão/sincronização |
 | `0.11.0-beta` | A | C20 + C19 + C08 | Pontual: score, revisão e critérios de avaliação |
-| `1.0.0-rc.1` | A | C14 + C26-A/B + C30 + C16 concluídos; candidato entra no gate C25 | Pontual: notificações e planos |
-| `1.0.0` | A | C25 concluído e liberação pública | Antigos: aviso; novos: tutorial completo |
+| `1.0.0-rc.1` | A | C14 + C26-A/B + C16 concluídos; candidato gratuito entra no gate C25 | Pontual: notificações e limites de IA |
+| `1.0.0` | A | C25 concluído e liberação gratuita sem assinatura | Antigos: aviso; novos: tutorial completo |
 | `1.1.0` | B | N01 + C21 + C17 | Pontual: voz, porções e comunicações |
 | `1.2.0` | B | N03 + N02 + N05 + N09 | Pontual: rótulo, origem dos dados, recalibração e jejum |
 | `1.3.0` | B | C13 + C10 + N07 | Pontual: relatórios, compartilhamento e feedback |
 | `1.4.0` | B | C15 + C27 | Aviso com instruções do widget; sem alvo fora da WebView |
 | `1.5.0` | B | N04 + N06 | Pontual: receitas, porções, planejamento e compras |
 | `1.6.0` | B | C12 + C18 + N08 | Pontual e específico por plataforma |
+
+C30 é posterior à abertura pública. Reavaliar a oferta em torno de 30 dias após a estreia efetiva, sem versão paga nem data de cobrança fixadas. Os textos abaixo são propostas para os respectivos marcos.
 
 ## Textos aprovados e propostos
 
@@ -63,19 +65,19 @@ Todos os usuários veem o mesmo aviso de boas-vindas da versão atual.
 
 ### 1.0.0-rc.1
 
-**PT:** Esta versão candidata reúne os reforços finais de segurança e confiabilidade, lembretes locais e a base segura de planos e assinaturas para o lançamento público.
+**PT:** Esta versão candidata reúne melhorias de segurança e confiabilidade e lembretes locais para o lançamento gratuito.
 
-**EN:** This release candidate brings together final security and reliability improvements, local reminders, and a secure foundation for plans and subscriptions ahead of the public launch.
+**EN:** This candidate includes security and reliability improvements and local reminders for the free launch.
 
-**ES:** Esta versión candidata reúne las mejoras finales de seguridad y fiabilidad, recordatorios locales y una base segura de planes y suscripciones para el lanzamiento público.
+**ES:** Esta versión candidata incluye mejoras de seguridad y fiabilidad y recordatorios locales para el lanzamiento gratuito.
 
 ### 1.0.0
 
-**PT:** O Trofia está oficialmente lançado: Diário, metas, IA, reconhecimento por foto, lembretes, planos, backup, privacidade e funcionamento offline em uma base estável.
+**PT:** O Trofia está disponível gratuitamente, com Diário, metas, IA com limites de uso, reconhecimento por foto, lembretes, backup e funcionamento offline.
 
-**EN:** Trofia is officially launched, bringing together the Diary, goals, AI, photo recognition, reminders, plans, backups, privacy, and offline support on a stable foundation.
+**EN:** Trofia is available for free with the Diary, goals, AI subject to usage limits, photo recognition, reminders, backups and offline support.
 
-**ES:** Trofia se lanza oficialmente con Diario, objetivos, IA, reconocimiento por foto, recordatorios, planes, copias de seguridad, privacidad y funcionamiento sin conexión sobre una base estable.
+**ES:** Trofia está disponible gratis con Diario, objetivos, IA con límites de uso, reconocimiento por foto, recordatorios, copias de seguridad y uso sin conexión.
 
 ### 1.1.0
 
