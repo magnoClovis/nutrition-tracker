@@ -58,6 +58,8 @@ function message(kind, language) {
     morning: {pt: 'Um novo dia para cuidar de você.', en: 'A new day to take care of yourself.', es: 'Un nuevo día para cuidarte.'},
     midday: {pt: 'Que tal conferir como vai o seu dia?', en: 'How about checking in on your day?', es: '¿Qué tal revisar cómo va tu día?'},
     evening: {pt: 'Reserve um momento para revisar o seu dia.', en: 'Take a moment to review your day.', es: 'Dedica un momento a revisar tu día.'},
+    middayActive: {pt: 'Que tal planejar o próximo passo do dia?', en: 'How about planning your next step today?', es: '¿Qué tal planificar el próximo paso del día?'},
+    eveningActive: {pt: 'Que tal conferir se faltou algum detalhe hoje?', en: 'Anything left to review today?', es: '¿Te queda algún detalle por revisar hoy?'},
   };
   return copy[kind][code] || copy[kind].pt;
 }
@@ -86,7 +88,8 @@ export function buildLocalReminderPlan({now = new Date(), preferences, waterStat
   const result = [];
   const today = new Date(current.getFullYear(), current.getMonth(), current.getDate());
 
-  if (prefs.water && waterState?.date === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`) {
+  const confirmedToday = waterState?.date === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  if (prefs.water && confirmedToday) {
     const goal = waterQuantity(waterState.goal);
     const entries = waterState.intake;
     const total = Array.isArray(entries) ? entries.reduce((sum, entry) => {
@@ -115,7 +118,8 @@ export function buildLocalReminderPlan({now = new Date(), preferences, waterStat
         const at = localAt(day, minute);
         if (at.getTime() - current.getTime() >= MIN_LEAD_MS &&
             at.getTime() - current.getTime() < 2 * DAY_MS) {
-          result.push(notification(REMINDER_IDS.daily[offset * 3 + index], kind, at, language));
+          const active = offset === 0 && confirmedToday && waterState.hasMeals === true && kind !== 'morning';
+          result.push(notification(REMINDER_IDS.daily[offset * 3 + index], active ? kind + 'Active' : kind, at, language));
         }
       });
     }

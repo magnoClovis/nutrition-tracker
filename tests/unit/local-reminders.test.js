@@ -21,6 +21,21 @@ test('local reminders are opt-in and never use exact alarms or private progress'
   assert.ok(plan.some(item => item.body.includes('agua')));
 });
 
+test('only today’s midday and evening check-ins adapt to confirmed activity without exposing nutrition', async () => {
+  const {buildLocalReminderPlan} = await loadModel();
+  for (const language of ['pt','en','es']) {
+    const options = {now:new Date(2026,9,11,8), language, preferences:{enabled:true,water:false,daily:true}};
+    const generic = buildLocalReminderPlan(options);
+    const state = {date:'2026-10-11',hasMeals:true,kcal:1234};
+    const active = buildLocalReminderPlan({...options,waterState:state});
+    assert.deepEqual(active.map((row,i) => row.body !== generic[i].body), [false,true,true,false,false,false]);
+    assert.ok(active.every(row => !row.body.includes('1234') && Object.keys(row.extra).join() === 'kind'));
+    for (const patch of [{date:'2026-10-10'},{hasMeals:false},{hasMeals:'true'}]) {
+      assert.deepEqual(buildLocalReminderPlan({...options,waterState:{...state,...patch}}),generic);
+    }
+  }
+});
+
 test('water reminders use only a confirmed current day and stop at the goal', async () => {
   const {buildLocalReminderPlan} = await loadModel();
   const base = {now: new Date(2026, 9, 11, 10, 0), preferences: {enabled:true, water:true, daily:false}};

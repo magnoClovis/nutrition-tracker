@@ -102,6 +102,9 @@ contractTest('publishes reminder water snapshots only after hydration or success
   assert.match(source, /waterReminderHydratedRef\.current = loadedResults\[6\]\.ok && loadedResults\[8\]\.ok/);
   assert.match(source, /dailyEntryPersistence\.persist\("water", TODAY, waterIntake\)\s*\.then\(/);
   assert.match(source, /onReminderWaterState\(reminderWaterSnapshotRef\.current\)/);
+  assert.match(source, /persist\("meal", TODAY, log\)\s*\.then\(\(\) => confirmReminderMeals\(TODAY, log\)\)/);
+  assert.match(source, /if \(key === 'log_v2_' \+ TODAY\) confirmReminderMeals\(TODAY, log\)/);
+  assert.match(source, /snapshot\.date !== date/);
 });
 
 contractTest("routes historical screens and reports through grouped cache-first loaders", createNutritionTrackerController => {

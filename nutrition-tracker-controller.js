@@ -1399,7 +1399,19 @@
       const [waterGoal, setWaterGoal] = useState(2500);
       const [waterGoalInput, setWaterGoalInput] = useState("");
       const reminderWaterSnapshotRef = useRef(null);
-      reminderWaterSnapshotRef.current = {date: TODAY, goal: waterGoal, intake: waterIntake};
+      const previousReminder = reminderWaterSnapshotRef.current;
+      reminderWaterSnapshotRef.current = {
+        date: TODAY, goal: waterGoal, intake: waterIntake,
+        hasMeals: previousReminder?.date === TODAY && previousReminder.hasMeals === true
+      };
+      function confirmReminderMeals(date, savedLog) {
+        const snapshot = reminderWaterSnapshotRef.current;
+        if (snapshot.date !== date || !waterReminderHydratedRef.current) return;
+        const hasMeals = Object.values(savedLog || {}).some(items => Array.isArray(items) && items.length > 0);
+        if (snapshot.hasMeals === hasMeals) return;
+        reminderWaterSnapshotRef.current = {...snapshot, hasMeals};
+        if (typeof onReminderWaterState === 'function') onReminderWaterState(reminderWaterSnapshotRef.current);
+      }
       const [editWaterGoal, setEditWaterGoal] = useState(false);
       const [waterCustomPreset, setWaterCustomPreset] = useState(null);
       const [waterAmountOpen, setWaterAmountOpen] = useState(false);
@@ -1459,6 +1471,7 @@
         timersByKey: saveTimeout.current,
         onPersisted: key => {
           hydratedStorageKeysRef.current.add(key);
+          if (key === 'log_v2_' + TODAY) confirmReminderMeals(TODAY, log);
           if (waterReminderHydratedRef.current && typeof onReminderWaterState === 'function' &&
               (key === 'waterGoal' || key === 'waterIntake_' + reminderWaterSnapshotRef.current.date)) {
             onReminderWaterState(reminderWaterSnapshotRef.current);
@@ -1688,7 +1701,8 @@
       useEffect(() => {
         if (!loaded) return;
         if (dailyEntryPersistence.granular) {
-          dailyEntryPersistence.persist("meal", TODAY, log).catch(() => {});
+          dailyEntryPersistence.persist("meal", TODAY, log)
+            .then(() => confirmReminderMeals(TODAY, log)).catch(() => {});
         } else {
           scheduleSave("log_v2_" + TODAY, log);
         }
