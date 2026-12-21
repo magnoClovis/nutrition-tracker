@@ -116,6 +116,119 @@
 
   const ALL_FIELDS_KEYS = [...MACRO_FIELDS_BASE, ...MICRO_FIELDS_BASE];
 
+  function parsePantryCSV(source, newId) {
+    const lines = source.split(/\r?\n/).filter(line => line.trim());
+    const headers = lines.shift()?.split(",").map(key => key.trim()) || [];
+    if (!headers.includes("name") || new Set(headers).size !== headers.length) throw new Error("Invalid headers");
+    const numeric = new Set([...ALL_FIELDS_KEYS.map(f => f.key), "unitWeightG"]);
+    return lines.map(line => {
+      const cells = [];
+      let value = "", quoted = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i];
+        if (c === '"' && quoted && line[i + 1] === '"') { value += '"'; i++; }
+        else if (c === '"') quoted = !quoted;
+        else if (c === "," && !quoted) { cells.push(value.trim()); value = ""; }
+        else value += c;
+      }
+      cells.push(value.trim());
+      if (quoted || cells.length !== headers.length) throw new Error("Invalid row");
+      const food = {id: newId(), unit: "g"};
+      headers.forEach((key, i) => {
+        if (["name", "unit", "barcode"].includes(key)) food[key] = cells[i];
+        if (numeric.has(key) && cells[i]) {
+          const n = Number(cells[i].replace(",", "."));
+          if (!Number.isFinite(n) || n < 0) throw new Error("Invalid value");
+          food[key] = n;
+        }
+      });
+      if (!food.name || !["g", "ml", "un"].includes(food.unit) ||
+          food.kcal100 == null || food.protein100 == null) throw new Error("Invalid food");
+      return food;
+    });
+  }
+
+  function pantryProfile(food) {
+    const name = String(food.name || "").normalize("NFD").replace(/\p{M}/gu, "")
+      .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const words = new Set(name.split(" ").filter(word => word.length > 2));
+    const digits = String(food.barcode || "").replace(/[ -]/g, "");
+    const barcode = /^(?:\d{8}|\d{12,14})$/.test(digits) ? digits.padStart(14, "0") : "";
+    const weighed = food.unit === "un" && Number.isFinite(food.unitWeightG) && food.unitWeightG > 0;
+    const base = weighed ? "g" : food.unit;
+    const values = {};
+    for (const {key} of ALL_FIELDS_KEYS) {
+      const raw = food[key];
+      if (Number.isFinite(raw) && raw >= 0) values[key] = weighed ? raw * 100 / food.unitWeightG : raw;
+    }
+    return {food, name, words, barcode, base, values};
+  }
+
+  // Product heuristics, not a nutritional equivalence claim. Missing is not zero.
+  function pantryMatch(a, b) {
+    if (a.barcode && a.barcode === b.barcode) return "barcode";
+    if (a.name && a.name === b.name) return "name";
+    if (a.base !== b.base || !["g", "ml"].includes(a.base)) return null;
+    let shared = 0;
+    for (const word of a.words) if (b.words.has(word)) shared++;
+    const similarName = shared > 0 && 2 * shared >= Math.max(a.words.size, b.words.size);
+    let count = 0, positive = 0;
+    for (const {key} of ALL_FIELDS_KEYS) {
+      const x = a.values[key], y = b.values[key];
+      if (x == null || y == null) continue;
+      const floor = key === "kcal100" ? 5 : key === "salt100" ? 0.05 : 0.25;
+      if (Math.abs(x - y) > Math.max(floor, Math.max(x, y) * (similarName ? 0.08 : 0.04))) return null;
+      count++;
+      if (Math.min(x, y) > 0) positive++;
+    }
+    if (["kcal100", "protein100"].some(k => a.values[k] == null || b.values[k] == null)) return null;
+    if (similarName && count >= 2 && (shared >= 2 || count >= 3 || a.words.size === 1 || b.words.size === 1)) return "similar";
+    return count >= 4 && positive >= 2 ? "nutrition" : null;
+  }
+
+  // Build once per batch. Only accepted rows can become subsequent candidates.
+  async function reviewPantryBatch(existing, incoming, ask) {
+    const index = new Map(), accepted = [];
+    function keys(p) {
+      const keys = [];
+      if (p.barcode) keys.push("code:" + p.barcode);
+      if (p.name) keys.push("name:" + p.name);
+      if (p.values.kcal100 != null) keys.push(p.base + ":" + Math.floor(Math.log1p(p.values.kcal100 / 100) * 10));
+      return keys;
+    }
+    function add(p) {
+      for (const key of keys(p)) {
+        if (!index.has(key)) index.set(key, []);
+        index.get(key).push(p);
+      }
+    }
+    for (const food of existing) add(pantryProfile(food));
+    const rank = ["barcode", "name", "similar", "nutrition"];
+    for (const food of incoming) {
+      const next = pantryProfile(food);
+      const lookup = keys(next);
+      // Neighbouring log buckets cover the 8% relative and 5 kcal absolute windows.
+      if (next.values.kcal100 != null) {
+        const bin = Math.floor(Math.log1p(next.values.kcal100 / 100) * 10);
+        lookup.push(next.base + ":" + (bin - 1), next.base + ":" + (bin + 1));
+      }
+      const matches = [];
+      for (const prior of new Set(lookup.flatMap(key => index.get(key) || []))) {
+        const reason = pantryMatch(next, prior);
+        if (reason) matches.push({prior, reason});
+      }
+      if (matches.length) {
+        matches.sort((a, b) => rank.indexOf(a.reason) - rank.indexOf(b.reason));
+        const choice = await ask(next, matches);
+        if (choice === "keep") continue;
+        if (choice !== true) return null;
+      }
+      accepted.push(food);
+      add(next);
+    }
+    return accepted;
+  }
+
   /**
    * Creates the food-entry API with its runtime dependencies supplied by the
    * host application.
@@ -303,6 +416,8 @@
       MACRO_FIELDS_BASE,
       MICRO_FIELDS_BASE,
       ALL_FIELDS_KEYS,
+      reviewPantryBatch,
+      parsePantryCSV,
       emptyFood,
       buildFoodSnapshot,
       buildEntryFromSnapshot,

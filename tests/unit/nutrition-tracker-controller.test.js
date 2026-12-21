@@ -1175,7 +1175,7 @@ contractTest("RV-17 saves only the chosen portion, then undoes just its own entr
   assert.deepEqual(writes[1],{kind:"meal",date:"today",log:{Dinner:[{id:"old"},{id:"later"}]}});
 });
 
-contractTest("RV-18 ranks accent-free local matches and keeps a single copy per external product", create => {
+contractTest("RV-18 ranks accent-free local matches and keeps a single copy per external product", async create => {
   const source = createController(create).NutritionTracker.toString();
   const moduleSource = require("node:fs").readFileSync(require.resolve("../../nutrition-tracker-controller.js"), "utf8");
   const search = new Function(moduleSource.slice(moduleSource.indexOf("function libraryMatches("), moduleSource.indexOf("async function searchTrayDatabase("))+";return libraryMatches")();
@@ -1183,12 +1183,17 @@ contractTest("RV-18 ranks accent-free local matches and keeps a single copy per 
   assert.deepEqual(search(items," CAFE "),[items[2],items[1],items[0]]);
   assert.equal(search(items,"  "),items);
   let foods = [];
-  const save = new Function("setPantry","notify","uiText",
-    source.slice(source.indexOf("function saveDatabaseFood("),source.indexOf("function toggleFoodFavorite("))+
-    ";return saveDatabaseFood")(update=>{foods=update(foods);},()=>{},pt=>pt);
+  let accept = false;
+  const save = new Function("setPantry","notify","uiText","pantry","reviewPantry",
+    source.slice(source.indexOf("async function saveDatabaseFood("),source.indexOf("function toggleFoodFavorite("))+
+    ";return saveDatabaseFood")(update=>{foods=update(foods);},()=>{},pt=>pt,foods,
+      async (_,incoming)=>accept ? incoming : []);
   const external = Object.freeze({id:"off:1",name:"Café",kcal100:4,protein100:1,unit:"g"});
-  save(external,true);
-  save(external,false);
+  await save(external,true);
+  assert.equal(foods.length,0);
+  accept = true;
+  await save(external,true);
+  await save(external,false);
   assert.equal(foods.length,1);
   assert.equal(foods[0].favorite,true);
   assert.equal(foods[0].databaseId,external.id);
@@ -1314,18 +1319,39 @@ contractTest("supplement removal requires confirmation and undo restores its pos
   assert.deepEqual(items.map(item=>item.id),[1,2]);
 });
 
-contractTest("persists the selected category for custom and barcode foods without requiring it for old forms", create => {
+contractTest("persists the selected category for custom and barcode foods without requiring it for old forms", async create => {
   const source = createController(create).NutritionTracker.toString();
-  const block = source.slice(source.indexOf("function addFood()"),source.indexOf("function saveDatabaseFood("));
-  const make = new Function("form","ALL_FIELDS","setPantry","setForm","emptyFood","setNewFoodOpen","addingFood","notify","uiText",
+  const block = source.slice(source.indexOf("async function addFood()"),source.indexOf("async function saveDatabaseFood("));
+  const make = new Function("form","ALL_FIELDS","setPantry","setForm","emptyFood","setNewFoodOpen","addingFood","notify","uiText","pantry","reviewPantry",
     block+";return addFood;");
   const noop=()=>{};
   let items=[];
   for (const extra of [{category:"Dairy"},{category:"Drinks",barcode:"123"},{}]) {
-    make({name:"Milk",unit:"ml",protein100:"2",kcal100:"40",...extra},[],fn=>{items=fn(items);},
-      noop,noop,noop,false,noop,noop)();
+    await make({name:"Milk",unit:"ml",protein100:"2",kcal100:"40",...extra},[],fn=>{items=fn(items);},
+      noop,noop,noop,false,noop,noop,items,async(existing,incoming,context)=>{
+        assert.equal(context,"create");
+        assert.equal(existing,items);
+        assert.equal(incoming[0].barcode,extra.barcode);
+        return incoming;
+      })();
   }
   assert.deepEqual(items.map(i=>[i.source,i.category]),[["custom","Dairy"],["scanned","Drinks"],["custom",undefined]]);
+});
+
+contractTest("a scan overrides the lookup code and name searches never inherit an old barcode", create => {
+  const source = createController(create).NutritionTracker.toString();
+  const block = source.slice(source.indexOf("function applyFoodDbProduct("), source.indexOf("function closeBarcodeModal("));
+  let form = {barcode:"old", unit:"g"};
+  const noop = () => {};
+  const apply = new Function("setForm","mapOpenFoodFactsProductToForm","notify","pickLang","lang",
+    block+";return applyFoodDbProduct")(update=>{form=update(form);}, (product,current)=>({...current,name:product.product_name}),noop,noop,"pt");
+  apply({product_name:"Scan",code:"999"}, "00123");
+  assert.equal(form.barcode,"00123");
+  apply({product_name:"Search",code:" 00456 "});
+  assert.equal(form.barcode,"00456");
+  apply({product_name:"No code"});
+  assert.equal(form.barcode,"");
+  assert.equal(form.name,"No code");
 });
 
 test("weigh-ins preserve unrelated dates, protect the last entry and scope undo to the saved change", async () => {

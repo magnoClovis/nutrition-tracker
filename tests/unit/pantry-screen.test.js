@@ -508,6 +508,15 @@ contractTest("uses a seven-option localized supplement-unit ChoiceField", Pantry
   });
 });
 
+contractTest("CSV import belongs only to the empty editor in the pantry library", PantryScreen => {
+  const importCSV = () => {};
+  for (const [editorOnly, name, count] of [[false, "", 1], [true, "", 0], [false, "Arroz", 0]]) {
+    const props = baseProps({editorOnly, newFoodOpen: true, importCSV});
+    const view = PantryScreen({...props, form: {...props.form, name}});
+    assert.equal(findNodes(view, n => n.props?.onChange === importCSV).length, count);
+  }
+});
+
 contractTest("RV-09 embeds just the editor without opening a camera or duplicating the pantry", PantryScreen => {
   for (const barcodeModalOpen of [false, true]) {
     const calls = [];

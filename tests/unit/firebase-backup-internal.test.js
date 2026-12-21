@@ -352,6 +352,46 @@ contractTest("preserves the current pantry item when append collides by identity
   assert.deepEqual(pantry.find(item => item.id === "food-3"), {id: "food-3", name: "Oats"});
 });
 
+contractTest("pantry review cancels a mixed restore before writes and preserves protected IDs", async loadBackup => {
+  const fixture = loadBackup({current: {pantry_v2: '[{"id":"old","name":"Rice"}]'}});
+  const result = await fixture.service.importFullAccountBackup3(
+    {height:180, pantry_v2:'[{"id":"old","name":"Different"},{"id":"new","name":"Rice"}]'},
+    {categories:{profile:"replace",pantry:"append"}, reviewPantry: async (existing, incoming) => {
+      assert.equal(existing[0].name,"Rice");
+      assert.deepEqual(incoming.map(item=>item.id),["new"]);
+      return null;
+    }}
+  );
+  assert.equal(result.cancelled,true);
+  assert.deepEqual(fixture.writes,[]);
+  assert.deepEqual(fixture.patches,[]);
+});
+
+contractTest("pantry replacement reviews within the file without adding the old pantry", async loadBackup => {
+  const fixture = loadBackup({current:{pantry_v2:'[{"id":"old"}]'}});
+  await fixture.service.importFullAccountBackup3(
+    {pantry:'[{"id":"a"},{"id":"b"}]'},
+    {categories:{pantry:"replace"}, reviewPantry: async (existing, incoming) => {
+      assert.deepEqual(existing,[]);
+      return incoming.slice(0,1);
+    }}
+  );
+  assert.deepEqual(parseStorageJson(fixture.stored.get("pantry_v2")),[{id:"a"}]);
+});
+
+contractTest("pantry review rejects concurrent changes before any backup write", async loadBackup => {
+  const fixture = loadBackup({current:{pantry_v2:"[]"}});
+  await assert.rejects(fixture.service.importFullAccountBackup3(
+    {height:180, pantry_v2:'[{"id":"a"}]'},
+    {categories:{profile:"replace",pantry:"append"}, reviewPantry: async (_, incoming) => {
+      fixture.stored.set("pantry_v2",'[{"id":"b"}]');
+      return incoming;
+    }}
+  ), /changed during review/);
+  assert.deepEqual(fixture.writes,[]);
+  assert.deepEqual(fixture.patches,[]);
+});
+
 contractTest("imports a legacy pantry alias into pantry_v2", async loadBackup => {
   const fixture = loadBackup();
   const result = await fixture.service.importFullAccountBackup3(
