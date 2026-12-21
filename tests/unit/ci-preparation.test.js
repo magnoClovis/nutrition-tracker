@@ -1,0 +1,33 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {prepareBackup} = require('../smoke/ci-preparation.cjs');
+
+async function run(mode, local='pt', saved='pt', label='Diário', visible=true) {
+  const calls = [];
+  const page = {
+    emulateMedia: async ({reducedMotion}) => calls.push(reducedMotion),
+    evaluate: fn => require('node:vm').runInNewContext('('+fn+')()', {
+      localStorage:{getItem:()=>local},
+      document:{querySelector:()=>({getClientRects:()=>visible?[{}]:[],textContent:label})},
+      window:{storage:{get:async()=>({value:saved})}}
+    })
+  };
+  const result = await prepareBackup(page,{
+    openApp: async () => { calls.push('open'); return ['sentinel']; },
+    setAppLanguage: async (_,lang) => calls.push(lang),
+    dismissTutorialIfVisible: async () => calls.push('dismiss')
+  },mode);
+  assert.deepEqual(result.errors,['sentinel']);
+  assert.equal(result.reloads,Number(calls.includes('pt')));
+  return calls;
+}
+
+test('backup experiment preserves default and isolates motion from locale reuse',async () => {
+  assert.deepEqual(await run(),['open','pt','dismiss']);
+  assert.deepEqual(await run('normal'),['open','dismiss']);
+  assert.deepEqual(await run('reduced'),['reduce','open','dismiss']);
+});
+test('stale or invisible locale always uses existing reload helper',async () => {
+  for (const args of [['es'],['pt','en'],['pt','pt','Diary'],['pt','pt','Diário',false]])
+    assert.deepEqual(await run('normal',...args),['open','pt','dismiss']);
+});

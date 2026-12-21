@@ -10,6 +10,7 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Propósito:** Distinguir custo de preparação e execução sem reduzir garantias.
 - **O que se planeja fazer:** Medir esperas, aberturas, recargas e contextos por suíte. Comparar movimento normal e reduzido; antecipar idioma só onde a troca não é testada.
 - **Recursos/arquivos principais envolvidos:** tests/smoke, playwright.config.js, playwright.vite.config.js.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** Piloto opcional de recarga e movimento no diagnóstico de backup, com teste simulado; sem alterar specs da UIUX em correção. 19/19 testes do conjunto CI-OPT; integração pendente.
 - **O que foi feito:** revisão das configurações: Vite herda a seleção de specs do legado. Em app.smoke.spec.js há 3 idiomas × 4 abas com recarga; sem alteração dos gates.
 - **Inventário local:** `node scripts/ci-smoke-inventory.cjs` em 28 specs (inclui cutover): 59 ocorrências de openApp, 23 reloads explícitos, 40 chamadas de troca de idioma, 3 contextos e 5 esperas fixas. Contagem textual, não frequência de execução ou prova de redundância. Dois testes unitários do inventário aprovados. Medição em execução e comparação controlada pendentes.
 
@@ -26,12 +27,13 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-C] - Impacto e integração
 
-- **Status:** não iniciado — **Chat:** Trofia-Principal.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Dimensionar os gates pelo risco sem publicar artefatos não validados.
 - **O que se planeja fazer:** Classificar R0–R5 pelo diff acumulado e consumidores. Validar equivalência confiável antes de reutilizar CI na main, preservando Pages e exigindo integral em caso de dúvida.
 - **Recursos/arquivos principais envolvidos:** CI, Pages, AGENTS.md, PADRAO-DOCUMENTACAO.md.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** ci-impact.cjs avalia diff acumulado e dependências mapeadas. postMerge exige equivalência e não publica. 19/19 testes do conjunto CI-OPT; integração pendente.
 
 ### [CI-OPT-D] - Cobertura do legado
 
@@ -41,16 +43,68 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Propósito:** Eliminar matrizes redundantes com prova de equivalência.
 - **O que se planeja fazer:** Mapear garantias únicas e migrá-las antes de aposentar testes duplicados. Não remover módulos de produção.
 - **Recursos/arquivos principais envolvidos:** tests/fixtures/index.legacy.html, Vite, testes unitários.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** review compara relatórios sintéticos para triagem de lacunas sem remover testes. 19/19 testes do conjunto CI-OPT; integração pendente.
 - **O que foi feito:** auditoria estática em `b4b9331` ([matriz e critérios](../estado-atual/CI_OPT_LEGADO.md)). A seleção comum não prova equivalência. Manter a comparação visual separada e os gates atuais até confrontar relatórios reais e migrar garantias exclusivas. Sem execução autenticada.
 
 ### [CI-OPT-E] - Concorrência e revisão
 
-- **Status:** não iniciado — **Chat:** Trofia-Principal.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Reduzir fila sem compartilhar dados mutáveis entre testes.
 - **O que se planeja fazer:** Separar casos independentes, validar isolamento antes de paralelizar contas, auditar obsolescência e exigir integral em 30 dias ou 15 sob atividade intensa.
 - **Recursos/arquivos principais envolvidos:** coordenador autenticado, workflows, relatórios.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** fullDue simula periodicidade e batch limita concorrência. Isolamento de contas ainda não provisionado. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-F] - Execuções substituídas
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Execuções substituídas no plano de redução de espera.
+- **O que se planeja fazer:** Identificar rascunhos superados na mesma origem sem interromper outra frente, execução protegida ou limpeza.
+- **Recursos/arquivos principais envolvidos:** scripts consultivos, testes unitários, documentação CI-OPT.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** superseded sinaliza somente rascunho público em fila, da mesma origem e coberto por nova execução. Sem cancelamento real. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-G] - Regressões de duração
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Regressões de duração no plano de redução de espera.
+- **O que se planeja fazer:** Comparar cenários equivalentes contra histórico robusto e destacar regressões sem afrouxar limites.
+- **Recursos/arquivos principais envolvidos:** scripts consultivos, testes unitários, documentação CI-OPT.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** summarize compara duração com mediana de casos limpos equivalentes. Sem limiar bloqueante. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-H] - Cache de ferramentas
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Cache de ferramentas no plano de redução de espera.
+- **O que se planeja fazer:** Separar chaves por confiança, plataforma, versões e dependências; excluir sessões e dados de usuário.
+- **Recursos/arquivos principais envolvidos:** scripts consultivos, testes unitários, documentação CI-OPT.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** cacheKey separa confiança, versões e dependências. Cache npm existente mantido; nenhum dado gravado. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-I] - Ordem por risco
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Ordem por risco no plano de redução de espera.
+- **O que se planeja fazer:** Priorizar conjuntos afetados e falhas recorrentes sem romper grupos seriais nem pré-requisitos.
+- **Recursos/arquivos principais envolvidos:** scripts consultivos, testes unitários, documentação CI-OPT.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** batch ordena grupos prontos por impacto e histórico, com uma única conta compartilhada por lote. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-J] - Eficiência da CI
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Eficiência da CI no plano de redução de espera.
+- **O que se planeja fazer:** Distinguir fila, tempo decorrido, tentativas, falhas e economia mensurável, sem expor conteúdo dos testes.
+- **Recursos/arquivos principais envolvidos:** scripts consultivos, testes unitários, documentação CI-OPT.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** Relatório local separa fila, duração, soma de casos, instabilidade e repetições; economia ainda não medida. 19/19 testes do conjunto CI-OPT; integração pendente.
 
 ### [CONTRATOS-324] - Validação proporcional dos consumidores
 

@@ -1,0 +1,108 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {classify,fromGit} = require('../../scripts/ci-impact.cjs');
+const {superseded,cacheKey,fullDue,batch,postMerge} = require('../../scripts/ci-operations.cjs');
+const {summarize,review} = require('../../scripts/ci-efficiency.cjs');
+const hash = ch => ch.repeat(64);
+const change = path => ({path,status:'M'});
+
+test('review reports coverage gaps and skips without inferring redundancy', () => {
+  const make = (...ids) => ({errors:[],suites:[{specs:ids.map(id => ({id,tests:[{
+    projectId:'mobile',expectedStatus:'passed',status:'expected',results:[{duration:1,status:'passed'}]
+  }]}))}]});
+  const a = make('old','shared','unstable'), b = make('new','shared','unstable');
+  a.suites[0].specs[2].tests[0].status = 'skipped';
+  assert.deepEqual(review(a,b).map(r => r.reason),
+    ['legacy-only','compare-assertions','check-outcomes','vite-only']);
+  b.errors.push('private');
+  assert.throws(() => review(a,b),/Incomplete/);
+});
+
+test('only an equivalent verified integral run can suggest a shorter post-merge check', () => {
+  const target = {pr:361,branch:'main',event:'push',trustedMerge:true,due:false,
+    tree:'a'.repeat(40),base:'b'.repeat(40),head:'c'.repeat(40),environment:hash('d'),
+    workflow:hash('e'),dependencies:hash('f'),suite:hash('1'),buildInputs:hash('2')};
+  const receipt = {...target,event:'pull_request',verified:true,integral:true,conclusion:'success'};
+  assert.deepEqual(postMerge(receipt,target),{mode:'integration-candidate',publish:false});
+  for (const key of Object.keys(receipt)) {
+    if (['branch','trustedMerge','due'].includes(key)) continue;
+    assert.equal(postMerge({...receipt,[key]:null},target).mode,'full');
+  }
+  for (const patch of [{event:'schedule'},{due:true},{branch:'dev'},{trustedMerge:false}])
+    assert.deepEqual(postMerge(receipt,{...target,...patch}),{mode:'full',publish:false});
+});
+
+test('risk is cumulative and a title cannot mask other changes', () => {
+  const title = {...change('index.html'),before:'  <title>Trofia</title>',after:'  <title>Início</title>'};
+  assert.equal(classify([change('README.md')]).risk,'R0');
+  assert.equal(classify([title]).risk,'R1');
+  assert.equal(classify([change('tests/smoke/metrics-choice-field.visual.spec.js')]).risk,'R2');
+  assert.equal(classify([title,change('metrics-screen.js')]).risk,'R3');
+  const shared = classify([change('choice-field.js')]);
+  assert.equal(shared.risk,'R4');
+  assert.ok(shared.specs.includes('tests/smoke/i8-pantry-shell.visual.spec.js'));
+  assert.ok(shared.specs.includes('tests/smoke/registration-progressive.visual.spec.js'));
+  for (const bad of [change('src/App.jsx'),change('documentation/../README.md'),
+    change('firestore.rules'), {...title,after:title.after+'\n<script></script>'},
+    {...change('README.md'),status:'D'},null]) {
+    assert.equal(classify([bad,title]).risk,'R5');
+  }
+  assert.equal(fromGit('--help','main').mode,'full');
+});
+
+test('obsolete queued drafts only, same trusted context with confirmed coverage', () => {
+  const old = {repo:'r',workflow:'w',branch:'b',pr:1,event:'pull_request',sequence:1,
+    internal:true,scope:'public',draft:true,hasLease:false,cleanupPending:false,
+    sha:'a'.repeat(40),state:'queued'};
+  const next = {...old,sequence:2,sha:'b'.repeat(40),coversPrevious:true};
+  assert.ok(superseded(old,next));
+  for (const patch of [{repo:'x'},{pr:2},{branch:'x'},{workflow:'x'},{sequence:1},
+    {hasLease:true},{draft:false},{cleanupPending:true},{internal:false},{coversPrevious:false}]) {
+    assert.equal(superseded(old,{...next,...patch}),false);
+  }
+  assert.equal(superseded({...old,state:'in_progress'},next),false);
+});
+
+test('cache identity cannot cross trust, toolchain or lock boundaries', () => {
+  const input = {kind:'chromium',scope:'trusted',repo:'repo',os:'Windows',arch:'x64',
+    node:'24',npm:'11',playwright:'version',revision:'revision',lockDigest:hash('a'),installDigest:hash('b')};
+  const key = cacheKey(input);
+  assert.ok(key);
+  for (const patch of [{scope:'untrusted'},{os:'linux'},{lockDigest:hash('c')},{revision:'new'}])
+    assert.notEqual(cacheKey({...input,...patch}),key);
+  assert.equal(cacheKey({...input,kind:'storageState'}),null);
+  assert.equal(cacheKey({...input,installDigest:null}),null);
+});
+
+test('cadence at 15 or 30 days, mandatory events and missing evidence take precedence', () => {
+  const age = days => ({now:1+days*86400000,last:1,technicalMerges:1,critical:false,release:false,incident:false});
+  assert.equal(fullDue(age(29)),false);
+  assert.equal(fullDue(age(30)),true);
+  assert.equal(fullDue({...age(15),technicalMerges:10}),true);
+  assert.equal(fullDue({...age(14),technicalMerges:10}),false);
+  for (const key of ['release','critical','incident']) assert.ok(fullDue({...age(1),[key]:true}));
+  assert.ok(fullDue({...age(1),last:null}));
+});
+
+test('ready groups prioritize impact then failures; one shared account at most', () => {
+  const groups = ['a','b','c','d','e'].map((ch,i) => ({id:hash(ch),ready:i!==4,
+    scope:i<2?'shared':'isolated',failures:i,affected:i===0,durationMs:10}));
+  assert.deepEqual(batch(groups,4),[hash('a'),hash('d'),hash('c')]);
+  assert.equal(batch([...groups,groups[0]],2),null);
+  assert.equal(batch(groups,5),null);
+});
+
+test('report isolates environments, ignores outlier and avoids claiming savings', () => {
+  const run = (duration,end=20) => ({environment:hash('a'),queuedAt:end-2,startedAt:end-1,endedAt:end,
+    report:{errors:[],suites:[{specs:[{id:'secret',tests:[{projectId:'secret',expectedStatus:'passed',
+      status:'expected',results:[{status:'passed',duration}]}]}]}]}});
+  const history = [1000,1000,1000,1000,20000].map((n,i) => run(n,i+3));
+  const result = summarize(run(2100),history);
+  assert.equal(result.regressions,1);
+  assert.equal(result.queueMs,1);
+  assert.equal(result.caseMs,2100);
+  assert.equal(result.savingsMs,null);
+  assert.ok(!JSON.stringify(result).includes('secret'));
+  history[0].environment = hash('c');
+  assert.equal(summarize(run(2100),history).regressions,0);
+});
