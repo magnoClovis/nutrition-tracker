@@ -2,14 +2,14 @@
 
 ### Revisão editorial 1.2 dos snapshots de setembro e novembro de 2026
 
-- **Status:** em andamento — **Chat:** Trofia-Docs.
+- **Status:** concluído — **Chat:** Trofia-Docs.
 - **Data de início:** 21/12/2026 (integração).
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 21/12/2026.
 - **Propósito:** permitir a leitura e a edição dos relatórios com o padrão visual aprovado, preservando as datas de corte.
 - **O que se planeja fazer:** substituir oito Word, incluir oito PDFs, conferir a navegação e os arquivos na main e registrar o resultado da integração.
 - **Recursos/arquivos principais envolvidos:** `documentation/snapshots/2026-09-01/`, `documentation/snapshots/2026-11-01/` e os índices documentais.
 - **O que foi feito:** os oito Markdown coincidem com as fontes da reedição. A revisão preserva os nomes dos DOCX e usa os mesmos nomes nos PDFs.
-- **Alinhamento:** aguardando integração e conferência na main.
+- **Alinhamento:** concluído conforme autorizado no PR #371. Na main em `7ca8043`, os 16 arquivos conferem byte a byte com a revisão 1.2, os oito Markdown históricos permanecem idênticos e os 24 links do índice têm destino válido. Preflight aprovado no PR (50775320632) e na main (50775459700).
 
 ### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
 
