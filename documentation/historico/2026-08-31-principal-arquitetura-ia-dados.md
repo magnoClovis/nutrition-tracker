@@ -2,17 +2,17 @@
 
 ### [CONTRATOS-324] - Validação proporcional dos consumidores
 
-- **Status:** em andamento.
+- **Status:** concluído.
 - **Data de início:** 11/10/2026.
-- **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 53 s (53 s leve + 0 min pesado) nos dois primeiros preflights; total final no PR após integração.
+- **Data de conclusão:** 21/12/2026.
+- **Tempo decorrido:** 71 d 1 h 58 min 27 s
+- **Minutos de CI:** 1 min 22 s (1 min 22 s leve + 0 min pesado)
 - **Propósito:** evitar regressões ao alterar interfaces, dados ou seletores sem atualizar testes e auxiliares.
 - **O que se planeja fazer:** migrar consumidores, dimensionar evidências, coordenar incidentes anteriores, cobrir plataformas e respeitar o fluxo vigente de CI.
 - **Recursos/arquivos principais envolvidos:** AGENTS.md e documentation/PADRAO-DOCUMENTACAO.md.
-- **O que foi feito:** em 21/12, conciliadas as regras com a main ea993ca e comparadas com a proposta #367. Sem modificação de workflow, runtime ou autorização permanente. Preflight local sem avisos e diff limpo. Revisão final e comunicação às frentes após CI.
-- **Alinhamento:** quatro complementos incorporados; aprovação de merge condicionada aos checks.
-- **PRs/commits relacionados:** #324, início 74d3ebc; preflights 38130015633 e 50779290612.
+- **O que foi feito:** regras conciliadas com ea993ca e comparadas com a proposta #367. Preflight local sem avisos e diff limpo. Comunicadas as frentes UI/UX, Bugs, Docs e Automações. A CI integral do #368 continuou sem interrupção.
+- **Alinhamento:** quatro complementos incorporados sem modificação de workflow, runtime ou autorização permanente.
+- **PRs/commits relacionados:** #324, de 74d3ebc a 8c4b7c9. Preflights 38130015633 (29 s), 50779290612 (24 s) e 50794446117 (29 s). Main 50794564268 aprovada em 26 s, fora da soma.
 
 ## Reconciliação de 21/12/2026 — evidências do #297 sem reabrir etapas superadas
 
