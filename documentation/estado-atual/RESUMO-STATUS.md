@@ -35,12 +35,13 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-D] - Cobertura do legado
 
-- **Status:** não iniciado — **Chat:** Trofia-Principal.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
 - **Propósito:** Eliminar matrizes redundantes com prova de equivalência.
 - **O que se planeja fazer:** Mapear garantias únicas e migrá-las antes de aposentar testes duplicados. Não remover módulos de produção.
 - **Recursos/arquivos principais envolvidos:** tests/fixtures/index.legacy.html, Vite, testes unitários.
+- **O que foi feito:** auditoria estática em `b4b9331` ([matriz e critérios](../estado-atual/CI_OPT_LEGADO.md)). A seleção comum não prova equivalência. Manter a comparação visual separada e os gates atuais até confrontar relatórios reais e migrar garantias exclusivas. Sem execução autenticada.
 
 ### [CI-OPT-E] - Concorrência e revisão
 
