@@ -1,5 +1,7 @@
 # C14-F2 — inventário preparatório de IAM, invocadores e dependências
 
+> Evidência histórica do #297 (`4dce4c7`), sem alterar o estado final: #296: preflights `36691907783` e `36697475894` (33 s e 29 s). #298: CI `36748221219`, main `37195322970` verde. Em 04/10, a revisão `requestaccountdeletion-00004-det` assumiu o tráfego com `trofia-del-request`. A prova descartável foi além de HTTP 200: aos 45 s, usuário, perfil e job ausentes, lock `sealed`. Não confundir com a migração posterior do reconciliador.
+
 ## Métricas verificadas dos recortes de inventário e execução
 
 - #296 (`b71aa1b`) — registro pós-merge do processador #292 e próximos gates: 56 min 15 s; CI 1 min 2 s (1 min 2 s leve + 0 min pesado).

@@ -1,5 +1,7 @@
 # INC-I2-AUTH — diagnóstico do gate autenticado do PR #293
 
+> Evidência histórica do #297 (`4dce4c7`), sem alterar o estado final: #295: o diagnóstico em `f7b6b09` passou preflight `36741893246` e CI `36741893220` (1.524 unitários, Worker 44, Functions 74, legado 137 + 10 skips, Vite 147). O harness sanitiza falhas e protege a restauração; não prova por si a causa da espera em `#loading`.
+
 ## Recorrência legado após troca de idioma — 05/10/2026
 
 O último gate local da UIUX passou o preflight e 1.524/1.524 unitários, mas terminou no smoke legado com 160 aprovações em 161 casos. O caso desktop `temporal-field.visual.spec.js` chamou `setAppLanguage()` e, após o reload, `#loading` continuou em “Entrando...” por 15 s. Vite e cutover não foram iniciados. A imagem e o contexto foram preservados somente localmente na worktree UIUX; não se copiam dados da conta para este documento.

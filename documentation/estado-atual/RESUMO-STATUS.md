@@ -1,5 +1,7 @@
 # Resumo de status do Trofia
 
+> 21/12/2026 · Principal: evidências do #297 conciliadas nas seções de C14-F2, C14-G e INC-I2-AUTH-T0 e nos respectivos documentos, preservando as conclusões posteriores.
+
 ### [CI-INCREMENTAL] - Validação proporcional do Trofia
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
@@ -106,7 +108,7 @@
 - **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
 - **O que se planeja fazer:** Normalizar nomes, códigos e bases nutricionais; classificar candidatos com dados suficientes e medir custo.
 - **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
-- **O que foi feito:** food-entry.js: índice por nome, código e faixas de energia; comparação somente entre bases compatíveis, sem converter ausência em zero. PR #361 integrado em `354981c` após CI verde em `6918d99`. Validação pós-merge e revisão em dispositivo separadas.
+- **O que foi feito:** food-entry.js: índice por nome, código e faixas de energia; comparação somente entre bases compatíveis, sem converter ausência em zero. PR #361 integrado em `354981c` após CI verde em `6918d99`. Main: preflight `50764278963` e CI `50764278973` verdes na conclusão da segunda tentativa; revisão em dispositivo pendente.
 
 ### [DEDUP-B] - Revisão antes de salvar
 
@@ -116,7 +118,7 @@
 - **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
 - **O que se planeja fazer:** Mostrar diferenças em PT/EN/ES e distinguir revisar, descartar o novo cadastro ou as alterações, pular um item de importação e salvar mesmo assim.
 - **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
-- **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. O editor RV-09 volta ao registro sem selecionar um ID descartado. PR #361 integrado em `354981c` após CI verde em `6918d99`. Validação pós-merge e revisão em dispositivo separadas.
+- **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. O editor RV-09 volta ao registro sem selecionar um ID descartado. PR #361 integrado em `354981c` após CI verde em `6918d99`. Main: preflight `50764278963` e CI `50764278973` verdes na conclusão da segunda tentativa; revisão em dispositivo pendente.
 
 ### [DEDUP-C] - Importação em lote
 
@@ -126,7 +128,7 @@
 - **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
 - **O que se planeja fazer:** Comparar a entrada com a despensa e itens anteriores do lote antes da escrita, preservando a semântica de restauração.
 - **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
-- **O que foi feito:** food-entry.js, backup-modal.js e firebase-backup-internal.js: CSV e restauração JSON com decisões antes da escrita, proteção do ID existente em Anexar e rechecagem da despensa. CSV restrito ao editor vazio da biblioteca, fora do registro de refeição. PR #361 integrado em `354981c` após CI verde em `6918d99`. Validação pós-merge e revisão em dispositivo separadas.
+- **O que foi feito:** food-entry.js, backup-modal.js e firebase-backup-internal.js: CSV e restauração JSON com decisões antes da escrita, proteção do ID existente em Anexar e rechecagem da despensa. CSV restrito ao editor vazio da biblioteca, fora do registro de refeição. PR #361 integrado em `354981c` após CI verde em `6918d99`. Main: preflight `50764278963` e CI `50764278973` verdes na conclusão da segunda tentativa; revisão em dispositivo pendente.
 
 ### [DEDUP-D] - Auditoria da despensa existente
 
@@ -2356,7 +2358,7 @@
 - **Propósito:** definir destinos e exclusões com evidência antes de modificar a estrutura.
 - **O que se planeja fazer:** mapear cada arquivo da raiz, referências, duplicações, branches/worktrees e riscos em uma matriz de migração.
 - **Recursos/arquivos principais envolvidos:** raiz, `src/`, `documentation/`, `tests/`, configs Vite/Firebase/Capacitor, Git e `ORG_PLANO_REORGANIZACAO_REPOSITORIO.md`.
-- **O que foi feito:** O #289 (`48b495d`) contém matriz de 129 arquivos e apêndice de 184 referências na base histórica. Não representa a árvore atual. Recontar, rever consumidores e reconciliar conflitos antes de integrar; nenhuma exclusão autorizada.
+- **O que foi feito:** O inventário do #289 (`48b495d`, preflight `36534452251`) foi preservado em `ORG_0_INVENTARIO_RAIZ.md` e `ORG_0_BRANCHES.md` (184 referências históricas). Em `cd97e61` são 131 arquivos na raiz: 129 originais mais README e política de tema. Revisar consumidores antes de movimentar; nenhuma exclusão autorizada.
 
 ### [ORG-1] - Documentação, README, scripts e worktrees
 

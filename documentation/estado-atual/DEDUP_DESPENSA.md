@@ -15,7 +15,7 @@ Primeiro commit `44c55be` em 17/12 às 19:37:38 UTC, merge `354981c` em 21/12 à
 | 34e560c | 50272084708 | 50272084677 | Aprovada após #365 |
 | 6918d99 | 50754062820 | 50754062818 | Aprovada com a base 5a2afd4 |
 
-**Após o merge:** preflight `50764278963` aprovado; CI integral `50764278973` em validação. Antes de integrar #368, conferir leitura de código, busca explícita por nome e produto sem código em `applyFoodDbProduct`. Descartar não pode criar um alimento ou reutilizar o código anterior.
+**Após o merge:** preflight `50764278963` aprovado; CI integral `50764278973` aprovada: legado 199 + 10 skips; Vite 208/209 na primeira tentativa (navegação fora do viewport após Escape no seletor de ingredientes), 209/209 na repetição do job Vite/CSP sem mudança do SHA. Pages `50778311575` aprovado em `cd97e61` após #371 e #372. Antes de integrar #368, conferir leitura de código, busca explícita por nome e produto sem código em `applyFoodDbProduct`. Descartar não pode criar um alimento ou reutilizar o código anterior.
 
 ## A — Identificação local
 

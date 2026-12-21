@@ -1,5 +1,11 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+## Reconciliação de 21/12/2026 — evidências do #297 sem reabrir etapas superadas
+
+- #294: preflight `36688816423`, CI `36688816425` (1.518 unitários, legado 137 + 10 skips, Vite 147). Na main, `36721651685` falhou duas vezes (8 e 3 falhas Vite; artefatos `11103211872` e `11108085022`). Pages `37197465596` passou em `7219873`: HTML 200 e CSP presente. O recorte com provedor de debug não demonstrou troca de token App Check; não confundir com a prova posterior.
+- #295: o diagnóstico em `f7b6b09` passou preflight `36741893246` e CI `36741893220` (1.524 unitários, Worker 44, Functions 74, legado 137 + 10 skips, Vite 147). O harness sanitiza falhas e protege a restauração; não prova por si a causa da espera em `#loading`.
+- #296: preflights `36691907783` e `36697475894` (33 s e 29 s). #298: CI `36748221219`, main `37195322970` verde. Em 04/10, a revisão `requestaccountdeletion-00004-det` assumiu o tráfego com `trofia-del-request`. A prova descartável foi além de HTTP 200: aos 45 s, usuário, perfil e job ausentes, lock `sealed`. Não confundir com a migração posterior do reconciliador.
+
 ### [CI-INCREMENTAL] - Validação proporcional do Trofia
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
@@ -115,7 +121,7 @@
 - **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
 - **O que se planeja fazer:** Normalizar nomes, códigos e bases nutricionais; classificar candidatos com dados suficientes e medir custo.
 - **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
-- **O que foi feito:** food-entry.js: índice por nome, código e faixas de energia; comparação somente entre bases compatíveis, sem converter ausência em zero. PR #361 integrado em `354981c` após CI verde em `6918d99`. Validação pós-merge e revisão em dispositivo separadas.
+- **O que foi feito:** food-entry.js: índice por nome, código e faixas de energia; comparação somente entre bases compatíveis, sem converter ausência em zero. PR #361 integrado em `354981c` após CI verde em `6918d99`. Main: preflight `50764278963` e CI `50764278973` verdes na conclusão da segunda tentativa; revisão em dispositivo pendente.
 - **Alinhamento:** código integrado; conferência física ainda necessária.
 - **PRs/commits relacionados:** #361, `44c55be` → `6918d99`, merge `354981c` em 21/12/2026 às 08:53:27 UTC. Preflight `50754062820` e CI `50754062818` verdes. Ver matriz de execuções em DEDUP_DESPENSA.md.
 
@@ -129,7 +135,7 @@
 - **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
 - **O que se planeja fazer:** Mostrar diferenças em PT/EN/ES e distinguir revisar, descartar o novo cadastro ou as alterações, pular um item de importação e salvar mesmo assim.
 - **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
-- **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. O editor RV-09 volta ao registro sem selecionar um ID descartado. PR #361 integrado em `354981c` após CI verde em `6918d99`. Validação pós-merge e revisão em dispositivo separadas.
+- **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. O editor RV-09 volta ao registro sem selecionar um ID descartado. PR #361 integrado em `354981c` após CI verde em `6918d99`. Main: preflight `50764278963` e CI `50764278973` verdes na conclusão da segunda tentativa; revisão em dispositivo pendente.
 - **Alinhamento:** código integrado; conferência física ainda necessária.
 - **PRs/commits relacionados:** #361, `44c55be` → `6918d99`, merge `354981c` em 21/12/2026 às 08:53:27 UTC. Preflight `50754062820` e CI `50754062818` verdes. Ver matriz de execuções em DEDUP_DESPENSA.md.
 
@@ -143,7 +149,7 @@
 - **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
 - **O que se planeja fazer:** Comparar a entrada com a despensa e itens anteriores do lote antes da escrita, preservando a semântica de restauração.
 - **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
-- **O que foi feito:** food-entry.js, backup-modal.js e firebase-backup-internal.js: CSV e restauração JSON com decisões antes da escrita, proteção do ID existente em Anexar e rechecagem da despensa. CSV restrito ao editor vazio da biblioteca, fora do registro de refeição. PR #361 integrado em `354981c` após CI verde em `6918d99`. Validação pós-merge e revisão em dispositivo separadas.
+- **O que foi feito:** food-entry.js, backup-modal.js e firebase-backup-internal.js: CSV e restauração JSON com decisões antes da escrita, proteção do ID existente em Anexar e rechecagem da despensa. CSV restrito ao editor vazio da biblioteca, fora do registro de refeição. PR #361 integrado em `354981c` após CI verde em `6918d99`. Main: preflight `50764278963` e CI `50764278973` verdes na conclusão da segunda tentativa; revisão em dispositivo pendente.
 - **Alinhamento:** código integrado; conferência física ainda necessária.
 - **PRs/commits relacionados:** #361, `44c55be` → `6918d99`, merge `354981c` em 21/12/2026 às 08:53:27 UTC. Preflight `50754062820` e CI `50754062818` verdes. Ver matriz de execuções em DEDUP_DESPENSA.md.
 
@@ -1593,8 +1599,8 @@ Em 29/09/2026, o responsável aprovou registrar a sequência ORG-0 a ORG-7 antes
 - **Propósito:** evitar uma reorganização visual que quebre URLs públicos, script order legado, módulos ESM, Firestore/Functions, Capacitor ou trabalho local não commitado.
 - **O que se planeja fazer:** catalogar cada arquivo rastreado na raiz e as pastas relevantes, identificar consumidores e fontes canônicas, comparar cópias documentais, classificar candidatos de remoção, branches e worktrees por evidência, e produzir a matriz `origem → destino → dependências → risco → verificação`. Itens não comprovados ficam explicitamente pendentes, nunca são declarados órfãos por nome ou idade.
 - **Recursos/arquivos principais envolvidos:** `git ls-tree`, `git status`, `git worktree list`, `index.html`, `tests/fixtures/index.legacy.html`, `src/`, `vite.config.js`, `firebase.json`, `capacitor.config.json`, `scripts/verify-vite-build.js`, `documentation/` e o plano específico ORG.
-- **O que foi feito:** uma leitura sem escrita da `origin/main` em `3f3557b` encontrou 129 arquivos rastreados diretamente na raiz (83 `.js`) e nove diretórios. A raiz não contém README; existe `documentation/README.md`. O par `app.js`/`nutrition-tracker.jsx` continua espelhado e verificado no preflight (887 linhas cada), enquanto `nutrition-tracker-controller.js` tem cerca de 6.710 linhas e `one-ui.css`, cerca de 3.817. O fixture legado usa scripts UMD da raiz em ordem explícita; o Vite usa `src/` e `base: './'`, copia manifest/ícones por configuração explícita e exige allowlist do `dist`; `firebase.json` aponta para rules/índices da raiz; Capacitor usa `dist`. Quatro worktrees Git estavam registradas no momento da inspeção: checkout principal sujo/desatualizado, C14-F2 ativa, investigação App Check não contida na main e worktree de portas Playwright com alterações locais. Outras pastas `.codex-*` físicas não registradas requerem auditoria própria. Não houve remoção, mudança de configuração nem classificação de segurança de exclusão. O #289 (`48b495d`) contém matriz de 129 arquivos e apêndice de 184 referências na base histórica. Não representa a árvore atual. Recontar, rever consumidores e reconciliar conflitos antes de integrar; nenhuma exclusão autorizada.
-- **PRs/commits relacionados:** baseline `3f3557b`; PR documental #285/merge `86f79e3` e seus quatro preflights; inventário em revisão no #289.
+- **O que foi feito:** uma leitura sem escrita da `origin/main` em `3f3557b` encontrou 129 arquivos rastreados diretamente na raiz (83 `.js`) e nove diretórios. A raiz não contém README; existe `documentation/README.md`. O par `app.js`/`nutrition-tracker.jsx` continua espelhado e verificado no preflight (887 linhas cada), enquanto `nutrition-tracker-controller.js` tem cerca de 6.710 linhas e `one-ui.css`, cerca de 3.817. O fixture legado usa scripts UMD da raiz em ordem explícita; o Vite usa `src/` e `base: './'`, copia manifest/ícones por configuração explícita e exige allowlist do `dist`; `firebase.json` aponta para rules/índices da raiz; Capacitor usa `dist`. Quatro worktrees Git estavam registradas no momento da inspeção: checkout principal sujo/desatualizado, C14-F2 ativa, investigação App Check não contida na main e worktree de portas Playwright com alterações locais. Outras pastas `.codex-*` físicas não registradas requerem auditoria própria. Não houve remoção, mudança de configuração nem classificação de segurança de exclusão. O inventário do #289 (`48b495d`, preflight `36534452251`) foi preservado em `ORG_0_INVENTARIO_RAIZ.md` e `ORG_0_BRANCHES.md` (184 referências históricas). Em `cd97e61` são 131 arquivos na raiz: 129 originais mais README e política de tema. Revisar consumidores antes de movimentar; nenhuma exclusão autorizada.
+- **PRs/commits relacionados:** baseline `3f3557b`; PR documental #285/merge `86f79e3` e seus quatro preflights; inventário histórico do #289 reconciliado com `cd97e61`.
 
 ### [ORG-1] - Documentação, README, scripts e worktrees
 
