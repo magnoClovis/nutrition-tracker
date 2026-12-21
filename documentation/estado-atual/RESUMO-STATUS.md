@@ -2,13 +2,14 @@
 
 ### [CONTRATOS-324] - Validação proporcional dos consumidores
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 11/10/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 21/12/2026.
 - **Propósito:** evitar regressões em fluxos que dependem de contratos alterados.
 - **O que se planeja fazer:** exigir inventário e migração proporcionais, distinguir falhas preexistentes, avaliar plataformas afetadas e separar validação intermediária da integral. Comunicar às frentes após integração.
 - **Recursos/arquivos principais envolvidos:** AGENTS.md e documentation/PADRAO-DOCUMENTACAO.md.
-- **O que foi feito:** #324 sincronizado com a base do #373. O fluxo operacional não ativa a CI incremental do #367.
+- **O que foi feito:** #324 mesclado em 8c4b7c9. Preflight da main 50794564268 aprovado em 26 s. Comunicados UI/UX, Bugs, Docs e Automações. A ativação da CI incremental depende do #367.
+- **Alinhamento:** quatro complementos integrados sem alterar o aplicativo ou os workflows.
 
 > 21/12/2026 · Principal: evidências do #297 conciliadas nas seções de C14-F2, C14-G e INC-I2-AUTH-T0 e nos respectivos documentos, preservando as conclusões posteriores.
 
