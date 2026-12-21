@@ -86,6 +86,7 @@ import {
   REPORT_SERVER_URL,
   fbCheckEmailVerified,
   fbIsLoggedIn,
+  currentAuthUid,
   fbSignOut,
   fbToken,
   initializeFirebase,
@@ -559,6 +560,8 @@ const {
     signIn: (...args) => window.fbSignIn(...args),
     checkEmailVerified: (...args) => window.fbCheckEmailVerified(...args),
     signUp: (...args) => window.fbSignUp(...args),
+    prepareRegistration: ensureAppCheckReady,
+    currentUid: currentAuthUid,
     updateProfile: (...args) => window.fbUpdateProfile(...args),
     setValue: (...args) => window.fbSet(...args),
     sendVerificationEmail: (...args) => window.fbSendVerificationEmail(...args),
@@ -628,7 +631,7 @@ const {
   isValidBirthDate,
   isValidGender,
   isValidGoalProfile,
-  getRequiredProfileData,
+  getRequiredProfileData: () => getRequiredProfileData({serverConfirmed: true}),
   hasRequiredProfileData,
   localToday,
 });
@@ -1052,13 +1055,19 @@ export function App() {
     showVisualUpdateNotice,
   ]);
 
-  async function checkRequiredProfile({isNewAccount = profileCompletionAllowedRef.current} = {}) {
+  async function checkRequiredProfile({isNewAccount = profileCompletionAllowedRef.current, resume = false} = {}) {
     markBootstrapPhase('profile-gate');
     setProfileChecking(true);
     setProfileLoadError(null);
     try {
+      if (resume && !(await fbCheckEmailVerified())) {
+        setAuthed(false);
+        setPendingEmail(localStorage.getItem('fb_email') || '');
+        return false;
+      }
       const result = await resolveAuthenticatedProfileGate({
         isNewAccount,
+        resume,
         getAppCheckToken: ensureAppCheckReady,
         readServerProfile: () => getRequiredProfileData({serverConfirmed: true}),
         hasRequiredProfileData,
@@ -1075,7 +1084,10 @@ export function App() {
         if (result.diagnostic) {
           console.warn('Authenticated profile gate rejected a server-confirmed profile', result.diagnostic);
         }
-        setProfileLoadError(result.diagnostic?.code || 'profile-incomplete-existing-account');
+        setProfileLoadError({
+          code: result.diagnostic?.code || 'profile-incomplete-existing-account',
+          canResume: true,
+        });
         return false;
       }
       markBootstrapPhase('profile-ready');
@@ -1269,8 +1281,11 @@ export function App() {
         {profileLoadError ? (
           <RequiredProfileReadError
             lang={lang}
-            errorCode={profileLoadError}
-            onRetry={checkRequiredProfile}
+            errorCode={profileLoadError.code || profileLoadError}
+            onRetry={() => checkRequiredProfile()}
+            onResume={profileLoadError.canResume
+              ? () => checkRequiredProfile({isNewAccount: false, resume: true})
+              : undefined}
             onLogout={handleLogout}
           />
         ) : requiredProfile ? (

@@ -1,5 +1,5 @@
-// openMealSuggestions requires a nonempty pantry. Keep reads and saves local
-// to this document, including each theme reload, regardless of account state.
+// The suggestion panel intentionally stays closed when the pantry is empty.
+// Install before navigation so each theme reload starts with isolated data.
 const pantry = JSON.stringify([
   { id: 's8-rice', name: 'Arroz integral', unit: 'g', protein100: 2.6, kcal100: 124 },
   { id: 's8-chicken', name: 'Frango grelhado', unit: 'g', protein100: 31, kcal100: 165 },

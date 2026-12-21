@@ -152,7 +152,8 @@ test.describe('authenticated ChoiceField visual contract', () => {
       await page.locator('[data-add-close]').click();
       const suggestionButton = page.locator('[data-tutorial="suggest-meal-button"]:visible');
       await expect(suggestionButton).toBeVisible();
-      await suggestionButton.evaluate(button => button.click());
+      await expect(suggestionButton).toBeEnabled();
+      await suggestionButton.click();
       const gaTrigger = page.locator('#ga-target-meal-choice-trigger');
       await expect(gaTrigger).toBeVisible();
       await expect(page.locator('[data-diary-suggestion-block="true"] select:visible')).toHaveCount(0);

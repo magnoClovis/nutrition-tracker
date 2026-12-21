@@ -15,6 +15,27 @@
 - **PRs/commits relacionados:** #367, 7e577dd, runs 50649977242 e 50649977225. Referência: #366, sem alterar sua execução.
 - O plano integral foi selecionado corretamente. Legado: 197 aprovados, 2 falhas na linha 155 de choice-field.visual.spec.js (desktop e mobile); Vite/CSP não executado. O seletor de refeição alvo não apareceu. A execução isolada de openMealSuggestions comprovou o bloqueio com despensa vazia e abertura com alimento. Não há registro do conteúdo remoto naquele instante. Extraída a fixture de selection-controls para garantir essa pré-condição nos dois temas, mantendo expectativas e limites. Chromium isolado confirmou leitura e escrita locais e reinicialização após reload. Falta comprovação autenticada.
 
+### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
+
+- [CI 50634328848](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50634328848) em 6b24dd4: legado aprovado, Vite 208/209. No desktop o menu mostrava “Copia y restauración” e o teste de backup buscava apenas PT/EN. Ajustado o teste para os três idiomas, exigindo o título específico da tela aberta em vez de texto genérico. Sem alteração de produto, conta ou timeout.
+
+- Status: em andamento — Chat: Trofia-Principal
+- Data de início: 20/12/2026
+- Data de conclusão: não concluído
+- Propósito: permitir concluir o perfil sem excluir a identidade já criada.
+- O que se planeja fazer: preparar App Check antes da criação e repetição, recuperar perfil ausente após login confirmado, testar regressões, validar CI e depois conferir no Android da Play.
+- Recursos/arquivos principais envolvidos: login-screen.js, src/App.jsx, gate de perfil, Firebase Auth e Firestore.
+- O que foi feito: triagem somente leitura confirmou identidade criada sem perfil salvo. Cadastro não aguardava App Check antes da escrita; não há trace que prove a causa da recusa. Nenhuma alteração na conta ou nas regras.
+- Implementado: Vite aguarda App Check antes de criar a identidade e ao repetir, confere o UID do checkpoint e conserva o mesmo ID de medição. Login com perfil incompleto oferece conclusão explícita em PT/EN/ES, sem recriar a conta. Não há formulário automático em erro de leitura.
+- Validação local: 72/72 focados, 1.667/1.667 unitários, build Vite (16 arquivos permitidos), preflight e diff.
+- PR #366, [CI 50626850398](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50626850398): no legado, desktop e celular não encontraram o seletor de refeição alvo do Diário; Vite não executou. O teste não preparava a despensa. Em simulação do controlador, despensa vazia impede abrir sugestões; com a fixture isolada de selection-controls o painel abre nas duas inicializações sem gravar no servidor. Os artefatos não comprovam o conteúdo da despensa remota. ChoiceField passa a compartilhar essa fixture, mantendo verificações e prazos.
+- PRs/commits relacionados: #366, 52649b1 (preflight 50642079606 e CI 50642079670 verdes), mesclado em 2e30fcf em 20/12/2026 às 19:38:15 UTC.
+- Tempo decorrido: 6 h 53 min 35 s
+- Minutos de CI: 2 h 47 min 46 s (1 min 16 s leve + 2 h 46 min 30 s pesado)
+- Main (fora da soma dos três pares do PR): preflight 50670742815 verde em 28 s; CI 50670742811 aprovada na segunda tentativa em 1 h 06 min 33 s (legado 199 aprovados, 10 pulados; Vite 209 aprovados e CSP verde).
+- Primeira tentativa da main (28 min 41 s): 196 aprovações, 10 pulados e três falhas em openApp no desktop (Diário PT e Alimentos EN/ES), antes da leitura do perfil. O legado registrou auth-refresh-timeout em app.js:770; Vite não iniciou. A repetição no mesmo SHA passou sem alteração de prazo ou teste. Não foi determinada a causa dos timeouts.
+- Alinhamento: implementação e validação automatizada entregues; prova física em versão distribuída ainda pendente.
+
 ### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
 
 - **Status:** concluído.
@@ -28,6 +49,20 @@
 - **O que foi feito:** o relatório HTML registrou a espera pela prévia após download válido nos dois projetos. Lotes de seis datas preservam a ordem e rejeitam falhas e troca de conta detectada. Simulação com 147 datas: 2.433 ms em série e 416 ms em lotes, mesma saída. 38 testes focados e 1.602 unitários passaram; build Vite válido.
 - **Alinhamento:** escopo aprovado atendido. Métricas compartilhadas do #359, não cumulativas entre achados.
 - **PRs/commits relacionados:** #359, 702bc9a → 4248b85 → 72b3a3f. Leves 50017830353 e 50125993897; pesados 50017830285 (duas tentativas) e 50125993877 (verde, 205/205 Vite). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
+
+### [LANCAMENTO-GRATUITO] - Gate gratuito e auditoria de consumo de IA
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge
+- **Minutos de CI:** 0 min; não iniciado
+- **Propósito:** evitar que a cobrança bloqueie a estreia ou que a gratuidade seja confundida com IA ilimitada.
+- **O que se planeja fazer:** revisar marcos, estimar capacidade e explicitar decisões antes da abertura.
+- **Recursos/arquivos principais envolvidos:** ROADMAP, VERSIONING, RESUMO-STATUS, AUDITORIA_CUSTOS_IA e configuração versionada do Worker.
+- **O que foi feito:** C16 e C25 agora precedem C30. Revisados avisos PT/EN/ES. O cenário de 200 usuários ativos com dois pedidos por dia esgota a cota global do código; preços por token e hipóteses discriminados no relatório. Consumo real não aferido. Não houve mudança de runtime, preço, conta, cota ou campanha.
+- **Alinhamento:** pendente de integração documental. A oferta de fundadores não foi aprovada.
+- **PRs/commits relacionados:** base 5e4bdf5.
 
 ### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status real ao vivo e tolerância histórica de proteína
 
@@ -70,6 +105,48 @@
 - **O que foi feito:** a auditoria de `d087019` verificou que `readBackupValue(...).catch(() => null)` conflui erro e inexistência, e que o merge de arrays aceita o item recebido quando sua riqueza é igual ou superior. A implementação passou a concluir todas as leituras Anexar antes da primeira escrita, propaga `backup-import-read-failed` sem patch de schema, e usa merge preservador para `pantry_v2`: identidade já existente permanece atual, identidade nova entra. Regressões UMD/ESM cobrem falha mesmo quando há uma entrada Substituir selecionada, colisão de ID e item novo. Preflight sem avisos, 1.596 unitários e build Vite passaram localmente. PR #358 mesclado em 17/12/2026 às 08:02:21 UTC (`7841b71`); na main, preflight 50006117254 (30 s) e CI 50006117352 (1 h 0 min 41 s) verdes.
 - **Alinhamento:** integral no escopo Anexar; sem mudança em Substituir nem garantia de rollback de escritas.
 - **PRs/commits relacionados:** auditoria local em `d087019`; PR #358, `105132d`, runs 49803476023 (32 s de workflow, 28 s de job) e 49803475606; merge `7841b71`. — **Chat:** Trofia-Principal.
+
+### [DEDUP-A] - Comparação local de alimentos
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 2 h 11 min 21 s (56 s leve + 2 h 10 min 25 s pesado) no #361 até f5cc971; total compartilhado, nova CI pendente.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Normalizar nomes, códigos e bases nutricionais; classificar candidatos com dados suficientes e medir custo.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** food-entry.js: índice por nome, código e faixas de energia; comparação somente entre bases compatíveis, sem converter ausência em zero. #361: CI verde em f5cc971; nova validação pendente após integrar a main.
+- **Alinhamento:** em validação.
+- **PRs/commits relacionados:** #361, f5cc971, CI 50169889509; integração com b0a6e4e.
+
+### [DEDUP-B] - Revisão antes de salvar
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 2 h 11 min 21 s (56 s leve + 2 h 10 min 25 s pesado) no #361 até f5cc971; total compartilhado, nova CI pendente.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Mostrar diferenças em PT/EN/ES e distinguir revisar, descartar o novo cadastro ou as alterações, pular um item de importação e salvar mesmo assim.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. O editor RV-09 volta ao registro sem selecionar um ID descartado. #361: CI verde em f5cc971; nova validação pendente após integrar a main.
+- **Alinhamento:** em validação.
+- **PRs/commits relacionados:** #361, f5cc971, CI 50169889509; integração com b0a6e4e.
+
+### [DEDUP-C] - Importação em lote
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 2 h 11 min 21 s (56 s leve + 2 h 10 min 25 s pesado) no #361 até f5cc971; total compartilhado, nova CI pendente.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Comparar a entrada com a despensa e itens anteriores do lote antes da escrita, preservando a semântica de restauração.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** food-entry.js, backup-modal.js e firebase-backup-internal.js: CSV e restauração JSON com decisões antes da escrita, proteção do ID existente em Anexar e rechecagem da despensa. CSV restrito ao editor vazio da biblioteca, fora do registro de refeição. #361: CI verde em f5cc971; nova validação pendente após integrar a main.
+- **Alinhamento:** em validação.
+- **PRs/commits relacionados:** #361, f5cc971, CI 50169889509; integração com b0a6e4e.
 
 ### [TEST-CI-1] - Evitar repetição de CI por evidência documental em PR técnico
 

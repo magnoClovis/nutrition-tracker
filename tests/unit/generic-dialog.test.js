@@ -148,6 +148,15 @@ for (const [format, load] of implementations) {
     assert.equal(input.props['aria-describedby'], 'dialog-test-note');
     assert.equal(save.props.disabled, true);
     assert.equal(cancel.props['data-generic-dialog-cancel'], 'true');
+    const choices = [];
+    const review = GenericDialog({
+      request: {id:'check',kind:'pantry',title:'Review',keepLabel:'Keep',cancelLabel:'Back',confirmLabel:'Save'},
+      onResolve: value => choices.push(value)
+    });
+    for (const title of ['Back','Keep','Save']) {
+      findNode(review, node => node.type === 'button' && textOf(node) === title).props.onClick();
+    }
+    assert.deepEqual(choices,[undefined,'keep',true]);
   });
 
   test(`${format}: rejects missing React or portal dependencies`, async () => {
