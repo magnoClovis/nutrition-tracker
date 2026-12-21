@@ -47,6 +47,67 @@ function analyze(report) {
   return {globalErrors:report.errors.length, rows};
 }
 
+// Explicit graph from an independent inventory, never inferred from successful cases.
+function expand(target, rows, pending) {
+  const cases = new Map(), projects = new Map(), groups = new Map();
+  check(Array.isArray(target.inventory) && target.inventory.length === target.ids.length);
+  const valid = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+  for (const {id, project, serial, requires} of target.inventory) {
+    check(valid(id) && valid(project) && !cases.has(id));
+    check(serial === null || valid(serial));
+    check(Array.isArray(requires) && new Set(requires).size === requires.length);
+    const signature = JSON.stringify([...requires].sort());
+    if (!projects.has(project)) projects.set(project, {signature, requires, ids:[]});
+    check(projects.get(project).signature === signature);
+    projects.get(project).ids.push(id);
+    const group = serial === null ? null : project + ':' + serial;
+    if (group) {
+      if (!groups.has(group)) groups.set(group, []);
+      groups.get(group).push(id);
+    }
+    cases.set(id, {project, group});
+  }
+  check(target.ids.every(id => cases.has(id)));
+  check(rows.every(row => cases.get(row.id)?.project === row.project));
+  const visited = new Set(), visiting = new Set(), consumers = new Map();
+  function visit(project) {
+    if (visited.has(project)) return;
+    check(projects.has(project) && !visiting.has(project));
+    visiting.add(project);
+    for (const dependency of projects.get(project).requires) {
+      visit(dependency);
+      if (!consumers.has(dependency)) consumers.set(dependency, []);
+      consumers.get(dependency).push(project);
+    }
+    visiting.delete(project);
+    visited.add(project);
+  }
+  for (const project of projects.keys()) visit(project);
+
+  // A missing or failed prerequisite invalidates even apparently green consumers.
+  const affected = new Set([...pending].map(id => cases.get(id).project));
+  for (const project of affected) {
+    for (const consumer of consumers.get(project) || []) {
+      affected.add(consumer);
+      projects.get(consumer).ids.forEach(id => pending.add(id));
+    }
+  }
+  // Add prerequisites for execution, without invalidating unrelated siblings.
+  const expanded = new Set();
+  for (const id of pending) {
+    const {project, group} = cases.get(id);
+    if (group && !expanded.has(group)) {
+      expanded.add(group);
+      groups.get(group).forEach(member => pending.add(member));
+    }
+    if (expanded.has(project)) continue;
+    expanded.add(project);
+    for (const dependency of projects.get(project).requires) {
+      projects.get(dependency).ids.forEach(member => pending.add(member));
+    }
+  }
+}
+
 // Advisory only. The caller must independently verify provenance, the complete
 // expected inventory, and fingerprints covering tree, base, runtime and gates.
 function propose(report, evidence, target) {
@@ -66,6 +127,7 @@ function propose(report, evidence, target) {
       if (row.clean) pending.delete(row.id);
     }
     // Missing, skipped, retried and expected-failure cases are never counted as clean.
+    expand(target, rows, pending);
     if (!pending.size || pending.size === target.ids.length) return full;
     return {mode:'candidate', ids:[...pending]};
   } catch {

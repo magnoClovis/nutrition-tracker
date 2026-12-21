@@ -19,6 +19,7 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
 - **Propósito:** Evitar repetir casos válidos.
+- **21/12 — dependências:** simulação local com inventário explícito por cenário (`id`, `project`, `serial` nulo ou grupo, `requires` por projeto). Expande grupos seriais dentro do projeto e pré-requisitos transitivos; ausência ou instabilidade da preparação invalida consumidores. Ciclos, referências ausentes e divergências exigem integral. 9/9 testes locais de inventário e análise, sem CI remota. Simulação não autoriza execução parcial: a origem do inventário e o vínculo com o ambiente ainda precisam ser comprovados.
 - **O que foi feito:** protótipo consultivo em `scripts/ci-smoke-report.cjs`. Sem origem confiável, digest correspondente, identidade equivalente e inventário independente exige integral. Ausências, skips, falhas e repetições continuam pendentes. Seis testes locais verdes incluindo inventário. Ainda faltam validação independente da procedência e do ambiente, mapeamento de dependências e integração. Nenhum gate alterado.
 - **O que se planeja fazer:** Registrar falhas e casos não executados por projeto e ambiente, invalidar resultados afetados e preservar sinal de instabilidade.
 - **Recursos/arquivos principais envolvidos:** relatórios Playwright, GitHub Actions.
