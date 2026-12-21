@@ -3222,6 +3222,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 - **Validação do integrado 86b27ea em 21/12:** 1.766 unitários, preflight sem avisos, build Vite com 852 módulos e 16 arquivos permitidos. Busca explícita e revisão da porção no Chromium em 384 e 1366 px, claro e escuro, com respostas simuladas. A prova autenticada 5/5 precede esta integração. Permanecem pendentes o recorte autenticado integrado, a CI do novo SHA, a AAB 39 e a nova prova física.
+- **21/12/2026 • Retorno ao Diário.** Na tentativa 1 da main 354981c (run 50764278973, Vite 208/209), o Chromium desktop em inglês encontrou a aba Diário fora da área visível após Escape. O teste de idiomas agora exige que o seletor feche e devolva o foco ao campo de ingrediente. A navegação confere o nome acessível da aba e usa clique normal. Sem mudança no aplicativo. Passaram 40/40 unitários relacionados e 12/12 transições em Chromium isolado com dados simulados (PT, EN, ES, claro e escuro, 384 × 832 e 1280 × 720, com rolagem longa). Falta confirmar o fluxo autenticado e a CI do novo SHA.
 
 ### [MARCA-J] - Trofia · Ícone I4 e assinatura H2
 
