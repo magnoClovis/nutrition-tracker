@@ -2,7 +2,7 @@
 
 ### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
 
-- [CI 50634328848](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50634328848) em 6b24dd4: legado aprovado, Vite 208/209. No desktop o menu mostrava “Copia y restauración” e o teste de backup buscava apenas PT/EN. Ajustado o teste para os três idiomas, exigindo o título específico da tela aberta em vez de texto genérico. Sem alteração de produto, conta ou timeout. Nova CI pendente.
+- [CI 50634328848](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50634328848) em 6b24dd4: legado aprovado, Vite 208/209. No desktop o menu mostrava “Copia y restauración” e o teste de backup buscava apenas PT/EN. Ajustado o teste para os três idiomas, exigindo o título específico da tela aberta em vez de texto genérico. Sem alteração de produto, conta ou timeout.
 
 - Status: em andamento — Chat: Trofia-Principal
 - Data de início: 20/12/2026
@@ -12,8 +12,13 @@
 - Recursos/arquivos principais envolvidos: login-screen.js, src/App.jsx, gate de perfil, Firebase Auth e Firestore.
 - O que foi feito: triagem somente leitura confirmou identidade criada sem perfil salvo. Cadastro não aguardava App Check antes da escrita; não há trace que prove a causa da recusa. Nenhuma alteração na conta ou nas regras.
 - Implementado: Vite aguarda App Check antes de criar a identidade e ao repetir, confere o UID do checkpoint e conserva o mesmo ID de medição. Login com perfil incompleto oferece conclusão explícita em PT/EN/ES, sem recriar a conta. Não há formulário automático em erro de leitura.
-- Validação local: 72/72 focados, 1.667/1.667 unitários, build Vite (16 arquivos permitidos), preflight e diff. Pendentes CI remota, revisão, merge e prova em versão distribuída.
-- PR #366, [CI 50626850398](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50626850398): no legado, desktop e celular não encontraram o seletor de refeição alvo do Diário; Vite não executou. O teste não preparava a despensa. Em simulação do controlador, despensa vazia impede abrir sugestões; com a fixture isolada de selection-controls o painel abre nas duas inicializações sem gravar no servidor. Os artefatos não comprovam o conteúdo da despensa remota. ChoiceField passa a compartilhar essa fixture, mantendo verificações e prazos. Revalidação autenticada pendente.
+- Validação local: 72/72 focados, 1.667/1.667 unitários, build Vite (16 arquivos permitidos), preflight e diff.
+- PR #366, [CI 50626850398](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50626850398): no legado, desktop e celular não encontraram o seletor de refeição alvo do Diário; Vite não executou. O teste não preparava a despensa. Em simulação do controlador, despensa vazia impede abrir sugestões; com a fixture isolada de selection-controls o painel abre nas duas inicializações sem gravar no servidor. Os artefatos não comprovam o conteúdo da despensa remota. ChoiceField passa a compartilhar essa fixture, mantendo verificações e prazos.
+- PRs/commits relacionados: #366, 52649b1 (preflight 50642079606 e CI 50642079670 verdes), mesclado em 2e30fcf em 20/12/2026 às 19:38:15 UTC.
+- Tempo decorrido: 6 h 53 min 35 s
+- Minutos de CI: 2 h 47 min 46 s (1 min 16 s leve + 2 h 46 min 30 s pesado)
+- Main (fora da soma dos três pares do PR): preflight 50670742815 verde em 28 s; CI 50670742811 aprovada na segunda tentativa em 1 h 06 min 33 s (legado 199 aprovados, 10 pulados; Vite 209 aprovados e CSP verde).
+- Falta validar a recuperação no Android com uma versão distribuída que contenha a correção.
 
 
 ### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
