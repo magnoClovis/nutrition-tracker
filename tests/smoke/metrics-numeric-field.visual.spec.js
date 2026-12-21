@@ -17,6 +17,42 @@ test.describe('authenticated Metrics weigh-in visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
 
+  // Keep the original loading assertions. On failure, distinguish a late
+  // hydration from an overlay whose animation did not finish in Chromium.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const times = {};
+      window.__metricsBootTimes = times;
+      const observer = new MutationObserver(() => {
+        const phase = document.documentElement?.dataset.bootstrapPhase;
+        if (phase === 'daily-hydration' || phase === 'daily-ready-timeout' || phase === 'splash-hide') {
+          times[phase] ??= Math.round(performance.now());
+        }
+        const layer = document.getElementById('loading');
+        if (layer?.classList.contains('is-ready')) times.ready ??= Math.round(performance.now());
+        if (times.ready != null && !layer) observer.disconnect();
+      });
+      observer.observe(document, { subtree: true, childList: true, attributes: true,
+        attributeFilter: ['class', 'data-bootstrap-phase'] });
+    });
+  });
+
+  test.afterEach(async ({ page }, testInfo) => {
+    if (testInfo.status === testInfo.expectedStatus || page.isClosed()) return;
+    const snapshot = await page.evaluate(() => {
+      const layer = document.getElementById('loading');
+      const fade = layer?.getAnimations().find(a => a.animationName === 'brandFade');
+      const t = window.__metricsBootTimes || {};
+      return {
+        elapsed: Math.round(performance.now()), hidden: document.hidden, loading: !!layer,
+        hydration: t['daily-hydration'], fallback: t['daily-ready-timeout'],
+        requested: t['splash-hide'], ready: t.ready,
+        fadeRunning: fade?.playState === 'running', fadeTime: Math.round(fade?.currentTime ?? -1),
+      };
+    }).catch(() => null);
+    if (snapshot) console.log('metrics-bootstrap-ms', JSON.stringify(snapshot));
+  });
+
   // The public sign-in screen also has a theme and no loading indicator.
   // Wait for the restored session before writing preferences or using the tabs.
   async function waitForMetricsSession(page) {
