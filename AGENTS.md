@@ -12,6 +12,19 @@ Antes de iniciar ou encerrar qualquer fatia, leia e cumpra [`documentation/PADRA
 
 O checklist documental é gate obrigatório, com o mesmo peso dos testes e da validação funcional.
 
+## Compatibilidade dos testes com contratos alterados
+
+Toda frente que alterar design, navegação, funcionalidade, processamento em background ou contratos de DOM, seletores, API, eventos ou dados deve verificar os **consumidores do contrato antigo** antes do commit final e do fechamento da fatia. Isso inclui testes unitários, smoke/Playwright, helpers, fixtures, mocks e scripts de validação, mesmo que o recorte novo da funcionalidade já esteja verde.
+
+- Identifique os consumidores afetados e registre no PR como foram encontrados, inclusive buscas pelo seletor, função, rota ou estado substituído.
+- Atualize os consumidores para o comportamento novo e remova expectativas obsoletas. Preserve as garantias funcionais; não afrouxe asserções, aumente timeouts ou adicione retries para ocultar uma regressão.
+- **Proporcionalidade:** dimensione a busca e os testes pelo risco e alcance. Uma correção editorial sem mudança de contrato requer revisão e preflight, não auditoria do app. Contrato compartilhado ou impacto incerto exige ampliar a análise.
+- **Falhas preexistentes:** preserve evidência sanitizada e comprove a mesma falha na base antes de classificá-la como anterior. Encaminhe à frente responsável, registre o acompanhamento e prossiga apenas em tarefas independentes. Não ignore consumidores quebrados nem dispense checks obrigatórios.
+- **Plataformas:** avalie Web e Android nas mudanças compartilhadas. Valide os fluxos afetados e justifique exclusões ou lacunas. Inclua iOS quando existir uma implementação aplicável, sem exigir hoje simulador ou aparelho iOS.
+- **CI incremental:** use recortes durante o desenvolvimento conforme o workflow vigente. Não exija uma bateria integral manual por edição. Antes do merge técnico, exija validação integral verde do SHA atual na base integrada. Resultados parciais não se somam nem substituem essa prova. Documentação pura mantém preflight próprio.
+
+Registre no PR e na documentação da fatia a evidência das buscas, dos consumidores atualizados e dos resultados dos gates. O checklist detalhado está em `documentation/PADRAO-DOCUMENTACAO.md`.
+
 ## Evidência de CI em PR técnico
 
 Quando o último SHA com código, configuração ou infraestrutura já passou todos os checks aplicáveis, registre os resultados comprovados no corpo do PR. Não acrescente ao mesmo PR um commit final que altere somente documentos para copiar esses resultados: o diff técnico do PR dispararia novamente o CI integral. Depois do merge, registre nos documentos, por PR exclusivamente documental, os resultados e as métricas exatas de tempo até o merge e de CI; copie os mesmos valores ao corpo do PR original. Até esse registro ser mesclado, a fatia permanece documentalmente aberta.
