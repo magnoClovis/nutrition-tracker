@@ -171,7 +171,7 @@ test.describe('authenticated critical data flows', () => {
     }, dayOffset);
   }
 
-  async function prepareMeal(page, register, date, food, language) {
+  async function prepareMeal(page, register, date, food, language, beforeReload) {
     await waitForSession(page);
     const previousLog = await readDailyLog(page, date);
     const keys = ['pantry_v2', 'language', ...['main', 'diario', 'adicionar', 'despensa', 'semana', 'metricas']
@@ -194,10 +194,15 @@ test.describe('authenticated critical data flows', () => {
       if (!isDeepStrictEqual(await readDailyLog(cleanup, date), previousLog)) failed.push('diary');
       if (failed.length) throw new Error('authenticated-meal-restore-mismatch:' + failed.join(','));
     });
-    if (language) await setAppLanguage(page, language);
+    if (language && beforeReload) {
+      // The fixture reload below applies the language and template together.
+      await page.evaluate(lang => localStorage.setItem('appLang', lang), language);
+      await writeStorage(page, 'language', language);
+    } else if (language) await setAppLanguage(page, language);
     await replaceDailyLog(page, date, {});
     await replaceStorage(page, 'pantry_v2', JSON.stringify([food]));
     await Promise.all(keys.slice(2).map(key => writeStorage(page, key, 'true')));
+    if (beforeReload) await beforeReload();
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
     await dismissTutorialIfVisible(page);
@@ -353,13 +358,10 @@ test.describe('authenticated critical data flows', () => {
       ]);
       if (!require('node:util').isDeepStrictEqual(await readStorage(cleanup,key), before))
         throw new Error('authenticated-meal-restore-mismatch:mealTemplates');
-    }), date, food, 'pt');
-    await waitForSession(page);
-    await replaceStorage(page,key,JSON.stringify([{id:marker,name:marker,items:[
+    }), date, food, 'pt', () => replaceStorage(page,key,JSON.stringify([{id:marker,name:marker,items:[
       {qty:100, foodSnapshot:food},
       {qty:1, unit:'un', name:marker+' B', kcal:80, protein:7, foodSnapshot:null}
-    ]}]));
-    await page.reload({waitUntil:'domcontentloaded'});
+    ]}])));
     await waitForSession(page);
     await dismissTutorialIfVisible(page);
     await selectEarlierDiaryDate(page,date);

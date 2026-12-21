@@ -36,11 +36,12 @@ test.describe('I4-B Add sheet orchestration', () => {
     return { context, errors, page };
   }
 
-  async function openManualAdd(page, route = 'manual') {
+  async function openManualAdd(page, route = 'manual', action) {
     await dismissTutorialIfVisible(page);
-    const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
+    const addButton = action ?? page.locator('[data-tutorial="open-log-sheet"]:visible').first();
     await expect(addButton).toBeVisible();
-    await addButton.evaluate(button => button.click());
+    if (action) await addButton.click();
+    else await addButton.evaluate(button => button.click());
     const createMenu = page.locator('[data-diary-create-menu]:visible');
     await expect(createMenu).toBeVisible();
     await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
@@ -170,7 +171,13 @@ test.describe('I4-B Add sheet orchestration', () => {
       { width: 1280, height: 850 },
     ]) {
       await page.setViewportSize(viewport);
-      const sheet = await openManualAdd(page);
+      // React replaces the navigation button with the desktop meal action on resize.
+      const addAction = viewport.width < 1024
+        ? page.locator('[data-diary-nav-add="true"]')
+        : page.locator('.desktop-meals [data-diary-global-add] [data-tutorial="open-log-sheet"]');
+      await expect(addAction).toBeVisible();
+      await expect(addAction).toHaveAttribute('aria-expanded', 'false');
+      const sheet = await openManualAdd(page, 'manual', addAction);
       await sheet.evaluate(node => Promise.all(
         node.getAnimations().map(animation => animation.finished.catch(() => undefined))
       ));
