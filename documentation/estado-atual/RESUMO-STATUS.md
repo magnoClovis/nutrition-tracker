@@ -1,5 +1,16 @@
 # Resumo de status do Trofia
 
+### Revisão editorial 1.2 dos snapshots de setembro e novembro de 2026
+
+- **Status:** concluído — **Chat:** Trofia-Docs.
+- **Data de início:** 21/12/2026 (integração).
+- **Data de conclusão:** 21/12/2026.
+- **Propósito:** permitir a leitura e a edição dos relatórios com o padrão visual aprovado, preservando as datas de corte.
+- **O que se planeja fazer:** substituir oito Word, incluir oito PDFs, conferir a navegação e os arquivos na main e registrar o resultado da integração.
+- **Recursos/arquivos principais envolvidos:** `documentation/snapshots/2026-09-01/`, `documentation/snapshots/2026-11-01/` e os índices documentais.
+- **O que foi feito:** os oito Markdown coincidem com as fontes da reedição. A revisão preserva os nomes dos DOCX e usa os mesmos nomes nos PDFs.
+- **Alinhamento:** concluído conforme autorizado no PR #371. Na main em `7ca8043`, os 16 arquivos conferem byte a byte com a revisão 1.2, os oito Markdown históricos permanecem idênticos e os 24 links do índice têm destino válido. Preflight aprovado no PR (50775320632) e na main (50775459700).
+
 ### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
 
 - [CI 50634328848](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50634328848) em 6b24dd4: legado aprovado, Vite 208/209. No desktop o menu mostrava “Copia y restauración” e o teste de backup buscava apenas PT/EN. Ajustado o teste para os três idiomas, exigindo o título específico da tela aberta em vez de texto genérico. Sem alteração de produto, conta ou timeout.
