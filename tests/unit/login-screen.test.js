@@ -455,6 +455,29 @@ contractTest("reports an existing registration email without applying later writ
   assert.equal(fixture.calls.some(call => call[0] === "sendVerificationEmail"), false);
 });
 
+contractTest("prepares App Check before sign-up and on retry without recreating the account", async createLoginScreen => {
+  const events = [];
+  let ready = false;
+  let uid = "first";
+  const fixture = createFixture(createLoginScreen, {auth: {
+    async prepareRegistration() { events.push("token"); if (!ready) throw new Error("private"); },
+    async signUp() { events.push("create"); return {user: {uid}}; },
+    currentUid: () => uid,
+    async updateProfile() { events.push("profile"); throw new Error("offline"); }
+  }});
+  switchToRegistration(fixture);
+  await fillRegistration(fixture);
+  await submit(fixture);
+  assert.deepEqual(events, ["token"]);
+  assert.doesNotMatch(elementText(fixture.harness.tree), /private/);
+  ready = true;
+  await submit(fixture);
+  uid = "other";
+  await submit(fixture);
+  assert.deepEqual(events, ["token", "token", "create", "profile", "token"]);
+  assert.equal(fixture.pending.length, 0);
+});
+
 contractTest("keeps a recoverable checkpoint and retries profile persistence without creating another account", async createLoginScreen => {
   let birthFailures = 1;
   const fixture = createFixture(createLoginScreen, {

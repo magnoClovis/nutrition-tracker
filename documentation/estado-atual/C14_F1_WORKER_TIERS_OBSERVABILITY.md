@@ -1,5 +1,7 @@
 # C14-F1 — Worker, tiers e observabilidade
 
+Ver [auditoria de custos para o lançamento gratuito](AUDITORIA_CUSTOS_IA.md) de 20/12/2026. A entrega histórica abaixo não comprova gasto atual nem ativação de cotas individuais.
+
 Estado: concluído em 26/09/2026. O PR #257 foi mesclado em `6293899`; o rollout de produção e os gates abaixo foram confirmados no mesmo dia.
 
 ## Objetivos de segurança

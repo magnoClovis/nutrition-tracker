@@ -2,6 +2,8 @@ DIÁRIO NUTRICIONAL — INVENTÁRIO CONSOLIDADO DE BUGS, RISCOS E LIMITAÇÕES
 Versão examinada: 0.8.1-beta
 Data do inventário: 2026-07-26
 
+BUG-SIGNUP-APPCHECK-2026-12-20 — Em andamento. Cadastro Android: identidade criada, perfil não salvo e repetição sem recuperação. Ver C14_E_AUTH_SESSION_ONBOARDING.md.
+
 ATUALIZAÇÃO ATIVA — 2026-10-31
 ===============================
 

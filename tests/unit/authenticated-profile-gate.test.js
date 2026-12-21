@@ -45,6 +45,23 @@ test('fails closed on invalid token or unavailable server without reading cache'
   }), error => error === networkError);
 });
 
+test('explicit recovery rechecks the server and never replaces an already completed profile', async () => {
+  const {resolveAuthenticatedProfileGate} = await loadGate();
+  const calls = [];
+  const run = profile => resolveAuthenticatedProfileGate({
+    isNewAccount: false, resume: true,
+    getAppCheckToken: async () => calls.push('token'),
+    readServerProfile: async () => { calls.push('server'); return profile; },
+    hasRequiredProfileData: data => !!data?.complete,
+  });
+  const partial = {gender: 'male'};
+  assert.deepEqual(await run(partial), {status: 'requires-completion', profile: partial});
+  assert.equal((await run({complete: true})).status, 'complete');
+  assert.equal((await run(null)).status, 'incomplete-existing');
+  await assert.rejects(run(Promise.reject(new Error('offline'))), /offline/);
+  assert.deepEqual(calls, Array(4).fill(['token', 'server']).flat());
+});
+
 test('only a confirmed new account can reach profile completion', async () => {
   const {resolveAuthenticatedProfileGate} = await loadGate();
   const resolve = isNewAccount => resolveAuthenticatedProfileGate({

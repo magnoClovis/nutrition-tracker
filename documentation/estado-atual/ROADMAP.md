@@ -1,8 +1,8 @@
-> **Cópia documental — conteúdo misto.** Fonte: `/ROADMAP.md`, sincronizada nesta atualização documental em 29/09/2026. Itens marcados como **Concluído** já estão implementados; itens **Parcial** podem estar em andamento ou conservar trabalho residual; itens **Não iniciado** e todo o grupo B não concluído são planejamento. O original da raiz continua sendo a fonte operacional.
+> **Cópia documental — conteúdo misto.** Fonte: `/ROADMAP.md`, sincronizada nesta atualização documental em 20/12/2026. Itens marcados como **Concluído** já estão implementados; itens **Parcial** podem estar em andamento ou conservar trabalho residual; itens **Não iniciado** e todo o grupo B não concluído são planejamento. O original da raiz continua sendo a fonte operacional.
 
 # Roadmap consolidado do Trofia
 
-Estado reavaliado em 25/09/2026. Este documento reúne os itens C01–C30 e N01–N09 em uma única sequência de 39 posições. A ordem considera o estado real da `main`, dependências técnicas e recomendadas, segurança, conformidade, complexidade e participação externa necessária.
+Base histórica de 25/09/2026. Decisão de 20/12/2026: a primeira versão pública será 100% gratuita, sem cartão, assinatura ou conversão automática. A gratuidade não implica uso ilimitado de IA. Este documento reúne os itens C01–C30 e N01–N09 em uma única sequência de 39 posições. A ordem considera o estado real da `main`, dependências técnicas e recomendadas, segurança, conformidade, complexidade e participação externa necessária.
 
 Os itens concluídos permanecem no início como registro histórico. C24 aparece entre os concluídos porque foi implementado fora da ordem anterior por decisão explícita do responsável. C22, C23 e C28 também estão concluídos e formam o checkpoint operacional `0.10.0-beta`.
 
@@ -29,7 +29,8 @@ As fases acrescentam uma camada de planejamento sobre a sequência. Elas não tr
 | Fase | Posições | Objetivo | Sugestão de PRs/fatias |
 |---|---:|---|---|
 | Fase 0 — Fundação entregue | 1–10 | Registrar bases, gates e C24 já concluídos. | Nenhum PR novo; os itens permanecem como referência histórica. |
-| Fase 1 — Integridade, produto e gate de lançamento | 11–18 | Registrar C22, C23 e C28 já entregues; concluir segurança; entregar notificações locais e cobrança; fechar documentação e o gate público. | C14 encerra o hardening; C26-A/B e C30 têm fatias próprias; C16 consolida os contratos finais; C25 encerra o grupo A. |
+| Fase 1 — Integridade e lançamento gratuito | 11–17 | Concluir segurança, notificações locais, documentação e validação pública. | C14 e C26-A/B precedem C16. C25 fecha o grupo A. |
+| Pós-lançamento — Monetização | 18 | Avaliar a oferta Premium depois da estreia gratuita. | C30-A–E, com aprovação comercial e técnica própria. |
 | Fase 2 — Comunicação e motor nutricional Beta | 19–23 | Entregar voz e porções e preservar score, avaliação e prompts já concluídos como recursos Beta. | N01 próprio; C20/C19/C08 preservam sua ordem histórica; C21 depende de C20. |
 | Fase 3 — Entradas e serviços | 24–30 | Reaproveitar C24 em correção assistida e rótulos e preparar comunicação, feedback, relatórios e compartilhamento. | C29 em contrato seguro e integração no editor; N03 pode reutilizar seu padrão de correção; N09 e C17 separados; C13 próprio; C10 pode exigir várias fatias; N07 somente após C10. |
 | Fase 4 — Dados e inteligência adaptativa | 31–32 | Ampliar a base nutricional e recalibrar metas com histórico confiável. | N02 em fonte/licença, normalização, cache e integração; N05 em cálculo, UX e validação longitudinal. |
@@ -57,9 +58,9 @@ As fases acrescentam uma camada de planejamento sobre a sequência. Elas não tr
 | 13 | C28 | Arquitetura offline-first e cache local | Concluído | SDK modular, App Check, cache persistente, lifecycle, loaders cache-first, escrita offline, granularização do A09, backup e rollout concluídos nos PRs #113–#124; fecha o checkpoint `0.10.0-beta` com C22 e C23. |
 | 14 | C14 | Revisão geral de segurança | Parcial — indispensável | Consolida autenticação, exclusão, rules, Worker e superfícies nativas sobre a arquitetura estabilizada por C28. |
 | 15 | C26 | Sistema de notificações | Parcial — indispensável no escopo C26-A/B | Toast seguro e lembretes locais foram promovidos ao pré-lançamento por decisão explícita; C26-C (push/backend) permanece pós-lançamento. |
-| 16 | C30 | Assinaturas, cobranças e direitos de acesso | Não iniciado — indispensável | Depende do hardening e da infraestrutura de tiers da C14; deve existir antes da documentação final e do gate público se o Trofia for monetizado desde o lançamento. |
-| 17 | C16 | Documentação técnica e de manutenção | Parcial — indispensável | Deve documentar os contratos finais de arquitetura, segurança, notificações, cobrança e operação após C14, C26-A/B e C30. |
-| 18 | C25 | Gate da versão pública | Parcial — indispensável | C05, C06 e C07 estão fechados; encerra o grupo A após C14, C26-A/B, C30 e C16. |
+| 16 | C16 | Documentação técnica e de manutenção | Parcial — indispensável | Consolidar arquitetura, segurança, notificações, cotas de IA e operação da versão gratuita. |
+| 17 | C25 | Gate da versão pública gratuita | Parcial — indispensável | Exigir C14, C26-A/B e C16, cadastro recuperável, isolamento, restauração, Android real e comportamento seguro ao atingir cotas. |
+| 18 | C30 | Assinaturas, cobranças e direitos de acesso | Não iniciado — pós-lançamento | Revisar a viabilidade da oferta cerca de 30 dias após a abertura pública efetiva. Não bloqueia C25. |
 | 19 | N01 | Registro por voz | Não iniciado — pós-lançamento | Reutiliza C09 e o pipeline de descrição; baixa/média complexidade. |
 | 20 | C20 | Fechar e calibrar motor de pontuação 0–5 | **Concluído** — PRs #129, #131, #132, #134 e C20-E | Motor `meal-score-v2` calibrado, integrado e validado em PT/EN/ES; base estabilizada para C19 e C21. |
 | 21 | C19 | Concluir avaliação de refeição e aceite UX | **Concluído** — PRs #137, #139, #140, #142 e C19-E | Avaliação opcional estabilizada nos fluxos manual e por foto; snapshots aceitos têm integridade conservadora, aparecem agrupados no Diário e foram validados em PT/EN/ES, desktop/mobile e legado/Vite. |
@@ -135,7 +136,7 @@ Push remoto, FCM, tokens por dispositivo e agendamento em servidor não fazem pa
 
 ## C30 — Assinaturas, cobranças e direitos de acesso
 
-C30 formaliza a monetização do Trofia antes do lançamento público. A implementação começa somente após a conclusão de C14, porque depende do hardening, da auditoria IAM e da infraestrutura de tiers preparada em C14-F1. O checkout inicial recomendado é Android/Google Play; o direito de acesso deve pertencer à conta Trofia no backend, e não apenas ao aparelho, para que o mesmo estado possa ser reconhecido com segurança nas demais superfícies autenticadas.
+C30 formaliza a monetização do Trofia após o lançamento público gratuito. A referência de 30 dias é um objetivo, não uma data de cobrança. Medir antes retenção, uso e custo da IA. O programa de fundadores, vagas, benefícios e preços permanecem propostas sem autorização de implantação. A implementação começa somente após a conclusão de C14, porque depende do hardening, da auditoria IAM e da infraestrutura de tiers preparada em C14-F1. O checkout inicial recomendado é Android/Google Play; o direito de acesso deve pertencer à conta Trofia no backend, e não apenas ao aparelho, para que o mesmo estado possa ser reconhecido com segurança nas demais superfícies autenticadas.
 
 ### C30-A — Produto e contrato de planos
 
@@ -256,9 +257,9 @@ O mapa de destino, os riscos e os gates estão em [`documentation/estado-atual/O
 
 ## Decisões de ordenação
 
-- **Linha de lançamento público:** as posições 1–18 formam o grupo A; funcionalidades Beta e trabalhos de manutenibilidade pós-lançamento começam na posição 19, no grupo B.
+- **Linha de lançamento público:** grupo A nas posições 1–17; grupo B nas posições 18–39, começando pela C30.
 - **C26-A/B antes de C16:** toast seguro e lembretes locais passam a integrar o produto público inicial; C16 documenta suas permissões, preferências e operação. C26-C continua pós-lançamento.
-- **C30 depois de C14 e antes de C16/C25:** cobrança depende do hardening e dos tiers de C14; depois de entregue, C16 documenta o contrato e C25 valida o fluxo pago no candidato público.
+- **C30 após C25:** validar a cobrança separadamente antes de disponibilizá-la e atualizar C16 com os contratos pagos nessa etapa. O lançamento gratuito não exige checkout nem dispensa controle de custos.
 - **C28 antes de C15:** a arquitetura offline-first está concluída; C15 pode agora remover pontes e duplicações sem limpar código que ainda seria reescrito.
 - **C24 concluído fora de ordem:** C19 e N02 passam a ser melhorias futuras de critérios e cobertura nutricional, não condições para reabrir C24.
 - **C29 estende C24 sem reabri-lo:** a reclassificação assistida é uma evolução pós-lançamento, depende dos contratos C24/C08 e do App Check obrigatório concluído em C14-C e fica antes de N03 para que a leitura de rótulos possa reutilizar seu padrão corretivo.
