@@ -39,6 +39,7 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
 - **Propósito:** Dimensionar os gates pelo risco sem publicar artefatos não validados.
+- **21/12 — amostra técnica:** 2 R3 e 22 R5 em 24 commits sem merge. Corrigidos oito vínculos de navegação; simulação do #361 exige consulta independente. 22 testes locais verdes. Sem validação real do provedor ou ativação.
 - **21/12 — ensaio histórico:** 30 commits até a0d15f7, 17 documentais e 13 integrais após ajuste de seis classificações documentais. Nenhuma economia técnica comprovada nesta amostra. 21 testes locais verdes, incluindo regras de permissões e alterações cumulativas. Detalhes em CI_OPT_POLITICAS.md.
 - **O que se planeja fazer:** Classificar R0–R5 pelo diff acumulado e consumidores. Validar equivalência confiável antes de reutilizar CI na main, preservando Pages e exigindo integral em caso de dúvida.
 - **Recursos/arquivos principais envolvidos:** CI, Pages, AGENTS.md, PADRAO-DOCUMENTACAO.md.

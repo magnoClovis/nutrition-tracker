@@ -3,9 +3,11 @@ const {execFileSync} = require('node:child_process');
 
 const scopes = new Map([
   ['profile-choice-field.visual', ['registration-progressive.visual']],
-  ['pantry-screen.js', ['i8-pantry-shell.visual','pantry-choice-field.visual','authenticated-flows']],
-  ['diary-screen.js', ['desktop-diary.visual','i4b-add-sheet.visual','authenticated-flows']],
-  ['metrics-screen.js', ['i10-metrics-journey.visual','metrics-choice-field.visual','metrics-numeric-field.visual']],
+  ['pantry-screen.js', ['i8-pantry-shell.visual','pantry-choice-field.visual','authenticated-flows',
+    'app.smoke','generic-dialog.visual','searchable-choice-field.visual']],
+  ['diary-screen.js', ['desktop-diary.visual','i4b-add-sheet.visual','authenticated-flows',
+    'app.smoke','generic-dialog.visual','searchable-choice-field.visual','selection-controls.visual']],
+  ['metrics-screen.js', ['app.smoke','i10-metrics-journey.visual','metrics-choice-field.visual','metrics-numeric-field.visual']],
   ['choice-field.js', ['profile-choice-field.visual','pantry-screen.js','metrics-screen.js','choice-field.visual']],
   ['searchable-choice-field.js', ['pantry-screen.js','searchable-choice-field.visual']],
 ]);

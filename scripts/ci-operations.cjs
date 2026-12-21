@@ -58,8 +58,19 @@ function batch(groups, workers) {
 
 // Never authorizes publishing. Only a trusted external verifier can supply
 // the PR association, verified receipt and the current base/environment.
-function postMerge(receipt, target) {
+function postMerge(target, trustedLookup) {
   const fallback = {mode:'full', publish:false};
+  // Only an independent adapter may provide evidence. JSON flags are not authority.
+  if (typeof trustedLookup !== 'function' || typeof target?.merge !== 'string' ||
+      !/^[a-f0-9]{40}$/.test(target.merge)) return fallback;
+  let proof;
+  try { proof = trustedLookup(target.merge); } catch { return fallback; }
+  const receipt = proof?.receipt;
+  if (proof?.merge !== target.merge || proof?.base !== target.base ||
+      proof?.head !== target.head || proof?.tree !== target.tree ||
+      proof?.pr !== target.pr || proof?.repository !== target.repository ||
+      typeof target.repository !== 'string' || !target.repository.trim() ||
+      receipt?.repository !== target.repository) return fallback;
   if (target?.event !== 'push' || target.branch !== 'main' || target.due !== false ||
       receipt?.verified !== true || receipt.integral !== true || receipt.conclusion !== 'success' ||
       receipt.event !== 'pull_request' || !Number.isSafeInteger(target.pr) ||

@@ -20,16 +20,35 @@ test('review reports coverage gaps and skips without inferring redundancy', () =
 
 test('only an equivalent verified integral run can suggest a shorter post-merge check', () => {
   const target = {pr:361,branch:'main',event:'push',trustedMerge:true,due:false,
-    tree:'a'.repeat(40),base:'b'.repeat(40),head:'c'.repeat(40),environment:hash('d'),
+    repository:'test/repo',merge:'354981cce8ce902f76d9c846d1cd48925ef363b9',
+    tree:'407807295dd3c34284f139890f2d04c681005a00',base:'5a2afd4a9771c76ea191b248e50016ae671f1366',
+    head:'6918d99d2168527ad27d500be61aa4c45dd8682b',environment:hash('d'),
     workflow:hash('e'),dependencies:hash('f'),suite:hash('1'),buildInputs:hash('2')};
   const receipt = {...target,event:'pull_request',verified:true,integral:true,conclusion:'success'};
-  assert.deepEqual(postMerge(receipt,target),{mode:'integration-candidate',publish:false});
+  const lookup = () => ({...target,receipt});
+  assert.deepEqual(postMerge(target,lookup),{mode:'integration-candidate',publish:false});
+  for (const invalid of [receipt,null,()=>{throw Error('offline');},()=>({...lookup(),repository:'fork/repo'}),
+    ()=>({...lookup(),tree:'1'.repeat(40)}),()=>({...lookup(),merge:target.head})])
+    assert.equal(postMerge(target,invalid).mode,'full');
   for (const key of Object.keys(receipt)) {
-    if (['branch','trustedMerge','due'].includes(key)) continue;
-    assert.equal(postMerge({...receipt,[key]:null},target).mode,'full');
+    if (['branch','trustedMerge','due','merge'].includes(key)) continue;
+    assert.equal(postMerge(target,()=>({...target,receipt:{...receipt,[key]:null}})).mode,'full');
   }
   for (const patch of [{event:'schedule'},{due:true},{branch:'dev'},{trustedMerge:false}])
-    assert.deepEqual(postMerge(receipt,{...target,...patch}),{mode:'full',publish:false});
+    assert.deepEqual(postMerge({...target,...patch},lookup),{mode:'full',publish:false});
+});
+
+test('screen impact includes direct navigation consumers across the smoke suite', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = path.join(__dirname,'../smoke');
+  for (const [screen,tab] of [['diary','diario'],['pantry','despensa'],['metrics','metricas']]) {
+    const selection = classify([change(screen+'-screen.js')]);
+    for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.spec.js'))) {
+      if (fs.readFileSync(path.join(dir,file),'utf8').includes('tab-'+tab))
+        assert.ok(selection.specs.includes('tests/smoke/'+file),screen+': '+file);
+    }
+  }
 });
 
 test('risk is cumulative and a title cannot mask other changes', () => {

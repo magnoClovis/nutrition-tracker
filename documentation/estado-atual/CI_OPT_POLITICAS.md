@@ -18,6 +18,14 @@ No protótipo edafa06: 11 R0, 19 R5. Após reconhecer adições Markdown, PDF/DO
 
 O caso isolado 8d42f4e (Diário + unitário correspondente) sugere R3 e inclui authenticated-flows. Já 5e4bdf5, integração ampla do #365, permanece integral. O plano não dispensa unitários. Alterar o teste isoladamente exige integral. O diff bruto exige arquivos regulares 100644: alterações de permissão, links, submódulos, exclusões, renomeações e base ambígua exigem integral. Mudanças na política documental não recebem R0.
 
+### Amostra técnica e procedência — 21/12/2026
+
+Em `git log --no-merges -24 a0d15f7 -- diary-screen.js metrics-screen.js pantry-screen.js choice-field.js searchable-choice-field.js`, avaliar cada pai e filho com fromGit, sem executar versões antigas. Resultado: 8d42f4e e a3c9c79 em R3; outros 22 em R5. A seleção por caminho não garante commits pequenos. A alta proporção de integrais limita a economia provável; não há prova de equivalência para reduzir os demais.
+
+Busca pelos identificadores tab-diario, tab-despensa e tab-metricas nos specs: adicionados quatro vínculos no Diário, três na Despensa e um em Métricas. O novo teste detectou a omissão de app.smoke em Métricas antes da correção. Referências indiretas ou geradas dinamicamente exigem revisão adicional.
+
+No #361 a árvore 4078072 coincide em 6918d99 e no merge 354981c, com primeiro pai 5a2afd4. O teste utiliza esses IDs reais, mas simula as demais provas. postMerge exige consulta por SHA de merge em adaptador independente; objeto JSON, erro de consulta, repositório, árvore ou merge incompatíveis exigem integral. Só há consumidor unitário. A função injetada não autentica por si: ainda é obrigatório estabelecer origem confiável fora da árvore do PR e obter evidências reais do provedor. Não altera Pages nem permite publicação.
+
 ## Operação (E–J)
 
 - fullDue: milissegundos UTC desde a última integral verde aplicável, 30 dias ou 15 quando houver ao menos 10 merges técnicos nos 15 dias anteriores (limiar piloto). Incidente, release, risco crítico ou evidência ausente exigem integral. Não há agendamento ativo. Checar histórico confiável e não contar tentativas vermelhas.
@@ -28,4 +36,4 @@ O caso isolado 8d42f4e (Diário + unitário correspondente) sugere R3 e inclui a
 
 ## Validação e reversão
 
-21 testes locais de ci-*.test.js, incluindo dados fictícios e navegador simulado. Não há prova de ganho real. Antes da promoção: integrar após estabilização, confrontar relatórios reais sanitizados, testar ausência de seleção indevida e preservar checks integrais, revisão do legado e isolamento. Para voltar à preparação original, não definir a variável. Nenhum módulo consultivo foi ligado ao GitHub Actions.
+22 testes locais de ci-*.test.js, incluindo dados fictícios e navegador simulado. Não há prova de ganho real. Antes da promoção: integrar após estabilização, confrontar relatórios reais sanitizados, testar ausência de seleção indevida e preservar checks integrais, revisão do legado e isolamento. Para voltar à preparação original, não definir a variável. Nenhum módulo consultivo foi ligado ao GitHub Actions.
