@@ -63,6 +63,9 @@ export function createLocalReminderRuntime({
     if (ours.length && (await plugin.getPending()).notifications.some(item => owned.has(item.id))) {
       throw new Error('Native reminder cancellation was not confirmed');
     }
+    if (visible.length && (await plugin.getDeliveredNotifications()).notifications.some(item => owned.has(item.id))) {
+      throw new Error('Native reminder removal was not confirmed');
+    }
   }
 
   async function reconcile({uid, preferences, waterState, language}) {

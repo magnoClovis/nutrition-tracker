@@ -611,7 +611,8 @@
 - **O que foi feito:** A auditoria #328 entrou na main (`e17c5e7`). O #329 (`a523181`) contém lembretes Android opcionais. Não está na main.
 - **18/12/2026:** integração local com a main `5e4bdf5` validada por 1.672 unitários, build Vite e preflight. O CI anterior falhou na repetição de refeição I4-B; a nova base ainda requer CI autenticada e prova física.
 - **20/12/2026 — C26-B:** o adaptador compara também o destino do toque, a inexatidão e a ausência de repetição. Se o plugin mantiver lembretes próprios pendentes após cancelamento, a operação sinaliza erro. 1.674/1.674 unitários e build Vite aprovados localmente; CI do candidato e prova física pendentes.
-- **21/12/2026 — sincronização:** após `a7f019c` (base `2e30fcf`), `1bcadef` integrou `cd97e61` (1.691 unitários, build Vite e preflight locais verdes). Reconciliação com `a0d15f7` em andamento; falha de repetição e desfazer não comprova defeito no agendador. Faltam CI do candidato e prova física.
+- **21/12/2026 — sincronização:** após `a7f019c` (base `2e30fcf`), `1bcadef` integrou `cd97e61` (1.691 unitários, build Vite e preflight locais verdes). Reconciliação local com `a0d15f7` em `0030845`; falha de repetição e desfazer não comprova defeito no agendador. Faltam CI do candidato e prova física.
+- **21/12/2026 — C26-B:** o modelo não converte volumes vazios ou não numéricos em déficit confirmado. O adaptador verifica se os avisos próprios exibidos sumiram após a remoção, sem bloquear a saída da conta. Dois testes reproduziram as falhas com dados sintéticos e plugin simulado antes da correção. Depois: 121 testes focados e 1.693 unitários verdes, build Vite verificado (17 arquivos). CI integrada e prova Android pendentes.
 
 ### [C26-C] - Push e backend de notificações
 

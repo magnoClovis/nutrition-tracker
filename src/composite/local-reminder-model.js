@@ -46,6 +46,11 @@ function localAt(day, minuteOfDay) {
     Math.floor(minuteOfDay / 60), minuteOfDay % 60);
 }
 
+function waterQuantity(value) {
+  if (typeof value === 'number') return value;
+  return typeof value === 'string' && value.trim() ? Number(value) : NaN;
+}
+
 function message(kind, language) {
   const code = String(language || 'pt').slice(0, 2).toLowerCase();
   const copy = {
@@ -82,10 +87,12 @@ export function buildLocalReminderPlan({now = new Date(), preferences, waterStat
   const today = new Date(current.getFullYear(), current.getMonth(), current.getDate());
 
   if (prefs.water && waterState?.date === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`) {
-    const goal = Number(waterState.goal);
+    const goal = waterQuantity(waterState.goal);
     const entries = waterState.intake;
-    const validEntries = Array.isArray(entries) && entries.every(entry => Number.isFinite(Number(entry?.ml)) && Number(entry.ml) >= 0);
-    const total = validEntries ? entries.reduce((sum, entry) => sum + Number(entry.ml), 0) : NaN;
+    const total = Array.isArray(entries) ? entries.reduce((sum, entry) => {
+      const ml = waterQuantity(entry?.ml);
+      return Number.isFinite(ml) && ml >= 0 ? sum + ml : NaN;
+    }, 0) : NaN;
     if (Number.isFinite(goal) && goal > 0 && Number.isFinite(total) && total < goal) {
       const deficitRatio = Math.min(1, (goal - total) / goal);
       const count = deficitRatio > 0.5 ? 2 : 1;

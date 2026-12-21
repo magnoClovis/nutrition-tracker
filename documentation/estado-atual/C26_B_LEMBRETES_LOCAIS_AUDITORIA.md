@@ -2,7 +2,8 @@
 
 ## Estado em 21/12/2026
 
-A auditoria #328 entrou na main (`e17c5e7`). O #329 (`a523181`) contém lembretes Android opcionais; o candidato local `a7f019c` integra `2e30fcf`. Não está na main. Faltam CI do candidato integrado e prova física.
+A auditoria #328 entrou na main (`e17c5e7`). O #329 remoto (`a523181`) ainda não inclui a integração local `0030845` com `a0d15f7`.
+- **21/12/2026 — C26-B:** o modelo não converte volumes vazios ou não numéricos em déficit confirmado. O adaptador verifica se os avisos próprios exibidos sumiram após a remoção, sem bloquear a saída da conta. Dois testes reproduziram as falhas com dados sintéticos e plugin simulado antes da correção. Depois: 121 testes focados e 1.693 unitários verdes, build Vite verificado (17 arquivos). CI integrada e prova Android pendentes.
 
 O candidato usa Local Notifications 8.3.1, agendamento inexato sem servidor, permissão explícita, preferências por conta e cancelamento restrito aos próprios IDs. O ramo local reforça a verificação do destino do toque e a releitura após cancelamento. O run `42192069453` falhou no fluxo de repetição e desfazer; não tomar os testes unitários como prova de entrega no aparelho. Conferir permissão negada e concedida, toque, entrega, logout, troca de conta, fuso e reinicialização no Android antes do fechamento.
 

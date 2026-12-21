@@ -108,6 +108,30 @@ test('a silent cancellation failure cannot confirm opt-out or an empty plan', as
   assert.deepEqual(plugin.pending.map(item => item.id), [99]);
 });
 
+test('logout detects a silently retained visible reminder and preserves unrelated notifications', async () => {
+  const {createLocalReminderRuntime} = await loadRuntime();
+  const plugin = fakePlugin();
+  const runtime = createLocalReminderRuntime({plugin, isNativeAndroid:()=>true});
+  const other = {id:98,tag:'other'};
+  plugin.delivered = [{id:2601010,tag:'daily'}, other];
+  const remove = plugin.removeDeliveredNotifications;
+  plugin.removeDeliveredNotifications = async () => {};
+  await assert.rejects(runtime.reconcile({uid:null}), /removal was not confirmed/);
+  plugin.removeDeliveredNotifications = remove;
+  await runtime.clearOwned();
+  assert.deepEqual((await plugin.getDeliveredNotifications()).notifications, [other]);
+});
+
+test('invalid water quantities do not produce reminders for an unconfirmed deficit', async () => {
+  const {buildLocalReminderPlan} = await loadModel();
+  for (const ml of [null, '', ' ', false, [], 'NaN']) {
+    const plan = buildLocalReminderPlan({now:new Date(2026,9,11,8), preferences:{enabled:true,daily:true},
+      waterState:{date:'2026-10-11',goal:2000,intake:[{ml}]}});
+    assert.equal(plan.length, 6);
+    assert.ok(plan.every(item => item.extra.kind === 'diary'));
+  }
+});
+
 test('permission is requested only by an explicit opt-in action', async () => {
   const {createLocalReminderRuntime} = await loadRuntime();
   const plugin = fakePlugin({permission:'denied'});
