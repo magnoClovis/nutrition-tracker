@@ -91,6 +91,11 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
 
   async function openSavedMealIngredient(page, pantryLabel = /Alimentos|Foods/i) {
     await clickByTutorialKeyOrText(page, 'tab-despensa', pantryLabel);
+    const mealsTab = page.locator('[data-screen="despensa"]')
+      .getByRole('tab', { name: /Refei[cç][oõ]es|Meals|Comidas/i });
+    await expect(mealsTab).toBeVisible();
+    await mealsTab.click();
+    await expect(mealsTab).toHaveAttribute('aria-selected', 'true');
     const section = page.locator('[data-tutorial="pantry-meal-templates"]');
     await expect(section).toBeVisible();
     if (!await page.locator('#saved-meal-ingredient-visual-template-trigger').isVisible().catch(() => false)) {
@@ -106,14 +111,10 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
 
   async function openDiarySupplement(page, diaryLabel = /Di.rio|Diary/i, registerLabel = /Registrar suplemento|Log supplement/i) {
     await clickByTutorialKeyOrText(page, 'tab-diario', diaryLabel);
-    const trigger = page.locator('#diary-supplement-trigger');
-    if (!await trigger.isVisible().catch(() => false)) {
-      await page.getByRole('button', { name: registerLabel }).click();
-    }
-    await expect(trigger).toBeVisible();
-    await trigger.click();
-    await expect(page.locator('[data-searchable-choice-field-sheet="true"]')).toBeVisible();
-    return trigger;
+    await page.getByRole('button', { name: registerLabel }).click();
+    const dialog = page.locator('dialog[data-diary-supplements]');
+    await expect(dialog).toBeVisible();
+    return dialog;
   }
 
   async function readVisualStyles(page) {
@@ -202,16 +203,15 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
       await expect(page.locator('#saved-meal-ingredient-visual-template-trigger')).toHaveCount(0);
 
       const supplementTrigger = await openDiarySupplement(page);
-      const supplementSheet = page.locator('[data-searchable-choice-field-sheet="true"]');
-      await expect(supplementSheet.getByRole('option')).toHaveCount(14);
-      await expect(page.locator('[data-screen="diario"] select:visible')).toHaveCount(0);
-      await supplementSheet.getByRole('combobox').fill('vitamina');
-      await expect(supplementSheet.getByRole('option')).toHaveCount(1);
-      await supplementSheet.getByRole('option', { name: /Vitamina D3/ }).click();
-      await expect(supplementSheet).toHaveCount(0);
-      await expect(supplementTrigger).toContainText('Vitamina D3');
-      await expect(supplementTrigger.locator('[data-searchable-choice-field-chevron] svg'))
-        .toHaveAttribute('stroke-width', '1.35');
+      const rows = supplementTrigger.locator('.dose-row');
+      await expect(rows).toHaveCount(14);
+      await supplementTrigger.getByRole('searchbox').fill('vitamina');
+      await expect(rows).toHaveCount(1);
+      await expect(rows).toContainText('Vitamina D3');
+      await rows.locator('.dose-name').click();
+      await expect(rows.getByRole('spinbutton')).toHaveValue('8');
+      await supplementTrigger.locator('[data-sheet-close]').click();
+      await expect(supplementTrigger).toHaveCount(0);
     }
 
     expect(scrollbarByTheme.light.color).not.toBe(scrollbarByTheme.dark.color);
@@ -237,12 +237,12 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
       await expect(page.getByRole('combobox')).toHaveAttribute('placeholder', language.ingredientSearch);
       await page.keyboard.press('Escape');
 
-      await openDiarySupplement(page, language.diary);
-      const search = page.getByRole('combobox');
+      const supplement = await openDiarySupplement(page, language.diary);
+      const search = supplement.getByRole('searchbox');
       await expect(search).toHaveAttribute('placeholder', language.supplementSearch);
       await search.fill('resultado impossível');
       await expect(page.getByText(language.empty, { exact: true })).toBeVisible();
-      await page.keyboard.press('Escape');
+      await supplement.locator('[data-sheet-close]').click();
     }
 
     await expectNoCriticalErrors(errors);

@@ -218,6 +218,10 @@ function baseProps(overrides = {}) {
     saveEntryEdit: noOp,
     cancelEntryEdit: noOp,
     openAddForMeal: noOp,
+    createMenuOpen: false,
+    onOpenCreateMenu: noOp,
+    onCloseCreateMenu: noOp,
+    onSelectCreateMode: noOp,
     setEntryMenuId: noOp,
     detailFood: null,
     setDetailFood: noOp,
@@ -260,13 +264,21 @@ function contractTest(name, callback) {
         React,
         pickLang: (lang, pt, en, es) => lang === "en" ? en : lang === "es" ? es : pt,
         sortLocaleForLang: () => "en",
-        localeForLang: () => "en-US",
+        localeForLang: lang => ({ pt: "pt-BR", es: "es-ES", en: "en-US" })[lang] || "en-US",
         addDays: (date, amount) => {
           const value = new Date(date + "T12:00:00");
           value.setDate(value.getDate() + amount);
           return value.toISOString().slice(0, 10);
         },
-        monthDays: () => [],
+        monthDays: month => {
+          const [year, monthNumber] = month.split("-").map(Number);
+          const firstDay = new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay();
+          const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+          return Array.from({ length: firstDay + lastDay }, (_, index) => {
+            if (index < firstDay) return null;
+            return `${month}-${String(index - firstDay + 1).padStart(2, "0")}`;
+          });
+        },
         shiftMonth: value => value,
         calendarMonthStats: () => ({
           registered: 0,
@@ -294,13 +306,13 @@ contractTest("renders meals, water, supplements, notes, and the opaque legacy ta
   const content = textContent(view);
 
   assert.match(content, /Rice/);
-  assert.match(content, /500 \/ 2500 ml/);
+  assert.match(content, /Add water2 L to go/);
   assert.match(content, /Creatine/);
   assert.equal(findNodes(view, node => node.type === "textarea")[0].props.value, "Remember vegetables");
   assert.equal(findNodes(view, node => node.props && node.props["data-opaque-tail"]).length, 1);
 });
 
-contractTest("keeps water compact by default with only summary and thin progress visible", DiaryScreen => {
+contractTest("keeps water compact by default while exposing the reference quick amounts", DiaryScreen => {
   let toggle = null;
   const view = DiaryScreen(baseProps({
     waterExpanded: false,
@@ -316,11 +328,13 @@ contractTest("keeps water compact by default with only summary and thin progress
   )[0];
 
   assert.equal(summary.props["aria-expanded"], false);
-  assert.match(textContent(summary), /Water500 \/ 2500 ml/);
+  assert.match(textContent(summary), /Add water2 L to go/);
   assert.equal(progress.props.style.height, 4);
   assert.equal(progress.props.style.marginBottom, 0);
   assert.equal(findNodes(view, node => node.props?.["data-water-details"] === "true").length, 0);
-  assert.doesNotMatch(textContent(view), /150ml|other value in ml|500ml 09:00/);
+  assert.ok(findNodes(view, node => node.props?.["data-water-quick-visible"] === 150)[0]);
+  assert.ok(findNodes(view, node => node.props?.["data-water-custom-open"] === "true")[0]);
+  assert.doesNotMatch(textContent(view), /other value in ml|500ml 09:00/);
   summary.props.onClick();
   assert.equal(typeof toggle, "function");
   assert.equal(toggle(false), true);
@@ -410,14 +424,14 @@ contractTest("orders visible meal categories by their oldest valid entry time", 
   }), ["Breakfast", "Lunch"]);
 });
 
-contractTest("shows one centered global Add button and no cards on an empty day", DiaryScreen => {
-  const openedMeals = [];
+contractTest("shows one global Add action and opens the approved creation menu", DiaryScreen => {
+  let opened = 0;
   const meals = ["Breakfast", "Lunch", "Dinner"];
   const view = DiaryScreen(baseProps({
     MEALS: meals,
     activeLog: { Breakfast: [], Lunch: [], Dinner: [] },
     allEntries: [],
-    openAddForMeal: meal => openedMeals.push(meal)
+    onOpenCreateMenu: () => { opened += 1; }
   }));
   const globalAdd = findNodes(
     view,
@@ -431,9 +445,75 @@ contractTest("shows one centered global Add button and no cards on an empty day"
   assert.equal(findNodes(view, node => node.props?.["data-diary-meal-card"] === "true").length, 0);
   assert.equal(globalAdd.props.style.justifyContent, "center");
   assert.equal(addButtons.length, 1);
-  assert.equal(textContent(addButtons[0]), "+ Add");
+  assert.equal(textContent(addButtons[0]), "+Add first meal");
   addButtons[0].props.onClick();
-  assert.deepEqual(openedMeals, ["Breakfast"]);
+  assert.equal(opened, 1);
+});
+
+contractTest("defers the inline Add action when the reference navigation owns it", DiaryScreen => {
+  const view = DiaryScreen(baseProps({ hasNavigationAdd: true }));
+  assert.equal(findNodes(view, node => node.props?.["data-diary-global-add"]).length, 0);
+  assert.equal(findNodes(
+    view,
+    node => node.type === "button" && node.props?.["data-tutorial"] === "open-log-sheet"
+  ).length, 0);
+});
+
+contractTest("renders the five shared creation paths and delegates the selected mode", DiaryScreen => {
+  const selected = [];
+  let closed = 0;
+  const view = DiaryScreen(baseProps({
+    createMenuOpen: true,
+    onCloseCreateMenu: () => { closed += 1; },
+    onSelectCreateMode: mode => selected.push(mode)
+  }));
+  const dialog = findNodes(view, node => node.props?.["data-diary-create-menu"] === "popover")[0];
+  const options = findNodes(view, node => node.props?.["data-create-menu-option"]);
+
+  const close = findNodes(view, node => node.props?.["data-create-menu-close"] === "true")[0];
+
+  assert.equal(dialog.props.role, "dialog");
+  assert.deepEqual(options.map(option => option.props["data-create-menu-option"]), [
+    "image", "manual", "barcode", "describe", "entry"
+  ]);
+  assert.match(textContent(dialog), /Take a photo/);
+  assert.match(textContent(dialog), /Describe/);
+  assert.match(textContent(dialog), /Search/);
+  assert.match(textContent(dialog), /Manual entry/);
+  assert.match(textContent(dialog), /Barcode/);
+  for (const option of options) assert.ok(findNodes(option, node => node.type === "svg").length);
+  let firstFocused = 0;
+  let lastFocused = 0;
+  let prevented = 0;
+  const first = { focus: () => { firstFocused += 1; } };
+  const last = { focus: () => { lastFocused += 1; } };
+  const currentTarget = { querySelectorAll: () => [first, last] };
+  dialog.props.onKeyDown({
+    key: "Tab",
+    shiftKey: false,
+    target: last,
+    currentTarget,
+    preventDefault: () => { prevented += 1; }
+  });
+  dialog.props.onKeyDown({
+    key: "Tab",
+    shiftKey: true,
+    target: first,
+    currentTarget,
+    preventDefault: () => { prevented += 1; }
+  });
+  dialog.props.onKeyDown({
+    key: "Escape",
+    currentTarget,
+    preventDefault: () => { prevented += 1; }
+  });
+  options.forEach(option => option.props.onClick());
+  close.props.onClick();
+  assert.equal(firstFocused, 1);
+  assert.equal(lastFocused, 1);
+  assert.equal(prevented, 3);
+  assert.deepEqual(selected, ["image", "manual", "barcode", "describe", "entry"]);
+  assert.equal(closed, 2);
 });
 
 contractTest("renders filled categories chronologically after the sole global Add button", DiaryScreen => {
@@ -495,6 +575,18 @@ contractTest("renders one accepted-assessment badge per valid evaluation group",
     { id: "b", name: "Beans", qty: 100, unit: "g", protein: 8, kcal: 120, mealEvaluationId: "review-1", mealScoreSnapshot: snapshot },
     { id: "c", name: "Salad", qty: 80, unit: "g", protein: 1, kcal: 30 }
   ];
+  const boundary = { ...snapshot, score: 2.05 };
+  const mobileEntries = entries.slice(0, 2).map(entry => ({ ...entry, mealScoreSnapshot: boundary }));
+  for (const [lang, rounded, precise] of [["pt", "2,1", "2,05"], ["en", "2.1", "2.05"], ["es", "2,1", "2,05"]]) {
+    const mobile = DiaryScreen(baseProps({
+      lang, isMobileView: true, activeLog: { Lunch: mobileEntries }, allEntries: mobileEntries
+    }));
+    const { renderMeal } = findNodes(mobile, node => node.props?.renderMeal)[0].props;
+    const badge = findNodes(renderMeal("Lunch"), node => node.props?.["data-meal-evaluation-badge"])[0];
+    assert.equal(textContent(badge), "★ " + rounded);
+    assert.ok(badge.props["aria-label"].endsWith(precise + "/5"));
+    assert.equal(boundary.score, 2.05);
+  }
   let opened = null;
   const view = DiaryScreen(baseProps({
     activeLog: { Lunch: entries },
@@ -664,6 +756,9 @@ contractTest("renders read-only entry details, hides missing nutrients, and clos
   assert.equal(modal.props.role, "dialog");
   assert.equal(modal.props["aria-modal"], "true");
   assert.equal(modal.props.autoFocus, true);
+  assert.ok(findNodes(modal, node => node.props?.["data-diary-entry-detail-panel"] === "true")[0]);
+  assert.ok(findNodes(modal, node => node.props?.["data-diary-entry-detail-header"] === "true")[0]);
+  assert.ok(findNodes(modal, node => node.props?.["data-diary-entry-detail-meta"] === "true")[0]);
   let focused = 0;
   modal.ref({focus: () => { focused += 1; }});
   assert.equal(focused, 1);
@@ -701,21 +796,27 @@ contractTest("does not render stale detail state when the entry is absent", Diar
   ).length, 0);
 });
 
-contractTest("centers the Nutrients label and disclosure arrow as one group", DiaryScreen => {
-  const view = DiaryScreen(baseProps({ section: "summary" }));
-  const button = findNodes(
-    view,
-    node => node.type === "button" && node.props?.["data-tutorial"] === "microLabel"
-  )[0];
-
-  assert.equal(button.props.style.textAlign, "center");
-  assert.equal(button.props.style.alignItems, "center");
-  assert.equal(button.props.style.justifyContent, "center");
-  assert.equal(button.props.style.gap, 6);
-  assert.equal(textContent(button), "Nutrients▼");
+contractTest("opens the shared nutrient dialog from every desktop metric", DiaryScreen => {
+  const changes = [];
+  const render = expandMicros => DiaryScreen(baseProps({
+    section: "summary", isMobileView: false, expandMicros, setExpandMicros: value => changes.push(value)
+  }));
+  const view = render(false);
+  const metrics = findNodes(view, node => node.props?.["data-metric-category"]);
+  assert.equal(metrics.length, 4);
+  for (const tile of metrics) {
+    assert.equal(tile.props.role, "button");
+    assert.equal(tile.props["aria-label"], "All nutrients");
+    tile.props.onClick();
+    tile.props.onKeyDown({key:"Enter", preventDefault() {}});
+  }
+  assert.deepEqual(changes, Array(8).fill(true));
+  assert.equal(findNodes(view, node => node.props?.["data-tutorial"] === "microLabel").length, 1);
+  assert.equal(findNodes(view, node => node.type?.name === "NutrientSheet").length, 0);
+  assert.equal(findNodes(render(true), node => node.type?.name === "NutrientSheet").length, 1);
 });
 
-contractTest("adds carbs and water summaries with line icons only on desktop", DiaryScreen => {
+contractTest("keeps desktop line icons while the reference mobile summary includes water", DiaryScreen => {
   const desktop = DiaryScreen(baseProps({ section: "summary", isMobileView: false }));
   const mobile = DiaryScreen(baseProps({ section: "summary", isMobileView: true }));
   const metricKeys = view => findNodes(
@@ -729,10 +830,48 @@ contractTest("adds carbs and water summaries with line icons only on desktop", D
 
   assert.deepEqual(metricKeys(desktop), ["kcal", "protein", "carbs", "water"]);
   assert.deepEqual(iconKeys(desktop), ["kcal", "protein", "carbs", "water"]);
-  assert.deepEqual(metricKeys(mobile), ["protein", "kcal"]);
+  assert.deepEqual(metricKeys(mobile), ["protein", "kcal", "water"]);
   assert.deepEqual(iconKeys(mobile), []);
   assert.match(textContent(desktop), /100gCarbs/);
   assert.match(textContent(desktop), /500mlWater/);
+});
+
+contractTest("keeps training and nutrient details accessible in the mobile balance", DiaryScreen => {
+  const events = [];
+  const props = baseProps({ isMobileView: true, section: "summary",
+    onToggleDayType: () => events.push("training"), setExpandMicros: value => events.push(value) });
+  const view = DiaryScreen(props);
+  assert.equal(DiaryScreen({ ...props, tab: "adicionar" }), null);
+  const switches = findNodes(view, node => node.props?.role === "switch");
+  assert.equal(switches.length, 1);
+  assert.equal(switches[0].props["aria-checked"], true);
+  switches[0].props.onClick();
+  const tiles = findNodes(view, node => node.props?.["data-metric-category"]);
+  tiles.forEach(tile => tile.props.onClick());
+  assert.deepEqual(events, ["training", true, true, true]);
+  assert.match(textContent(tiles[2]), /0.5 Lof 2.5 L/);
+  assert.equal(findNodes(view, node => node.props?.["data-diary-greeting"] || node.props?.["data-diary-suggestion-block"]).length, 0);
+  const today = DiaryScreen({ ...props, section: "content" });
+  assert.equal(findNodes(today, node => node.props?.["data-diary-suggestion-block"]).length, 1);
+  const past = DiaryScreen({ ...props, section: "content", isToday: false });
+  assert.equal(findNodes(past, node => node.props?.["data-diary-suggestion-block"]).length, 0);
+});
+
+contractTest("uses dated totals, keeps excess visible and caps the fills", DiaryScreen => {
+  const render = overrides => DiaryScreen(baseProps({ isMobileView: true, section: "summary", ...overrides }));
+  const widths = view => findNodes(view, n => n.props?.["data-metric-progress"]).map(n => n.props.children.props.style.width);
+  const empty = render({ allEntries: [], tot: { protein: 0, kcal: 0 }, totalWater: 0 });
+  assert.deepEqual(widths(empty), ["0%", "0%", "0%"]);
+  assert.match(textContent(empty), /Nothing logged yet/);
+  const past = render({ isToday: false, isTraining: false, tot: { protein: 146, kcal: 1900 }, totalWater: 2500 });
+  assert.match(textContent(past), /Day summaryGoals met this dayRest day/);
+  assert.deepEqual(widths(past), ["100%", "95%", "100%"]);
+  const over = render({ tot: { protein: 155, kcal: 2420 }, totalWater: 3250 });
+  assert.deepEqual(widths(over), ["100%", "100%", "100%"]);
+  assert.match(textContent(over), /155 g.*2,420.*3.25 L/);
+  const loading = render({ isToday: false, summaryLoading: true });
+  assert.doesNotMatch(textContent(loading), /900|0.5 L/);
+  assert.deepEqual(widths(loading), ["0%", "0%", "0%"]);
 });
 
 contractTest("historical navigation remains callback-driven and keeps current supplements visible", DiaryScreen => {
@@ -745,26 +884,81 @@ contractTest("historical navigation remains callback-driven and keeps current su
     changeViewDate: value => dates.push(value)
   }));
 
-  const previous = findNodes(view, node => node.type === "button" && textContent(node) === "‹")[0];
-  const next = findNodes(view, node => node.type === "button" && textContent(node) === "›")[0];
-  const primaryRow = findNodes(view, node => node.props?.["data-diary-date-primary"] === "true")[0];
-  const todayRow = findNodes(view, node => node.props?.["data-diary-today-row"] === "true")[0];
-  const todayButton = findNodes(todayRow, node => node.type === "button" && textContent(node) === "Today")[0];
-
-  assert.equal(primaryRow.props.style.display, "grid");
-  assert.equal(primaryRow.props.style.gridTemplateColumns, "36px minmax(0, 1fr) 36px");
-  assert.equal(todayRow.props.style.display, "flex");
-  assert.equal(todayRow.props.style.justifyContent, "center");
-  previous.props.onClick();
-  next.props.onClick();
+  const dateView = DiaryScreen(baseProps({ section: "desktop-date", isToday: false, viewDate: "2026-07-20", changeViewDate: value => dates.push(value) }));
+  const todayButton = findNodes(dateView, node => node.type === "button" && textContent(node) === "Today")[0];
+  const week = DiaryScreen(baseProps({ section: "week", isToday: false, viewDate: "2026-07-20", changeViewDate: value => dates.push(value) }));
+  for (const date of ["2026-07-19", "2026-07-21"]) {
+    const day = findNodes(week, node => node.props?.["data-diary-date"] === date)[0];
+    day.props.onClick();
+  }
   todayButton.props.onClick();
-
   assert.deepEqual(dates, ["2026-07-19", "2026-07-21", "2026-07-23"]);
+  assert.equal(findNodes(view, node => node.props?.["data-diary-date-primary"]).length, 0);
   assert.match(textContent(view), /Creatine/);
   assert.doesNotMatch(textContent(view), /500ml/);
 
-  const todayView = DiaryScreen(baseProps());
+  const todayView = DiaryScreen(baseProps({ section: "desktop-date" }));
   assert.equal(findNodes(todayView, node => node.props?.["data-diary-today-row"] === "true").length, 0);
+});
+
+contractTest("renders the seven-day timeline strip with status, selection, and week navigation", DiaryScreen => {
+  const dates = [];
+  const view = DiaryScreen(baseProps({
+    isToday: false,
+    viewDate: "2026-07-20",
+    section: "week", allEntries: [{ id: "logged" }],
+    dayProteinPct: 100,
+    dayKcalPct: 100,
+    changeViewDate: value => dates.push(value)
+  }));
+
+  const days = findNodes(view, node => node.props?.["data-diary-week-day"]);
+  const selected = days.find(node => node.props["data-diary-week-day"] === "selected");
+  const previousWeek = findNodes(view, node => node.props?.["data-diary-week-shift"] === "previous")[0];
+
+  assert.equal(days.length, 7);
+  assert.equal(selected.props["data-diary-week-status"], "met");
+  assert.equal(selected.props["aria-current"], "date");
+  previousWeek.props.onClick();
+  assert.deepEqual(dates, ["2026-07-13"]);
+});
+
+contractTest("the mobile week browses without changing the log and blocks future days", DiaryScreen => {
+  const changes = [];
+  const props = baseProps({
+    isMobileView: true, section: "week", weekStart: "2026-07-19",
+    weekMarkers: { "2026-07-21": { hasData: true, proteinMet: true, kcalGood: true } },
+    changeViewDate: date => changes.push(date),
+    onBrowseWeek: date => changes.push("week " + date)
+  });
+  const week = DiaryScreen(props);
+  const days = findNodes(week, node => node.props?.["data-diary-date"]);
+  const arrows = findNodes(week, node => node.props?.["data-diary-week-shift"]);
+  assert.equal(days.length, 7);
+  assert.equal(days[2].props["data-diary-week-status"], "met");
+  assert.equal(days[4].props["aria-current"], "date");
+  assert.deepEqual(days.map(day => day.props.disabled), [false, false, false, false, false, true, true]);
+  assert.equal(arrows[1].props.disabled, true);
+  arrows[0].props.onClick();
+  arrows[1].props.onClick();
+  days[2].props.onClick();
+  assert.deepEqual(changes, ["week 2026-07-12", "2026-07-21"]);
+  const body = DiaryScreen({ ...props, section: "content", isToday: false });
+  assert.equal(findNodes(body, node => node.props?.["data-diary-week-strip"] ||
+    node.props?.["data-diary-date-primary"] || node.props?.["data-diary-today-row"]).length, 0);
+});
+
+contractTest("desktop opens the shared calendar at the viewed month", DiaryScreen => {
+  const events = [];
+  const render = calendarOpen => DiaryScreen(baseProps({
+    section: calendarOpen ? "content" : "desktop-date",
+    isMobileView: false, calendarOpen, viewDate: "2026-07-20", isToday: false,
+    setCalendarMonth: month => events.push(month), setCalendarOpen: open => events.push(open)
+  }));
+  const trigger = findNodes(render(false), n => n.props?.["data-diary-calendar-trigger"])[0];
+  trigger.props.onClick();
+  assert.deepEqual(events, ["2026-07", true]);
+  assert.equal(findNodes(render(true), n => n.type?.name === "DiaryCalendar").length, 1);
 });
 
 contractTest("active GA result delegates execution, evaluation, and diary insertion callbacks", DiaryScreen => {
@@ -774,7 +968,7 @@ contractTest("active GA result delegates execution, evaluation, and diary insert
   let evaluated = 0;
   const result = { id: "ga-1", items: [{ name: "Rice" }] };
   const view = DiaryScreen(baseProps({
-    section: "summary",
+    section: "content",
     showGA: true,
     gaResults: [result],
     gaHasSearched: true,
@@ -799,7 +993,7 @@ contractTest("active GA result delegates execution, evaluation, and diary insert
 contractTest("uses the reusable ChoiceField for the GA target meal", DiaryScreen => {
   let selected = null;
   const view = DiaryScreen(baseProps({
-    section: "summary",
+    section: "content",
     showGA: true,
     MEALS: ["Breakfast", "Lunch"],
     gaTargetMeal: "Lunch",
@@ -822,7 +1016,7 @@ contractTest("uses native-semantic CheckboxField and SliderField controls for me
   const sliderChanges = [];
   const selectedFoods = [];
   const view = DiaryScreen(baseProps({
-    section: "summary",
+    section: "content",
     showGA: true,
     gaUseAll: false,
     setGAUseAll: value => checkboxChanges.push(["all", value]),
@@ -861,27 +1055,23 @@ contractTest("uses native-semantic CheckboxField and SliderField controls for me
   assert.equal(sliders[1].props.max, 50);
 });
 
-contractTest("uses the searchable selector for Diary supplements", DiaryScreen => {
-  let selected = null;
-  const view = DiaryScreen(baseProps({
-    section: "content",
-    showSuppAdd: true,
-    suppPantry: [
-      { id: "creatine", name: "Creatine", dose: 5, unit: "g" },
-      { id: "vitamin-d", name: "Vitamin D", dose: 1, unit: "caps" }
-    ],
-    setSuppAddId: value => { selected = value; }
-  }));
-  const field = findNodes(view, node => node.type === SearchableChoiceField)[0];
+contractTest("desktop groups quick actions and caps only the ring fill above the calorie goal", DiaryScreen => {
+  const view = DiaryScreen(baseProps({ section: "content", isToday: true, isMobileView: false, dayKcalPct: 123 }));
+  const [panel] = findNodes(view, node => node.props?.["data-day-progress-summary"]);
+  const [ring] = findNodes(panel, node => node.props?.className === "desktop-ring");
+  assert.equal(ring.props.style["--progress"], "100%");
+  assert.match(textContent(ring), /123%kcal/);
+  for (const key of ["data-log-notes", "data-log-supplement"]) {
+    assert.equal(findNodes(panel, node => node.props?.[key]).length, 1);
+    assert.equal(findNodes(view, node => node.props?.[key]).length, 1);
+  }
+  assert.equal(findNodes(view, node => node.props?.["data-tutorial"] === "suggest-meal-button").length, 1);
+});
 
-  assert.equal(field.props.id, "diary-supplement");
-  assert.deepEqual(field.props.options, [
-    { value: "creatine", label: "Creatine", description: "Default dose · 5 g" },
-    { value: "vitamin-d", label: "Vitamin D", description: "Default dose · 1 caps" }
-  ]);
-  assert.equal(field.props.resultCountLabel(2), "2 results");
-  field.props.onChange("vitamin-d");
-  assert.equal(selected, "vitamin-d");
+contractTest("uses the shared dose chooser for desktop supplements only on the current day", DiaryScreen => {
+  const render = isToday => DiaryScreen(baseProps({ section: "content", isToday, isMobileView: false, showSuppAdd: true }));
+  assert.equal(findNodes(render(true), node => node.type?.name === "SupplementSheet").length, 1);
+  assert.equal(findNodes(render(false), node => node.type?.name === "SupplementSheet").length, 0);
 });
 
 contractTest("daily feedback remains controlled and no meal-review modal is invented", DiaryScreen => {
@@ -913,4 +1103,167 @@ contractTest("ticker delegates gestures without owning its timers", DiaryScreen 
   view.props.onPointerDown({});
   assert.equal(pointerDown, 1);
   assert.match(textContent(view), /Daily status/);
+});
+
+contractTest("RV-01 shares the creation menu without rendering Diary content on other tabs", DiaryScreen => {
+  let closed = 0;
+  let mode;
+  const menu = DiaryScreen({
+    section: "create-menu", isMobileView: true, uiText: pt => pt,
+    onCloseCreateMenu: () => { closed += 1; },
+    onSelectCreateMode: value => { mode = value; }
+  });
+  const dialogs = findNodes(menu, n => n.props?.role === "dialog");
+  assert.equal(dialogs.length, 1);
+  assert.equal(dialogs[0].props.id, "diary-create-menu");
+  assert.equal(findNodes(menu, n => n.props?.["data-screen"]).length, 0);
+  findNodes(menu, n => n.props?.["data-create-menu-option"] === "manual")[0].props.onClick();
+  assert.equal(mode, "manual");
+  dialogs[0].props.onKeyDown({key: "Escape", preventDefault() {}});
+  assert.equal(closed, 1);
+});
+
+contractTest("interleaves meals, water, supplements and the local clock without inventing timestamps", (DiaryScreen, api) => {
+  const view = DiaryScreen(baseProps({
+    isMobileView: true, isToday: true,
+    activeLog: { Lunch: [{ id: "food", name: "Rice", time: "12:30", kcal: 400 }] },
+    waterIntake: [{ time: "9:04", ml: 250 }, { ml: 200 }, { ml: 0 }],
+    suppLog: [{ time: "11:00", name: "Creatine", dose: 5, unit: "g" }]
+  }));
+  const {diary, meals, renderMeal} = findNodes(view, n => n.props?.renderMeal)[0].props;
+  const timeline = api.renderTimeline(diary, meals, renderMeal, new Date(2026, 9, 10, 12, 30));
+  const events = findNodes(timeline, n => n.props?.["data-event"]);
+  assert.deepEqual(events.map(n => n.props["data-event"]), ["water", "supplement", "meal", "now", "water"]);
+  assert.match(textContent(events[0]), /^09:04Water · 250 ml/);
+  assert.match(textContent(events[4]), /^—Water · 200 ml/);
+  assert.equal(findNodes(timeline, n => n.type === "summary").length, 1);
+  assert.equal(findNodes(timeline, n => n.props?.["data-diary-meal-items"]).length, 1);
+});
+
+contractTest("keeps historical events read-only and shows the dated empty state without Now", (_, api) => {
+  const props = baseProps({isToday: false, waterIntake: [], viewDate: "2026-07-20"});
+  const view = api.renderTimeline(props, [], noOp);
+  assert.equal(findNodes(view, n => n.props?.["data-event"] === "now" || n.type === "button").length, 0);
+  assert.match(textContent(view), /Creatine/);
+  const empty = api.renderTimeline({...props, suppLog: []}, [], noOp);
+  assert.match(textContent(empty), /Nothing logged this day.*Jul 20/);
+});
+
+contractTest("mobile water uses the reference bottle by default and respects the saved volume", DiaryScreen => {
+  for (const [preset, amount] of [[null, 750], [425, 425]]) {
+    let saved;
+    const view = DiaryScreen(baseProps({isMobileView: true, waterCustomPreset: preset, addWater: ml => { saved = ml; }}));
+    const first = findNodes(view, n => n.props?.["data-water-quick-visible"])[0];
+    assert.equal(textContent(first), "★ " + amount + " ml");
+    first.props.onClick();
+    assert.equal(saved, amount);
+  }
+});
+
+contractTest("calendar counts only registered days through today and preserves missing month data", (_, api) => {
+  const full = {hasData: true, proteinMet: true, kcalGood: true};
+  const diary = {
+    TODAY: "2026-07-04", calendarMonth: "2026-07",
+    calendarData: {"2026-07": {
+      "2026-07-01": full,
+      "2026-07-02": {...full, kcalGood: false},
+      "2026-07-03": {hasData: false},
+      "2026-07-04": {...full, proteinMet: false},
+      "2026-07-05": full
+    }}
+  };
+  const summary = api.calendarOverview(diary);
+  assert.deepEqual([summary.met, summary.partial], [1, 2]);
+  assert.equal(summary.status("2026-07-03"), "none");
+  assert.equal(summary.status("2026-07-05"), "future");
+  const missing = api.calendarOverview({...diary, calendarData: {}});
+  assert.equal(missing.data, undefined);
+  assert.equal(missing.status("2026-07-02"), "unknown");
+  const empty = api.calendarOverview({...diary, calendarData: {"2026-07": {}}});
+  assert.equal(empty.status("2026-07-02"), "none");
+  assert.equal(empty.met + empty.partial, 0);
+});
+
+contractTest("mounts a single responsive calendar only while open in the Diary", DiaryScreen => {
+  const render = overrides => DiaryScreen(baseProps({isMobileView: true, calendarOpen: true, ...overrides}));
+  const sheets = view => findNodes(view, n => n.type?.name === "DiaryCalendar");
+  assert.equal(sheets(render({})).length, 1);
+  assert.equal(sheets(render({calendarOpen: false})).length, 0);
+  assert.equal(sheets(render({tab: "semana"})).length, 0);
+  assert.equal(sheets(render({isMobileView: false})).length, 1);
+});
+
+contractTest("mounts the mobile nutrient dialog only on demand and keeps a tutorial target", DiaryScreen => {
+  const render = expandMicros => DiaryScreen(baseProps({ section: "summary", isMobileView: true, expandMicros }));
+  const sheets = view => findNodes(view, node => node.type?.name === "NutrientSheet");
+  assert.equal(sheets(render(false)).length, 0);
+  assert.equal(sheets(render(true)).length, 1);
+  assert.equal(findNodes(render(false), node => node.props?.["data-tutorial"] === "microLabel").length, 1);
+});
+
+contractTest("allows a first mobile supplement without enabling historical logging", DiaryScreen => {
+  const view = isToday => DiaryScreen(baseProps({
+    section: "content", isMobileView: true, isToday, suppPantry: [], showSuppAdd: true
+  }));
+  assert.equal(findNodes(view(true), n => n.type?.name === "SupplementSheet").length, 1);
+  assert.equal(findNodes(view(false), n => n.props?.["data-log-supplement"]).length, 0);
+});
+
+contractTest("keeps personalized water and day notes in separate mobile dialogs", DiaryScreen => {
+  let opened = false;
+  const content = overrides => DiaryScreen(baseProps({
+    section: "content", isToday: true, isMobileView: true, notesOpen: false,
+    setWaterAmountOpen: value => { opened = value; }, ...overrides
+  }));
+  const trigger = findNodes(content({}), node => node.props?.["data-water-custom-open"])[0];
+  assert.equal(trigger.props["aria-haspopup"], "dialog");
+  trigger.props.onClick();
+  assert.equal(opened, true);
+  const sheets = overrides => findNodes(content(overrides), node =>
+    ["NoteSheet", "WaterAmountSheet"].includes(node.type?.name)).map(node => node.type.name);
+  assert.deepEqual(sheets({ waterAmountOpen: true }), ["WaterAmountSheet"]);
+  assert.deepEqual(sheets({ notesOpen: true }), ["NoteSheet"]);
+  assert.deepEqual(sheets({ waterAmountOpen: true, isToday: false }), []);
+  assert.deepEqual(sheets({ notesOpen: true, isMobileView: false }), []);
+  const past = content({ isToday: false, summaryLoading: true });
+  const note = findNodes(past, node => node.props?.["data-log-notes"])[0];
+  assert.ok(findNodes(note, node => node.type === "button")[0].props.disabled);
+});
+
+contractTest("steps gram drafts using the original portion without saving or changing other units", DiaryScreen => {
+  for (const [qty, unit, expected] of [[15, "g", ["13", "17"]], [100, "g", ["90", "110"]], [1, "un", []]]) {
+    const changes = [];
+    const entry = { id: "food", name: "Rice", time: "12:30", qty, unit };
+    const view = DiaryScreen(baseProps({
+      isMobileView: true, isToday: true, editEntryId: entry.id, editEntryQty: String(qty),
+      activeLog: { Lunch: [entry] }, setEditEntryQty: value => changes.push(value),
+      saveEntryEdit: () => assert.fail("draft committed without confirmation")
+    }));
+    const {renderMeal} = findNodes(view, n => n.props?.renderMeal)[0].props;
+    const steps = findNodes(renderMeal("Lunch"), n => n.props?.className === "event-step");
+    steps.forEach(button => button.props.onClick());
+    assert.deepEqual(changes, expected);
+  }
+});
+
+contractTest("RV-09 keeps context, routes and recent actions distinct on mobile", DiaryScreen => {
+  const calls = [];
+  const record = value => calls.push(value);
+  const recent = { date: "2026-10-10", meal: "Lunch", entries: [{name:"Rice"}], kcal: 215 };
+  const render = overrides => DiaryScreen(baseProps({
+    section: "create-menu", isMobileView: true, MEALS: ["Lunch", "Dinner"], createMeal: "Lunch",
+    TODAY: recent.date, mealLabel: m => m, recentMeals: [recent],
+    onCreateMeal: record, onCreateTime: record, onRepeatFromMenu: record, onSelectCreateMode: record,
+    ...overrides
+  }));
+  const menu = render();
+  const options = findNodes(menu, n => n.props?.["data-create-menu-option"]);
+  findNodes(menu, n => n.props?.id === "log-destination")[0].props.onChange("Dinner");
+  findNodes(menu, n => n.props?.type === "time")[0].props.onChange({target:{value:"12:30"}});
+  options.forEach(n => n.props.onClick());
+  const cards = view => findNodes(view, n => n.props?.className === "log-recent");
+  findNodes(cards(menu)[0], n => n.type === "button")[0].props.onClick();
+  assert.deepEqual(calls, ["Dinner", "12:30", "image", "manual", "barcode", "describe", "entry", recent]);
+  assert.equal(findNodes(cards(render({recentMeals: []}))[0], n => n.type === "button").length, 0);
+  assert.ok(findNodes(render({mealRegistrationSaving: true}), n => n.type === "button").every(n => n.props.disabled));
 });

@@ -2,6 +2,82 @@ DIÁRIO NUTRICIONAL — INVENTÁRIO CONSOLIDADO DE BUGS, RISCOS E LIMITAÇÕES
 Versão examinada: 0.8.1-beta
 Data do inventário: 2026-07-26
 
+BUG-SIGNUP-APPCHECK-2026-12-20 — Em andamento. Cadastro Android: identidade criada, perfil não salvo e repetição sem recuperação. Ver C14_E_AUTH_SESSION_ONBOARDING.md.
+
+ATUALIZAÇÃO ATIVA — 2026-10-31
+===============================
+
+[BUG-BACKUP-APPEND-INTEGRITY] Importação Anexar pode sobrescrever despensa
+após falha de leitura e escolher silenciosamente a versão do backup em colisão
+Localização: firebase-backup-internal.js:465-478;
+firebase-backup-merge-internal.js:19-31;
+tests/unit/firebase-backup-internal.test.js.
+Descrição/impacto: durante Anexar, uma rejeição de `readBackupValue` é
+convertida em `null`; o fluxo passa a tratar o valor atual como ausente, mescla
+o backup e grava o resultado antes de informar êxito. Em arrays, a política
+atual também escolhe o item de maior riqueza em identidade igual, permitindo
+que um item histórico do backup substitua o item atual. Auditoria local em
+16/12/2026 sobre `d087019` confirmou os dois caminhos; não houve escrita em
+dados reais.
+Severidade: CRÍTICO — risco de perda ou substituição silenciosa de itens atuais
+da despensa com confirmação enganosa de sucesso.
+Correção mesclada: entradas Anexar são lidas/preparadas antes de iniciar
+qualquer escrita; erro aborta sem sucesso/patch de schema; a despensa preserva
+dados atuais em colisões e inclui identidades novas. Preflight sem avisos,
+1.596 unitários, build Vite e regressões UMD/ESM passaram; PR #358 e main verdes (`7841b71`).
+Risco de corrigir: alto; a mudança toca compatibilidade de backups, merges e
+ordem de escrita. Não alterar Substituir nem introduzir timeout/retry implícito.
+Rastreio: fatia `BUG-BACKUP-APPEND-INTEGRITY` concluída pela Trofia-Principal.
+
+[PERF-BACKUP-EXPORT] Espera acumulada na exportação completa
+Exportação serial por data consumia a janela de 90 s antes de concluir a prévia. O runtime modular (src/firebase/firebase-sdk-runtime.js) lê lotes de até seis datas, preserva a ordem e aborta em erro de leitura ou troca de conta detectada. Ciclo completo Vite no PR: 37,8 s desktop e 37,2 s mobile. Corrigido no #359 (72b3a3f); main verde, Vite 205/205 e CSP aprovado.
+
+[BUG-DAILY-STATUS-RAW-THRESHOLDS] Status do Diário arredonda antes da decisão
+Localização: nutrition-tracker-controller.js:4338-4343;
+daily-nutrition-model.js:150-155.
+Descrição/impacto: percentuais de proteína e calorias eram arredondados antes
+da classificação. Assim, 149,5 g em meta de 150 g e 2.308 kcal em meta de
+2.000 kcal chegavam como 100% e 115%, produzindo uma mensagem de caminho bom
+embora os valores brutos sejam 99,666...% e 115,4%.
+Severidade: MÉDIO — orientação nutricional de tela pode ser tranquilizadora
+indevidamente; não há escrita, alteração de meta ou perda de dados.
+Correção: status recebe percentuais brutos, e `proteinCompletion`
+distingue meta exata, tolerância histórica e não cumprimento. Toast continua
+exigindo valor bruto no alvo. Preflight sem avisos, 1.598 unitários e build
+Vite passaram.
+Rastreio: `BUG-DAILY-STATUS-RAW-THRESHOLDS` — Trofia-Principal. Corrigido no #359 (72b3a3f); main verde, Vite 205/205 e CSP aprovado.
+
+[PERF-PANTRY-SINGLE-SORT] Despensa ordena duas cópias idênticas sem busca
+Localização: nutrition-tracker-controller.js:4333-4335.
+Descrição/impacto: sem texto de busca, a coleção completa é clonada e ordenada
+duas vezes com o mesmo comparador e locale. Em fixture local de 500 itens,
+foram observadas 7.638 comparações, cerca de metade redundantes.
+Severidade: BAIXO — custo de CPU redundante sem lentidão perceptível medida.
+Correção: a lista completa é ordenada uma vez e reutilizada sem
+busca; a filtrada mantém ordenação própria. Comparador e locale foram
+preservados. Preflight sem avisos, 1.598 unitários e build Vite passaram.
+Rastreio: `PERF-PANTRY-SINGLE-SORT` — Trofia-Principal. Corrigido no #359 (72b3a3f); main verde, Vite 205/205 e CSP aprovado.
+
+[BUG-DISH-DESCRIPTION-BOUNDARY] Descrição longa/repetida de prato pode terminar
+como indisponibilidade genérica
+Localização em investigação: worker/src/structured-estimates.js,
+worker/src/image-meal.js, worker/src/ai-worker.js, ai-client.js e
+nutrition-tracker-controller.js.
+Descrição/impacto: uma descrição curta foi aprovada, enquanto uma entrada longa
+e repetida mostrou `service-unavailable`. O endpoint aceita textos de até 4.000
+caracteres, mas a estimativa de prato reutilizava a validação de resposta de foto,
+que aceita no máximo 12 itens; o cliente converte erros 5xx em indisponibilidade
+genérica. A reprodução sintética confirmou esse mecanismo com 13 itens válidos;
+não há causalidade exclusiva comprovada nem se registra a entrada real.
+Severidade: MÉDIO — impede uma estimativa recuperável, sem escrita de diário ou
+perda de dados observada.
+Resolução: PR #345 mesclado em `f025e47` em 01/11/2026. Prato agora usa limite
+independente de 24 itens, foto preserva 12, o prompt pede consolidação de
+duplicatas e há regressão de 13 itens. Preflight local sem avisos, 1.567/1.567
+unitários, Worker 48 + 9 runtime, smokes e cutover 60/60 passaram; CI final do
+PR e CI da main passaram. Não há causalidade exclusiva atribuída à resposta real
+do provedor nem dado sensível registrado.
+
 ESCOPO E MÉTODO
 ================
 

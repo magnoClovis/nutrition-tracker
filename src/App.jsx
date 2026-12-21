@@ -63,6 +63,7 @@ import * as MealEstimate from './composite/meal-estimate.js';
 import * as MealReviewAI from './composite/meal-review-ai.js';
 import * as MealImageCaptureRuntime from './composite/meal-image-capture-runtime.js';
 import { embeddedMealCameraPreview } from './composite/embedded-camera-preview-runtime.js';
+import { goalToastFeedbackRuntime } from './composite/goal-toast-feedback-runtime.js';
 import * as NutritionFeedbackAI from './composite/nutrition-feedback-ai.js';
 import * as PantrySuggestionsAI from './composite/pantry-suggestions-ai.js';
 import * as ProfileValidation from './composite/profile-validation.js';
@@ -85,6 +86,7 @@ import {
   REPORT_SERVER_URL,
   fbCheckEmailVerified,
   fbIsLoggedIn,
+  currentAuthUid,
   fbSignOut,
   fbToken,
   initializeFirebase,
@@ -320,6 +322,63 @@ const imageMealRegistration = ImageMealRegistration.createImageMealRegistration(
   mealKeys: MEAL_KEYS,
 });
 
+function prepareEmbeddedMealPhoto(base64) {
+  if (typeof base64 !== 'string' || !base64.trim()) {
+    throw new MealImageCaptureRuntime.MealImageCaptureError('invalid-image');
+  }
+  let sourceBlob;
+  try {
+    sourceBlob = new Blob([
+      Uint8Array.from(atob(base64), character => character.charCodeAt(0)),
+    ], { type: 'image/jpeg' });
+  } catch (error) {
+    throw new MealImageCaptureRuntime.MealImageCaptureError('invalid-image', error);
+  }
+
+  let previewUrl = URL.createObjectURL(sourceBlob);
+  let processedPhoto = null;
+  let disposed = false;
+  const processingOutcome = MealImageCaptureRuntime.preprocessMealImage(sourceBlob).then(
+    photo => {
+      processedPhoto = photo;
+      if (disposed) photo.dispose();
+      return { photo, error: null };
+    },
+    error => ({ photo: null, error }),
+  );
+
+  async function processed() {
+    const outcome = await processingOutcome;
+    if (outcome.error) throw outcome.error;
+    return outcome.photo;
+  }
+
+  return {
+    get previewUrl() { return previewUrl; },
+    get size() { return sourceBlob?.size || 0; },
+    get disposed() { return disposed; },
+    whenProcessed: processed,
+    async toRequestImage() {
+      if (disposed) {
+        throw new MealImageCaptureRuntime.MealImageCaptureError('image-disposed');
+      }
+      const photo = await processed();
+      if (disposed) {
+        throw new MealImageCaptureRuntime.MealImageCaptureError('image-disposed');
+      }
+      return photo.toRequestImage();
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+      sourceBlob = null;
+      if (processedPhoto) processedPhoto.dispose();
+    },
+  };
+}
+
 const imageMealFeature = Object.freeze({
   embeddedCameraPreviewProof: embeddedMealCameraPreview,
   addAppStateListener: listener => androidAppRuntime.addAppStateListener(listener),
@@ -330,18 +389,16 @@ const imageMealFeature = Object.freeze({
   createFlow: ({ onReview, onConfirm }) => ImageMealFlow.createImageMealFlow({
     captureFromCamera: MealImageCaptureRuntime.captureMealImageFromCamera,
     embeddedCameraPreview: embeddedMealCameraPreview,
-    preprocessEmbeddedCapture: base64 => MealImageCaptureRuntime.preprocessMealImage(
-      new Blob([Uint8Array.from(atob(base64), character => character.charCodeAt(0))], {
-        type: 'image/jpeg',
-      }),
-    ),
+    preprocessEmbeddedCapture: prepareEmbeddedMealPhoto,
     chooseFromGallery: MealImageCaptureRuntime.chooseMealImageFromGallery,
     analyzeImageMeal: imageMealClient.analyzeImageMeal,
     normalizeMealEstimate: mealEstimateDomain.normalizeMealEstimate,
     validateMealEstimate: MealEstimate.validateMealEstimate,
     onReview,
     onConfirm,
-    onCameraHandoffTrace: stage => console.info(`[Trofia camera handoff] ${stage}`),
+    onCameraHandoffTrace: (stage, timing) => console.info(
+      `[Trofia camera handoff] ${stage} elapsed=${timing?.elapsedMs ?? "unknown"}ms delta=${timing?.deltaMs ?? "unknown"}ms`,
+    ),
     createAbortController: () => new AbortController(),
     ImageMealClientError: ImageMealClient.ImageMealClientError,
     MealEstimateValidationError: MealEstimate.MealEstimateValidationError,
@@ -503,6 +560,8 @@ const {
     signIn: (...args) => window.fbSignIn(...args),
     checkEmailVerified: (...args) => window.fbCheckEmailVerified(...args),
     signUp: (...args) => window.fbSignUp(...args),
+    prepareRegistration: ensureAppCheckReady,
+    currentUid: currentAuthUid,
     updateProfile: (...args) => window.fbUpdateProfile(...args),
     setValue: (...args) => window.fbSet(...args),
     sendVerificationEmail: (...args) => window.fbSendVerificationEmail(...args),
@@ -572,7 +631,7 @@ const {
   isValidBirthDate,
   isValidGender,
   isValidGoalProfile,
-  getRequiredProfileData,
+  getRequiredProfileData: () => getRequiredProfileData({serverConfirmed: true}),
   hasRequiredProfileData,
   localToday,
 });
@@ -694,6 +753,7 @@ const {
     storage,
     exportFile,
     imageMealFeature,
+    goalToastFeedback: goalToastFeedbackRuntime,
     resolveNutritionBackAction,
     resolveTabHistoryAfterNavigation,
   },
@@ -995,13 +1055,19 @@ export function App() {
     showVisualUpdateNotice,
   ]);
 
-  async function checkRequiredProfile({isNewAccount = profileCompletionAllowedRef.current} = {}) {
+  async function checkRequiredProfile({isNewAccount = profileCompletionAllowedRef.current, resume = false} = {}) {
     markBootstrapPhase('profile-gate');
     setProfileChecking(true);
     setProfileLoadError(null);
     try {
+      if (resume && !(await fbCheckEmailVerified())) {
+        setAuthed(false);
+        setPendingEmail(localStorage.getItem('fb_email') || '');
+        return false;
+      }
       const result = await resolveAuthenticatedProfileGate({
         isNewAccount,
+        resume,
         getAppCheckToken: ensureAppCheckReady,
         readServerProfile: () => getRequiredProfileData({serverConfirmed: true}),
         hasRequiredProfileData,
@@ -1018,7 +1084,10 @@ export function App() {
         if (result.diagnostic) {
           console.warn('Authenticated profile gate rejected a server-confirmed profile', result.diagnostic);
         }
-        setProfileLoadError(result.diagnostic?.code || 'profile-incomplete-existing-account');
+        setProfileLoadError({
+          code: result.diagnostic?.code || 'profile-incomplete-existing-account',
+          canResume: true,
+        });
         return false;
       }
       markBootstrapPhase('profile-ready');
@@ -1212,8 +1281,11 @@ export function App() {
         {profileLoadError ? (
           <RequiredProfileReadError
             lang={lang}
-            errorCode={profileLoadError}
-            onRetry={checkRequiredProfile}
+            errorCode={profileLoadError.code || profileLoadError}
+            onRetry={() => checkRequiredProfile()}
+            onResume={profileLoadError.canResume
+              ? () => checkRequiredProfile({isNewAccount: false, resume: true})
+              : undefined}
             onLogout={handleLogout}
           />
         ) : requiredProfile ? (

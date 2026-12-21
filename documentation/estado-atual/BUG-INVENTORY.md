@@ -1,5 +1,40 @@
 > **Cópia documental — inventário histórico e ativo.** Fonte: `/bug-inventory.txt`, capturada da `main` no commit `5c51fa5` em 31/08/2026 e convertida para Markdown sem mover o original. O corpo preserva o estado registrado em cada entrada; a seção final de resolvidos prevalece para itens já corrigidos. Entradas sem marca de resolução continuam riscos ou limitações catalogados, não prova automática de reprodução na versão atual.
 
+## Resolução — 17/12/2026
+
+### [BUG-BACKUP-APPEND-INTEGRITY] Importação Anexar — risco crítico de sobrescrever a despensa
+
+Uma leitura indisponível era confundida com ausência de dados e uma colisão podia substituir o item atual. A correção valida as leituras antes de escrever, preserva a identidade atual e inclui itens novos. Substituir permanece inalterado. PR #358 mesclado em 17/12/2026 às 08:02:21 UTC (`7841b71`); na main, preflight 50006117254 (30 s) e CI 50006117352 (1 h 0 min 41 s) verdes.
+
+## Atualização ativa — 31/10/2026
+
+## Atualização ativa — 17/12/2026
+
+### [BUG-DAILY-STATUS-RAW-THRESHOLDS] Status do Diário decidia após arredondar
+
+- **Localização:** `nutrition-tracker-controller.js`, `daily-nutrition-model.js` e `week-aggregator.js`.
+- **Descrição/impacto:** 149,5 g de proteína em meta de 150 g e 2.308 kcal em meta de 2.000 kcal eram arredondados para 100% e 115% antes da classificação, permitindo a mensagem de estado positivo apesar de 99,666...% de proteína e 115,4% de calorias.
+- **Severidade:** MÉDIO — mensagem e leitura de progresso incorretas, sem escrita de meta ou perda de dados.
+- **Correção:** o estado ao vivo agora recebe percentuais brutos; toast continua em valor bruto no alvo. Para dados de semana, `proteinCompletion` registra `met-within-tolerance` apenas em data anterior a hoje entre 99% e menor que 100%; calorias não recebem tolerância. Preflight sem avisos, 1.598 unitários e build Vite passaram; Corrigido no #359 (72b3a3f); main verde, Vite 205/205 e CSP aprovado.
+
+### [PERF-PANTRY-SINGLE-SORT] Despensa ordenava duas cópias sem pesquisa
+
+- **Localização:** `nutrition-tracker-controller.js`.
+- **Descrição/impacto:** quando a busca era vazia, duas cópias idênticas da despensa eram ordenadas com comparador e locale iguais. A auditoria em 500 itens observou 7.638 comparações, cerca de metade redundantes, sem alegar lentidão em aparelho.
+- **Severidade:** BAIXO — custo redundante de CPU sem mudança visual conhecida.
+- **Correção:** a coleção completa é ordenada uma vez e reutilizada sem busca; com busca, a filtrada segue sendo ordenada separadamente. Preflight sem avisos, 1.598 unitários e build Vite passaram; Corrigido no #359 (72b3a3f); main verde, Vite 205/205 e CSP aprovado.
+
+### [PERF-BACKUP-EXPORT] Espera acumulada na exportação completa
+
+Exportação serial por data consumia a janela de 90 s antes de concluir a prévia. O runtime modular (src/firebase/firebase-sdk-runtime.js) lê lotes de até seis datas, preserva a ordem e aborta em erro de leitura ou troca de conta detectada. Ciclo completo Vite no PR: 37,8 s desktop e 37,2 s mobile. Corrigido no #359 (72b3a3f); main verde, Vite 205/205 e CSP aprovado.
+
+### [BUG-DISH-DESCRIPTION-BOUNDARY] Descrição longa/repetida de prato pode terminar como indisponibilidade genérica
+
+- **Localização em investigação:** `worker/src/structured-estimates.js`, `worker/src/image-meal.js`, `worker/src/ai-worker.js`, `ai-client.js` e `nutrition-tracker-controller.js`.
+- **Descrição/impacto:** uma descrição curta foi aprovada, enquanto uma entrada longa e repetida mostrou `service-unavailable`. O endpoint aceita textos de até 4.000 caracteres, mas a estimativa de prato reutilizava a validação de resposta de foto, que aceita no máximo 12 itens; o cliente converte erros 5xx em indisponibilidade genérica. A reprodução sintética confirmou esse mecanismo com 13 itens válidos; não há causalidade exclusiva comprovada nem se registra a entrada real.
+- **Severidade:** MÉDIO — impede uma estimativa recuperável, sem escrita de diário ou perda de dados observada.
+- **Resolução:** PR #345 mesclado em `f025e47` em 01/11/2026. Prato agora usa limite independente de 24 itens, foto preserva 12, o prompt pede consolidação de duplicatas e há regressão de 13 itens. Preflight local sem avisos, 1.567/1.567 unitários, Worker 48 + 9 runtime, smokes e cutover 60/60 passaram; CI final do PR e CI da `main` passaram. Não há causalidade exclusiva atribuída à resposta real do provedor nem dado sensível registrado.
+
 DIÁRIO NUTRICIONAL — INVENTÁRIO CONSOLIDADO DE BUGS, RISCOS E LIMITAÇÕES
 Versão examinada: 0.8.1-beta
 Data do inventário: 2026-07-26

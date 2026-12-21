@@ -66,9 +66,61 @@
       );
     }
 
-    function renderNavigation({ activeTab, isMobileView, navItems, onOpenTab, diaryPlacement }) {
+    // Geometry from DiaryTimeline.dc.html. Localized labels supply accessible names.
+    const tabPaths = {
+      diario: "M8 3h8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM8 8h8M8 12h8M8 16h5",
+      despensa: "M3 11h18a9 9 0 0 1-18 0ZM12 7c0-2 1-3 3-4",
+      semana: "M5 20V11M12 20V5M19 20v-7",
+      metricas: "M4 20h16M6 16l4-5 3 3 5-7"
+    };
+
+    function icon(path, size = 20) {
+      return h("svg", {
+        "aria-hidden": "true", focusable: "false", viewBox: "0 0 24 24",
+        width: size, height: size, fill: "none", stroke: "currentColor",
+        strokeWidth: size === 24 ? 2.2 : 1.8, strokeLinecap: "round", strokeLinejoin: "round"
+      }, h("path", { d: path }));
+    }
+
+    function renderNavigation({ activeTab, isMobileView, navItems, onOpenTab, onOpenAdd, addLabel, isAddOpen, diaryPlacement }) {
+      const showAdd = onOpenAdd && navItems.some(item => item.key === activeTab);
+      const createTab = item => h("button", {
+        type: "button",
+        "aria-current": activeTab === item.key ? "page" : undefined,
+        "data-tutorial": "tab-" + item.key,
+        key: item.key,
+        onClick: () => onOpenTab(item.key),
+        style: {
+          flex: isMobileView ? "0 0 auto" : 1,
+          minWidth: isMobileView ? 96 : 0,
+          padding: isMobileView ? "10px 14px" : "10px 0",
+          background: activeTab === item.key ? "var(--tab-active)" : "transparent",
+          border: "none",
+          borderBottom: activeTab === item.key ? "2px solid #c8a96e" : "2px solid transparent",
+          color: activeTab === item.key ? "#c8a96e" : "#444",
+          fontSize: 14,
+          fontWeight: 400,
+          letterSpacing: 1,
+          textTransform: "uppercase",
+          whiteSpace: "nowrap",
+          cursor: "pointer"
+        }
+      }, tabPaths[item.key] && icon(tabPaths[item.key]), h("span", null, item.label));
+      const navChildren = showAdd
+        ? [...navItems.slice(0, 2).map(createTab), h("button", {
+          type: "button",
+          key: "open-log-sheet",
+          "data-tutorial": "open-log-sheet",
+          "data-diary-nav-add": "true",
+          "aria-expanded": Boolean(isAddOpen),
+          "aria-controls": "diary-create-menu",
+          "aria-label": addLabel || "Adicionar alimento",
+          onClick: onOpenAdd
+        }, icon("M12 5v14M5 12h14", 24)), ...navItems.slice(2).map(createTab)]
+        : navItems.map(createTab);
       return h("div", {
         "data-app-nav": "true",
+        "data-nav-add": showAdd ? "true" : undefined,
         "data-app-nav-placement": diaryPlacement ? "standalone" : "header",
         style: diaryPlacement ? {
           display: "flex",
@@ -99,26 +151,7 @@
           order: 2,
           animation: "softIn 220ms ease-out both"
         }
-      }, navItems.map(item => h("button", {
-        "data-tutorial": "tab-" + item.key,
-        key: item.key,
-        onClick: () => onOpenTab(item.key),
-        style: {
-          flex: isMobileView ? "0 0 auto" : 1,
-          minWidth: isMobileView ? 96 : 0,
-          padding: isMobileView ? "10px 14px" : "10px 0",
-          background: activeTab === item.key ? "var(--tab-active)" : "transparent",
-          border: "none",
-          borderBottom: activeTab === item.key ? "2px solid #c8a96e" : "2px solid transparent",
-          color: activeTab === item.key ? "#c8a96e" : "#444",
-          fontSize: 14,
-          fontWeight: 400,
-          letterSpacing: 1,
-          textTransform: "uppercase",
-          whiteSpace: "nowrap",
-          cursor: "pointer"
-        }
-      }, item.label)));
+      }, navChildren);
     }
 
     function renderMiniProgress(item, isMobileView) {
@@ -173,22 +206,26 @@
       if (!goalToast) return null;
       const isWarning = goalToast.tone === "warning";
       return h("div", {
+        role: "status",
+        "aria-live": "polite",
+        "data-safe-area-toast": "true",
+        "data-goal-toast": "true",
         style: {
           position: "fixed",
-          top: isMobileView ? 10 : 14,
+          top: 14,
           left: "50%",
           zIndex: 10050,
           width: isMobileView ? "calc(100% - 24px)" : "min(560px, calc(100% - 32px))",
           transform: `translate(-50%, ${goalToast.visible ? "0" : "-120%"})`,
           opacity: goalToast.visible ? 1 : 0,
-          transition: "transform 420ms ease, opacity 420ms ease",
+          transition: "transform 280ms ease-out, opacity 220ms ease-out",
           pointerEvents: "none",
           background: isWarning ? "#fff7df" : "#e7f5e8",
           border: `1px solid ${isWarning ? "#d9bd6a" : "#91cf96"}`,
           color: isWarning ? "#7a5b13" : "#1f6b2b",
-          borderRadius: 8,
-          boxShadow: "0 10px 26px rgba(0,0,0,0.12)",
-          padding: isMobileView ? "10px 12px" : "12px 16px",
+          borderRadius: 14,
+          boxShadow: "0 12px 28px rgba(0,0,0,0.16)",
+          padding: isMobileView ? "12px 14px" : "13px 16px",
           display: "flex",
           gap: 10,
           alignItems: "center",
@@ -216,8 +253,16 @@
 
     function renderNotification(notification) {
       if (!notification) return null;
-      const isErr = notification.startsWith("Erro") || notification.startsWith("Error");
+      const content = typeof notification === "string"
+        ? { text: notification }
+        : notification;
+      const message = String(content?.text || "");
+      if (!message) return null;
+      const isErr = message.startsWith("Erro") || message.startsWith("Error");
       return h("div", {
+        role: "status",
+        "aria-live": "polite",
+        "data-app-notification": content.actionLabel ? "action" : "status",
         style: {
           margin: "8px 16px 0",
           background: isErr ? "var(--notif-err-bg)" : "var(--notif-ok-bg)",
@@ -227,9 +272,30 @@
           borderRadius: 6,
           fontSize: 14,
           textAlign: "center",
-          order: 8
+          order: 8,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 12
         }
-      }, notification);
+      }, h("span", null, message), content.actionLabel && typeof content.onAction === "function"
+        ? h("button", {
+          type: "button",
+          "data-notification-action": "true",
+          onClick: content.onAction,
+          style: {
+            minHeight: 36,
+            padding: "0 14px",
+            border: "none",
+            borderRadius: 999,
+            background: "var(--btn-ok)",
+            color: "var(--btn-ok-text)",
+            font: "inherit",
+            fontWeight: 700,
+            cursor: "pointer"
+          }
+        }, content.actionLabel)
+        : null);
     }
 
     /**
@@ -260,6 +326,7 @@
         onCloseMenu,
         onToggleLanguageMenu,
         languageFlag,
+        profileInitials,
         languageLabel,
         languageOptions,
         onSelectLanguage,
@@ -279,13 +346,22 @@
         onOpenMetrics,
         navItems,
         onOpenTab,
+        onOpenAdd,
+        addLabel,
+        isAddOpen,
         miniProgressItems,
         summaryNode,
         goalToast,
         notification
       } = props;
 
+      const date = props.diaryDate;
+      const section = props.titleInHeader
+        ? navItems.find(item => item.key === activeTab)
+        : null;
       return h(React.Fragment, null, h("div", {
+        "data-diary-top": date ? "true" : undefined,
+        "data-section-header": section ? "true" : undefined,
         "data-app-header": "true",
         "data-active-tab": activeTab,
         style: {
@@ -307,7 +383,16 @@
           alignItems: "center",
           order: 0
         }
-      }, h("div", null,
+      }, date ? h("div", { style: { minWidth: 0 } },
+        h("h1", { "data-header-title": "true" }, title),
+        h("button", {
+          type: "button", "data-diary-calendar-trigger": "true", onClick: date.openCalendar,
+          "aria-haspopup": "dialog", "aria-expanded": date.calendarOpen
+        }, dateText, h("svg", {
+          width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+          strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true
+        }, h("path", { d: "M6 9l6 6 6-6" })))
+      ) : section ? h("h1", { "data-header-title": "true" }, section.label) : h("div", null,
         h("div", {
           "data-header-title": "true",
           style: {
@@ -319,14 +404,18 @@
             marginBottom: 2
           }
         }, title),
-        h("div", {
+        props.desktopDateNode || h("div", {
           style: { fontSize: 12.5, color: "var(--text3)", fontStyle: "italic" }
         }, dateText)
       ), h("div", {
         style: { position: "relative", display: "flex", alignItems: "center", gap: 6 }
-      }, h("button", {
+      }, date && !date.isToday && h("button", {
+        type: "button", "data-diary-today": "true", onClick: date.goToday
+      }, date.todayLabel), props.helpNode, h("button", {
         onClick: onToggleMenu,
         "data-tutorial": "menu-settings",
+        "data-diary-profile": activeTab === "diario" ? "true" : undefined,
+        "aria-label": props.settingsLabel || "Abrir configurações",
         style: {
           background: menuOpen ? "var(--input)" : "none",
           border: "1px solid var(--border2)",
@@ -337,7 +426,7 @@
           cursor: "pointer",
           lineHeight: 1
         }
-      }, "\u2699"), menuOpen && h(React.Fragment, null,
+      }, activeTab === "diario" && profileInitials ? profileInitials : "\u2699"), menuOpen && h(React.Fragment, null,
         h("div", {
           onClick: onCloseMenu,
           style: { position: "fixed", inset: 0, zIndex: 99 }
@@ -439,7 +528,7 @@
         }, h("span", { style: { fontSize: 16 } }, ""), h("span", null, darkModeLabel)),
         menuActions.map(renderMenuAction)
         )
-      ))), h("div", {
+      ))), isMobileView && props.weekNode, !date && !section && h("div", {
         "data-header-status-chip": "true",
         style: {
           display: "flex",
@@ -453,6 +542,7 @@
         style: { fontSize: 14, color: "var(--muted)" }
       }, dayOfLabel), h("button", {
         "data-tutorial": "day-type",
+        "aria-pressed": !!isTraining,
         onClick: onToggleDayType,
         style: {
           display: "flex",
@@ -494,9 +584,10 @@
           letterSpacing: 1,
           color: isTraining ? "var(--toggle-train-text)" : "var(--toggle-rest-text)"
         }
-      }, isTraining ? trainingLabel : restLabel)), currentWeight && h("button", {
+      }, isTraining ? trainingLabel : restLabel)), !isMobileView && props.weekNode, currentWeight && h("button", {
         onClick: onOpenMetrics,
         title: metricsTitle,
+        "data-profile-stats": !isMobileView || undefined,
         style: {
           background: "none",
           border: "none",
@@ -507,15 +598,21 @@
           fontFamily: "inherit",
           padding: 0
         }
-      }, currentWeight, "kg", bmi ? ` \u00b7 ${bmiLabel} ${bmi}` : ""))),
+      }, isMobileView ? currentWeight + "kg" + (bmi ? " · " + bmiLabel + " " + bmi : "")
+        : h(React.Fragment, null,
+          h("span", null, props.weightLabel, h("strong", null, currentWeight, " kg")),
+          bmi && h("span", null, bmiLabel, h("strong", null, bmi)))))),
       activeTab === "diario" && renderNavigation({
         activeTab,
         isMobileView,
         navItems,
         onOpenTab,
+        onOpenAdd,
+        addLabel,
+        isAddOpen,
         diaryPlacement: true
       }),
-      h("div", {
+      !date && !section && miniProgressItems.length > 0 && h("div", {
         style: {
           display: activeTab === "diario" ? "none" : "flex",
           gap: isMobileView ? 10 : 18,
@@ -527,7 +624,7 @@
           order: 3
         }
       }, miniProgressItems.map(item => renderMiniProgress(item, isMobileView))),
-      summaryNode,
+      !section && summaryNode,
       renderGoalToast(goalToast, isMobileView),
       renderNotification(notification),
       activeTab !== "diario" && renderNavigation({
@@ -535,6 +632,9 @@
         isMobileView,
         navItems,
         onOpenTab,
+        onOpenAdd,
+        addLabel,
+        isAddOpen,
         diaryPlacement: false
       }));
     }

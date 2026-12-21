@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,12 +6,23 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import privacyPageRenderer from './scripts/render-privacy-page.js';
 import cspVerifier from './scripts/verify-csp-policy.js';
+import stagingBoundaryVerifier from './scripts/verify-staging-boundaries.js';
 
 const { renderPrivacyPage } = privacyPageRenderer;
-const { verifyCspPolicy } = cspVerifier;
+const { renderStagingCspHtml, verifyCspPolicy, verifyStagingCspPolicy } = cspVerifier;
+const { verifyDeploymentTarget } = stagingBoundaryVerifier;
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 const outputDirectory = resolve(projectRoot, 'dist');
+// Staging must never fall back to production bindings in a web build.
+const deploymentTarget = process.env.TROFIA_DEPLOY_TARGET === undefined
+  ? 'production'
+  : process.env.TROFIA_DEPLOY_TARGET.trim();
+verifyDeploymentTarget(deploymentTarget, projectRoot);
+const stagingManifest = deploymentTarget === 'staging'
+  ? JSON.parse(readFileSync(resolve(projectRoot, 'config/staging-environment.json'), 'utf8'))
+  : null;
+const stagingFirebase = stagingManifest?.firebase ?? null;
 
 const baselineRuntimeFiles = [];
 
@@ -80,17 +92,33 @@ function verifyBuiltCsp() {
     apply: 'build',
     async closeBundle() {
       const html = await readFile(resolve(outputDirectory, 'index.html'), 'utf8');
-      verifyCspPolicy(html);
+      if (deploymentTarget === 'staging') verifyStagingCspPolicy(html, stagingManifest);
+      else verifyCspPolicy(html);
+    },
+  };
+}
+
+function stageCspPolicy() {
+  return {
+    name: 'stage-csp-policy',
+    enforce: 'pre',
+    transformIndexHtml(html) {
+      return deploymentTarget === 'staging' ? renderStagingCspHtml(html, stagingManifest) : html;
     },
   };
 }
 
 export default defineConfig({
   base: './',
+  define: {
+    __TROFIA_DEPLOY_TARGET__: JSON.stringify(deploymentTarget),
+    __TROFIA_FIREBASE_CONFIG__: JSON.stringify(stagingFirebase),
+  },
   // ORG-PREP: public/ currently contains only its repository README. Static
   // assets remain copied explicitly until ORG-2 migrates their publishing contract.
   publicDir: false,
   plugins: [
+    stageCspPolicy(),
     react({ jsxRuntime: 'classic' }),
     preserveLegacyCssCascadeOrder(),
     verifyBuiltCsp(),

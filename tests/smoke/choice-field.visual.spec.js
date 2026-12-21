@@ -1,3 +1,4 @@
+const { installPantryFixture } = require('./meal-suggestion-pantry');
 const { test, expect } = require('./app-check-fixture');
 const {
   AUTH_STATE_PATH,
@@ -18,11 +19,13 @@ test.describe('authenticated ChoiceField visual contract', () => {
 
   async function openAddScreen(page) {
     await dismissTutorialIfVisible(page);
-    const addButton = page.locator(
-      '[data-diary-global-add]:visible [data-tutorial="open-log-sheet"]'
-    ).first();
+    const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
     await expect(addButton).toBeVisible();
     await addButton.evaluate(button => button.click());
+    const createMenu = page.locator('[data-diary-create-menu]:visible');
+    await expect(createMenu).toBeVisible();
+    const route = 'describe';
+    await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
   }
 
@@ -40,6 +43,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
 
   test('matches the approved light/dark sheet on desktop and mobile', async ({ page }) => {
     test.setTimeout(60000);
+    await installPantryFixture(page);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
     await setAppLanguage(page, 'pt');
@@ -48,7 +52,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
       await setTheme(page, theme);
       await openAddScreen(page);
 
-      const trigger = page.locator('#manual-meal-choice-trigger');
+      const trigger = page.locator('#manual-meal-choice-trigger, #describe-meal-choice-trigger');
       await expect(trigger).toBeVisible();
       await expect(page.locator('[data-app-main="adicionar"] select:visible')).toHaveCount(0);
       await trigger.click();
@@ -60,7 +64,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
       await expect(page.getByRole('option', { name: 'Almoço' })).toBeVisible();
 
       const styles = await page.evaluate(() => {
-        const triggerNode = document.querySelector('#manual-meal-choice-trigger');
+        const triggerNode = document.querySelector('#manual-meal-choice-trigger, #describe-meal-choice-trigger');
         const sheetNode = document.querySelector('[data-choice-field-sheet="true"]');
         const selectedNode = document.querySelector('[data-choice-field-option="true"][aria-selected="true"]');
         const overlayNode = document.querySelector('[data-choice-field-overlay="true"]');
@@ -148,7 +152,8 @@ test.describe('authenticated ChoiceField visual contract', () => {
       await page.locator('[data-add-close]').click();
       const suggestionButton = page.locator('[data-tutorial="suggest-meal-button"]:visible');
       await expect(suggestionButton).toBeVisible();
-      await suggestionButton.evaluate(button => button.click());
+      await expect(suggestionButton).toBeEnabled();
+      await suggestionButton.click();
       const gaTrigger = page.locator('#ga-target-meal-choice-trigger');
       await expect(gaTrigger).toBeVisible();
       await expect(page.locator('[data-diary-suggestion-block="true"] select:visible')).toHaveCount(0);
@@ -174,7 +179,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
     for (const [language, heading, selectedOption] of languages) {
       await setAppLanguage(page, language);
       await openAddScreen(page);
-      await page.locator('#manual-meal-choice-trigger').click();
+      await page.locator('#manual-meal-choice-trigger, #describe-meal-choice-trigger').click();
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
       await expect(page.getByRole('option', { name: selectedOption, exact: true })).toBeVisible();
       await page.locator('[data-choice-field-close]').click();

@@ -26,10 +26,10 @@ test.describe('authenticated NumericField visual contract', () => {
     fat100: 7,
   };
 
-  async function installPantryFixture(page) {
-    await page.addInitScript(initialFood => {
+  async function installPantryFixture(page, foods = [food]) {
+    await page.addInitScript(initialFoods => {
       let installedStorage;
-      let pantry = JSON.stringify([initialFood]);
+      let pantry = JSON.stringify(initialFoods);
       function decorateStorage(storage) {
         if (!storage || storage.__numericFieldFixture) return storage;
         const originalGet = storage.get.bind(storage);
@@ -47,7 +47,7 @@ test.describe('authenticated NumericField visual contract', () => {
         get: () => installedStorage,
         set: value => { installedStorage = decorateStorage(value); },
       });
-    }, food);
+    }, foods);
   }
 
   async function setTheme(page, theme) {
@@ -63,12 +63,58 @@ test.describe('authenticated NumericField visual contract', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   }
 
+  test('RV-10 searches, selects and reviews without committing in both themes', async ({page}, testInfo) => {
+    await page.setViewportSize(testInfo.project.name === 'desktop-chromium' ? {width:1440, height:900} : {width:396, height:878});
+    await installPantryFixture(page, [
+      {...food, id:'rv-rice', name:'Arroz', portionSize:150, kcal100:130, protein100:4 / 1.5},
+      {...food, id:'rv-chicken', name:'Frango', portionSize:120, kcal100:165, protein100:30},
+    ]);
+    await interceptOptionalExternalApis(page);
+    const errors = await openApp(page);
+    await setAppLanguage(page, 'pt');
+    for (const theme of ['light', 'dark']) {
+      await setTheme(page, theme);
+      await page.locator('[data-tutorial="open-log-sheet"]:visible').first().click();
+      await page.locator('[data-create-menu-option="manual"]').click();
+      const tray = page.locator('[data-search-tray]');
+      await expect(tray).toBeVisible();
+      const search = tray.getByRole('searchbox');
+      const review = tray.locator('.tray-foot button');
+      await expect(review).toBeDisabled();
+      await expect(tray.locator('.tray-row')).toHaveCount(2);
+      await expect(tray.locator('.tray-row').first()).toHaveCSS('height', '78px');
+      await expect(tray.locator('.tray-name').first()).toHaveCSS('text-align', 'left');
+      await tray.locator('.tray-toggle').first().click();
+      await search.fill('FRANGO');
+      await expect(tray.locator('.tray-row')).toHaveCount(1);
+      await tray.locator('.tray-toggle').click();
+      await expect(tray.locator('.tray-foot')).toContainText('393 kcal · 40 g');
+      await search.press('Enter');
+      await review.click();
+      const panel = page.locator('[data-tray-review]');
+      await expect(panel.locator('[data-add-staged-meal]')).toContainText('Arroz');
+      await expect(panel.locator('[data-add-staged-meal]')).toContainText('Frango');
+      await expect(panel.locator('[data-choice-field-trigger]')).toHaveCount(1);
+      await panel.locator('[data-return-search]').click();
+      await expect(search).toHaveValue('FRANGO');
+      await search.fill('');
+      await expect(tray.locator('[data-picked=true]')).toHaveCount(2);
+      await tray.locator('.tray-toggle').first().click();
+      await tray.locator('.tray-toggle').last().click();
+      await expect(review).toBeDisabled();
+      await tray.locator('[data-add-close]').click();
+      await page.locator('[data-create-menu-close]').click();
+    }
+    await expectNoCriticalErrors(errors);
+  });
+
   async function openQuantityField(page) {
-    const addButton = page.locator(
-      '[data-diary-global-add]:visible [data-tutorial="open-log-sheet"]'
-    ).first();
+    const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
     await expect(addButton).toBeVisible();
     await addButton.evaluate(button => button.click());
+    const createMenu = page.locator('[data-diary-create-menu]:visible');
+    await expect(createMenu).toBeVisible();
+    await createMenu.locator('[data-create-menu-option="manual"]').click();
     const addScreen = page.locator('[data-app-main="adicionar"]:visible');
     await expect(addScreen).toBeVisible();
     const foodSearch = addScreen.locator([
@@ -182,6 +228,7 @@ test.describe('authenticated NumericField visual contract', () => {
       await expect(trigger).toContainText('g');
       await page.getByRole('button', { name: /Voltar à busca|Back to search|Volver a la búsqueda/i }).click();
       await page.locator('[data-add-close]').click();
+      await page.locator('[data-create-menu-close]').click();
     }
 
     await expectNoCriticalErrors(errors);
@@ -206,6 +253,7 @@ test.describe('authenticated NumericField visual contract', () => {
       await page.getByRole('button', { name: /Cancelar|Cancel/ }).click();
       await page.getByRole('button', { name: /Voltar à busca|Back to search|Volver a la búsqueda/i }).click();
       await page.locator('[data-add-close]').click();
+      await page.locator('[data-create-menu-close]').click();
     }
 
     await expectNoCriticalErrors(errors);

@@ -1,0 +1,300 @@
+const {
+  test,
+  expect,
+  installCiAppCheckForContext,
+} = require('./app-check-fixture');
+const {
+  AUTH_STATE_PATH,
+  hasCredentials,
+  missingCredentialsMessage,
+} = require('./test-credentials');
+const {
+  dismissTutorialIfVisible,
+  expectNoCriticalErrors,
+  selectEarlierDiaryDate,
+  interceptOptionalExternalApis,
+  openApp,
+  setAppLanguage,
+} = require('./test-helpers');
+
+test.describe('I4-B Add sheet orchestration', () => {
+  test.skip(!hasCredentials, missingCredentialsMessage);
+  test.use({ storageState: AUTH_STATE_PATH });
+
+  async function openIsolatedApp(browser, baseURL, viewport) {
+    const context = await browser.newContext({
+      baseURL,
+      viewport,
+      storageState: AUTH_STATE_PATH,
+    });
+    await installCiAppCheckForContext(context);
+    const page = await context.newPage();
+    await interceptOptionalExternalApis(page);
+    const errors = await openApp(page);
+    await dismissTutorialIfVisible(page);
+    return { context, errors, page };
+  }
+
+  async function openManualAdd(page, route = 'manual') {
+    await dismissTutorialIfVisible(page);
+    const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
+    await expect(addButton).toBeVisible();
+    await addButton.evaluate(button => button.click());
+    const createMenu = page.locator('[data-diary-create-menu]:visible');
+    await expect(createMenu).toBeVisible();
+    await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
+    const sheet = page.locator('[data-app-main="adicionar"]:visible');
+    await expect(sheet).toBeVisible();
+    return sheet;
+  }
+
+  async function readDailyLog(page, date) {
+    return page.evaluate(async civilDate => {
+      if (typeof window.storage.readDailyStateCompatible === 'function') {
+        const state = await window.storage.readDailyStateCompatible(civilDate);
+        return state?.log || {};
+      }
+      const result = await window.storage.get(`log_v2_${civilDate}`).catch(() => null);
+      return JSON.parse(result?.value || '{}');
+    }, date);
+  }
+
+  async function replaceDailyLog(page, date, log) {
+    await page.evaluate(async ([civilDate, value]) => {
+      if (typeof window.storage.replaceDailyAggregate === 'function') {
+        await window.storage.replaceDailyAggregate('meal', civilDate, JSON.stringify(value));
+        return;
+      }
+      await window.storage.set(`log_v2_${civilDate}`, JSON.stringify(value));
+    }, [date, log]);
+  }
+
+  async function replaceAndConfirmInNewContext(browser, baseURL, replacements) {
+    const writer = await openIsolatedApp(browser, baseURL);
+    try {
+      for (const replacement of replacements) {
+        await replaceDailyLog(writer.page, replacement.date, replacement.log);
+      }
+      await expectNoCriticalErrors(writer.errors);
+    } finally {
+      await writer.context.close();
+    }
+
+    const verifier = await openIsolatedApp(browser, baseURL);
+    try {
+      for (const replacement of replacements) {
+        expect(await readDailyLog(verifier.page, replacement.date)).toEqual(replacement.log);
+      }
+      await expectNoCriticalErrors(verifier.errors);
+    } finally {
+      await verifier.context.close();
+    }
+  }
+
+  test('keeps destination, time, repeat and manual entry in the approved sheet hierarchy', async ({ page }) => {
+    test.setTimeout(90000);
+    await interceptOptionalExternalApis(page);
+    const errors = await openApp(page);
+
+    for (const [language, copy] of [
+      ['pt', ['Adicionar alimento', 'Para', 'Agora', 'Entrada manual']],
+      ['en', ['Add food', 'To', 'Now', 'Manual entry']],
+      ['es', ['Añadir alimento', 'Para', 'Ahora', 'Entrada manual']],
+    ]) {
+      await setAppLanguage(page, language);
+      const sheet = await openManualAdd(page, 'describe');
+      const header = sheet.locator('[data-add-orchestration-header]');
+      await expect(header).toBeVisible();
+      await expect(header).toContainText(copy[0]);
+      await expect(header.locator('[data-add-destination-prefix]')).toHaveText(copy[1]);
+      await expect(header.locator('[data-add-time-chip]')).toContainText(copy[2]);
+      await expect(sheet.locator('[data-add-repeat-recent]')).toBeVisible();
+      await expect(sheet.locator('[data-add-manual-entry]')).toContainText(copy[3]);
+
+      await header.locator('[data-add-time-chip]').click();
+      await expect(header.locator('[data-meal-time-control="open"]')).toBeVisible();
+      await expect(page.locator('input[type="time"]')).toHaveCount(0);
+      await sheet.locator('[data-add-close]').click();
+      await expect(sheet).toHaveCount(0);
+      await expect(page.locator('[data-app-main="diario"]:visible')).toBeVisible();
+    }
+
+    await expectNoCriticalErrors(errors);
+  });
+
+  test('uses a bottom sheet on mobile and a bounded surface on desktop', async ({ page }) => {
+    test.setTimeout(60000);
+    await interceptOptionalExternalApis(page);
+    const errors = await openApp(page);
+    await setAppLanguage(page, 'pt');
+
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 1280, height: 850 },
+    ]) {
+      await page.setViewportSize(viewport);
+      const sheet = await openManualAdd(page);
+      await sheet.evaluate(node => Promise.all(
+        node.getAnimations().map(animation => animation.finished.catch(() => undefined))
+      ));
+      const layout = await sheet.evaluate(node => {
+        const rect = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return {
+          bottom: Math.round(rect.bottom),
+          height: Math.round(rect.height),
+          radius: style.borderTopLeftRadius,
+          scrollWidth: document.documentElement.scrollWidth,
+          viewportHeight: document.documentElement.clientHeight,
+          viewportWidth: document.documentElement.clientWidth,
+        };
+      });
+      expect(layout.radius).toBe('28px');
+      expect(layout.scrollWidth).toBe(layout.viewportWidth);
+      if (viewport.width <= 720) {
+        expect(Math.abs(layout.viewportHeight - layout.bottom)).toBeLessThanOrEqual(1);
+        await expect(sheet.locator('[data-search-tray]')).toBeVisible();
+        await expect(sheet.locator('[data-add-orchestration-header]')).toHaveCount(0);
+        await expect(sheet.locator('.tray-filters button')).toHaveCount(3);
+        await expect(sheet.locator('.tray-foot button')).toBeDisabled();
+        expect(layout.height).toBeLessThanOrEqual(Math.ceil(layout.viewportHeight * 0.95) + 1);
+      }
+      await sheet.locator('[data-add-close]').click();
+      await page.locator('[data-create-menu-close]').click();
+    }
+
+    await expectNoCriticalErrors(errors);
+  });
+
+  test('repeats a recent meal in one tap and undoes only the new entries', async ({ browser }, testInfo) => {
+    test.setTimeout(90000);
+    await exerciseRecentMeal(browser, testInfo.project.use.baseURL, false);
+  });
+
+  test('RV-09 persists destination and time in a fresh session', async ({ browser }, testInfo) => {
+    test.setTimeout(90000);
+    await exerciseRecentMeal(browser, testInfo.project.use.baseURL, true, testInfo.project.name === 'mobile-chromium');
+  });
+
+  async function exerciseRecentMeal(browser, baseURL, verifyPersistence, mobile = false) {
+    const snapshotReader = await openIsolatedApp(browser, baseURL);
+    const dates = await snapshotReader.page.evaluate(() => {
+      const today = window.DateUtils.localToday();
+      return Array.from({length: 14}, (_, i) => window.DateUtils.addCivilDays(today, -i - 1));
+    });
+    let sourceDate, targetDate, previousSource, previousTarget;
+    try {
+      if (verifyPersistence) {
+        const empty = [];
+        for (const date of dates) {
+          const log = await readDailyLog(snapshotReader.page, date);
+          if (!Object.values(log).flat().length) empty.push([date, log]);
+          if (empty.length === 2) break;
+        }
+        expect(empty.length, 'Two unused dates required for the persistence fixture').toBe(2);
+        [[sourceDate, previousSource], [targetDate, previousTarget]] = empty;
+      } else {
+        sourceDate = dates[10];
+        targetDate = dates[11];
+        [previousSource, previousTarget] = await Promise.all([
+          readDailyLog(snapshotReader.page, sourceDate),
+          readDailyLog(snapshotReader.page, targetDate),
+        ]);
+      }
+      await expectNoCriticalErrors(snapshotReader.errors);
+    } finally {
+      await snapshotReader.context.close();
+    }
+    const marker = `Repetição I4-B ${Date.now()}`;
+    const entry = {
+      id: `i4b-source-${Date.now()}`,
+      name: marker,
+      qty: 100,
+      unit: 'g',
+      protein: 12,
+      kcal: 120,
+      carbs: 18,
+      fat: 3,
+      fiber: 2,
+      salt: 0.2,
+      time: '08:00',
+    };
+
+    let fixturePrepared = false;
+    let visualContext = null;
+    try {
+      fixturePrepared = true;
+      await replaceAndConfirmInNewContext(
+        browser,
+        baseURL,
+        [
+          {date: sourceDate, log: {'Café da manhã': [entry]}},
+          {date: targetDate, log: {}},
+        ]
+      );
+
+      visualContext = await openIsolatedApp(browser, baseURL, mobile ? {width: 396, height: 878} : undefined);
+      const {page, errors} = visualContext;
+      await setAppLanguage(page, 'pt');
+
+      await selectEarlierDiaryDate(page, targetDate);
+
+      await page.locator('[data-tutorial="open-log-sheet"]:visible').first().click();
+      const menu = page.locator('[data-diary-create-menu]');
+      await menu.locator('#log-destination-trigger').click();
+      await menu.getByRole('option', {name: 'Almoço', exact: true}).click();
+      await menu.locator('input[type="time"]').fill('12:35');
+      await menu.locator('.log-recent button').filter({hasText: marker}).click();
+      await expect(menu).toBeHidden();
+      await expect.poll(async () => {
+        const current = await readDailyLog(page, targetDate);
+        return Object.values(current).flat().filter(item => item.name === marker).length;
+      }, {
+        timeout: 30000,
+      }).toBe(1);
+
+      if (verifyPersistence) {
+        const reader = await openIsolatedApp(browser, baseURL);
+        try {
+          const persisted = await readDailyLog(reader.page, targetDate);
+          expect(Object.values(persisted).flat()).toHaveLength(1);
+          expect(persisted['Almoço']).toMatchObject([{name: marker, time: '12:35', kcal: 120, qty: 100}]);
+          expect(persisted['Almoço'][0].id).not.toBe(entry.id);
+          await expectNoCriticalErrors(reader.errors);
+          await expectNoCriticalErrors(errors);
+        } finally {
+          await reader.context.close();
+        }
+        return;
+      }
+
+      const notification = page.locator('[data-app-notification="action"]');
+      await expect(notification).toContainText('Refeição repetida no Diário.');
+      await notification.locator('[data-notification-action]').click();
+      await expect.poll(async () => {
+        const current = await readDailyLog(page, targetDate);
+        return Object.values(current).flat()
+          .filter(item => item.name === marker)
+          .map(item => item.id);
+      }, {
+        timeout: 30000,
+      }).toEqual([]);
+      expect(Object.values(await readDailyLog(page, sourceDate)).flat()
+        .filter(item => item.name === marker)
+        .map(item => item.id)).toEqual([entry.id]);
+      await expect(page.locator('[data-app-notification]')).toContainText('Repetição desfeita.');
+      await expectNoCriticalErrors(errors);
+    } finally {
+      try {
+        await visualContext?.context.close();
+      } finally {
+        if (fixturePrepared) {
+          await replaceAndConfirmInNewContext(browser, baseURL, [
+            {date: sourceDate, log: previousSource},
+            {date: targetDate, log: previousTarget},
+          ]);
+        }
+      }
+    }
+  }
+});

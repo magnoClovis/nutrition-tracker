@@ -18,6 +18,8 @@
     "verify:image-worker": "node scripts/verify-image-worker-deployment.js",
     "verify:worker-app-check": "node scripts/verify-ai-worker-app-check-mode.js",
     "verify:android-release": "node scripts/verify-android-release-security.js",
+    "verify:staging-boundaries": "node scripts/verify-staging-boundaries.js",
+    "verify:staging-manifest": "node scripts/verify-staging-manifest.js",
     "test": "npm.cmd run preflight && npm.cmd run test:unit && npm.cmd run test:smoke && npm.cmd run test:cutover"
   },
   "dependencies": {
@@ -29,6 +31,7 @@
     "@capacitor/camera": "8.2.1",
     "@capacitor/core": "8.4.2",
     "@capacitor/filesystem": "8.1.2",
+    "@capacitor/haptics": "8.0.2",
     "@capacitor/share": "8.0.1",
     "firebase": "12.18.0",
     "prop-types": "15.8.1",

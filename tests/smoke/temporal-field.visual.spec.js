@@ -29,13 +29,15 @@ test.describe('authenticated TemporalField visual contract', () => {
   }
 
   async function openTimeField(page) {
-    const addButton = page.locator(
-      '[data-diary-global-add]:visible [data-tutorial="open-log-sheet"]'
-    ).first();
+    const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
     await expect(addButton).toBeVisible();
     await addButton.evaluate(button => button.click());
+    const createMenu = page.locator('[data-diary-create-menu]:visible');
+    await expect(createMenu).toBeVisible();
+    const route = 'describe';
+    await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
-    await page.getByRole('button', { name: /Informar horário|Set meal time|Indicar hora/ }).click();
+    await page.locator('[data-add-time-chip]').click();
     const trigger = page.locator('#meal-registration-time-trigger');
     await expect(trigger).toBeVisible();
     await trigger.click();

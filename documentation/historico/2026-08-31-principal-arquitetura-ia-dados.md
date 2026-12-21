@@ -1,5 +1,180 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
+
+- [CI 50634328848](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50634328848) em 6b24dd4: legado aprovado, Vite 208/209. No desktop o menu mostrava “Copia y restauración” e o teste de backup buscava apenas PT/EN. Ajustado o teste para os três idiomas, exigindo o título específico da tela aberta em vez de texto genérico. Sem alteração de produto, conta ou timeout.
+
+- Status: em andamento — Chat: Trofia-Principal
+- Data de início: 20/12/2026
+- Data de conclusão: não concluído
+- Propósito: permitir concluir o perfil sem excluir a identidade já criada.
+- O que se planeja fazer: preparar App Check antes da criação e repetição, recuperar perfil ausente após login confirmado, testar regressões, validar CI e depois conferir no Android da Play.
+- Recursos/arquivos principais envolvidos: login-screen.js, src/App.jsx, gate de perfil, Firebase Auth e Firestore.
+- O que foi feito: triagem somente leitura confirmou identidade criada sem perfil salvo. Cadastro não aguardava App Check antes da escrita; não há trace que prove a causa da recusa. Nenhuma alteração na conta ou nas regras.
+- Implementado: Vite aguarda App Check antes de criar a identidade e ao repetir, confere o UID do checkpoint e conserva o mesmo ID de medição. Login com perfil incompleto oferece conclusão explícita em PT/EN/ES, sem recriar a conta. Não há formulário automático em erro de leitura.
+- Validação local: 72/72 focados, 1.667/1.667 unitários, build Vite (16 arquivos permitidos), preflight e diff.
+- PR #366, [CI 50626850398](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50626850398): no legado, desktop e celular não encontraram o seletor de refeição alvo do Diário; Vite não executou. O teste não preparava a despensa. Em simulação do controlador, despensa vazia impede abrir sugestões; com a fixture isolada de selection-controls o painel abre nas duas inicializações sem gravar no servidor. Os artefatos não comprovam o conteúdo da despensa remota. ChoiceField passa a compartilhar essa fixture, mantendo verificações e prazos.
+- PRs/commits relacionados: #366, 52649b1 (preflight 50642079606 e CI 50642079670 verdes), mesclado em 2e30fcf em 20/12/2026 às 19:38:15 UTC.
+- Tempo decorrido: 6 h 53 min 35 s
+- Minutos de CI: 2 h 47 min 46 s (1 min 16 s leve + 2 h 46 min 30 s pesado)
+- Main (fora da soma dos três pares do PR): preflight 50670742815 verde em 28 s; CI 50670742811 aprovada na segunda tentativa em 1 h 06 min 33 s (legado 199 aprovados, 10 pulados; Vite 209 aprovados e CSP verde).
+- Primeira tentativa da main (28 min 41 s): 196 aprovações, 10 pulados e três falhas em openApp no desktop (Diário PT e Alimentos EN/ES), antes da leitura do perfil. O legado registrou auth-refresh-timeout em app.js:770; Vite não iniciou. A repetição no mesmo SHA passou sem alteração de prazo ou teste. Não foi determinada a causa dos timeouts.
+- Alinhamento: implementação e validação automatizada entregues; prova física em versão distribuída ainda pendente.
+
+### [PERF-BACKUP-EXPORT] - Espera acumulada na exportação completa
+
+- **Status:** concluído.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** 17/12/2026.
+- **Tempo decorrido:** 11 h 51 min 47 s.
+- **Minutos de CI:** 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado).
+- **Propósito:** impedir que a soma das esperas por dia consuma a janela do ciclo de backup.
+- **O que se planeja fazer:** limitar a concorrência, preservar a saída, validar falhas e medir o ciclo real no PR e na main.
+- **Recursos/arquivos principais envolvidos:** src/firebase/firebase-sdk-runtime.js, tests/unit/firebase-sdk-runtime.test.js, Playwright Vite.
+- **O que foi feito:** o relatório HTML registrou a espera pela prévia após download válido nos dois projetos. Lotes de seis datas preservam a ordem e rejeitam falhas e troca de conta detectada. Simulação com 147 datas: 2.433 ms em série e 416 ms em lotes, mesma saída. 38 testes focados e 1.602 unitários passaram; build Vite válido.
+- **Alinhamento:** escopo aprovado atendido. Métricas compartilhadas do #359, não cumulativas entre achados.
+- **PRs/commits relacionados:** #359, 702bc9a → 4248b85 → 72b3a3f. Leves 50017830353 e 50125993897; pesados 50017830285 (duas tentativas) e 50125993877 (verde, 205/205 Vite). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
+
+### [LANCAMENTO-GRATUITO] - Gate gratuito e auditoria de consumo de IA
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 20/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge
+- **Minutos de CI:** 0 min; não iniciado
+- **Propósito:** evitar que a cobrança bloqueie a estreia ou que a gratuidade seja confundida com IA ilimitada.
+- **O que se planeja fazer:** revisar marcos, estimar capacidade e explicitar decisões antes da abertura.
+- **Recursos/arquivos principais envolvidos:** ROADMAP, VERSIONING, RESUMO-STATUS, AUDITORIA_CUSTOS_IA e configuração versionada do Worker.
+- **O que foi feito:** C16 e C25 agora precedem C30. Revisados avisos PT/EN/ES. O cenário de 200 usuários ativos com dois pedidos por dia esgota a cota global do código; preços por token e hipóteses discriminados no relatório. Consumo real não aferido. Não houve mudança de runtime, preço, conta, cota ou campanha.
+- **Alinhamento:** pendente de integração documental. A oferta de fundadores não foi aprovada.
+- **PRs/commits relacionados:** base 5e4bdf5.
+
+### [BUG-DAILY-STATUS-RAW-THRESHOLDS] - Status real ao vivo e tolerância histórica de proteína
+
+- **Status:** concluído.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** 17/12/2026.
+- **Tempo decorrido:** 11 h 51 min 47 s.
+- **Minutos de CI:** 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado).
+- **Propósito:** evitar uma mensagem de Diário incompatível com os valores reais, ao mesmo tempo em que a leitura histórica de adesão não penaliza uma diferença proteica residual de medição.
+- **O que se planeja fazer:** classificar o Diário e qualquer toast apenas com razão bruta, sem arredondar a decisão; manter `>= 100%` como única condição para notificação imediata; para dias já encerrados, usar uma tolerância explícita de produto de 1% somente na marca histórica de proteína, distinguindo-a da meta exatamente atingida e mantendo calorias estritas.
+- **Recursos/arquivos principais envolvidos:** `daily-nutrition-model.js`, `nutrition-tracker-controller.js`, `week-aggregator.js`, `tests/unit/daily-nutrition-model.test.js`, `tests/unit/week-aggregator.test.js` e `documentation/estado-atual/BUG_DIARIO_DESPENSA_AUDITORIA.md`.
+- **O que foi feito:** em `d087019`, a auditoria reproduziu 149,5 g de proteína para meta de 150 g e 2.308 kcal para meta de 2.000 kcal. `Math.round` convertia 99,666...%/115,4% em 100%/115%, satisfazendo indevidamente a ramificação `on-target`. A implementação passa percentuais brutos a `classifyDiaryStatus`; portanto 99,666...% e 115,4% resultam em aviso de calorias altas, sem mudar os números arredondados apenas visuais. `getReachedGoalMetrics` já compara valores brutos e continua exigindo 100% para toast. No agregador semanal, `proteinCompletion` distingue `met`, `met-within-tolerance` e `not-met`; somente data anterior a hoje e razão de pelo menos 99% recebe a tolerância. A tolerância não representa margem clínica e não se aplica a calorias. O reuso da ordenação faz `sortedPantry` apontar para `sortedAllPantry` quando não há busca; quando há busca, a coleção filtrada segue ordenada separadamente. Regressões UMD/ESM cobriram os limiares decimais e os três resultados de fechamento. Preflight sem avisos, 1.598/1.598 unitários e build Vite (852 módulos; allowlist 15) passaram. A inspeção versionada de `origin/codex/c26-b-local-reminders` confirmou que a UIUX acrescenta somente hidratação/lembrete em linhas distintas de `nutrition-tracker-controller.js`; não há conflito semântico com este recorte.
+- **Alinhamento:** escopo aprovado atendido. Métricas compartilhadas do #359, não cumulativas entre achados.
+- **PRs/commits relacionados:** #359, 702bc9a → 4248b85 → 72b3a3f. Leves 50017830353 e 50125993897; pesados 50017830285 (duas tentativas) e 50125993877 (verde, 205/205 Vite). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
+
+### [PERF-PANTRY-SINGLE-SORT] - Reuso da ordenação sem busca
+
+- **Status:** concluído.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** 17/12/2026.
+- **Tempo decorrido:** 11 h 51 min 47 s.
+- **Minutos de CI:** 2 h 52 min 23 s (54 s leve + 2 h 51 min 29 s pesado).
+- **Propósito:** retirar trabalho redundante de ordenação da Despensa sem modificar resultado, locale ou interfaces.
+- **O que se planeja fazer:** ordenar uma vez a coleção completa quando não houver busca e usá-la tanto para a tela quanto para consumidores existentes; quando existir busca, manter a coleção filtrada e ordenada separadamente.
+- **Recursos/arquivos principais envolvidos:** `nutrition-tracker-controller.js`, telas consumidoras, testes de controlador/Despensa e `documentation/estado-atual/BUG_DIARIO_DESPENSA_AUDITORIA.md`.
+- **O que foi feito:** a auditoria encontrou `sortedPantry` e `sortedAllPantry` como duas cópias ordenadas de `pantry` na ausência de pesquisa. Em fixture de 500 itens, houve 7.638 comparações, cerca de metade redundantes. A implementação introduziu um comparador único preservando `sortLocaleForLang(lang)` e reutiliza a coleção completa já ordenada quando não há pesquisa; com pesquisa, continua clonando/ordenando a lista filtrada. Não foi medida lentidão em aparelho e não se promete ganho perceptível. Preflight sem avisos, 1.598/1.598 unitários e build Vite passaram. O diff atual da C26-B não altera este bloco.
+- **Alinhamento:** escopo aprovado atendido. Métricas compartilhadas do #359, não cumulativas entre achados.
+- **PRs/commits relacionados:** #359, 702bc9a → 4248b85 → 72b3a3f. Leves 50017830353 e 50125993897; pesados 50017830285 (duas tentativas) e 50125993877 (verde, 205/205 Vite). Main verde: 50157019165 (24 s) e 50157019123 (1 h 05 min 11 s), Vite 205/205 e CSP aprovado.
+
+### [BUG-BACKUP-APPEND-INTEGRITY] - Importação Anexar fail-closed
+
+- **Status:** concluído.
+- **Data de início:** 16/12/2026.
+- **Data de conclusão:** 17/12/2026.
+- **Tempo decorrido:** 18 h 57 min 9 s
+- **Minutos de CI:** 59 min 8 s (32 s leve + 58 min 36 s pesado)
+- **Propósito:** eliminar a possibilidade de uma falha de leitura ser confundida com ausência de despensa durante uma restauração Anexar.
+- **O que se planeja fazer:** separar preparação/leitura de escrita, falhar fechado antes de qualquer gravação Anexar, manter o valor atual quando houver colisão de identidade de despensa e comprovar os contratos em UMD/ESM sem mudar Substituir.
+- **Recursos/arquivos principais envolvidos:** `firebase-backup-internal.js`, `firebase-backup-merge-internal.js`, testes unitários de backup e `bug-inventory.txt`.
+- **O que foi feito:** a auditoria de `d087019` verificou que `readBackupValue(...).catch(() => null)` conflui erro e inexistência, e que o merge de arrays aceita o item recebido quando sua riqueza é igual ou superior. A implementação passou a concluir todas as leituras Anexar antes da primeira escrita, propaga `backup-import-read-failed` sem patch de schema, e usa merge preservador para `pantry_v2`: identidade já existente permanece atual, identidade nova entra. Regressões UMD/ESM cobrem falha mesmo quando há uma entrada Substituir selecionada, colisão de ID e item novo. Preflight sem avisos, 1.596 unitários e build Vite passaram localmente. PR #358 mesclado em 17/12/2026 às 08:02:21 UTC (`7841b71`); na main, preflight 50006117254 (30 s) e CI 50006117352 (1 h 0 min 41 s) verdes.
+- **Alinhamento:** integral no escopo Anexar; sem mudança em Substituir nem garantia de rollback de escritas.
+- **PRs/commits relacionados:** auditoria local em `d087019`; PR #358, `105132d`, runs 49803476023 (32 s de workflow, 28 s de job) e 49803475606; merge `7841b71`. — **Chat:** Trofia-Principal.
+
+### [DEDUP-A] - Comparação local de alimentos
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 2 h 11 min 21 s (56 s leve + 2 h 10 min 25 s pesado) no #361 até f5cc971; total compartilhado, nova CI pendente.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Normalizar nomes, códigos e bases nutricionais; classificar candidatos com dados suficientes e medir custo.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** food-entry.js: índice por nome, código e faixas de energia; comparação somente entre bases compatíveis, sem converter ausência em zero. #361: CI verde em f5cc971; nova validação pendente após integrar a main.
+- **Alinhamento:** em validação.
+- **PRs/commits relacionados:** #361, f5cc971, CI 50169889509; integração com b0a6e4e.
+
+### [DEDUP-B] - Revisão antes de salvar
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 2 h 11 min 21 s (56 s leve + 2 h 10 min 25 s pesado) no #361 até f5cc971; total compartilhado, nova CI pendente.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Mostrar diferenças em PT/EN/ES e distinguir revisar, descartar o novo cadastro ou as alterações, pular um item de importação e salvar mesmo assim.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** nutrition-tracker-controller.js, generic-dialog.js, pantry-screen.js e one-ui.css: revisão PT/EN/ES, inclusive edição sem o próprio ID e código do Open Food Facts. O editor RV-09 volta ao registro sem selecionar um ID descartado. #361: CI verde em f5cc971; nova validação pendente após integrar a main.
+- **Alinhamento:** em validação.
+- **PRs/commits relacionados:** #361, f5cc971, CI 50169889509; integração com b0a6e4e.
+
+### [DEDUP-C] - Importação em lote
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 17/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 2 h 11 min 21 s (56 s leve + 2 h 10 min 25 s pesado) no #361 até f5cc971; total compartilhado, nova CI pendente.
+- **Propósito:** evitar duplicação acidental sem impedir variantes legítimas.
+- **O que se planeja fazer:** Comparar a entrada com a despensa e itens anteriores do lote antes da escrita, preservando a semântica de restauração.
+- **Recursos/arquivos principais envolvidos:** Despensa, DEDUP_DESPENSA.md.
+- **O que foi feito:** food-entry.js, backup-modal.js e firebase-backup-internal.js: CSV e restauração JSON com decisões antes da escrita, proteção do ID existente em Anexar e rechecagem da despensa. CSV restrito ao editor vazio da biblioteca, fora do registro de refeição. #361: CI verde em f5cc971; nova validação pendente após integrar a main.
+- **Alinhamento:** em validação.
+- **PRs/commits relacionados:** #361, f5cc971, CI 50169889509; integração com b0a6e4e.
+
+### [TEST-CI-1] - Evitar repetição de CI por evidência documental em PR técnico
+
+- **Status:** concluído.
+- **Data de início:** 12/10/2026.
+- **Data de conclusão:** 12/10/2026.
+- **Tempo decorrido:** 3 min 33 s do primeiro commit `f528bb5` ao merge do PR #338.
+- **Minutos de CI:** 25 s (25 s leve + 0 s pesado), run `38306747953`.
+- **Propósito:** manter a prova integral do código sem repetir o Playwright apenas para copiar métricas aos documentos.
+- **O que se planeja fazer:** publicar resultados do SHA técnico validado no corpo do PR, transferir a evidência final e métricas exatas ao PR documental pós-merge e exigir novo gate sempre que a mudança técnica ou a base o justificarem.
+- **Recursos/arquivos principais envolvidos:** `AGENTS.md`, `documentation/PADRAO-DOCUMENTACAO.md`, `RESUMO-STATUS.md`, descrições dos PRs e checks do GitHub Actions.
+- **O que foi feito:** a auditoria de 12/10 constatou que a etapa Playwright levou 48 min 27 s no CI inspecionado e que os PRs #334/#336 executaram um segundo CI autenticado após commit final somente documental. A regra operacional mesclada preserva o gate técnico, os checks do PR e o CI da `main`, mas registra resultados no corpo do PR técnico e posterga a cópia versionada final para PR exclusivamente documental após o merge. O preflight do PR #338 terminou verde em 25 s e o preflight da `main` `38307094535` também passou; o corpo do PR recebeu os mesmos 3 min 33 s e 25 s de CI leve registrados aqui. Não houve exclusão de teste, alteração de workflow nem economia já medida.
+- **Alinhamento:** 100% do fluxo aprovado, com impacto de recursos positivo esperado, mas ainda não medido.
+- **PRs/commits relacionados:** #334 e #336 evidenciam a duplicação; #338 (primeiro commit `f528bb5`, merge `a040787`); preflights `38306747953` e `38307094535`.
+
+### [BUG-DISH-DESCRIPTION-BOUNDARY] - Descrição longa de prato não deve virar indisponibilidade genérica
+
+- **Status:** concluído, condicionado ao merge deste registro pós-merge.
+- **Data de início:** 31/10/2026.
+- **Data de conclusão:** 01/11/2026, condicionada ao merge deste registro pós-merge.
+- **Tempo decorrido:** 11 h 21 min 21 s, do primeiro commit `bda1db8` ao merge do PR #345.
+- **Minutos de CI:** 1 h 53 min 1 s no total (1 min 38 s leve + 1 h 51 min 23 s pesado; inclui a falha inicial C08 de 15 s que revelou a lacuna de App Check).
+- **Propósito:** investigar a falha recuperável observada no cliente ao estimar uma descrição longa e repetida de prato, sem registrar a descrição, credenciais ou dados da conta.
+- **O que se planeja fazer:** criar uma reprodução inteiramente sintética da fronteira de itens, confirmar o status e código devolvidos pelo Worker e alterar somente a restrição que a evidência demonstrar responsável; a correção deve manter a rejeição fail-closed de respostas malformadas.
+- **Recursos/arquivos principais envolvidos:** `worker/src/structured-estimates.js`, `worker/src/image-meal.js`, `worker/src/ai-worker.js`, `ai-client.js`, `nutrition-tracker-controller.js`, testes unitários e `bug-inventory.txt`/cópia controlada.
+- **O que foi feito:** a observação do usuário separou uma descrição curta aprovada de uma longa repetida que exibiu `service-unavailable`. A auditoria local constatou que o endpoint de prato aceita até 4.000 caracteres, mas validava a resposta por `validateImageMealEstimate`, cujo limite é 12 itens; o cliente reduz erros 5xx a `service-unavailable`. A reprodução sintética de uma resposta válida com 13 itens passou no endpoint após a correção: pratos agora têm limite próprio de 24 itens, a foto mantém 12 e o prompt pede consolidação de componentes duplicados. Os 37 testes focados, preflight sem avisos, 1.567/1.567 unitários, Worker 48 + 9 runtime, smokes legado/Vite verdes com skips autenticados locais esperados e cutover 60/60 passaram. O CI final do PR `41233601377` passou em 56 min 33 s; após o merge `f025e47`, o preflight da `main` `41259920449` passou em 30 s e o CI `41259920526` em 46 min 28 s. A prova confirma a fronteira contratual e sua conversão em erro genérico, mas não atribui sem evidência a resposta real do provedor à ocorrência observada.
+- **Alinhamento:** 100%; correção mínima em validação, com fail-closed preservado e impacto positivo.
+- **PRs/commits relacionados:** PR #345; commits `bda1db8` e `5478ec9`; merge `f025e47`; preflights `41207278116` (29 s) e `41233601381` (32 s); C08 `41207278187` (falhou em 15 s) e `41233601327` (22 s); CIs `41207278190` (54 min 50 s) e `41233601377` (56 min 33 s); main `41259920449` e `41259920526`. — **Chat:** Trofia-Principal.
+
+### [C08-PRODUCTION-APPCHECK-GATE] - Validação C08 compatível com App Check enforce
+
+- **Status:** concluído, condicionado ao merge deste registro pós-merge.
+- **Data de início:** 31/10/2026.
+- **Data de conclusão:** 01/11/2026, condicionada ao merge deste registro pós-merge.
+- **Tempo decorrido:** 11 h 21 min 21 s, do primeiro commit `bda1db8` ao merge do PR #345.
+- **Minutos de CI:** 1 h 53 min 1 s no total (1 min 38 s leve + 1 h 51 min 23 s pesado; inclui a falha inicial C08 de 15 s que revelou a lacuna de App Check).
+- **Propósito:** fazer com que a prova controlada dos quatro contratos Gemini atravesse o enforcement real de App Check, preservando a barreira do Worker.
+- **O que se planeja fazer:** reutilizar o helper existente que troca debug token registrado por token curto, injetar somente os nomes de segredo/variável no workflow, enviar o header App Check em cada chamada e adicionar regressão estática; não tocar no Worker implantado, Firebase, IAM ou deploy.
+- **Recursos/arquivos principais envolvidos:** `scripts/validate-c08-production.mjs`, `tests/smoke/app-check-ci.js`, `.github/workflows/c08-production-validation.yml` e `tests/unit/c08-production-validation.test.js`.
+- **O que foi feito:** a falha do PR #345 no run `41207278187` teve `signupStatus=200` e `food-ptStatus=401`; o Worker já estava em `APP_CHECK_MODE=enforce`, enquanto o validador enviava apenas Firebase Auth. A leitura mostrou que o repositório já possui `exchangeDebugToken`, que os smokes usam esse fluxo e que o segredo exigido existe, sem imprimir conteúdo. A correção reutilizou o helper para obter token curto, enviou `X-Firebase-AppCheck` em todas as chamadas e cobriu a presença do helper, header e variáveis no workflow. O C08 `41233601327` passou em 22 s, o CI final `41233601377` passou em 56 min 33 s e, após o merge `f025e47`, o CI da `main` `41259920526` passou em 46 min 28 s. Worker, Firebase, IAM, regras e deploy permaneceram inalterados.
+- **Alinhamento:** 100%; o gate voltou a provar a barreira em enforce sem enfraquecê-la, com impacto positivo.
+- **PRs/commits relacionados:** PR #345; commits `bda1db8` e `5478ec9`; merge `f025e47`; C08 `41207278187` (falhou em 15 s) e `41233601327` (22 s); CIs `41207278190` (54 min 50 s) e `41233601377` (56 min 33 s); main `41259920449` e `41259920526`. — **Chat:** Trofia-Principal.
+
 ### [C14-F2-DEPLOY-DEPENDENCIAS] - Publicação controlada após o PR #308
 
 - **Status:** concluído.
@@ -782,6 +957,35 @@ O usuário autorizou em seguida esse plano revisado de identidade de runtime sep
 
 **C14-H — alerta de custo isolado, 09/10/2026:** após a página de orçamentos voltar a carregar, foi criado `Trofia Staging - alerta mensal` (ID `1cda192f-21c4-41ff-b6c5-c04c15668e38`) na conta pagadora compartilhada, mas com escopo de **um projeto apenas, `trofia-staging`**, todos os serviços e período mensal. A modalidade é somente alertas, 50/90/100% sobre custo real, com e-mails aos administradores/usuários de faturamento e proprietários do projeto. O formulário aceitou €0,01, mas a edição do orçamento persistido mostrou €0; foi corrigido para **€1,00/mês** e a lista confirmou o valor. O orçamento preexistente da produção, €10/mês, permaneceu separado e inalterado. Não existe teto rígido nem garantia de aviso instantâneo; o Console indica possível atraso no registro dos custos. O PR documental #319 registra esta preparação, ainda sem app, IAM, secrets, dados ou deploy de staging.
 
+**C14-H — fechamento documental #319, 11/10/2026:** o PR #319 continha somente três documentos e passou o preflight `37963358332` em **26 s (26 s leve + 0 min pesado)**. Primeiro commit `ebb8ce5` em 09/10/2026 às 16:58:07 UTC; merge `41f09b5` em 11/10/2026 às 07:57:34 UTC: **1 dia 14 h 59 min 27 s**. O contrato técnico subsequente permanece separado no PR draft #320, sem apps ou deploy de staging.
+
+**C14-H — primeiro gate fail-closed local, 09/10/2026:** na branch `codex/c14-h-fail-closed-contract`, o verificador `scripts/verify-staging-boundaries.js` passou a inspecionar onze arquivos de execução para vínculos explícitos do projeto Firebase, host/nome do Worker e application ID Android de produção. O comando manual `npm run verify:staging-boundaries` falhou intencionalmente com 13 achados, sem expor chaves ou conteúdo. O `vite.config.js` exige alvo conhecido; `TROFIA_DEPLOY_TARGET=staging` falha antes do build com os vínculos atuais, enquanto o build normal de produção concluiu e passou o allowlist. Quatro testes novos passaram 4/4; a suíte unitária total passou 1.529/1.529 e o preflight não teve avisos. Esta é uma barreira contra mistura literal, não uma configuração staging pronta: faltam manifesto validado, substituição dos destinos, prova de valores dinâmicos, teste negativo de mistura e gates completos antes de qualquer deploy. A branch é empilhada sobre o PR documental #319. A suíte Playwright integral local não foi iniciada porque a porta 8765 pertence a outro teste; nenhum processo alheio foi encerrado. Não houve deploy, merge ou alteração de produção nesta etapa.
+
+**C14-H — estabilização do gate visual I1, 10/10/2026:** depois que a porta da UI/UX foi liberada, a primeira suíte `npm test` local passou preflight e 1.529 unitários, mas terminou com 5 falhas em `initial-loading.visual.spec.js` (87 aprovados e 69 skips no smoke legado). Os traces mostraram que o bootstrap já havia removido `#loading` e exibido a tela de login enquanto o teste ainda fazia asserções sequenciais; a implementação C14-H não altera esses arquivos de runtime. O teste agora intercepta a função de ocultação apenas no navegador de teste, conserva a camada durante as asserções e depois chama a implementação original para validar a remoção e o mínimo de 900 ms, sem mudar timeout ou experiência de usuário. O recorte passou 6/6 em desktop/mobile, com um skip de setup autenticado esperado sem credenciais locais. A suíte integral repetida terminou com código 0: preflight sem avisos, 1.529/1.529 unitários e cutover 60/60; os smokes legado e Vite passaram com skips autenticados esperados nessa worktree. O CI autenticado real permanece pendente, assim como manifesto de ambiente e todos os recursos de staging; não houve deploy nem merge.
+
+**C14-H — gate remoto e cutover sobre a base integrada, 11/10/2026:** após o merge documental #319, a branch técnica foi atualizada para `origin/main` e o PR draft #320 passou a usar `main` como base. O SHA `35fc7cf` passou o preflight `38123207593` e o CI autenticado `38123207577`: 1.533 unitários, 44 Worker, 74 Functions emuladas, 177 smoke legado com 10 skips estruturais, 187 smoke Vite, sem falhas; `SMOKE_OUTCOME=success`. O workflow CI não inclui cutover, então `npm run test:cutover` foi executado localmente após a integração e passou 60/60, com build Vite e allowlist verdes. A documentação foi atualizada em commit separado. Até esse gate, não houve deploy, criação de apps ou mudança em staging/produção.
+
+**C14-H — merge do primeiro gate fail-closed, 11/10/2026:** o SHA documental final `bea367e` passou o preflight `38127079588` e o CI autenticado `38127079629`: 1.533/1.533 unitários, Worker 44/44, Functions emuladas 74/74, legado 177 aprovados + 10 skips estruturais, Vite 187/187, `SMOKE_OUTCOME=success`. O PR #320 foi tirado do draft e mesclado em `240d4d4` às 10:11:31 UTC, após autorização. Primeiro commit `0e1138c` em 09/10/2026 às 21:36:35 UTC; **tempo decorrido: 1 dia 12 h 34 min 56 s**. Os preflights `38123207593` (27 s) e `38127079588` (24 s) somaram **51 s de CI leve**; os runs autenticados `38123207577` (47 min 45 s) e `38127079629` (53 min 27 s) somaram **1 h 41 min 12 s de CI pesado**; **total: 1 h 42 min 3 s**. O CI da `main` pós-merge foi disparado separadamente. A C14-H permanece em andamento: a barreira não parametriza destinos nem prova isolamento dinâmico, e nenhum app, site, dado, IAM, Worker ou deploy de staging foi criado.
+
+**C14-H — próximo recorte do contrato, 11/10/2026:** após o merge do registro pós-#320 no PR #325 e o preflight verde da `main`, o usuário autorizou prosseguir. O trabalho inicia por manifesto staging versionado, com campos ainda não provisionados explicitamente vazios, validador sem impressão de valores e testes negativos de ausência/mistura; build staging continua bloqueado até que todos os consumidores de runtime usem o mesmo ambiente. Tempo decorrido: pendente de merge. Minutos de CI: 0 min; não iniciado. Nenhum app, secret, IAM, Worker ou dado de staging será criado neste recorte.
+
+**C14-H — validação do manifesto, 11/10/2026:** o manifesto mantém somente projeto `trofia-staging` e número `31822846339` comprovados; todos os destinos ainda não provisionados ficam vazios. O verificador recusa campos ausentes, identidade cruzada, campos inesperados e origens inválidas sem revelar valores; o build staging continua bloqueado e o build Vite de produção passou. Preflight local sem avisos, testes focados 10/10, unitários completos 1.543/1.543 e `npm test` integral com código 0; smoke legado/Vite teve skips autenticados esperados por falta de credenciais locais e cutover passou 60/60. O PR #327 foi aberto no SHA `2b9d3d9`; preflights `38142982636` (28 s) e `38150520859` (29 s), CI autenticados `38142982607` (54 min 51 s) e `38150520819` (52 min 57 s) passaram. O SHA funcional comprovou 1.543 unitários, Worker 44 mais 9, Functions emuladas 74, legado 177 + 10 skips estruturais, Vite 187, CSP browser e `SMOKE_OUTCOME: success`. Primeiro commit `2b9d3d9` em 11/10/2026 às 13:07:04 UTC; merge `5190239` às 18:26:22 UTC: **tempo decorrido 5 h 19 min 18 s; minutos de CI 1 h 48 min 45 s (57 s leve + 1 h 47 min 48 s pesado)**. Os mesmos valores estão no PR. Não houve deploy nem alteração de IAM.
+
+**C14-H — parametrização Web mesclada, 11/10/2026:** foi aberta branch isolada baseada no manifesto candidato do #327, posteriormente mesclado. O resolver Firebase compartilhado por UMD/ESM ganhou seleção explícita de alvo: staging exige projeto `trofia-staging` e chave Web própria, rejeita lacunas e mistura com a chave de produção. O Vite fixa o alvo e incorpora a configuração Firebase do manifesto validado; divergência com o alvo de runtime produz erro. O validador continua reconhecendo a chave Web de produção após a extração da constante. O padrão de produção permanece sem alteração. Passaram 22/22 testes focados, build Vite de produção, prova negativa do manifesto incompleto, preflight 0 avisos, 1.549/1.549 unitários, smokes locais sem falha funcional com skips autenticados esperados e cutover 60/60; `npm test` final terminou com código 0. Uma suíte integral anterior também saiu com código 0, mas foi apenas diagnóstico porque houve edição durante a execução. No SHA integrado `aefd414`, o PR #330 passou preflight `38168186082` (28 s) e CI autenticado `38168186248` (45 min 32 s), com 1.549 unitários, Worker, Functions emuladas, smoke legado/Vite e CSP browser verdes, `SMOKE_OUTCOME: success`. Primeiro commit `3a3e29c` às 18:32:56 UTC; merge `74a988a` às 20:20:21 UTC: **tempo decorrido 1 h 47 min 25 s; minutos de CI 46 min 0 s (28 s leve + 45 min 32 s pesado)**, valores idênticos à descrição do PR. Ainda faltam Web app/chave reais, remoção dos destinos de produção dos demais consumidores e prova negativa integrada. Nenhum deploy, secret, IAM ou dado foi alterado.
+
+**C14-H — recorte Functions staging em preparação, 12/10/2026:** na branch isolada `codex/c14-h-functions-staging`, `.firebaserc` passou a incluir o alias `staging` sem `default`. O resolvedor de implantação em `functions/src/config.js` exige alvo staging explícito e `GCLOUD_PROJECT=trofia-staging`, selecionando projeto e três contas de runtime daquele projeto para callable, Task e reconciliador; alvo ausente com projeto staging, alvo desconhecido ou mistura com produção abortam antes de carregar os handlers. Se Firebase Admin já estiver inicializado para outro projeto, o módulo também recusa reutilizá-lo. A produção sem variável adicional e o projeto `demo-trofia-c22` dos emuladores continuam com o comportamento anterior. A primeira suíte Functions falhou apenas por dependências não instaladas nessa worktree (`firebase-admin` e `@firebase/rules-unit-testing` ausentes); `npm ci` exato terminou com código 0. A primeira execução com emuladores passou 75/75, mas foi somente diagnóstico porque a checagem de instância Firebase Admin foi reforçada durante o run; uma repetição saiu 0 com 76/76. Em seguida foi acrescentado apenas o teste de descoberta dos três endpoints staging, sem mudança no runtime. No candidato final passaram infraestrutura 8/8, Functions puros 65 com 12 skips exclusivos de emulador, emuladores **77/77 aprovados, 0 skips, exit 0** e `npm test` raiz sem edições concorrentes, código 0, com preflight sem avisos, 1.549/1.549 unitários, smokes locais sem falhas com skips autenticados esperados por ausência de credenciais e cutover 60/60. CI remoto ainda pende. Identidades e permissões de staging, fila, invocadores e OIDC dedicado do Scheduler não foram criados; sem deploy, IAM, dados ou custo novo. **Tempo decorrido: pendente de merge; minutos de CI: 0 min; não iniciado.**
+
+O merge local `ce18ed1` integrou a `main` após I4-A (#332) preservando o recorte Functions. O `npm test` foi repetido sem alterações concorrentes e terminou com código 0: preflight sem avisos, 1.556/1.556 unitários, smokes locais sem falhas com skips autenticados esperados pela ausência de credenciais e cutover 60/60. O CI remoto do recorte Functions ainda pende; nenhuma mudança foi publicada.
+
+O merge local `26bc9e4` integrou a `main` após o Worker #334, preservando Functions, Worker e UIUX nos registros. Em 12/10/2026, `npm test` integral na base integrada terminou com código 0 sem edições durante o gate: preflight sem avisos, 1.559/1.559 unitários, smokes locais sem falha funcional com skips autenticados esperados por credenciais ausentes e cutover 60/60. O merge local `db3fd58` incorporou em seguida somente AGENTS.md e os três documentos do PR #335; nenhuma fonte de runtime mudou. O CI remoto de Functions ainda não foi iniciado. Nenhum deploy ou IAM foi alterado.
+
+O PR draft Functions #336 no SHA funcional `435a092` passou o preflight `38252123912` em 25 s e o CI autenticado `38252124030` em 53 min 17 s de job: preflight 0 avisos, 1.559/1.559 unitários, Worker 47 Node + 9 runtime, Functions emuladas 77/77, smoke legado 181 aprovados + 10 skips estruturais, Vite 191/191 e `SMOKE_OUTCOME: success`. O código de saída foi 0; nenhum deploy ou IAM foi alterado. O SHA documental final ainda requer seus checks, e tempo decorrido/CI total permanecem pendentes de merge.
+**C14-H — conciliação documental #331, 12/10/2026:** o PR de três documentos registrou o merge #330 e passou o preflight `38180041423` em 30 s; CI pesado não era aplicável por `paths-ignore`. Primeiro commit `2b9d451` em 11/10/2026 às 20:22:51 UTC, merge `804fdd4` em 12/10/2026 às 02:15:10 UTC: **tempo decorrido 5 h 52 min 19 s; minutos de CI 0 min 30 s (30 s leve + 0 s pesado)**, valores idênticos à descrição do PR. O preflight da `main` `38195051652` passou separadamente. C14-H segue aberta.
+
+**C14-H — recorte Worker staging mesclado, 12/10/2026:** na branch isolada `codex/c14-h-worker-staging`, baseada na `main` após #331, foi declarado `env.staging` em `worker/wrangler.jsonc`. O Wrangler cria o nome `trofia-ai-proxy-staging`; o binding `AI_RATE_LIMITER` aponta à classe exportada pelo próprio Worker de staging, sem `script_name` de produção, mantendo namespace de Durable Object separado. Os dois ambientes exigem `DEPLOY_TARGET` explícito: o alvo staging exige projeto/número comprovados, App IDs do mesmo projeto, origem HTTPS exata e `APP_CHECK_MODE=enforce`; alvo ausente, valores vazios ou misturados retornam `environment-not-configured` antes de Auth, App Check, rate limit ou provedor. A origem web de produção é rejeitada; `https://localhost`, compartilhada pelo Capacitor, só é permitida se houver App Check Android do projeto staging. App IDs e host continuam vazios de propósito; não foram copiados secrets. A produção mantém a identidade existente, agora com alvo explícito, e rejeita overrides. A tentativa inicial dos unitários raiz falhou porque `firebase` ainda não estava instalado nessa worktree; `npm ci` pelo lockfile corrigiu apenas o ambiente local. Uma primeira suíte integral saiu com código 0, mas era somente diagnóstica por edições concorrentes. No candidato estabilizado, passaram 32/32 testes focados, Worker Node 47/47 e runtime 9/9, dry-runs Wrangler para produção e staging e `npm test` final sem edições, código 0, com preflight sem avisos, 1.552/1.552 unitários, smokes locais sem falhas com skips autenticados esperados por ausência de credenciais e cutover 60/60. Não houve deploy, modificação de IAM ou dado de produção/staging.
+
+O merge local `194367e` integrou a `main` após I4-A (#332); `npm test` foi repetido sem edição, código 0, cutover 60/60. O PR #334 passou no SHA técnico: preflight `38214046402` em 25 s; CI autenticado `38214046415` em 56 min 18 s de job, com 1.559/1.559 unitários, Worker 47 Node + 9 runtime, Functions emuladas 74/74, legado 181 aprovados + 10 skips estruturais, Vite 191/191 e `SMOKE_OUTCOME: success`. O SHA documental `f3b0e95` também passou preflight `38220060253` em 23 s e CI `38220060401` em 56 min 29 s, com `SMOKE_OUTCOME: success`; os gates App Check e Pantry da produção passaram nos dois SHAs. Primeiro commit `1da9223` em 12/10/2026 às 05:40:33 UTC, merge `6499845` às 08:53:26 UTC: **tempo decorrido 3 h 12 min 53 s; minutos de CI 1 h 53 min 35 s (48 s leve + 1 h 52 min 47 s pesado)**, valores idênticos ao corpo do PR. O CI da `main` `38226381055` passou separadamente. Staging permanece bloqueado por App IDs/origem ainda vazios; nenhum Worker staging foi publicado.
+
 ### [DOC-C14-H-315] - Métricas e preparação de staging pós-auditoria
 
 - **Status:** concluído.
@@ -816,27 +1020,31 @@ O usuário autorizou em seguida esse plano revisado de identidade de runtime sep
 
 ### [C26-A] - Toast interno seguro
 
-- **Status:** não iniciado.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Status:** em andamento — implementação e CI concluídos; prova física de release pendente.
+- **Data de início:** 03/11/2026 (auditoria e implementação).
+- **Data de conclusão:** não concluído; merge técnico em 03/11/2026 e prova física pendente no próximo AAB conjunto.
+- **Tempo decorrido:** 2 h 50 min 40 s (primeiro commit `4cfa5f4`, 03/11/2026 12:55:45 UTC, até merge `a2e52c9`, 03/11/2026 15:46:25 UTC).
+- **Minutos de CI:** 1 h 44 min 56 s (35 s leve + 1 h 44 min 21 s pesado) no PR #354.
 - **Propósito:** tornar o feedback interno de conquista visível e confortável em aparelhos com notch/barra de status, sem degradar web ou acessibilidade.
 - **O que se planeja fazer:** corrigir posição e animação com safe area, rever o som dentro do volume do dispositivo e usar `@capacitor/haptics` no Android, preservando a fila existente e fallback silencioso.
 - **Recursos/arquivos principais envolvidos:** componente e estilos do toast de conquista, CSS de safe area, ativo de áudio, `@capacitor/haptics`, projeto Android, i18n e testes desktop/mobile.
-- **PRs/commits relacionados:** planejamento aprovado em 25/09/2026; implementação ainda não iniciada. — **Chat:** Trofia-Principal.
+- **O que foi feito:** a auditoria confirmou uma fila de conquistas de 5 s, mas toast mobile diretamente a 10 px, sem o atributo que aciona o CSS de safe area; cue Web Audio de ~0,18 s com ganho máximo 0,08; e vibração limitada a `navigator.vibrate`. O PR #354 adicionou `data-safe-area-toast`, `role="status"` e `aria-live="polite"`; aplica os insets unificados do Android, reduz a transição para 280/220 ms e mantém o card em largura/altura controladas. O cue agora tem ~0,36 s e ganho 0,14 sem ignorar volume/permissão do aparelho. O runtime Vite usa `@capacitor/haptics` só em Android nativo; falhas, web e plataformas não suportadas retornam ao fallback silencioso do navegador. A fila, os textos, a detecção de metas e os dados persistidos não foram alterados. Gates locais comprovados: preflight sem avisos; testes focados de semântica/runtime 13/13; controlador 71/71; build Vite; `capacitor sync android`; e `:app:assembleDebug` verde com Haptics. A CI do SHA `4cfa5f4` passou com preflight, 1.584 unitários, Worker 48, Functions 77, Playwright legado 191/191, Vite 201/201 e CSP. Na main, o preflight `41667348649` passou em 28 s; o CI `41667348548` passou na segunda tentativa. A primeira chegou a 200/201 Vite e falhou somente no backup round-trip móvel com browser-error sanitizado de GET local 200 e abortos Firestore em reload; a tentativa Vite seguinte passou, portanto o incidente foi preservado como transitório e não atribuído à C26-A. A prova física de safe area, áudio, Haptics e fallback em Android permanece obrigatória no próximo AAB conjunto, sem geração ou publicação de AAB nesta fatia.
+- **Alinhamento:** implementação e validação automatizada entregam integralmente o escopo técnico aprovado; a conclusão da fatia permanece pendente exclusivamente da prova física de release, impacto neutro.
+- **PRs/commits relacionados:** planejamento aprovado em 25/09/2026; PR #354, commit `4cfa5f4`, merge `a2e52c9`; preflight `41639904052` (35 s), CI `41639904064` (1 h 44 min 21 s), preflight main `41667348649` (28 s) e CI main `41667348548` (tentativa 2 verde). — **Chat:** Trofia-Principal.
 
 ### [C26-B] - Lembretes locais
 
-- **Status:** não iniciado.
-- **Data de início:** não iniciado.
-- **Data de conclusão:** não iniciado.
+- **Status:** em andamento apenas na Tarefa 0; implementação não iniciada.
+- **Data de início:** 11/10/2026 (auditoria).
+- **Data de conclusão:** não concluído.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
 - **Propósito:** incluir no produto público lembretes externos úteis mesmo com o app fechado, sem introduzir servidor ou push remoto nesta etapa.
 - **O que se planeja fazer:** usar `@capacitor/local-notifications` com consentimento e preferências, período ativo e janela silenciosa, lembrete de água proporcional ao déficit/tempo restante, mensagens de início/meio/fim do dia, cancelamento/reagendamento diante de mudança de registro, meta, idioma ou fuso e deep link para a área correta.
 - **Recursos/arquivos principais envolvidos:** `@capacitor/local-notifications`, estado local/offline-first de água e metas, preferências, relógio/fuso, i18n PT/EN/ES, Android, permissões, Data Safety e matriz física.
-- **PRs/commits relacionados:** planejamento aprovado em 25/09/2026; implementação ainda não iniciada. — **Chat:** Trofia-Principal.
+- **O que foi feito:** auditoria sobre `origin/main` `8b46ead` confirmou Capacitor/Android `8.4.2`, targetSdk 36, inexistência de `@capacitor/local-notifications`, permissão de notificação, canal e agendador; mapeou `waterGoal`, `waterIntake` por data civil, hidratação, `appStateChange`, logout e configurações. A documentação oficial Android exige permissão de notificação nas versões aplicáveis e recomenda solicitá-la em contexto; como o app fechado não lê alterações em outro dispositivo, o contrato deve impedir texto de progresso obsoleto. Foram propostos modelo puro, adaptador, reconciliação, UI e prova física, sem iniciar código. Decisões de horários, frequência, textos, persistência e destino do toque estão em `C26_B_LEMBRETES_LOCAIS_AUDITORIA.md`.
+- **Alinhamento:** Tarefa 0 documental em validação; a C26-B funcional não foi entregue.
+- **PRs/commits relacionados:** planejamento aprovado em 25/09/2026; PR da Tarefa 0 pendente; implementação ainda não iniciada. — **Chat:** Trofia-Principal.
 
 ### [C26-C] - Push e backend de notificações
 
@@ -1538,3 +1746,58 @@ Em 29/09/2026, o responsável aprovou registrar a sequência ORG-0 a ORG-7 antes
 | [#189](https://github.com/magnoClovis/nutrition-tracker/pull/189) | 1 d 16 h 20 min | 40 min (1 leve + 39 pesado) | Trofia-Principal |
 | [#191](https://github.com/magnoClovis/nutrition-tracker/pull/191) | 1 h 31 min | 45 min (1 leve + 44 pesado) | Trofia-Principal |
 | [#198](https://github.com/magnoClovis/nutrition-tracker/pull/198) | 2 min | 1 min (1 leve + 0 pesado) | Trofia-Principal |
+# C14-H-CSP — política CSP separada para staging
+
+- **Status:** concluído após o fechamento documental pós-merge.
+- **Data de início:** 12/10/2026.
+- **Data de conclusão:** 13/10/2026, condicionada ao merge deste registro pós-merge.
+- **Tempo decorrido:** 11 h 31 min 42 s, do primeiro commit `06d7121` ao merge #341.
+- **Minutos de CI:** 53 min 36 s (24 s leve + 53 min 12 s pesado).
+- **Propósito:** impedir que o artefato staging autorize endpoints de produção na política de conteúdo.
+- **O que se planeja fazer:** derivar a CSP staging de manifesto validado, preservar hashes e diretivas restritivas, recusar valores ausentes/misturados e provar o HTML gerado; manter o build staging fail-closed até os demais consumidores estarem prontos.
+- **Recursos/arquivos principais envolvidos:** `index.html`, `vite.config.js`, `scripts/verify-csp-policy.js`, `scripts/verify-staging-boundaries.js`, manifesto staging e testes.
+- **O que foi feito:** branch isolada criada após o merge #336; o CI da `main` do #336 falhou duas vezes em testes de UI autenticados e segue diagnóstico do UI/UX, sem atribuição causal à Functions. O recorte implementou transformação CSP staging após validação do manifesto, troca exata de Worker/callable/Auth, rejeição de destinos vazios/misturados/wildcard e verificação do HTML emitido. O verificador de fronteira examina o HTML transformado apenas com manifesto validado, sem ignorar vínculos fora da CSP; 12/12 testes focados de CSP/fronteira passaram. O build de produção e CSP Chromium passaram; build staging permaneceu bloqueado por manifesto incompleto. O primeiro `npm test` falhou em um cenário de cutover que amostrou o aviso temporário de despensa vazia em momentos diferentes no legado e no Vite; o teste agora verifica o aviso em ambos e aguarda sua remoção natural. O recorte Adicionar passou 12/12 após a correção. Uma repetição integral parou antes do smoke por colisão da porta 8765 com outro teste local. Após a lane ficar livre, a suíte final terminou com código 0: preflight 0 avisos, 1.564/1.564 unitários, smoke legado/Vite e CSP Chromium sem falha funcional (skips autenticados locais esperados), cutover 60/60. O PR #341 foi mesclado em `364eb4d` após preflight `38344621291` (24 s) e CI `38344621290` (53 min 12 s) verdes: Worker 47+9, Functions 77, legado 181+10 skips, Vite 191 e `SMOKE_OUTCOME: success`. Preflight `38357274453` e CI `38357275685` da `main` também passaram. Sem deploy, IAM ou artefato staging.
+- **Alinhamento:** 100% do recorte CSP; impacto positivo pela separação fail-closed, sem alegar que o staging geral está pronto.
+- **PRs/commits relacionados:** #336, CI main `38271290975`; #341, `06d7121`, merge `364eb4d`, preflight `38344621291`, CI `38344621290`, preflight main `38357274453`, CI main `38357275685`.
+
+# C14-H-APPS — identidades de apps e App Check de staging
+
+- **Status:** em andamento.
+- **Data de início:** 13/10/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** criar uma fronteira de apps staging verificável antes de qualquer rollout.
+- **O que se planeja fazer:** inventariar `trofia-staging`, registrar ou confirmar apps Web/Android, Auth e provedores App Check exclusivos; registrar no manifesto apenas valores públicos comprovados e provar que os demais campos ausentes ainda bloqueiam staging.
+- **Recursos/arquivos principais envolvidos:** Firebase staging, Auth, App Check, `config/staging-environment.json`, verificador de manifesto e runbook C14-H.
+- **O que foi feito:** projeto staging e Hosting padrão confirmados; apps Firebase Web e Android exclusivos registrados e ACTIVE. Manifesto recebeu IDs, chave pública Web, domínio Auth, host e site key pública do App Check Web, todos do staging. O verificador passou a inspecionar identidades preenchidas mesmo com lacunas. Auth foi inicializado e e-mail/senha obrigatório habilitado; reCAPTCHA Enterprise API ativada, chave score-based restrita ao host staging criada e provedor App Check Web configurado sem enforcement. O PR #343 foi mesclado em `04a77bc` após preflight `38379212507` (34 s) e CI `38379212622` (49 min 19 s) verdes: 1.565 unitários, Worker 47, Functions 77, legado 181 + 10 skips, Vite 191, CSP browser e `SMOKE_OUTCOME: success`. O preflight main `39069843038` e o CI main `39069842944` passaram. Na retomada de 01/11/2026, a conta administradora confirmou o Web registrado; após autorização explícita, o Android foi registrado com Play Integrity, fingerprint local de staging e TTL de uma hora, sem enforcement. A subfatia Android acrescentou build type `staging`, `applicationIdSuffix`, `versionNameSuffix`, fallback explícito de plugins Capacitor para `release`, configuração Firebase isolada e ignorada e verificador parametrizado para recusar qualquer mistura de projeto/pacote. Depois de restaurar dependências e executar `capacitor sync`, o Gradle alcançou o gate e recusou corretamente o artefato pela ausência do `google-services.json` de staging; o arquivo foi solicitado ao Console, mas ainda não está acessível nesta worktree. Preflight e 1.581/1.581 unitários passaram, além de 14/14 focados. Não houve deploy, IAM, distribuição Android ou envio de AAB. Worker, callable e Functions continuam sem vínculos de staging.
+- **Alinhamento:** parcial; o recorte de identidades/apps está comprovado, mas Android Play Integrity e os bindings Worker/callable/Functions ainda bloqueiam rollout e mantêm staging fail-closed.
+- **PRs/commits relacionados:** #341 e #342 são recortes anteriores; #343, commit `b92d32f`, foi mesclado em `04a77bc`, com preflight main `39069843038` e CI main `39069842944` verdes.
+
+# C14-H-ANDROID — identidade Android staging e gate Gradle
+
+- **Status:** em andamento.
+- **Data de início:** 01/11/2026.
+- **Data de conclusão:** não concluído; a prova em dispositivo e Play Integrity real permanecem pendentes.
+- **Tempo decorrido:** 13 h 9 min 52 s, do primeiro commit `5f4acab` ao merge #350.
+- **Minutos de CI:** 55 min 36 s (23 s leve + 55 min 13 s pesado), runs `41341490162` e `41341490172`.
+- **Propósito:** separar inequivocamente a variante Android de staging da identidade, Firebase e assinatura de release de produção, mantendo o build bloqueado quando a configuração local não corresponder ao projeto staging.
+- **O que se planeja fazer:** criar a variante `staging` com pacote próprio, exigir a configuração Firebase local exclusiva e validar a identidade antes do assemble; depois, em gate distinto, instalar o APK em dispositivo e provar a obtenção de token Play Integrity sem habilitar enforcement, gerar AAB ou publicar na Play.
+- **Recursos/arquivos principais envolvidos:** `android/app/build.gradle`, `android/app/src/staging/google-services.json` ignorado, `scripts/verify-android-release-security.js`, testes Android, Firebase App Check e APK local.
+- **O que foi feito:** após o registro autorizado de `com.hermegas.trofia.staging` no App Check com Play Integrity e TTL de uma hora, sem enforcement, a implementação criou o build type `staging`, sufixos de applicationId/versionName e fallback explícito dos plugins Capacitor para `release`. O verificador passou a exigir `TROFIA_DEPLOY_TARGET=staging`, projeto `trofia-staging`, número `31822846339` e pacote esperado, recusando qualquer mistura antes do build. O caminho do `google-services.json` permaneceu ignorado. Sem esse arquivo, o Gradle falhou de modo fail-closed; depois de fornecido localmente fora do Git, `verifyStagingSecurityConfig` passou e `assembleStaging` produziu somente APK local de validação assinado pela chave debug. Localmente passaram preflight sem avisos, 1.581/1.581 unitários, 14/14 focados Android e build Vite. O PR #350 foi mesclado em `7b8d202`; seu preflight `41341490162` passou em 23 s e CI `41341490172` em 55 min 13 s. Na main, o preflight `41413864353` passou em 27 s. A primeira tentativa do CI main `41413864374` foi cancelada externamente; a segunda falhou somente nos smokes compartilhados I4-B, I8-A e orquestração de perfil, com abortos Firestore durante bootstrap/troca de idioma, sem falha Android. A terceira tentativa do mesmo run concluiu verde em 55 min 43 s, com preflight, unitários, Worker, Functions e Playwright aprovados. Não houve deploy, IAM, enforcement App Check, AAB, distribuição ou Play.
+- **Alinhamento:** parcial e positivo: a identidade e o gate de build Android estão comprovados, mas não se alegou prova em dispositivo, token Play Integrity, distribuição nem prontidão de rollout.
+- **PRs/commits relacionados:** #350; `5f4acab`; merge `7b8d202`; preflight `41341490162`; CI `41341490172`; preflight main `41413864353`; CI main `41413864374` (tentativa 3 verde).
+
+# C14-H-ISOLAMENTO — preparação comprovada para recursos e matriz remotos
+
+- **Status:** em andamento.
+- **Data de início:** 04/11/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** transformar o bloqueio fail-closed atual em um plano executável e auditável de isolamento, sem confundir preparação documental com provisionamento remoto.
+- **O que se planeja fazer:** criar, somente após autorização específica, Worker/DO, callable, Functions/Tasks/Scheduler, identidades IAM mínimas, host e lane de CI próprios; executar a matriz cross-account, App Check, payload, limitação, cache, backup, exclusão e rollback em dados descartáveis.
+- **Recursos/arquivos principais envolvidos:** `.firebaserc`, `config/staging-environment.json`, `worker/wrangler.jsonc`, Firebase `trofia-staging`, Firebase Hosting, Cloudflare Workers/Durable Objects, Functions, Cloud Tasks, Cloud Scheduler, GitHub Actions e `C14_H_STAGING_AUDITORIA.md`.
+- **O que foi feito:** auditoria de 04/11 em modo leitura confirmou `trofia-staging` ACTIVE, um app Web ACTIVE, um app Android ACTIVE e o site Hosting padrão exclusivo. O contrato versionado continua com `worker.name`, `worker.origin`, `callable.url`, quatro identidades Functions, fila e job deliberadamente vazios. A consulta de deployments do ambiente Wrangler recebeu resposta de recurso inexistente para o Worker staging; portanto não há Worker/DO staging publicado. O repositório possui somente o environment GitHub `github-pages`, sem environment/lane staging registrado. A ferramenta de auditoria não dispõe de `gcloud`, de modo que a existência remota de Functions, Tasks, Scheduler, contas de serviço e grants não foi inferida; cada um ficou explicitamente como confirmação/provisionamento pendente. O runbook específico agora fixa dependências, evidências de aceite, rollback e ações que ainda exigem autorização externa. Não houve escrita remota, leitura de secret, deploy, IAM, enforcement, AAB ou Play.
+- **Alinhamento:** parcial e positivo: a preparação reduz ambiguidade e preserva o bloqueio seguro, mas não cria nem prova recursos remotos; impacto neutro sobre produção e staging até a execução autorizada.
+- **PRs/commits relacionados:** pendente de PR documental desta preparação; evidência de leitura em 04/11/2026, sem run de CI aplicável antes do PR.

@@ -11,9 +11,9 @@
  * historical flat and versioned backups that contain a `legacy` section.
  *
  * Backup exports fail closed when any canonical read cannot be completed.
- * Preview read errors fail closed, flat legacy backups remain accepted, imports
- * have no transaction/rollback, existing daily records are kept by append, and
- * meal keys are not normalized during import.
+ * Preview and append-preparation read errors fail closed, flat legacy backups
+ * remain accepted, imports have no transaction/rollback, existing daily records
+ * are kept by append, and meal keys are not normalized during import.
  *
  * @module FirebaseBackupInternal
  */
@@ -57,6 +57,7 @@
     patchRootFields3,
     normalizedIdentity,
     mergeArrayValues,
+    mergeArrayValuesPreservingExisting,
     mergeObjectValues,
     prepareExport = async () => null,
     completeRestore = async () => null,
@@ -167,6 +168,12 @@
         return currentValue === undefined || currentValue === null ? incomingValue : currentValue;
       }
       if (Array.isArray(incoming)) {
+        if (targetKey === "pantry_v2") {
+          return mergeArrayValuesPreservingExisting([
+            Array.isArray(current) ? current : [],
+            incoming
+          ]);
+        }
         return mergeArrayValues([Array.isArray(current) ? current : [], incoming]);
       }
       if (incoming && typeof incoming === "object") {
@@ -191,6 +198,17 @@
       } catch (error) {
         if (error?.code === "backup-export-read-failed") throw error;
         throw _backupExportReadError3(stage, error);
+      }
+    }
+
+    async function _readAppendCurrentValue3(targetKey) {
+      try {
+        return await readBackupValue(targetKey);
+      } catch (error) {
+        const importError = new Error("Could not read existing data while importing backup.", {cause: error});
+        importError.code = "backup-import-read-failed";
+        importError.targetKey = targetKey;
+        throw importError;
       }
     }
 
@@ -423,7 +441,8 @@
      * @returns {Promise<{imported: number, skipped: number}>} Completed write and skip counts.
      */
     async function importFullAccountBackup3(rawBackup, options) {
-      if (!getUid()) throw new Error("No authenticated user");
+      const owner = getUid();
+      if (!owner) throw new Error("No authenticated user");
 
       const validation = validateFullAccountBackup3(rawBackup);
       if (!validation.ok) {
@@ -445,6 +464,44 @@
         }
       });
       const selectedEntries = entries.filter(entry => selected[entry.category]);
+      const appendCurrentValues = new Map();
+
+      // Prepare every append merge before any selected entry can write. A read
+      // failure is not absence: it must leave the entire import untouched.
+      const appendEntries = selectedEntries.filter(entry => selected[entry.category] === "append");
+      for (let i = 0; i < appendEntries.length; i += 15) {
+        const batch = appendEntries.slice(i, i + 15);
+        const rows = await Promise.all(batch.map(async entry => ({
+          entry,
+          current: await _readAppendCurrentValue3(entry.targetKey)
+        })));
+        rows.forEach(({entry, current}) => appendCurrentValues.set(entry, current));
+      }
+
+      // Resolve all choices before any write, even for mixed category restores.
+      if (typeof options.reviewPantry === "function") {
+        const pantries = selectedEntries.filter(e => e.targetKey === "pantry_v2");
+        if (pantries.length > 1) throw new Error("Ambiguous pantry backup");
+        for (const entry of pantries) {
+          const current = appendCurrentValues.get(entry);
+          const existing = _backupParsedValue3(current?.value) ?? [];
+          const incoming = _backupParsedValue3(entry.value);
+          if (!Array.isArray(existing) || !Array.isArray(incoming)) throw new Error("Invalid pantry");
+          // Append identities are already protected by the #358 merge contract.
+          const ids = new Set(existing.filter(item => item?.id).map(normalizedIdentity));
+          const candidates = incoming.filter(item => !item?.id || !ids.has(normalizedIdentity(item)));
+          const rows = await options.reviewPantry(existing, candidates);
+          if (!rows) return {cancelled: true};
+          if (getUid() !== owner) throw new Error("Backup account changed");
+          if (selected[entry.category] === "append") {
+            const latest = await _readAppendCurrentValue3(entry.targetKey);
+            if (getUid() !== owner || JSON.stringify(latest?.value) !== JSON.stringify(current?.value)) {
+              throw new Error("Pantry changed during review");
+            }
+          }
+          entry.value = typeof entry.value === "string" ? JSON.stringify(rows) : rows;
+        }
+      }
       let imported = 0;
       let skipped = Object.keys(flat).length - entries.length;
 
@@ -462,7 +519,7 @@
             return;
           }
 
-          const current = await readBackupValue(entry.targetKey).catch(() => null);
+          const current = appendCurrentValues.get(entry);
           const hasCurrent = !!(current && current.value !== undefined && current.value !== null);
           if (/^(log_v2|notes|waterIntake|suppLog)_\d{4}-\d{2}-\d{2}$/.test(entry.targetKey) && hasCurrent) {
             skipped++;

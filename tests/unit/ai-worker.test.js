@@ -162,6 +162,7 @@ async function createFixture({
   const env = geminiApiKey === null
     ? { APP_CHECK_MODE: appCheckMode }
     : { GEMINI_API_KEY: geminiApiKey, APP_CHECK_MODE: appCheckMode };
+  env.DEPLOY_TARGET = "production";
   env.RATE_LIMIT_PSEUDONYM_KEY = pseudonymKey;
   env.AI_TIER_MODE = tierMode;
   env.AI_TIER_CONFIG = tierConfig;
@@ -517,6 +518,29 @@ test("rejects invalid structured requests and provider estimates fail-closed", a
   }), invalidPantryProvider.env);
   assert.equal(invalidPantryResponse.status, 502);
   assert.deepEqual(await responseBody(invalidPantryResponse), { error: { code: "invalid-provider-response" } });
+});
+
+test("accepts a bounded multi-component described meal instead of applying the photo item limit", async () => {
+  const baseItem = imageEstimate().items[0];
+  const providerResult = imageEstimate({
+    items: Array.from({ length: 13 }, (_, index) => ({ ...baseItem, name: `Ingrediente ${index + 1}` }))
+  });
+  const fixture = await createFixture({
+    providerResponse: new Response(JSON.stringify({
+      status: "completed",
+      steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify(providerResult) }] }]
+    }), { status: 200 })
+  });
+  const response = await fixture.worker.fetch(request({
+    pathName: "/v1/ai/dish-estimate",
+    body: JSON.stringify({ description: "Prato com vários componentes", language: "pt" })
+  }), fixture.env);
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await responseBody(response), { estimate: providerResult });
+  const providerBody = JSON.parse(fixture.providerRequests[0][1].body);
+  assert.equal(providerBody.response_format.schema.properties.items.maxItems, 24);
+  assert.match(providerBody.input[0].text, /combine duplicate food mentions/i);
 });
 
 test("enforces the image JSON, MIME, language, JPEG, and decoded-size contracts", async () => {
@@ -956,4 +980,65 @@ test("telemetry failure never changes the public response", async () => {
   const response = await worker.fetch(request(), fixture.env);
   assert.equal(response.status, 200);
   assert.deepEqual(await responseBody(response), { text: "ok" });
+});
+
+test("staging Worker configuration stays closed until app IDs and host exist", async () => {
+  const { resolveWorkerEnvironment } = await import("../../worker/src/ai-worker.js");
+  const manifest = JSON.parse(fs.readFileSync(
+    path.join(__dirname, "../../config/staging-environment.json"), "utf8"
+  ));
+  const staging = {
+    DEPLOY_TARGET: "staging",
+    FIREBASE_PROJECT_ID: manifest.firebase.projectId,
+    FIREBASE_PROJECT_NUMBER: manifest.firebase.projectNumber,
+    APP_CHECK_MODE: "enforce",
+    FIREBASE_APP_CHECK_APP_IDS: "",
+    ALLOWED_ORIGINS: ""
+  };
+  assert.equal(resolveWorkerEnvironment(staging), null);
+  assert.equal(resolveWorkerEnvironment({}), null);
+  assert.equal(resolveWorkerEnvironment({ ...staging, FIREBASE_APP_CHECK_APP_IDS: "1:128834310181:web:91e8d303e932c4a84bafcc" }), null);
+  assert.equal(resolveWorkerEnvironment({ ...staging, FIREBASE_APP_CHECK_APP_IDS: "1:31822846339:web:aabbcc", ALLOWED_ORIGINS: WEB_ORIGIN }), null);
+  assert.equal(resolveWorkerEnvironment({ ...staging, FIREBASE_APP_CHECK_APP_IDS: "1:31822846339:web:aabbcc", ALLOWED_ORIGINS: ANDROID_ORIGIN }), null);
+  assert.equal(resolveWorkerEnvironment({ ...staging, FIREBASE_APP_CHECK_APP_IDS: "1:31822846339:web:aabbcc", ALLOWED_ORIGINS: "https://staging.example.test/path" }), null);
+  assert.equal(resolveWorkerEnvironment({ DEPLOY_TARGET: "production", FIREBASE_PROJECT_ID: "trofia-staging" }), null);
+  const fixture = await createFixture();
+  const response = await fixture.worker.fetch(request(), { ...fixture.env, ...staging });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await responseBody(response), { error: { code: "environment-not-configured" } });
+  assert.equal(fixture.verifiedTokens.length, 0);
+  assert.equal(fixture.providerRequests.length, 0);
+});
+
+test("configured staging Worker accepts only its exact origin", async () => {
+  const fixture = await createFixture();
+  Object.assign(fixture.env, {
+    DEPLOY_TARGET: "staging",
+    FIREBASE_PROJECT_ID: "trofia-staging",
+    FIREBASE_PROJECT_NUMBER: "31822846339",
+    FIREBASE_APP_CHECK_APP_IDS: "1:31822846339:web:aabbcc",
+    ALLOWED_ORIGINS: "https://staging.example.test"
+  });
+  const productionOrigin = await fixture.worker.fetch(request(), fixture.env);
+  assert.equal(productionOrigin.status, 403);
+  assert.equal(productionOrigin.headers.get("Access-Control-Allow-Origin"), null);
+  const stagingOrigin = await fixture.worker.fetch(request({ origin: "https://staging.example.test" }), fixture.env);
+  assert.equal(stagingOrigin.status, 200);
+  assert.equal(stagingOrigin.headers.get("Access-Control-Allow-Origin"), "https://staging.example.test");
+  assert.equal(fixture.providerRequests.length, 1);
+});
+
+test("staging Android may use the Capacitor origin only with a staging Android App Check ID", async () => {
+  const { resolveWorkerEnvironment } = await import("../../worker/src/ai-worker.js");
+  const config = resolveWorkerEnvironment({
+    DEPLOY_TARGET: "staging",
+    FIREBASE_PROJECT_ID: "trofia-staging",
+    FIREBASE_PROJECT_NUMBER: "31822846339",
+    FIREBASE_APP_CHECK_APP_IDS: "1:31822846339:web:aabbcc,1:31822846339:android:ddeeff",
+    ALLOWED_ORIGINS: "https://staging.example.test,https://localhost",
+    APP_CHECK_MODE: "enforce"
+  });
+  assert.ok(config);
+  assert.equal(config.allowedOrigins.has(ANDROID_ORIGIN), true);
+  assert.equal(config.allowedOrigins.has(WEB_ORIGIN), false);
 });

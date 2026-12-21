@@ -419,6 +419,10 @@
           const result = typeof restoreFullAccountBackup === 'function'
             ? await restoreFullAccountBackup(pendingImportBackup, importOptions)
             : await importFullAccountBackup(pendingImportBackup, importOptions);
+          if (result?.cancelled) {
+            setImportingBackup(false);
+            return;
+          }
           const count = Number(result?.imported ?? 0);
           const reloadNutritionData = backupContext.reloadNutritionData;
           if (typeof restoreFullAccountBackup !== 'function' && typeof reloadNutritionData === 'function') {
