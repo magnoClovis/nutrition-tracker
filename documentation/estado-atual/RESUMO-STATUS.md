@@ -2480,6 +2480,17 @@
 
 ## Observações não confirmadas sob acompanhamento
 
+### [AUT-CLOUD-2] - Separação das métricas de CI no relatório semanal
+
+- **Status:** em andamento — **Chat:** Trofia-Automacoes.
+- **Data de início:** 20/09/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** manter o relatório semanal centrado em produto e concentrar métricas de execução no relatório especializado de CI.
+- **O que se planeja fazer:** remover minutos e classes de CI do relatório semanal, confirmar a cobertura do relatório dedicado e reduzir a entrada enviada ao modelo para respeitar o limite operacional.
+- **Recursos/arquivos principais envolvidos:** `scripts/trofia-cloud-automation.mjs`, workflows cloud, OpenAI Responses API, GitHub Actions e Gmail API.
+- **O que foi feito:** o relatório semanal deixou de calcular e apresentar minutos de CI no HTML, texto simples e fontes enviadas ao modelo; o relatório dedicado preserva consumo acumulado, CI leve/pesado, runs, jobs, média, projeção, cotas, excedente, custo simulado e composição por workflow; a documentação de entrada semanal foi limitada a 80.000 caracteres para permanecer abaixo do limite observado da API.
+- **Alinhamento:** pendente de validação e merge.
+
 ### [INV-RELOAD-SESSAO] - Sessão e loading após reload/troca de idioma
 
 - **Status:** em investigação — **Chat:** Trofia-UIUX.
