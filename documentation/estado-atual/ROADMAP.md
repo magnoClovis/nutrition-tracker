@@ -56,7 +56,7 @@ As fases acrescentam uma camada de planejamento sobre a sequência. Elas não tr
 | 11 | C22 | Exclusão completa e idempotente da conta | Concluído | Saga administrativa idempotente, App Check, fila/reconciliação e validação destrutiva em produção concluídas nos PRs #99–#106. |
 | 12 | C23 | Corte da migração legada e fechamento das rules | Concluído | Inventário e migração administrativos, corte do cliente, observação de 7 dias, export de segurança, exclusão verificada e fechamento definitivo das rules concluídos nos PRs #107–#111. |
 | 13 | C28 | Arquitetura offline-first e cache local | Concluído | SDK modular, App Check, cache persistente, lifecycle, loaders cache-first, escrita offline, granularização do A09, backup e rollout concluídos nos PRs #113–#124; fecha o checkpoint `0.10.0-beta` com C22 e C23. |
-| 14 | C14 | Revisão geral de segurança | Parcial — indispensável | Consolida autenticação, exclusão, rules, Worker e superfícies nativas sobre a arquitetura estabilizada por C28. |
+| 14 | C14 | Revisão geral de segurança | Parcial — indispensável | Consolida autenticação, exclusão, rules, Worker e superfícies nativas sobre a arquitetura estabilizada por C28. C14-H: provas privadas parciais, integração técnica e matriz remota pendentes. |
 | 15 | C26 | Sistema de notificações | Parcial — indispensável no escopo C26-A/B | Toast seguro e lembretes locais foram promovidos ao pré-lançamento por decisão explícita; C26-C (push/backend) permanece pós-lançamento. |
 | 16 | C16 | Documentação técnica e de manutenção | Parcial — indispensável | Consolidar arquitetura, segurança, notificações, cotas de IA e operação da versão gratuita. |
 | 17 | C25 | Gate da versão pública gratuita | Parcial — indispensável | Exigir C14, C26-A/B e C16, cadastro recuperável, isolamento, restauração, Android real e comportamento seguro ao atingir cotas. |
@@ -118,6 +118,8 @@ Primeira entrega, de baixa complexidade:
 - preservar a fila atual de conquistas e o comportamento web.
 
 ### C26-B — Lembretes locais
+
+**Posição em 21/12/2026:** A auditoria #328 entrou na main (`e17c5e7`). O #329 (`a523181`) contém lembretes Android opcionais; o candidato local `a7f019c` integra `2e30fcf`. Não está na main. Faltam CI do candidato integrado e prova física.
 
 Segunda entrega, de complexidade média/alta, usando `@capacitor/local-notifications` e sem servidor:
 
@@ -244,7 +246,7 @@ Sequência aprovada em 29/09/2026 para planejar e executar, em PRs separados, um
 | Fatia | Escopo aprovado | Estado atual |
 |---|---|---|
 | ORG-PREP | Criar diretórios-alvo e README na raiz/pastas; impedir que o README de `public/` entre no build antes de ORG-2. | Em andamento; sem arquivos movidos. |
-| ORG-0 | Inventário de arquivos, consumidores, duplicações, branches/worktrees e matriz de migração com risco e prova. | Em andamento; sem alteração estrutural. |
+| ORG-0 | Inventário de arquivos, consumidores, duplicações, branches/worktrees e matriz de migração com risco e prova. | Inventário histórico no #289; revalidar antes de mover arquivos. |
 | ORG-1 | README, fontes documentais canônicas, guias/scripts e convenção de worktrees. | Não iniciado. |
 | ORG-2 | Ativos estáticos e estilos, preservando URLs, cascata e artefatos web/Android. | Não iniciado. |
 | ORG-3 | Organização de rules e índices Firebase com caminhos, emuladores e deploy separados. | Não iniciado. |

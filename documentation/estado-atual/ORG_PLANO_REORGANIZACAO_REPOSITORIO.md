@@ -1,5 +1,7 @@
 # ORG — Plano aprovado de reorganização do repositório
 
+**Posição em 21/12/2026:** O inventário do #289 (`48b495d`, preflight `36534452251`) foi preservado em `ORG_0_INVENTARIO_RAIZ.md` e `ORG_0_BRANCHES.md` (184 referências históricas). Em `cd97e61` são 131 arquivos na raiz: 129 originais mais README e política de tema. Revisar consumidores antes de movimentar; nenhuma exclusão autorizada.
+
 > **Estado:** planejamento documental em 29/09/2026. ORG-PREP foi concluída no PR #286; ORG-0 tem apenas auditoria preliminar em andamento e ORG-1 a ORG-7 não foram iniciadas. Este documento não autoriza mover, excluir, publicar ou alterar produção. A execução de cada fatia exige seus próprios gates e preserva o trabalho paralelo das outras frentes.
 
 ## Propósito e baseline comprovada

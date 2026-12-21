@@ -1,5 +1,7 @@
 # C14-G — CSP do Pages e superfícies de diagnóstico
 
+> Evidência histórica do #297 (`4dce4c7`), sem alterar o estado final: #294: preflight `36688816423`, CI `36688816425` (1.518 unitários, legado 137 + 10 skips, Vite 147). Na main, `36721651685` falhou duas vezes (8 e 3 falhas Vite; artefatos `11103211872` e `11108085022`). Pages `37197465596` passou em `7219873`: HTML 200 e CSP presente. O recorte com provedor de debug não demonstrou troca de token App Check; não confundir com a prova posterior.
+
 Status em 04/10/2026: C14-G concluída; código mesclado, Pages publicado e prova autenticada adicional no domínio real aprovada em desktop/mobile. Chat-Origin: Trofia-Principal.
 
 Registro documental pós-merge: o PR #301 foi mesclado em `bcdf6fd` após 1 h 6 min 37 s do primeiro commit; seus três preflights verdes somaram 1 min 21 s de CI (1 min 21 s leve + 0 min pesado). Os mesmos valores constam no histórico e no rodapé da descrição do PR. Esse fechamento não modifica o runtime publicado nem amplia a cobertura da prova Pages descrita abaixo.

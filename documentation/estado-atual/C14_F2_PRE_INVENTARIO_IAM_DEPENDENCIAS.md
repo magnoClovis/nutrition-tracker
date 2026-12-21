@@ -1,5 +1,14 @@
 # C14-F2 — inventário preparatório de IAM, invocadores e dependências
 
+> Evidência histórica do #297 (`4dce4c7`), sem alterar o estado final: #296: preflights `36691907783` e `36697475894` (33 s e 29 s). #298: CI `36748221219`, main `37195322970` verde. Em 04/10, a revisão `requestaccountdeletion-00004-det` assumiu o tráfego com `trofia-del-request`. A prova descartável foi além de HTTP 200: aos 45 s, usuário, perfil e job ausentes, lock `sealed`. Não confundir com a migração posterior do reconciliador.
+
+## Métricas verificadas dos recortes de inventário e execução
+
+- #296 (`b71aa1b`) — registro pós-merge do processador #292 e próximos gates: 56 min 15 s; CI 1 min 2 s (1 min 2 s leve + 0 min pesado).
+- #298 (`7219873`) — isolamento da callable de exclusão: 3 d 18 h 28 min 53 s; CI 47 min 38 s (36 s leve + 47 min 2 s pesado).
+
+São tempos dos PRs, não de implantação. O registro de preparação não substitui as provas de publicação posteriores descritas neste inventário.
+
 > **Estado:** C14-F2 concluída em 09/10/2026, após o merge documental do PR #311 em `75c5c0e`. As três Functions de exclusão operam com identidades dedicadas de runtime/build, invocadores conforme o contrato e o lockfile aprovado publicado; provas descartáveis e execução natural do Scheduler passaram. A conta Compute padrão ainda possui `roles/editor`; a tarefa separada `SEC-IAM-EDITOR-RESIDUAL` está em auditoria Tarefa 0 desde 09/10/2026, sem revogação. As seções históricas preservam a cronologia da baseline e das mutações.
 
 ## Objetivo

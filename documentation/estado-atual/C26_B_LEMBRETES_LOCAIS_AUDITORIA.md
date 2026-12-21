@@ -1,4 +1,12 @@
-# C26-B — Tarefa 0: lembretes locais
+# C26-B — lembretes locais
+
+## Estado em 21/12/2026
+
+A auditoria #328 entrou na main (`e17c5e7`). O #329 (`a523181`) contém lembretes Android opcionais; o candidato local `a7f019c` integra `2e30fcf`. Não está na main. Faltam CI do candidato integrado e prova física.
+
+O candidato usa Local Notifications 8.3.1, agendamento inexato sem servidor, permissão explícita, preferências por conta e cancelamento restrito aos próprios IDs. O ramo local reforça a verificação do destino do toque e a releitura após cancelamento. O run `42192069453` falhou no fluxo de repetição e desfazer; não tomar os testes unitários como prova de entrega no aparelho. Conferir permissão negada e concedida, toque, entrega, logout, troca de conta, fuso e reinicialização no Android antes do fechamento.
+
+## Tarefa 0 — registro histórico
 
 **Estado em 11/10/2026:** investigação da base `origin/main` em `8b46ead`; nenhuma notificação local foi implementada, nenhuma permissão foi solicitada e nenhum agendamento foi criado nesta tarefa. A C26-B permanece necessária antes do lançamento público; C26-A (toast dentro do app) e C26-C (push/backend pós-lançamento) são fatias separadas.
 

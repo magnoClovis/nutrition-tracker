@@ -99,8 +99,27 @@ Confirmar todos os itens:
 - [ ] descrição do PR atualizada pós-merge com as mesmas métricas;
 - [ ] `Chat-Origin` presente no commit e no PR;
 - [ ] nenhuma credencial, token, UID, dado pessoal, prompt, foto ou resposta sensível registrada.
+- [ ] para contratos alterados, consumidores de teste/helper/fixture/mock/script identificados, atualizados e validados conforme o gate de compatibilidade abaixo.
 
 Se qualquer item aplicável estiver ausente, a fatia permanece aberta documentalmente, mesmo com testes verdes e código mesclado.
+
+## Gate de compatibilidade dos consumidores
+
+Uma alteração de design, navegação, função, background ou contrato de DOM, seletor, API, evento ou dados afeta também quem usa esse contrato. Antes do commit final, do fechamento documental e do merge, a frente responsável deve:
+
+1. **Inventariar:** procurar referências ao contrato antigo e ao novo nos testes unitários, smoke/Playwright, helpers, fixtures, mocks, scripts de validação e documentação operacional. Registrar no PR o método de busca e os consumidores relevantes encontrados; declarar explicitamente quando nenhum for encontrado.
+2. **Migrar:** atualizar os consumidores afetados para a interface/comportamento atual. Remover seletores e expectativas obsoletos sem reduzir a cobertura ou transformar uma regressão real em teste verde artificial. Não aumentar timeout ou retry como substituto da correção.
+3. **Comprovar:** validar os recortes antigos afetados e os novos. Guardar contagens, skips justificados, links de CI e evidências sanitizadas. Teste novo verde não substitui teste antigo quebrado.
+4. **Fechar:** descrever no histórico da fatia e no PR quais consumidores mudaram, quais não precisaram mudar e por quê. Corrigir regressões próprias e repetir as verificações aplicáveis ao SHA final. Não marcar como validado um fluxo bloqueado.
+
+### Como dimensionar a validação
+
+- **Proporcionalidade:** registrar o alcance e o risco, sem impor relatório separado. Para texto editorial sem contrato alterado, bastam revisão do diff, referências afetadas e preflight documental. Para mudança localizada, buscar os pontos de uso e testar o fluxo afetado. Para autenticação, persistência, contratos compartilhados ou impacto incerto, ampliar a busca aos caminhos indiretos e testar integração e regressão.
+- **Falhas preexistentes:** comparar a mesma assinatura na base sem a mudança, por execução equivalente ou evidência anterior reproduzível. Registrar SHA, ambiente, execução, responsável, encaminhamento e próxima ação. Sem prova, manter a causa em investigação. Com prova, acompanhar o incidente separadamente e avançar no trabalho independente. Se a mudança agravar o problema, tratar a regressão própria. Nenhum desses casos permite ignorar check obrigatório, alterar código alheio sem coordenação ou declarar o fluxo afetado concluído.
+- **Compatibilidade multiplataforma:** indicar impacto em Web e Android, incluindo diferenças do navegador, WebView e integrações nativas quando relevantes. Registrar por plataforma o recorte executado, resultado e eventuais provas pendentes ou motivo de não aplicação. Emulação não substitui prova física exigida. Incluir iOS apenas quando houver implementação afetada.
+- **CI incremental:** durante o desenvolvimento, executar testes direcionados e respeitar a seleção automática do workflow em vigor, inclusive se exigir execução completa. Não repetir manualmente toda a suíte a cada edição. Antes do merge técnico, exigir validação integral verde no SHA vigente e na base integrada. Não combinar resultados parciais, pulados ou de outros SHAs como aprovação. Para documentação pura, confirmar que os caminhos não disparam CI autenticada e que não há interferência; a mera ocupação da conta compartilhada não bloqueia o preflight independente. Estas regras não ativam o #367 nem mudam permissões de merge.
+
+Esta regra é transversal às frentes Principal, UI/UX, Bugs e futuras. Ela não autoriza editar o código de outra frente sem coordenação; o responsável pela alteração do contrato deve coordenar o consumidor afetado e manter a fatia aberta até a validação integrada.
 
 ## Monitoramento de validações demoradas
 

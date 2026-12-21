@@ -224,6 +224,26 @@ A complexidade estimada da correção é baixa a média. Recomenda-se uma única
 
 **PRs/commits relacionados:** base auditada `7c682291d61868fec5958464975e7bd39d0b9986`; PR documental #268, commit `68bac91`, merge `0dcc32f`, run leve `36253079974`; base final reconciliada `c4612ef`; CI concorrente evitado `36288512798`; PR [#271](https://github.com/magnoClovis/nutrition-tracker/pull/271), commits `e373216`/`e896852`, merge `adc4dcf`, runs leves `36295928604`/`36299451500` e pesados `36295928606`/`36299451483`.
 
+### [BUG-DESCREVER-PRATO-GALAXY] - Falha sem aviso visível em descrições complexas
+
+- **Status:** em andamento (implementação pausada).
+- **Data de início:** 12/10/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min (0 min leve + 0 min pesado) para a implementação de Bugs, sem PR técnico próprio.
+- **Propósito:** evitar que uma estimativa rejeitada pareça uma ação sem efeito no Galaxy e permitir recuperação sem perder o texto.
+- **O que se planeja fazer:** distinguir saída incompleta, ausente, JSON inválido e violação de schema sem expor conteúdo, manter a rejeição de respostas inválidas e apresentar aviso acessível PT/EN/ES com nova tentativa manual quando aplicável. Alterar a geração apenas com causa demonstrada.
+- **Recursos/arquivos principais envolvidos:** `worker/src/ai-worker.js`, `worker/src/structured-estimates.js`, `worker/src/image-meal.js`, `ai-client.js`, `dish-description-ai.js`, `nutrition-tracker-controller.js`, `add-screen.js`, testes unitários de Worker e interface e registros de validação Android.
+- **O que foi feito:** na base `4304bcc`, casos simples e médios retornaram 200, enquanto o caso complexo, único ou duplicado, retornou `502 invalid-provider-response`. O cliente traduziu o 5xx em `service-unavailable`. No Galaxy, o carregamento terminou sem resultado e a notificação global só apareceu após fechar o painel.
+
+  Em 13/10/2026 o snapshot local `682fc77` (pai `63b7bbd`, 19 arquivos) preservou a classificação de erros, o alerta no painel e a tentativa manual. O teto permaneceu em 1.200 tokens, sem prova de truncamento. O recorte local passou 182/182. A sessão final `81050` passou nos unitários, legado e Vite, mas o cutover exibiu `app-check-token-unavailable` em `semana en desktop light`. Sem contraprova equivalente na base, a causa desse bloqueio permanece em investigação separada. O snapshot não foi integrado nem restaurado.
+
+  Em 01/11/2026 o Principal resolveu uma fronteira específica no #345. A resposta sintética com 13 itens antes excedia o limite de foto (12). O Worker passou a aceitar até 24 itens para descrição e a pedir consolidação de duplicatas. A resposta original do provedor é desconhecida. O CI desse PR e o da main validam a mudança do Principal. Na base consultada (`580ff6e`), o controller ainda usa `notify` no tratamento da falha.
+
+  **Validação física pendente no Galaxy.** A prova Play v16 registrada em `C14_C_APP_CHECK_WORKER_ROLLOUT.md` cobriu o fluxo normal antes do #345. Falta identificar a versão distribuída e o Worker em produção e, quando autorizado, verificar descrições complexas únicas e repetidas e a visibilidade do aviso em caso de falha com o painel aberto. A reconciliação apenas cruza os registros do inventário, resumo e histórico do Principal. Nenhum contrato ou consumidor Web ou Android mudou nesta revisão documental.
+- **Alinhamento:** parcial. A separação dos limites pelo Principal tem impacto positivo. O aviso local e a recuperação manual permanecem sem entrega comprovada, com risco de a falha continuar imperceptível no Galaxy.
+- **PRs/commits relacionados:** snapshot local `682fc7779fdebe334ebf7089458e3ca75ea36966`, [#345](https://github.com/magnoClovis/nutrition-tracker/pull/345) (`bda1db8` → `f025e47`, CI `41233601377`, main `41259920526`) e [#346](https://github.com/magnoClovis/nutrition-tracker/pull/346) (`e68d5c4` → `6f796b1`).
+
 ## Métricas retroativas
 
 | PR | Tempo decorrido | Minutos de CI | Chat-Origin |

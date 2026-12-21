@@ -1,4 +1,20 @@
-# C14-H — Tarefa 0 de staging e validação final
+# C14-H — staging e validação final
+
+## Posição em 21/12/2026
+
+**Em andamento.** A main contém as entregas de identidade e preparação, não o conjunto de mudanças da branch local `codex/c14-h-isolation-gates` até `b7e9566`. Esta síntese usa os registros datados desse ramo, sem nova operação remota. Os inventários abaixo descrevem as respectivas datas, não a configuração vigente.
+
+| Camada | Evidência | Limite |
+|---|---|---|
+| Apps e infraestrutura | O #343 (`04a77bc`) registrou os apps Web e Android separados. A configuração Android de App Check avançou no #350. Não confundir cadastro dos apps com atestação física completa. O #357 preparou o isolamento. A sequência posterior registra Worker segregado e Firestore (`afb302d`), Functions e fila (`b239e49`), despacho dirigido e automático (`7e51391`, `942da19`), resposta sintética do Worker (`ed8fa6c`). | Não comprova consumo de IA paga, implantação da branch inteira ou equivalência com produção. |
+| Android | O APK anterior continha referências Web de produção. O novo build separou os assets e verificou 18 arquivos (`0cae9e7`). Em 20/12, o APK segregado abriu o Diário no Galaxy após a recusa inicial de App Check. O acesso não comprova emissão nova de token Play Integrity nem valida o pacote Play. | Revalidar identidade, recursos e atestação no artefato candidato. |
+| Regras | Publicação e releitura somente em staging (`77dec7b`); leitura própria permitida, cruzada negada, matriz simulada 32/32. | O lote recusado continha outra precondição: não prova sozinho a negação de escrita cruzada. |
+| Web privada | Cliente `fa72dca` publicado em staging (`f5b1eef`); 16 arquivos idênticos ao build autenticado, anônimos recusados, cookie bloqueado após revogação (`1e3641d`). | Prova HTTP de autorização, não uma restauração remota ou uma sessão completa em duas contas. |
+| Cliente local | Em `b7e9566`, Chromium 1/1 em emuladores, 161/161 focados e Worker 50/50 + 9/9. Virada offline única, notas em datas distintas após reconectar, ausentes na segunda conta. | Não cobre toda a tela nem dois perfis remotos. |
+
+**Próximas provas:** dois perfis sintéticos autorizados, isolamento bidirecional e cache após logout, restauração no cliente privado, integridade e reversão. Reconciliar a branch técnica e validar novamente antes de qualquer fechamento. Os dados acima não autorizam deploy ou alteração de políticas.
+
+## Histórico da preparação
 
 ## Atualização de preparação de isolamento remoto — 04/11/2026
 

@@ -1,5 +1,7 @@
 # IA no lançamento gratuito: custo, capacidade e decisões
 
+**Integração:** #369, `c721e3d` em 20/12/2026. O planejamento está na main; medir consumo, validar a capacidade e decidir limites continuam sendo requisitos distintos da publicação desta análise.
+
 20/12/2026 — Trofia-Principal. Análise do código em 5e4bdf5. Não é uma fatura, previsão de adesão nem confirmação dos valores implantados. Não houve consulta a dados de clientes nem chamadas pagas.
 
 ## O que limita o uso
