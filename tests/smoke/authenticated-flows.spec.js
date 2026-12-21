@@ -460,7 +460,10 @@ test.describe('authenticated critical data flows', () => {
     await expect(modal.getByText('Adequação ao restante do dia', { exact: true })).toBeVisible();
     await expect(modal.getByText(/Confiança dos dados: Alta/)).toBeVisible();
     await expect(modal.getByText(/Faixas: 0–2,99 pouco alinhada/)).toBeVisible();
-    await expect(modal.getByText(/^\d\.\d{2}$/).first()).toBeVisible();
+    // Only the overall score has a scale label. Nutrient scores also have two decimals.
+    const localScore = modal.getByText('de 5,00', { exact: true })
+      .locator('..').getByText(/^(?:[0-4],\d{2}|5,00)$/);
+    await expect(localScore).toBeVisible();
     await modal.getByRole('button', { name: 'Editar', exact: true }).click();
 
     const stagedItem = stagedMeal.locator('[data-tutorial="pantry-food-name"]').filter({ hasText: fixture.name });
@@ -487,7 +490,7 @@ test.describe('authenticated critical data flows', () => {
     await stagedMeal.getByRole('button', { name: /Avaliar refeição/i }).click();
 
     await expect(modal).toBeVisible();
-    await expect(modal.getByText(/^\d\.\d{2}$/).first()).toBeVisible();
+    await expect(localScore).toBeVisible();
     await modal.getByRole('button', { name: /Registrar refeição/i }).click();
     await expect.poll(async () => {
       const current = await readDailyLog(page, today);
