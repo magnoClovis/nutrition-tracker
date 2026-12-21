@@ -1865,6 +1865,7 @@ Durante essa prova foi percebida uma demora entre o toque no obturador e a fotog
 - **Correção pós-merge concluída:** o run `41338160654` evidenciou que a fixture de backup podia ser escrita antes de a fachada Vite e a sessão autenticada estarem prontas. O teste passou a aguardar a sessão exposta, com provas focadas de backup e transporte em 3/3 cada. O PR #353 separou os smokes legado/Vite em jobs sequenciais para manter a conta descartável exclusiva, ampliou a guarda por job para 90 minutos e atualizou o contrato unitário correspondente; não alterou Auth, Firestore, rules, runtime, deadlines, retry ou `force:true`. O run final do PR teve preflight sem avisos, 1.578/1.578 unitários, Worker e Functions verdes, smoke legado 191 aprovados + 10 skips estruturais e Vite/CSP 201/201; a CI pós-merge `41637759086` repetiu esses checks integralmente verde.
 - **Alinhamento:** 100%. O shell, os quatro segmentos, as categorias derivadas e a composição responsiva previstos foram entregues; a correção posterior apenas estabilizou a fixture autenticada e a execução serial do CI, com impacto positivo e sem mudança de contrato de dados ou autenticação.
 - **PRs/commits relacionados:** commit funcional `aeea32f`; documentação `e0da8b0`; merges da base `3dda34e` e `a9aa0c5`; PR #340 mesclado por `4e72767`; correção #353 mesclada por `2780b9a`; runs verdes 38334194988, 38334194827, 41297398803, 41297398789 e 41637759086; runs do PR #353 41573410711 (cancelado), 41597154251 (verde), 41598096662 (contrato unitário falho) e 41611695746 (verde); run extra cancelado 38339743752, não somado. — **Chat-Origin:** Trofia-UIUX.
+- **Fechamento documental:** #349 aprovado no preflight 41667047892 e mesclado em 2155dc2 em 03/11/2026 às 18:00:03 UTC.
 
 ### [I8-B] - Cartões, porções e ações da biblioteca
 
@@ -1952,9 +1953,9 @@ Durante essa prova foi percebida uma demora entre o toque no obturador e a fotog
 
 ### [I10-A] - Shell, jornada e estado atual de Métricas
 
-- **Status:** encerramento documental em revisão no PR #356.
+- **Status:** concluído.
 - **Data de início:** 11/10/2026.
-- **Data de conclusão:** condicionada ao merge documental pós-merge #356.
+- **Data de conclusão:** 04/11/2026.
 - **Tempo decorrido:** 22 dias 4 h 31 min 26 s, do commit `6c3db1c` ao merge técnico #348.
 - **Minutos de CI:** 2 h 10 min 52 s — 30 s leves e 2 h 10 min 22 s pesadas, nos runs finais `41793919985`/`41793919976`; a confirmação da `main` levou 31 s leve + 1 h 59 min 3 s pesada nos runs `41818531209`/`41818531281`.
 - **Propósito:** estabelecer o núcleo visual da quarta aba principal preservando os contratos corporais já entregues.
@@ -1962,7 +1963,7 @@ Durante essa prova foi percebida uma demora entre o toque no obturador e a fotog
 - **Recursos/arquivos principais envolvidos:** `UI_visuals/trofia-metrics-journey`, `metrics-screen.js`, `body-metrics-model.js`, `goal-calculator.js`, `historical-goals-model.js`, `tutorial-overlay.js`, navegação compartilhada, `one-ui.css`, i18n e testes.
 - **O que foi feito:** em 11/10/2026 foram auditados o FLOW, a referência interativa e 46 PNGs claro/escuro, e a reserva genérica anterior foi substituída por I10-A–D antes do primeiro código. Na worktree `codex/i10a-metrics-shell` foram implementados frame, cabeçalho, segmentos semânticos, jornada, progresso/previsão, CTA e tiles atuais; como transição até a I10-C, o CTA revela e abre o formulário existente, preservando todas as medidas e o salvamento atual. Na base dos recortes `7f218c7`, passaram preflight com 0 avisos, 16/16 contratos focados, 1.565/1.565 unitários, build Vite de 848 módulos com allowlist de 14 arquivos e recortes autenticados da jornada legado 5/5 e Vite 5/5. O primeiro gate integral revelou somente helpers que ainda procuravam os rótulos/roles anteriores; eles foram atualizados para `Progresso`/`Progress`/`Progreso`, `role=tab` e o contêiner real de medidas, sem relaxar expectativas, e os recortes correspondentes passaram 18/18 em cada runtime. O gate seguinte passou 184 casos e registrou os 10 skips estruturais esperados no legado, mas parou antes do Vite por `auth-refresh-timeout` durante o bootstrap do GenericDialog mobile, fora da superfície I10-A. Screenshot, contexto e resultado JSON foram preservados; lock, lease e portas foram liberados, sem retry automático. A worktree foi então integrada à `main` até `63b7bbd`; a auditoria de consumidores encontrou e corrigiu a terminologia antiga ainda presente no tutorial, com novo contrato UMD/ESM. Na base integrada final passaram sintaxe, `git diff --check`, preflight com 0 avisos, 16/16 focados de Métricas, 11/11 do tutorial, 1.567/1.567 unitários, build Vite de 848 módulos com allowlist de 14 arquivos e o gate integral autenticado: smoke legado com 185 aprovações e 10 skips estruturais, smoke Vite 195/195, CSP verde e cutover 60/60. Em 30/10/2026, a reconciliação `453d9a2` incorporou `origin/main` em `04a77bc` sem conflitos e os dois diffs de merge passaram em `git diff --check`; nessa nova cabeça passaram preflight com 0 avisos, 1.573/1.573 unitários e build Vite com allowlist de 14 arquivos. Em 01/11/2026, a reconciliação `3c1784c` incorporou `origin/main` `f025e47`, trazendo validações C08 e documentação correlata sem conflito; `git diff --check` passou. O gate autenticado nesta nova cabeça permanece pendente. Lock, lease e portas foram liberados após a execução; a conclusão permanece condicionada ao CI real, aprovação e merge.
 - **Correção em 01/11/2026:** o gate autenticado passou 193 cenários Vite e falhou somente nos dois viewports do contrato I10-A porque o Chromium expôs `43.999969px` para uma altura CSS de 44px. O teste arredonda agora exclusivamente essa leitura subpixel antes de exigir o mesmo mínimo de 44px; não houve mudança em layout, Auth, Firestore, regras, runtime, timeout ou retry. Recorte autenticado proporcional e novo gate integral permanecem pendentes.
-- **Atualização pós-merge (04/11/2026):** a CI do SHA técnico final confirmou preflight sem avisos, 1.592 unitários, Worker 48/48, Functions 77/77, smoke legado 195 aprovados + 10 skips estruturais e Vite 205/205 com CSP verde. O PR técnico #348 foi mesclado em `b23b4c4` em 04/11/2026 após 22 dias 4 h 31 min 26 s desde `6c3db1c`; os runs finais `41793919985`/`41793919976` consumiram 30 s leves e 2 h 10 min 22 s pesadas. A `main` confirmou o merge nos runs `41818531209`/`41818531281` em 31 s leve e 1 h 59 min 3 s pesada. O registro documental #356 permanece pendente de checks e merge.
+- **Atualização pós-merge (04/11/2026):** a CI do SHA técnico final confirmou preflight sem avisos, 1.592 unitários, Worker 48/48, Functions 77/77, smoke legado 195 aprovados + 10 skips estruturais e Vite 205/205 com CSP verde. O PR técnico #348 foi mesclado em `b23b4c4` em 04/11/2026 após 22 dias 4 h 31 min 26 s desde `6c3db1c`; os runs finais `41793919985`/`41793919976` consumiram 30 s leves e 2 h 10 min 22 s pesadas. A `main` confirmou o merge nos runs `41818531209`/`41818531281` em 31 s leve e 1 h 59 min 3 s pesada. O #356 passou no preflight 41869767451 e foi mesclado em d087019 em 04/11/2026 às 16:42:13 UTC.
 - **Alinhamento:** pendente de entrega.
 - **PRs/commits relacionados:** commit funcional `6c3db1c`; merge local de reconciliação `453d9a2`; PR técnico #348/merge `b23b4c4`, runs finais `41793919985`/`41793919976`, confirmação da main `41818531209`/`41818531281` e PR documental #356. — **Chat-Origin:** Trofia-UIUX.
 
@@ -2119,6 +2120,13 @@ O PR #362 foi mesclado e publicado na web, com o registro documental do #364 na 
 - Validação local após integrar a main · 1.662/1.662 unitários, build Vite de 852 módulos e allowlist de 16 arquivos. Após a execução 50241198811, a prova Vite autenticada de fa6f64a passou em 10/10, incluindo o Diário e a navegação nos dois temas, o registro em sessão independente e a busca. Lock e quatro portas livres ao final.
 - RV-08.2 · O selo móvel arredondava 2,05 para 2,0 com toFixed, enquanto a formatação localizada esperava 2,1. Reproduzido nos formatos UMD e ESM antes da correção. A nota agora usa a localidade do app com uma casa visível e duas no nome acessível, preservando o valor gravado. Passaram os 84 contratos unitários do Diário, incluindo PT, EN e ES. Prova complementar Vite em série aprovada em 15/15 (11 casos desktop, 3 móveis e preparação). Incluiu os campos nos dois temas, repetição e desfazer, edição e reabertura da avaliação em PT, EN e ES. Lock e portas liberados.
 - RV-04 e RV-05 · A execução 50252347990 do #365 em 1df575c registrou 198 aprovações, 10 casos pulados e uma falha no legado. Ao abrir a configuração de água, generic-dialog.visual.spec.js:117 detectou que toda a grade de métricas recebia cliques. Em one-ui.css, a grade volta a ignorá-los e apenas os cartões recebem eventos. Sem alteração no teste. Passaram os 3 contratos de layout desktop e os 32 cliques nos quatro cartões em 1024, 1280, 1440 e 1920 px, nos dois temas do Chromium isolado. Prova autenticada focalizada no legado desktop aprovada em 2/2 (preparação e diálogos nos dois temas). Lock e portas liberados. A nova CI do #365 ainda precisa confirmar a correção. Tempo até o merge e minutos de CI desta revisão ainda sem medição. Sem publicação ou validação física desta revisão.
+
+#### RV-WEB · Entrega desktop do #365
+
+- **Chat:** Trofia-UIUX. Merge de 594d55e em 5e4bdf5 em 18/12/2026 às 09:58:25 UTC. Métricas exclusivas do #365, sem somar #362 ou main.
+- **Tempo decorrido:** 10 h 21 min 11 s
+- **Minutos de CI:** 1 h 31 min 00 s (59 s leve + 1 h 30 min 01 s pesado)
+- **Evidência:** preflights 50252347975 e 50260459672, runs 50252347990 e 50260459703. No SHA final, 1.662 unitários, 199 aprovados e 10 pulados no legado, Vite 209/209 e CSP aprovado. Na main, preflight 50271326409 aprovado e CI 50271326569 com falha em Métricas, 208/209 Vite. A prova posterior do RV-MET não encerra a pendência na main.
 
 #### Pendências desktop por bloco
 
@@ -2339,6 +2347,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Distribuição interna.** O Play Console confirmou a versão 33 (0.11.0-beta) disponível para testadores internos em 17/12/2026 às 14h20. Notas enviadas em en-US, pt-BR e es-ES. Dois avisos sem bloqueio pela ausência do arquivo de desofuscação e dos símbolos de depuração nativa. Produção inalterada.
 - **Prova física da versão 33 em 17/12/2026.** Confirmados no Android o código 33, a versão 0.11.0-beta e o instalador da Play Store. Capturados 18 estados em cada tema, 36 PNGs distintos de 1.440 × 3.120. Relatório local em UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Trofia-v33-auditoria-Android.pdf, com 112 páginas, 200 comparações de regiões e índices Pares.csv, Medidas.csv e Achados.csv. Fontes e capturas verificadas por SHA-256. Pares parciais identificados. Tema claro, Não Perturbe desligado e tela em 30 segundos restaurados e conferidos. Nenhuma escrita em registros de alimentação.
 - **Pendências da revisão.** Seleção semanal próxima do modelo nos dois temas. Rever quebra do resumo, visibilidade dos atalhos ao expandir água, borda de Notas e recorte do título ao fim de Nutrientes. Notas permanecem por dia. A prova visual não valida teclado aberto, gestos do sistema ou todas as transições de avisos. Desvios do menu de foto e das demais abas documentados para blocos posteriores. Na data dessa captura, RV-09 ainda não havia começado.
+- **PRs/commits relacionados:** #362, merge b0eeff8, e #365 para o desktop.
 
 ### [RV-08.1] - Resumo do Diário
 
@@ -2422,7 +2431,9 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Minutos de CI:** 0 min; não iniciado.
 - **Propósito:** separar restauração de sessão da abertura de Métricas. A execução 50271326569 de main passou 208/209 Vite. O snapshot da falha mostra Entrar em português, sem navegação autenticada. Não comprova por que a sessão estava ausente.
 - **Recursos e validação:** tests/smoke/metrics-numeric-field.visual.spec.js. Verificar a sessão exposta antes das preferências e antes da navegação após recargas. Manter asserções, limites, Auth e dados intactos. Prova Vite proporcional em série após liberação da CI e dos recursos locais.
-- **Evidência local:** em Chromium com sessão simulada inicialmente ausente, o openTracking anterior chamou a navegação com zero abas de Métricas e o corrigido aguardou a restauração e encontrou uma. A prova isola a ordem das ações, sem identificar o motivo da tela de login da CI. Sintaxe válida e preflight sem avisos. Em 18/12/2026, a prova Vite de metrics-numeric-field no commit 2e24cb6 passou 5/5 incluindo configuração, nos projetos móvel e desktop em série. Lock e portas liberados. Preflight sem avisos. Branch local codex/rv-metrics-session sobre 5e4bdf5, sem publicação ou nova CI.
+- **Evidência local:** em Chromium com sessão simulada inicialmente ausente, o openTracking anterior chamou a navegação com zero abas de Métricas e o corrigido aguardou a restauração e encontrou uma. A prova isola a ordem das ações, sem identificar o motivo da tela de login da CI. Sintaxe válida e preflight sem avisos. Em 18/12/2026, a prova Vite de metrics-numeric-field no commit 2e24cb6 passou 5/5 incluindo configuração, nos projetos móvel e desktop em série. Lock e portas liberados. Preflight sem avisos. Prova original sobre 5e4bdf5. A correção integra a linha do #368 via 9566018, ainda fora da main 354981c.
+- **O que se planeja fazer:** confirmar a espera pela sessão na main após incorporar a correção, sem repetir o teste enquanto a integração estiver pendente.
+- **PRs/commits relacionados:** #365, 5e4bdf5, 2e24cb6, 9566018 e #368.
 
 ### [RV-10] - Adicionar · Busca e bandeja
 
@@ -2555,6 +2566,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Prova física de 18/12/2026 (parcial):** SM-S938B, versão 34 (0.11.0-beta) instalada por com.android.vending. Em conta descartável, 33 estados pareados e uma captura extra no escuro. Capturas e relatório locais em UI_visuals/auditoria-device/2026-12-18-v34-RV00-15, fora do Git. O teste de 100 g persistiu após reabrir o processo e foi removido. Verificados toques, rolagem, teclado, câmera, flash, cancelamento da galeria e abertura e parada do leitor. Sem prova de sincronização entre dispositivos, decodificação de produto ou seleção de mídia. Sem alimento disponível para o disparo, análise e resultado por foto. Nenhuma foto enviada.
 - **Impedimentos observados na versão 34:** duas falhas fatais com acesso ao serviço negado por AppOps e permissão ainda concedida. CameraActivity.onResume chama Camera.open na linha 332 do plugin e recebeu RuntimeException. Na recusa comum a mensagem apareceu parcialmente fora da área visível nos dois temas. O atalho de foto abre formulário intermediário. A bandeja de busca usa revisão e teclado distintos da porção individual. Corrigir falha nativa e recuperação primeiro, depois entrada e revisão. Revalidar no Chromium e Android. Não considerar o marco concluído.
 - **Liberação às 13h53 de Madri:** saída confirmada, app fechado e ADB encerrado. Restaurados e conferidos tema claro, timeout 30 s, manter tela ligada 0, Não Perturbe 0, rotação e orientação 0, sincronização original dos perfis e câmera concedida em primeiro plano. Sem novo CI nesta auditoria.
+- **PRs/commits relacionados:** e951207 e preparação da versão 34. Esta linha integra o #368.
 
 ### [RV-15.34.0] - Isolamento das avaliações
 
@@ -2622,6 +2634,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Propósito:** Validar o caminho integrado na AAB 35.
 - **O que se planeja fazer:** Conferir bloqueio, cancelamento e resultado com alimento autorizado no Galaxy.
 - **Recursos/arquivos principais envolvidos:** Chromium, Android e Play interno.
+- **PRs/commits relacionados:** f1246fb, bab4a21 e f1014c7. A auditoria integrada está em RV-21.35, sem validação integral da câmera com alimento.
 
 ### [RV-16] - Alimentos · Estrutura
 
@@ -2756,7 +2769,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Recursos/arquivos principais envolvidos:** Galaxy USB, UI_visuals/auditoria-device/2026-12-20-v35-RV00-21, protótipos, Chromium e Playwright.
 - **O que foi feito:** 119 imagens, 59 pares mais uma confirmação de remoção no escuro. Item de prova e registro retirados. Controle passado ao Principal com instrução de devolver sem restaurar. UIUX responsável pela restauração ao final.
 - **PRs/commits relacionados:** versão 35 em f1014c7.
-- **Tempo decorrido:** pendente.
+- **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** sem execução.
 - **Registro local (20/12/2026):** PDF de 242 páginas. Ajustados retorno da foto ao menu, fundo da busca, limite para quebra do título Alimentos e orientação sem categorias. 200 testes unitários verdes e 36 capturas de cabeçalho no Chromium. Revalidação física pendente.
 
@@ -3025,18 +3038,18 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Correções:** evitada montagem duplicada da meta de gordura na seção oculta. O ajuste automático ignora o valor manual na prévia. Perda usa déficit e ganho usa superávit inclusive ao mudar o objetivo com ajuste ativo. Em manutenção é possível inverter o sinal explicitamente. A memória de cálculo do dia permanece acessível no ajuste.
 - **Evidência local:** 60/60 testes focados e 1.743/1.743 unitários. Build Vite de 852 módulos com 16 arquivos permitidos e CSP aprovado. Chromium em 320, 384, 396, 768, 1024, 1280 e 1440 px, ambos os temas e interações PT, EN e ES, inclusive janela com altura de 360 px e fonte a 150%. Conferidos teclado único, cancelamento por Escape, ausência de entrada nativa visível, limites, sinais, troca de unidade e retorno ao automático em memória.
 - **Comparação:** referências 22 a 24, 396 × 812 px. Painel em y346 com 466 px de altura, grade em x16 y514 de 364 × 218 px. As 18 amostras de cor de painel, tecla e ação coincidiram. UI_visuals/auditoria-device/2026-12-20-RV34-Chromium contém 56 capturas e duas pranchas. As pranchas comparam os painéis, preservando a rolagem real do conteúdo atrás. Desktop centralizado conforme a adaptação de pesagens, sem PNG desktop correspondente.
-- **Pendências:** CI do conjunto integrado antes da AAB 38. A tecla Voltar física e a auditoria integrada no Galaxy pertencem ao RV-35. Sem geração nem publicação nesta etapa.
+- **Pendências:** A evidência posterior da AAB 38 está no RV-35. Conferir a tecla Voltar física na próxima prova aplicável.
 
 ### [RV-35] - Revisão integrada
 
-- **Marco aprovado em 20/12/2026:** após validar RV-34 e integrar as correções, gerar a AAB 38 para teste interno. Usar essa versão no RV-35 para a auditoria física no Galaxy nos dois temas, confrontando os 90 pares e 308 apontamentos com as referências e a revisão desktop. Geração, publicação e conferência física pendentes.
-- **Execução autorizada em 20/12/2026 — em andamento:** validar a persistência autenticada de Métricas após a auditoria 37 e no RV-34, confirmar a restauração dos dados de teste, integrar as correções e conferir a CI do código integrado. Com as validações verdes, gerar a AAB 38 assinada e publicar somente no teste interno. O usuário atualizará o Galaxy e conectará o aparelho para a auditoria RV-35.
-- **Persistência autenticada em 20/12/2026 — Trofia-UIUX.** Em 9e380b1, com 401b01f integrado, o recorte Vite passou 5/5 (preparação e quatro casos). Desktop claro em português e móvel escuro em espanhol na pesagem. Após recarregar, o idioma e o registro persistiram, o aviso permaneceu fixo na inclusão e salvar sem mudanças ficou desativado. A remoção exclusiva da pesagem temporária restituiu o histórico inicial nos dois projetos. A meta de nutriente persistiu após recarregar e voltou ao automático, com as personalizações originais conferidas após nova recarga nos dois projetos. Lock liberado e portas 8765, 8766, 8775 e 8776 livres. Preflight sem avisos e build Vite de 852 módulos. CI integral, AAB 38 e auditoria física ainda pendentes.
+- **Marco aprovado em 20/12/2026:** após validar RV-34 e integrar as correções, gerar a AAB 38 para teste interno. Usar essa versão no RV-35 para a auditoria física no Galaxy nos dois temas, confrontando os 90 pares e 308 apontamentos com as referências e a revisão desktop. AAB 38 publicada e auditada em 20/12. Cobertura detalhada abaixo.
+- **Escopo autorizado em 20/12/2026 para a versão 38:** validar a persistência autenticada de Métricas após a auditoria 37 e no RV-34, confirmar a restauração dos dados de teste, integrar as correções e conferir a CI do código integrado. Com as validações verdes, gerar a AAB 38 assinada e publicar somente no teste interno. O usuário atualizará o Galaxy e conectará o aparelho para a auditoria RV-35.
+- **Persistência autenticada em 20/12/2026 — Trofia-UIUX.** Em 9e380b1, com 401b01f integrado, o recorte Vite passou 5/5 (preparação e quatro casos). Desktop claro em português e móvel escuro em espanhol na pesagem. Após recarregar, o idioma e o registro persistiram, o aviso permaneceu fixo na inclusão e salvar sem mudanças ficou desativado. A remoção exclusiva da pesagem temporária restituiu o histórico inicial nos dois projetos. A meta de nutriente persistiu após recarregar e voltou ao automático, com as personalizações originais conferidas após nova recarga nos dois projetos. Lock liberado e portas 8765, 8766, 8775 e 8776 livres. Preflight sem avisos e build Vite de 852 módulos. Situação anterior à publicação da 38.
 - **Revisão do PR #368 em 20/12/2026 — em andamento.** A CI 50654667102 de 1eccf60 registrou 187 aprovações, 10 saltos e 24 falhas no legado. Vite não executou na CI. A correção aguarda a hidratação do Diário antes de comparar os dados restaurados, simula a estimativa no cliente apenas no legado e impede o corte de 1 px ao passar o ponteiro nos filtros da Despensa. A integração local fd07976 incorporou a preparação de sugestões do #366. O teste fecha o seletor de imagem antes do painel Adicionar e exige altura CSS exata, verificando a geometria com quatro casas decimais.
 - **Validação proporcional local.** Legado 49/49 antes da integração. A suspensão do Windows interrompeu o primeiro recorte Vite. Na retomada, 46 aprovações e 3 falhas. Após os ajustes, Vite 5/5 e legado 7/7 nos cenários afetados, incluindo uma preparação por execução. Lock e portas liberados. Os recortes não se somam nem substituem a CI integral. AAB 38 (0.11.0-beta) assinada a partir de 22c552a sobre 593e2ae, publicada em 20/12/2026 por autorização explícita antes do resultado da CI integral. O Google Play confirmou disponibilidade exclusiva para testadores internos. SHA-256 do bundle 2334cf344391556da3f2325effefe0bab0af6b40d27884b5982577559e216475. Galaxy reconectado em 20/12/2026.
 - **RV-35 em andamento • prova física 38.** SM-S938B, Play Store, espanhol, temas claro e escuro. Na matriz de 90 pares, 48 capturas diretas, 32 contextos parciais e 10 sem captura (alimento pessoal, categoria, disparo, análise e resultado). Dos 308 apontamentos, 144 com captura direta, 130 parciais e 34 sem prova. Cobertura não equivale a aprovação. Mais 12 comparações de Métricas. Evidência local em UI_visuals/auditoria-device/2026-12-20-v38-RV35, PDF de 112 páginas, índice e matriz. Desktop usa evidência anterior do Chromium. Abertura clara com salto de 32 px para cima e 23 px para baixo em 360 × 780. Primeira exclusão da pesagem temporária não persistiu na reabertura. Após nova remoção, oito originais confirmadas na partida a frio e no fim. Investigar persistência e falha intermitente da busca. Ajustes de hierarquia, dose e câmera pendentes. Sem envio de foto. Restaurados tema claro, Diário, gráfico original, tela de 30 s e Não Perturbe desligado. ADB encerrado.
 
-**RV-35 • auditoria complementar 38 (20/12/2026, em andamento).** Em UI_visuals/auditoria-device/2026-12-20-v38-RV35, Trofia-38-auditoria-consolidada.pdf reúne 190 páginas novas e as 112 anteriores. Complementar/Indice-complementar-38.csv registra 154 pares claro/escuro (74 Galaxy, 17 Chromium local e 63 simulações com dados fictícios). Inclui 36 passos de ajuda. Galaxy com painéis brancos no escuro, idioma misto e problemas de leitura e teclado. No Chromium, Cancelar sobrepõe a ação secundária em 37 px em seis erros de foto e a saudação de verificação perde contraste. Confirmar no fluxo integrado. Removidos os lançamentos acidentais de 250 ml e uma refeição. Diário vazio após reabertura e configurações restauradas. Sem envio de imagens. Permanecem pendentes os contextos parciais, alimento próprio expandido, categoria preenchida, disparo, análise e resultado reais, permissões e demais fluxos externos ou sensíveis listados no PDF. Simulações não encerram pendências físicas. Sem alteração funcional.
+**RV-35 • auditoria complementar 38 (20/12/2026, em andamento).** Em UI_visuals/auditoria-device/2026-12-20-v38-RV35, Trofia-38-auditoria-consolidada.pdf reúne 190 páginas novas e as 112 anteriores. Complementar/Indice-complementar-38.csv registra 154 pares claro/escuro (74 Galaxy, 17 Chromium local e 63 simulações com dados fictícios). Inclui 36 passos de ajuda. Galaxy com painéis brancos no escuro, idioma misto e problemas de leitura e teclado. No Chromium, Cancelar sobrepõe a ação secundária em 37 px em seis erros de foto e a saudação de verificação perde contraste. Confirmar no fluxo integrado. Removidos os lançamentos acidentais de 250 ml e uma refeição. Diário vazio após reabertura e configurações restauradas. Sem envio de imagens. Permanecem pendentes os contextos parciais, alimento próprio expandido, categoria preenchida, disparo, análise e resultado reais, permissões e demais fluxos externos ou sensíveis listados no PDF. Simulações não encerram pendências físicas. Diagnóstico anterior a dbb18e1.
 - **Diagnóstico.** Os 12 cenários falharam nos dois projetos da CI original. O legado não fornece inicialização web ao cliente da estimativa. O teste Vite mantém a simulação na rota HTTP. A linha de filtros de 36 px perdia 1 px no deslocamento vertical de hover. Mantido o requisito de visibilidade de 99%. O Chromium mediu 50,00000762939453 px na busca de 50 px. A suspensão local produziu 3 erros de mudança de rede e 43 de conexão recusada, além de 3 aprovações. A retomada usou uma solicitação temporária de energia limitada à execução. O Galaxy foi liberado com os ajustes originais restaurados às 19h15 de Madrid.
 
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
@@ -3050,7 +3063,9 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Prova de saída:** Conferir os 308 apontamentos, as adaptações aprovadas e as lacunas de captura separadamente antes de recomendar versão de teste.
 - **PRs/commits relacionados:** #368 em draft, SHA 593e2ae, CI 50682940604 e preflight 50682940588 verdes. Evidência anterior às novas correções.
 
-**Plano de correções de 21/12/2026.** Validar cada ajuste nos dois temas no Chromium, em viewport móvel e desktop, antes de avançar. A publicação da 38 permanece registrada. Nenhuma nova publicação prevista nesta etapa.
+**Plano de correções de 21/12/2026.** Validar cada ajuste nos dois temas no Chromium, em viewport móvel e desktop, antes de avançar. A publicação da 38 permanece registrada. AAB 39 condicionada à validação do conjunto integrado. Não instalar antes da liberação.
+
+**Conferência documental de 21/12/2026 · Trofia-UIUX.** A matriz conserva as páginas da auditoria original na coluna Página PDF. A última coluna indica a página da auditoria física da 38, anterior às correções. Correspondência única para 308 itens por bloco, estado, tema e conferência. Os 102 registros do índice inicial incluem 90 comparações e 12 extras de Métricas. Conferidos por SHA-256 os 102 originais, as 92 capturas disponíveis e os 308 arquivos complementares. As 10 comparações sem imagem não foram aprovadas por inferência. A situação em andamento identifica o bloco, não uma aprovação de cada item.
 
 ### [RV-35.01] - Pesagem após exclusão
 
@@ -3064,7 +3079,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Validação complementar:** Recorte Vite autenticado aprovado em desktop e móvel. Inclusão, recarga, exclusão e comparação do histórico original aprovadas na conta de testes. A primeira exclusão física continua como caso para rechecagem.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.02] - Erros de reconhecimento
 
@@ -3077,7 +3092,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que foi feito em 21/12/2026:** Removidos controles concorrentes nos erros de foto. Verificados seis erros simulados e processamento por combinação, com destinos de clique distintos. Sem envio de imagem.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.03] - Verificação de e-mail
 
@@ -3090,7 +3105,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que foi feito em 21/12/2026:** Corrigidas as cores do aviso de e-mail e a quebra de texto. Conferidos texto #1C1C1A sobre #FFFFFF e #F1EFE8 sobre #1C1C1A.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.04] - Abertura (verificação preventiva)
 
@@ -3103,7 +3118,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que foi feito em 21/12/2026:** Verificação preventiva, sem mudança na animação. Dez quadros por combinação com recuos simulados e deslocamento vertical máximo de 0,008 px CSS. Falta partida física.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.05] - Registros de água
 
@@ -3118,7 +3133,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Diagnóstico inicial:** diagnóstico pela captura AguaDetalhe/Claro.png e pelo código. O painel recolhido omite os registros. O × de 14 px sem preenchimento próprio chama removeWater pelo identificador.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.06] - Seleção dos gráficos
 
@@ -3133,7 +3148,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Diagnóstico inicial:** Chromium local, largura 384, cinco valores de exemplo no componente real. Índices 4 → 2 → 1 → 4 ao soltar. pointerleave limpa cursor após pointerup e apaga a leitura. Mouse também volta ao último índice ao sair. Sem alteração funcional.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.07] - Sugestão de refeições
 
@@ -3147,7 +3162,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Validação complementar:** Cenário sintético com limites de 800 kcal e 40 g de proteína produziu cinco opções no algoritmo real. Alternância para a segunda opção, detalhes e adição simulada passaram nas quatro combinações.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.08] - Temas e idioma
 
@@ -3161,7 +3176,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Validação complementar:** Corrigidos os destinos de ajuda para controles visíveis de Adicionar, Alimentos e Metas. Na Semana e em Composição, destaque limitado ao alvo específico. Percorridos 36 passos em português × 4 configurações no Chromium. Os quatro passos sem alvo por desenho permaneceram sem destaque. Não houve sobreposição medida nos demais.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.09] - Formulários e refeições
 
@@ -3175,7 +3190,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Validação complementar:** Revisão de porção simulada nos quatro cenários, com registro ocupando a linha antes da avaliação. Teclado nativo e câmera física pendentes.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.10] - Busca e estados da IA
 
@@ -3189,7 +3204,7 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Validação complementar:** A consulta real por avena recebeu HTTP 503. Sem prova de que a causa no aparelho foi a mesma. O serviço desaconselha busca por digitação (https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/). Filtro local imediato, envio externo explícito via botão ou Enter na Despensa e na bandeja. Simulações de 503, 429 e vazio passaram nas quatro combinações por tela, sem consulta ao digitar. Disponibilidade externa não garantida.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.11] - Regressão do conjunto
 
@@ -3201,11 +3216,12 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Integração local em 21/12/2026:** alterações preservadas em dbb18e1 e integração de 354981c (#361). Leitura explícita prioritária, código retornado por nome quando disponível e limpeza ao receber produto sem código. A inclusão direta da base também consulta a revisão de duplicatas. Ajustados os testes assíncronos de categoria após duas falhas locais. 1.766/1.766 unitários e preflight sem avisos. Recorte autenticado e CI do conjunto integrado ainda pendentes. Não somar a CI da main 50764278973 ao PR #368.
 - **O que se planeja fazer:** Comparar temas e referências em celular e desktop, repetir no Galaxy os casos físicos disponíveis e registrar lacunas, incluindo alimento próprio, categoria preenchida, câmera e resultado reais. Não enviar mídia sem autorização.
 - **Recursos/arquivos principais envolvidos:** Chromium, Galaxy e matriz da auditoria 38.
-- **O que foi feito em 21/12/2026:** Chromium local com dados sintéticos, 384 × 832 e 1366 × 900 em claro e escuro. 1.752 testes unitários aprovados, zero pulos. Build Vite com 852 módulos e 16 arquivos permitidos. Evidências locais em UI_visuals/auditoria-device/2026-12-20-v38-RV35/RV35-Fixes.
-- **Validação complementar:** Rodada local em 21/12/2026 com 1.752 unitários sem falha, build Vite de 852 módulos e recorte autenticado 5/5 (preparação e quatro casos). Lease 50763795694 encerrado, lock e quatro portas livres. PR #368 em 593e2ae ainda não inclui esta rodada. Não gerar AAB 39 nem instalar no aparelho antes das correções. Integração e CI do novo código pendentes.
+- **Antes da integração em 21/12/2026:** Chromium local com dados sintéticos, 384 × 832 e 1366 × 900 em claro e escuro. 1.752 testes unitários aprovados, zero pulos. Build Vite com 852 módulos e 16 arquivos permitidos. Evidências locais em UI_visuals/auditoria-device/2026-12-20-v38-RV35/RV35-Fixes.
+- **Validação complementar anterior à integração:** recorte autenticado 5/5 (preparação e quatro casos). Lease 50763795694 encerrado, lock e quatro portas livres. PR #368 em 593e2ae ainda não inclui esta rodada. Não gerar AAB 39 nem instalar no aparelho antes das correções. Integração e CI do novo código pendentes.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** pendentes de CI própria.
-- **PRs/commits relacionados:** sem PR próprio. Base de investigação 593e2ae.
+- **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
+- **Validação do integrado 86b27ea em 21/12:** 1.766 unitários, preflight sem avisos, build Vite com 852 módulos e 16 arquivos permitidos. Busca explícita e revisão da porção no Chromium em 384 e 1366 px, claro e escuro, com respostas simuladas. A prova autenticada 5/5 precede esta integração. Permanecem pendentes o recorte autenticado integrado, a CI do novo SHA, a AAB 39 e a nova prova física.
 
 ### [MARCA-J] - Trofia · Ícone I4 e assinatura H2
 

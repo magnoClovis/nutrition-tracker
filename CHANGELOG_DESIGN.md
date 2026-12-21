@@ -7,6 +7,21 @@ experiência do usuário. Bugs técnicos continuam catalogados separadamente em
 Cada rodada deve receber uma seção datada, um título curto e uma tabela com o
 escopo, os principais arquivos afetados e a referência de implementação.
 
+## 2026-12-21 — RV-35 · Auditoria da versão 38 e correções em validação
+
+A versão 38 foi publicada no teste interno em 20/12. Os ajustes abaixo são posteriores a esse pacote. A evidência por estado e tema está na matriz de 308 verificações e no histórico da frente Trofia-UIUX.
+
+| Escopo | Arquivos | Referência |
+| --- | --- | --- |
+| Exclusão de pesagem e seleção dos cinco gráficos | autosave-scheduler.js, metrics-screen.js, body-metrics-charts.js | RV-35.01 e .06 |
+| Erros de foto, verificação de e-mail e abertura preventiva sem alterar a animação | image-meal-screen.js, image-meal-analysis-screen.js, verify-email-screen.js | RV-35.02 a .04 |
+| Água com lápis e exclusão confirmada na linha de hoje, sugestões com ingredientes e porções primeiro | diary-screen.js, ga-result-card.js, nutrition-tracker-controller.js | RV-35.05 e .07 |
+| Temas, traduções, 36 passos de ajuda, doses, refeições e revisão da porção | one-ui.css, tutorial-overlay.js, pantry-screen.js, add-screen.js | RV-35.08 e .09 |
+| Busca externa explícita, erro distinto de ausência de resultados e estado da IA | open-food-facts.js, settings-panel.js, pantry-screen.js, add-screen.js | RV-35.10 |
+| Integração da Despensa e proteção contra reutilização do código anterior | nutrition-tracker-controller.js, tests/unit/nutrition-tracker-controller.test.js | RV-35.11, dbb18e1 e 86b27ea |
+
+A persistência autenticada 5/5 precedeu a integração. Em 86b27ea foram confirmados 1.766 unitários, build Vite e verificações locais de busca e porção. Os checks de 593e2ae não cobrem esses commits.
+
 ## 2026-12-20 — RV-34 · Entrada numérica em validação local
 
 | Escopo | Arquivos | Referência |

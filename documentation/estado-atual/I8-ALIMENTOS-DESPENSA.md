@@ -2,9 +2,8 @@
 
 ## Estado
 
-- **Fatia ativa:** I8-A — shell, abas e categorias.
-- **Status:** em andamento desde 11/10/2026.
-- **Futuras:** I8-B — cartões/ações; I8-C — busca unificada/base aberta.
+- **I8-A concluída em 03/11/2026.** Shell, abas e categorias entregues pelo #340 em 4e72767. Correção pós-merge #353 em 2780b9a. Fechamento documental #349 em 2155dc2 após preflight 41667047892.
+- **Evolução posterior:** cartões, busca e ações estão na [revisão RV-16 a RV-21 e RV-35](UI-VISUALS-FATIAMENTO.md). A [deduplicação](DEDUP_DESPENSA.md) entrou na main pelo #361. A busca explícita do RV-35 ainda depende da validação integrada.
 - **Referência aprovada:** `UI_visuals/trofia-foods-tabs-categories/`, auditada fora da árvore versionada com FLOW, referência interativa e 26 PNGs claro/escuro.
 
 ## Contrato da I8-A
@@ -47,10 +46,10 @@ A I8-A substitui a composição de acordeões da Despensa por uma biblioteca com
 - smoke Vite integral com 195/195, CSP verde e build de 848 módulos com allowlist de 14 arquivos;
 - cutover visual integral com 60/60;
 - `git diff --check` e verificações sintáticas verdes;
-- PR draft #340 aberto no commit funcional `aeea32f`;
+- PR #340 inicialmente aberto em draft no commit funcional `aeea32f`;
 - CI documental 38334194988 verde em 23 s e CI funcional 38334194827 verde em 51 min 14 s, totalizando 51 min 37 s de CI real;
 - run extra 38339743752, disparado pelo commit documental, cancelado no limite global de uma hora após 186 casos Vite aprovados; interrupção durante bootstrap, sem retry e sem inclusão nas métricas;
-- como as atualizações para `364eb4d` e `04a77bc` trouxeram mudanças de runtime/CSP e manifesto staging, o gate autenticado final do HEAD será executado serialmente antes de aprovação, merge e fechamento documental.
+- como as atualizações para `364eb4d` e `04a77bc` trouxeram mudanças de runtime/CSP e manifesto staging, o gate autenticado final do HEAD foi planejado para execução serialmente antes de aprovação, merge e fechamento documental.
 
 Os `npm ci` da raiz e do Worker instalaram exatamente os lockfiles na worktree isolada; nenhum manifesto ou lockfile foi alterado.
 

@@ -1,6 +1,8 @@
 # Despensa — prevenção de duplicados
 
-17/12/2026 · Trofia-Principal · A–C em andamento; D–E não iniciadas.
+17/12/2026 · Trofia-Principal · Planejamento inicial de A–C e D–E.
+
+**Integração de A–C em 21/12/2026.** O PR #361 foi mesclado em 354981c às 08:53:27 UTC após aprovação do preflight 50754062820 e da CI 50754062818 de 6918d99. A CI pós-merge 50764278973 e as métricas finais pertencem ao fechamento da frente Principal. O trabalho local de UI/UX em 86b27ea inclui a revisão de duplicatas ao salvar um resultado externo. Ainda não integra a main.
 
 ## A — Identificação local
 
@@ -32,4 +34,4 @@ No #361, a CI 50140411643 falhou em três cenários de backup antes da otimizaç
 
 ## Evidência e limites
 
-Testes locais: 1.606 unitários, build Vite válido. Medianas de cinco execuções Node para um cadastro sintético incluindo índice, com energia e macros variáveis: 500 itens 1,16 ms; 1.000 em 2,53 ms; 5.000 em 7,96 ms; 10.000 em 16,62 ms. Sem renderização nem rede. Lotes densos podem concentrar candidatos; não extrapolar para Android. Pendentes CI, validação visual em telas estreitas, temas e idiomas, teste físico e calibração de falsos alertas.
+Testes locais: 1.606 unitários, build Vite válido. Medianas de cinco execuções Node para um cadastro sintético incluindo índice, com energia e macros variáveis: 500 itens 1,16 ms; 1.000 em 2,53 ms; 5.000 em 7,96 ms; 10.000 em 16,62 ms. Sem renderização nem rede. Lotes densos podem concentrar candidatos; não extrapolar para Android. Na data do ensaio estavam pendentes CI, validação visual em telas estreitas, temas e idiomas, teste físico e calibração de falsos alertas.
