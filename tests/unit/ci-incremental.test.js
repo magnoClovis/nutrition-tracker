@@ -39,8 +39,15 @@ test('only allowlisted public selections get two workers and omit authentication
   for (const suite of ['vite','legacy']) {
     const args = argumentsFor(suite,[splash,'tests/smoke/registration-progressive.visual.spec.js']);
     assert.ok(args.includes('--workers=2') && args.includes('--no-deps'));
+    const both = [splash,'tests/smoke/registration-progressive.visual.spec.js'];
+    assert.ok(argumentsFor(suite,both,undefined,4).includes('--workers=4'));
+    assert.ok(argumentsFor(suite,both,'desktop-chromium',4).includes('--workers=2'));
+    assert.ok(argumentsFor(suite,[splash],undefined,4).includes('--workers=2'));
+    assert.ok(argumentsFor(suite,both,undefined,1).includes('--workers=1'));
+    assert.throws(()=>argumentsFor(suite,both,undefined,5));
     for (const specs of [[smoke],[splash,smoke]]) {
       assert.ok(!argumentsFor(suite,specs).some(arg=>arg.startsWith('--workers') || arg==='--no-deps'));
+      assert.ok(!argumentsFor(suite,specs,undefined,4).some(arg=>arg.startsWith('--workers') || arg==='--no-deps'));
     }
   }
 });

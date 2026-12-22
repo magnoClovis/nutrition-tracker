@@ -4,7 +4,7 @@ const {classify,fromGit} = require('../../scripts/ci-impact.cjs');
 const {superseded,cacheKey,fullDue,batch,postMerge} = require('../../scripts/ci-operations.cjs');
 const {summarize,review,snapshot} = require('../../scripts/ci-efficiency.cjs');
 const hash = ch => ch.repeat(64);
-const {periodic,replacement,cacheTrial,alerts,dispatch} = require('../../scripts/ci-pilot.cjs');
+const {periodic,obsoleteDrafts,replacement,cacheTrial,alerts,dispatch} = require('../../scripts/ci-pilot.cjs');
 const change = path => ({path,status:'M'});
 
 test('review reports coverage gaps and skips without inferring redundancy', () => {
@@ -163,6 +163,16 @@ test('obsolete queued drafts only, same trusted context with confirmed coverage'
   const next = {...old,sequence:2,sha:'b'.repeat(40),coversPrevious:true};
   assert.ok(superseded(old,next));
   const lookup = id=>({...(id===1?old:next),id});
+  const drafts=[lookup(2),lookup(1)];
+  assert.deepEqual(obsoleteDrafts(drafts,(id,sha,n,head)=>
+    id===1 && sha===old.sha && n===2 && head===next.sha),[{review:1,replacedBy:2}]);
+  assert.deepEqual(obsoleteDrafts(drafts,()=>false),[]);
+  assert.deepEqual(obsoleteDrafts(drafts,()=>{throw Error('offline');}),[]);
+  assert.deepEqual(obsoleteDrafts([...drafts,lookup(1)],()=>true),[]);
+  assert.deepEqual(obsoleteDrafts([...drafts,{...lookup(2),id:3}],()=>true),[]);
+  for (const patch of [{pr:2},{branch:'other'},{hasLease:true},{cleanupPending:true},
+    {state:'completed'},{scope:'shared'},{event:'push'},{internal:false},{draft:false}])
+    assert.deepEqual(obsoleteDrafts([lookup(1),{...lookup(2),...patch}],()=>true),[]);
   assert.deepEqual(replacement(1,2,lookup),{review:1,replacedBy:2});
   let reads=0;
   assert.equal(replacement(1,2,id=>({...lookup(id),hasLease:++reads>2})),null);
@@ -298,6 +308,7 @@ test('only clean samples form a baseline and global errors suppress alerts', () 
   current.report.errors.push({message:'secret'});
   assert.throws(() => snapshot(current));
   assert.equal(summarize(current,past).regressions,0);
+  assert.equal(alerts(current,past),null);
   const retry = run(1000,8);
   const t = retry.report.suites[0].specs[0].tests[0];
   t.status = 'flaky';

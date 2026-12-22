@@ -1,7 +1,7 @@
 'use strict';
 const {isDeepStrictEqual} = require('node:util');
 const {batch,waves,fullDue,superseded,cacheKey} = require('./ci-operations.cjs');
-const {summarize} = require('./ci-efficiency.cjs');
+const {alerts} = require('./ci-efficiency.cjs');
 const day = 86400000;
 const positive = n => Number.isSafeInteger(n) && n > 0;
 
@@ -30,6 +30,30 @@ function periodic(context,history) {
   }
   const due = fullDue({...context,last,technicalMerges});
   return {due,technicalMerges,action:!due?'wait':context.free===true?'propose-full':'defer'};
+}
+
+// Inventory only. The caller must attest cumulative scope and ancestry from
+// the trusted planner. No cross-PR comparison or inferred coverage from age.
+function obsoleteDrafts(runs,covered) {
+  if (!Array.isArray(runs) || typeof covered !== 'function') return [];
+  const index = new Map();
+  for (const run of runs) {
+    if (!positive(run?.id) || index.has(run.id)) return [];
+    index.set(run.id,run);
+  }
+  const candidates = [];
+  for (const old of runs) {
+    if (old.state !== 'queued') continue;
+    const successors = runs.filter(next=>superseded(old,{...next,coversPrevious:true}))
+      .sort((a,b)=>b.sequence-a.sequence);
+    if (!successors.length || successors[0].sequence===successors[1]?.sequence) continue;
+    const next = successors[0];
+    try {
+      if (covered(old.id,old.sha,next.id,next.sha) === true)
+        candidates.push({review:old.id,replacedBy:next.id});
+    } catch { /* Missing evidence leaves the draft alone. */ }
+  }
+  return candidates;
 }
 
 // No cancellation endpoint: a queued job can start between two observations.
@@ -61,13 +85,6 @@ function cacheTrial(input,samples) {
   deltas.sort((a,b)=>a-b);
   const medianMs = deltas[Math.floor((deltas.length-1)/2)];
   return {medianMs,trial:medianMs>0};
-}
-
-function alerts(run,history) {
-  const result = summarize(run,history);
-  if (result.globalErrors) return null;
-  return result.cases.filter(c=>c.regression)
-    .map(c=>'::warning title=CI duration::'+c.id+' '+c.baselineMs+'ms -> '+c.durationMs+'ms');
 }
 
 // Local rehearsal. No secrets: resources are opaque IDs supplied by an isolated adapter.
@@ -110,4 +127,4 @@ async function dispatch(groups,workers,adapter) {
   return {status:'review',completed};
 }
 
-module.exports = {periodic,replacement,cacheTrial,alerts,dispatch};
+module.exports = {periodic,obsoleteDrafts,replacement,cacheTrial,alerts,dispatch};

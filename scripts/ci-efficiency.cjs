@@ -83,17 +83,30 @@ function review(legacy, vite) {
   });
 }
 
+function alerts(run,history) {
+  const result = summarize(run,history);
+  if (result.globalErrors) return null;
+  return result.cases.filter(c=>c.regression)
+    .map(c=>'::warning title=CI duration::'+c.id+' '+c.baselineMs+'ms -> '+c.durationMs+'ms');
+}
+
 if (require.main === module) {
   try {
     const read = file => JSON.parse(require('node:fs').readFileSync(file,'utf8'));
     const args = process.argv.slice(2);
     const compact = args[0] === '--snapshot';
     if (compact && args.length !== 2) throw new Error('Expected one run');
-    const [current,...previous] = args.slice(compact ? 1 : 0).map(read);
-    console.log(JSON.stringify(compact ? snapshot(current) : summarize(current,previous)));
+    const warn = args[0] === '--alerts';
+    const [current,...previous] = args.slice(compact || warn ? 1 : 0).map(read);
+    if (warn) {
+      const warnings = alerts(current,previous);
+      if (!warnings) throw Error('Partial run');
+      for (const warning of warnings) console.log(warning);
+      console.log(JSON.stringify({regressions:warnings.length,historyFiles:previous.length}));
+    } else console.log(JSON.stringify(compact ? snapshot(current) : summarize(current,previous)));
   } catch {
     console.error('Efficiency report unavailable; review input locally.');
     process.exitCode = 1;
   }
 }
-module.exports = {summarize,review,snapshot};
+module.exports = {summarize,review,snapshot,alerts};

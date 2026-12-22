@@ -56,4 +56,38 @@ function timing(attempts) {
     repeatedAttemptMs:rows.slice(1).reduce((n,r)=>n+r.elapsedMs,0),savingsMs:null};
 }
 
-module.exports = {timing};
+// Read completed runs only. Never fetch logs, credentials or test artifacts.
+function readRun(id,read) {
+  requireValid(Number.isSafeInteger(id) && id>0);
+  const root='actions/runs/'+id;
+  const top=read(root);
+  requireValid(top.id===id && top.status==='completed' && Number.isSafeInteger(top.run_attempt) &&
+    top.run_attempt>0 && top.run_attempt<=100);
+  const attempts=[];
+  for (let n=1;n<=top.run_attempt;n++) {
+    const url=root+'/attempts/'+n;
+    const run=read(url);
+    requireValid(run.id===id && run.head_sha===top.head_sha && run.path===top.path &&
+      run.event===top.event && (n!==1 || run.created_at===top.created_at));
+    attempts.push({run,jobs:read(url+'/jobs?per_page=100')});
+  }
+  const result=timing(attempts);
+  const sum=key=>result.rows.reduce((total,row)=>total+row[key],0);
+  return {id,sha:top.head_sha,...result,jobMs:sum('jobMs'),activeMs:sum('activeMs'),
+    beforeFirstJobMs:sum('beforeFirstJobMs'),betweenAttemptsMs:sum('betweenAttemptsMs')};
+}
+
+if (require.main===module) {
+  try {
+    const {execFileSync}=require('node:child_process');
+    const ids=process.argv.slice(2).map(Number);
+    requireValid(ids.length>0 && ids.length<=20 && new Set(ids).size===ids.length);
+    const read=path=>JSON.parse(execFileSync('gh',['api','repos/{owner}/{repo}/'+path],
+      {encoding:'utf8',timeout:20000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
+    console.log(JSON.stringify(ids.map(id=>readRun(id,read))));
+  } catch {
+    console.error('Incomplete run metadata; no timing totals emitted.');
+    process.exitCode=1;
+  }
+}
+module.exports = {timing,readRun};

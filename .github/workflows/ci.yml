@@ -60,6 +60,7 @@ jobs:
         run: npm run build:vite
       - if: needs.plan.outputs.mode == 'public'
         env:
+          TROFIA_PUBLIC_WORKERS: '4'
           SELECTED_SPECS: ${{ needs.plan.outputs.specs }}
         run: node scripts/ci-focused.js
 

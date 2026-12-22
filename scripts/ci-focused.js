@@ -1,7 +1,7 @@
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 
-function argumentsFor(suite, specs, project) {
+function argumentsFor(suite, specs, project, publicWorkers=2) {
   if (!['legacy', 'vite'].includes(suite) || !Array.isArray(specs) || !specs.length ||
       (project && !['desktop-chromium', 'mobile-chromium'].includes(project))) {
     throw new Error('Expected legacy|vite, spec[:line] and optional desktop-chromium|mobile-chromium');
@@ -13,14 +13,18 @@ function argumentsFor(suite, specs, project) {
     const [name, line] = spec.split('/').pop().split(':');
     return '[/\\\\]' + name.replaceAll('.', '\\.') + '$' + (line ? ':' + line : '');
   });
+  const publicOnly = specs.every(require('./ci-incremental').isPublic);
+  if (publicOnly && ![1,2,3,4].includes(publicWorkers)) throw Error('Invalid public worker limit');
+  const both = new Set(specs.map(s=>s.split(':')[0])).size === 2;
+  const limit = both && !project ? publicWorkers : Math.min(publicWorkers,2);
   return ['test', '--config=' + (suite === 'vite' ? 'playwright.vite.config.js' : 'playwright.config.js'),
     ...(project ? ['--project=' + project] : []),
-    ...(specs.every(require('./ci-incremental').isPublic) ? ['--no-deps','--workers=2'] : []),
+    ...(publicOnly ? ['--no-deps','--workers='+limit] : []),
     ...filters];
 }
 
 function run(suite, specs, project) {
-  const args = argumentsFor(suite, specs, project);
+  const args = argumentsFor(suite, specs, project,Number(process.env.TROFIA_PUBLIC_WORKERS || 2));
   const publicOnly = specs.every(require('./ci-incremental').isPublic);
   const env = {...process.env};
   if (publicOnly) {

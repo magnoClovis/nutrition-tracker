@@ -10,15 +10,45 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 |---|---|---|---|
 | A | A1, A2, A3, A5 | A4, A6, A7, A8 | — |
 | B | B1, B2, B3 | B4, B5 | — |
-| C | C1, C2, C3, C4, C7 | C5, C6, C8, C9 | — |
+| C | C1, C2, C3, C4, C7, C9 | C5, C6, C8 | — |
 | D | D1, D2 | D3, D4 | D5 |
-| E | E2, E4, E6 | E1, E3, E5, E7, E8, E9 | — |
-| F | — | F1, F2 | — |
+| E | E2, E4, E6, E7 | E1, E3, E5, E8, E9 | — |
+| F | F1 | F2 | — |
 | G | G1, G2, G3 | G4 | — |
 | H | H1, H2 | H3 | — |
 | I | I1 | I2 | — |
-| J | J1 | J2, J3, J4, J5 | J6 |
-| Total | 24 | 27 | 2 |
+| J | J1, J3, J4 | J2, J5 | J6 |
+| Total | 29 | 22 | 2 |
+
+### Verificação local de 22/12/2026 sobre 2a01bdb
+
+- C9 local: Pages só aceita CI automática de push verde na main interna com SHA, preserva a opção manual e separa grupos inelegíveis. Conferida cadeia build → deploy → verify-deployment. Sem publicação.
+- E7 local: duas specs públicas juntas, quatro workers. 26/26 por amostra em Vite e legado com três workers e duas vezes com quatro, zero skips e flaky. Padrão anterior mantido fora da seleção dupla do workflow local.
+- F1 local: obsoleteDrafts identifica candidatos de mesma origem com prova externa de cobertura. Cenários simulados; F2 continua pendente, nenhum cancelamento.
+- G4 parcial: CLI --alerts gera avisos sem títulos com histórico comparável e rejeita erro global. Ainda não consome histórico automaticamente no Actions.
+- J3/J4 locais: extração real por tentativa do #379 e comparação de concorrência pública. Repetições somam 9.636 s de execução, não economia. Conferir metodologia em CI_OPT_POLITICAS.
+
+E7/J4: initial-loading e registration-progressive, Chromium em desktop e móvel, sem credenciais, --no-deps, mesmo código de produto. Playwright stats.duration (segundos, arredondados):
+
+| Configuração | 3 workers | 4 workers | 4 workers repetição |
+|---|---:|---:|---:|
+| Legado | 59,825 | 51,132 | 51,295 |
+| Vite | 58,850 | 51,609 | 51,182 |
+
+Contraprova adicional com argumentos produzidos por argumentsFor no candidato: Vite 26/26, config.workers=4, 51,369 s, zero erros, skips ou flaky. Preflight sem avisos e git diff --check limpo.
+
+Ordem: legado 3 e 4 antes da marcação explícita do runtime, Vite 4 e 3, depois Vite e legado com 4. São seis execuções de 26, não 156 casos distintos. Não mede autenticação ou o runner Windows remoto. Apenas o job público pode pedir quatro, sem mudança do limite integral. Reverter removendo TROFIA_PUBLIC_WORKERS do job. Busca de workers=2, ci-focused, superseded, ci-efficiency, ci-run-timing e workflow_run.conclusion nos workflows, testes e scripts. 69/69 testes focados. Sem modificação de produto Web/Android.
+
+J3: node scripts/ci-run-timing.cjs 51023761152 51023761227 51062742885 51062742854. Leitura de metadados concluídos do repositório corrente, sem logs. O created_at de uma repetição pode mudar; usa-se run_started_at dela e updated_at de cada tentativa. Sem contagem de jobs pulados ou transportados. Históricos truncados invalidam o total.
+
+| Run | Tentativas (s) | Soma de jobs novos (s) | Espera entre tentativas (s) | Jobs reaproveitados |
+|---|---:|---:|---:|---:|
+| 51023761152 | 27 | 23 | 0 | 0 |
+| 51023761227 | 6333 + 3683 | 9977 | 612 | 2 |
+| 51062742885 | 28 | 24 | 0 | 0 |
+| 51062742854 | 2501 + 5953 | 8402 | 1659 | 1 |
+
+Não confundir tempo de tentativas com faturamento ou caminho crítico; houve sobreposição entre workflows. O run 51062742885 apresenta 27 s pelo registro global e 28 s pelo endpoint da tentativa. Dados para análise, não fechamento documental do PR. Reversão dos relatórios: manter a CLI sem --alerts e omitir o leitor de runs. Nenhum alerta de desempenho modifica o resultado do gate.
 
 ### Ensaios locais de 22/12/2026 — sem promoção
 
