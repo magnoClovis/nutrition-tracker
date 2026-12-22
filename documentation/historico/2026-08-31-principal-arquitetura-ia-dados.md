@@ -56,6 +56,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-D] - Cobertura do legado
 
+- **22/12/2026:** ci-legacy-review.cjs, descoberta offline em 5e2da51: 209 entradas em cada configuração, todas comuns; cinco pontos de skip modular e ramo de imagem pendentes de validação de execução. Nenhuma suíte retirada.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
@@ -69,6 +71,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
 
 ### [CI-OPT-E] - Concorrência e revisão
+
+- **22/12/2026:** waves agrupa dependências com exclusão de recursos simulados, uma conta compartilhada por lote, sem executar workers. Isolamento real ainda pendente.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 21/12/2026.
@@ -121,6 +125,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **PRs/commits relacionados:** separado do #367, sem PR próprio.
 
 ### [CI-OPT-I] - Ordem por risco
+
+- **22/12/2026:** simulação de múltiplas ondas com prioridade por impacto, falhas e duração entre grupos disponíveis. 36 testes locais CI-OPT verdes, sem mudança do workflow.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 21/12/2026.

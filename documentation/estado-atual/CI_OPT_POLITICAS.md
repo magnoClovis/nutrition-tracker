@@ -38,6 +38,8 @@ CI-OPT-C, 22/12: busca de Criar conta, Create account, Crear cuenta, registratio
 
 ## Validação e reversão
 
+22/12/2026 — waves em ci-operations.cjs: simula dependências por IDs de grupo e recursos exclusivos opacos (conta, porta, diretório e fixture quando aplicáveis). Só planeja grupos habilitados e assume sucesso das ondas anteriores. Recursos ausentes, ciclo, grupo desconhecido ou indisponível invalidam o plano, sem aproveitar resultados parciais. O executor futuro deve verificar o estado real, travas e sucesso antes de iniciar cada lote. Não usar como autorização de concorrência. 36 testes CI-OPT locais, incluindo auditoria de descoberta em CI_OPT_LEGADO.md. Nenhuma execução autenticada.
+
 22/12/2026 — CI-OPT-B: leitura em memória do JSON do artefato 17483467170 da tentativa 1 de 50892827732. Conferidos SHA e digest do arquivo com metadados do provedor. Playwright 1.61.1, Vite em 5e2da51: 209 IDs coincidem com a descoberta; três falhas e preparação selecionadas, mesmos quatro IDs do recorte local verde. A soma de duração original desses casos foi 62.612 ms de 2.407.638 ms, não uma estimativa de economia. O ensaio simulou a confirmação de ambiente, portanto não atesta equivalência entre CI e máquina local.
 
 reconcile só propõe revisão após recalcular obrigações e conferir dois relatórios de tentativas consecutivas do mesmo run pelo adaptador externo. Ausência, extra, retry, skip ou erro global na repetição exigem integral. Mudança de código invalida esse caminho. A evidência de falha anterior permanece. Ainda falta fornecer inventário, impressão do ambiente e recibos de fonte confiável na CI; nenhum artefato de PR pode liberar checks.

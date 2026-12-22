@@ -15,6 +15,10 @@ Auditoria estática de 21/12/2026 na árvore local `b4b9331`, anterior à integr
 
 ## Condições para reduzir a bateria
 
+Ensaio de 22/12/2026: executar a partir de checkout confiável já instalado, com Node e o caminho do script scripts/ci-legacy-review.cjs. O CLI importa specs em --list --reporter=json para as duas configurações, sem iniciar navegador, conta ou servidor. Não executar código de PR não confiável. A saída restringe-se a totais, nomes de arquivos de teste e linhas para revisão.
+
+Em 5e2da51: 209 entradas por configuração, incluindo preparação. Mesmo projeto, arquivo, hierarquia e título nas 209; zero exclusivas ou diferenças nos metadados comparados. Zero skips declarados na descoberta não significa zero skips em execução: o status skipped bruto de --list não serve para contá-los. A triagem encontrou o skip de preparação sem credenciais, quatro desvios em authenticated-flows, um em backup-preview-diagnostic e condição em choice-field.visual. A busca textual não inspeciona helpers transitivos nem prova execução de ramos. A suíte da base integrada precisa de nova comparação; não aplicar as contagens a outra árvore.
+
 1. Repetir inventário na base integrada. Obter listas independentes e relatórios completos do mesmo conteúdo, configuração, navegador e dados iniciais isolados. Comparar por caminho, hierarquia, caso e projeto; não usar título isolado. Investigar ausências, skips, instabilidade e diferenças de preparação. Nunca exportar dados de sessão.
 2. Para cada diferença, registrar consumidor, asserção equivalente e teste que detecta a quebra. Conferir os quatro consumidores diretos da fixture em tests/unit: app-entry, initial-loading, release-version e smoke-server-shutdown. Manter testes de compatibilidade de dados antigos mesmo se o loader sair.
 3. Antes de alterar o fluxo, preservar preflight, unitários, Worker, Functions, diagnóstico de falhas e serialização da conta em `.github/workflows/ci.yml:101–184`. Rever dependências, condição de sucesso, scripts de package.json e seleção do #367. Manter CSP, publicação Pages e testes específicos Android independentes.

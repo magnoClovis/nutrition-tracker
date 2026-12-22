@@ -1,0 +1,81 @@
+'use strict';
+const {createHash} = require('node:crypto');
+const {execFileSync} = require('node:child_process');
+const {readFileSync} = require('node:fs');
+const {resolve} = require('node:path');
+const {analyze} = require('./ci-smoke-report.cjs');
+
+function inventory(list) {
+  const {rows,globalErrors} = analyze(list);
+  if (globalErrors || rows.some(r=>r.outcomes.length)) throw Error('Expected discovery only');
+  const result = new Map();
+  function visit(suite,parents) {
+    const titles = [...parents,suite.title];
+    for (const spec of suite.specs) for (const t of spec.tests) {
+      const file = spec.file;
+      const parts = [t.projectId,file,...titles,spec.title];
+      if (parts.some(s=>typeof s !== 'string' || !s.trim()) ||
+          !/^[a-z0-9.-]+\.js$/.test(file) || titles[0] !== file ||
+          !Number.isSafeInteger(spec.line) || spec.line < 1 ||
+          !Array.isArray(t.annotations)) throw Error('Invalid discovery metadata');
+      const id = createHash('sha256').update(JSON.stringify(parts)).digest('hex');
+      if (result.has(id)) throw Error('Ambiguous case');
+      const skip = t.annotations.some(a=>['skip','fixme'].includes(a.type)) || t.expectedStatus === 'skipped';
+      const contract = JSON.stringify([spec.id,spec.line,spec.column,t.expectedStatus,t.timeout,
+        spec.tags,t.annotations.map(a=>a.type)]);
+      result.set(id,{file,skip,contract});
+    }
+    for (const child of suite.suites || []) visit(child,titles);
+  }
+  list.suites.forEach(s=>visit(s,[]));
+  return result;
+}
+
+function audit(legacy,vite,read) {
+  const a = inventory(legacy), b = inventory(vite);
+  const summary = {legacy:a.size,vite:b.size,common:0,legacyOnly:0,viteOnly:0,
+    changed:0,declaredSkips:0,review:[],equivalenceProven:false};
+  const files = new Set();
+  for (const id of new Set([...a.keys(),...b.keys()])) {
+    const left = a.get(id), right = b.get(id);
+    files.add((left || right).file);
+    if (left?.skip || right?.skip) summary.declaredSkips++;
+    if (!left) summary.viteOnly++;
+    else if (!right) summary.legacyOnly++;
+    else {
+      summary.common++;
+      if (left.contract !== right.contract) summary.changed++;
+    }
+  }
+  for (const file of [...files].sort()) {
+    const source = read(file);
+    if (typeof source !== 'string' || !source.trim()) throw Error('Missing source');
+    const hints = [];
+    for (const [kind,re] of [
+      ['credentials',/test\.skip\(\s*!hasCredentials/g],
+      ['skip',/test\.(?:skip|fixme)\((?!\s*!hasCredentials)/g],
+      ['runtime',/usesFrozenLegacyLoader|\b876[56]\b|index\.legacy\.html|script\[src\*=["']app\.js/g],
+      ['serial',/describe\.serial|mode:\s*['"]serial['"]/g]
+    ]) {
+      const lines = [...new Set([...source.matchAll(re)].map(m=>source.slice(0,m.index).split('\n').length))];
+      if (lines.length) hints.push({kind,lines});
+    }
+    if (hints.length) summary.review.push({file,hints});
+  }
+  return summary;
+}
+
+// Run in a trusted, already installed checkout. --list imports specs, but never runs their hooks.
+if (require.main === module) {
+  try {
+    const cli = require.resolve('@playwright/test/cli',{paths:[process.cwd()]});
+    const list = config => JSON.parse(execFileSync(process.execPath,[cli,'test','--config='+config,
+      '--list','--reporter=json'],{encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:16000000}));
+    console.log(JSON.stringify(audit(list('playwright.config.js'),list('playwright.vite.config.js'),
+      file=>readFileSync(resolve('tests/smoke',file),'utf8'))));
+  } catch {
+    console.error('Incomplete discovery; retain both suites.');
+    process.exitCode = 1;
+  }
+}
+module.exports = {audit};

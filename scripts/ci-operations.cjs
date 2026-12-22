@@ -56,6 +56,39 @@ function batch(groups, workers) {
   return result;
 }
 
+// Offline estimate only: the next wave assumes all previous groups succeeded.
+// Each group is atomic. Two groups must not claim the same exclusive resource.
+function waves(groups, workers) {
+  if (!Array.isArray(groups) || !groups.length || !batch(groups,workers)) return null;
+  const pending = new Map(groups.map(g=>[g.id,g]));
+  for (const g of groups) {
+    if (!g.ready || !Array.isArray(g.requires) || !Array.isArray(g.resources) ||
+        new Set(g.requires).size !== g.requires.length ||
+        g.requires.some(id=>!pending.has(id)) || !g.resources.every(digest) ||
+        !g.resources.length) return null;
+  }
+  const result = [];
+  while (pending.size) {
+    const available = [...pending.values()].filter(g=>g.requires.every(id=>!pending.has(id)));
+    const occupied = new Set(), ids = [];
+    let shared = false;
+    while (ids.length < workers) {
+      const candidates = available.filter(g=>!(shared && g.scope === 'shared') &&
+        !g.resources.some(id=>occupied.has(id)));
+      const [id] = batch(candidates,1);
+      if (!id) break;
+      const group = pending.get(id);
+      ids.push(id);
+      group.resources.forEach(r=>occupied.add(r));
+      shared ||= group.scope === 'shared';
+    }
+    if (!ids.length) return null;
+    ids.forEach(id=>pending.delete(id));
+    result.push(ids);
+  }
+  return result;
+}
+
 // Never authorizes publishing. Only a trusted external verifier can supply
 // the PR association, verified receipt and the current base/environment.
 function postMerge(target, trustedLookup) {
@@ -85,4 +118,4 @@ function postMerge(target, trustedLookup) {
   return {mode:'integration-candidate', publish:false};
 }
 
-module.exports = {superseded,cacheKey,fullDue,batch,postMerge};
+module.exports = {superseded,cacheKey,fullDue,batch,waves,postMerge};
