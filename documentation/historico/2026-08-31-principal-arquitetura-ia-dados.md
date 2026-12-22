@@ -22,20 +22,23 @@
 
 ### [CI-INCREMENTAL] - Validação proporcional do Trofia
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 20/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 22/12/2026.
 - **Propósito:** reduzir repetições em rascunhos sem substituir a validação integral.
 - **O que se planeja fazer:** classificar impacto, isolar casos afetados, serializar testes autenticados e validar a integração completa antes de aprovar.
 - **Recursos/arquivos principais envolvidos:** workflows, scripts/ci-incremental.js e CI_INCREMENTAL.md do ramo #367.
-- **O que foi feito:** o PR #367 em `7e577dd` selecionou CI integral; dois cenários de ChoiceField falharam. Em `138758c`, a correção `e04ef02` foi conciliada com a fixture e a espera do botão habilitado do #366. Seletor de draft, test:focus e fila compartilhada implementados na branch. Integração local com `580ff6e` após #374; nova CI integral pendente. A main não adotou o fluxo parcial.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 25 min 59 s na primeira execução (24 s leve + 25 min 35 s pesado), não o total definitivo.
-- **Alinhamento:** validação incompleta. Legado com 197 aprovados e duas falhas, sem execução Vite/CSP. A reprodução local demonstrou a dependência de uma despensa não vazia, não o conteúdo da conta remota. Preservar a preparação isolada e a espera do botão habilitado do #366.
+- **O que foi feito:** #367 integrado em 35c2d29 após validação integral de 0e98220 sobre 73d696b. Rascunhos selecionam verificações por escopo; revisão e main mantêm a matriz integral. Main verde na tentativa 2 de 50989503112, preflight 50989503086 aprovado. Sem mudança no aplicativo.
+- **Tempo decorrido:** 38 h 35 min 30 s
+- **Minutos de CI:** 238 min 06 s (leve: 1 min 15 s; pesada: 236 min 51 s).
+- **Alinhamento:** objetivo do #367 atendido; otimizações adicionais separadas. Diagnóstico inicial: Legado com 197 aprovados e duas falhas, sem execução Vite/CSP. A reprodução local demonstrou a dependência de uma despensa não vazia, não o conteúdo da conta remota. Preservar a preparação isolada e a espera do botão habilitado do #366.
 - **PRs/commits relacionados:** #367, preflight `50649977242`, CI `50649977225`. Para revisão dos consumidores de contratos, ver CONTRATOS-324; o #324 não altera workflows.
-- A primeira tentativa local encontrou o bloqueio preventivo da conta ocupada. Os dois specs públicos autorizados agora executam sem credenciais, sem dependência de login e sem lease. Validação Chromium: carregamento legado desktop 3/3 e retorno no cadastro Vite móvel 1/1. O caso de backup foi apenas listado. YAML validado localmente; proteção da main não alterada. O PR de infraestrutura exige matriz integral e aguarda fila livre.
-- O plano integral foi selecionado corretamente. Legado: 197 aprovados, 2 falhas na linha 155 de choice-field.visual.spec.js (desktop e mobile); Vite/CSP não executado. O seletor de refeição alvo não apareceu. A execução isolada de openMealSuggestions comprovou o bloqueio com despensa vazia e abertura com alimento. Não há registro do conteúdo remoto naquele instante. Extraída a fixture de selection-controls para garantir essa pré-condição nos dois temas, mantendo expectativas e limites. Chromium isolado confirmou leitura e escrita locais e reinicialização após reload. Falta comprovação autenticada.
+- A primeira tentativa local encontrou o bloqueio preventivo da conta ocupada. Os dois specs públicos autorizados agora executam sem credenciais, sem dependência de login e sem lease. Validação Chromium: carregamento legado desktop 3/3 e retorno no cadastro Vite móvel 1/1. O caso de backup foi apenas listado. YAML validado localmente; proteção da main não alterada. O PR de infraestrutura exige matriz integral e aguardava fila livre na primeira execução.
+- O plano integral foi selecionado corretamente. Legado: 197 aprovados, 2 falhas na linha 155 de choice-field.visual.spec.js (desktop e mobile); Vite/CSP não executado. O seletor de refeição alvo não apareceu. A execução isolada de openMealSuggestions comprovou o bloqueio com despensa vazia e abertura com alimento. Não há registro do conteúdo remoto naquele instante. Extraída a fixture de selection-controls para garantir essa pré-condição nos dois temas, mantendo expectativas e limites. Chromium isolado confirmou leitura e escrita locais e reinicialização após reload. Comprovação posterior na matriz integral.
 - Histórico local: 1.668 unitários e build Vite (16 arquivos) aprovados na preparação; 1.685 unitários em `138758c`. UIUX informada. [Guia operacional](../estado-atual/CI_INCREMENTAL.md).
+- #367: 7e577dd (20/12 15:46:16 UTC) → 35c2d29 (22/12 06:21:46 UTC). CI leve: 50649977242, 50892827816 e 50973578094 (24 + 29 + 22 s). Pesada: 50649977225 (1535 s, ChoiceField), 50892827732 (4170 + 2415 s, sem intervalo entre tentativas), 50973489241 (32 s, cancelada por base obsoleta) e 50973578206 (6059 s). Soma de durações por execução, não tempo de relógio nem faturamento. Main separada.
+- Consumidores: diff dos workflows CI/lease e referências em scripts, credenciais e testes unitários. Preparação isolada de refeição e espera do botão habilitado preservadas. Plano integral em 0e98220; parciais de draft não aplicáveis. Checkout 8d8442e idêntico em conteúdo ao merge 35c2d29 (árvore 1b98f1d5).
+- PR e main: 1772 unitários, Worker e 77 Functions aprovados; 211 aprovados e 10 pulados no legado, 221 aprovados no Vite e CSP verde. Na main, 50989503112 falhou inicialmente em dois casos móveis (artefato 17524412219): espera de dados de 12 s antes da saída da abertura em Métricas e limite de 30 s na busca em NumericField. Recorte local 3/3 em 86,755 s incluindo preparação; sem causa única comprovada. Tentativa 2 repetiu Vite/CSP e agregador. Pages 51005769063 ignorado na falha; nova execução 51017555113 aprovada.
 
 ### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
 
