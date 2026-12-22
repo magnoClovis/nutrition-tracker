@@ -17,6 +17,8 @@ Auditoria estática de 21/12/2026 na árvore local `b4b9331`, anterior à integr
 
 ## Condições para reduzir a bateria
 
+23/12/2026 — D5 iniciada sem cortar cobertura. Após build Vite local, node scripts/ci-public-parity.cjs rodou initial-loading e registration-progressive sem credenciais, sem dependências autenticadas e com quatro workers. Legado 26/26 em 52.028 ms; Vite 26/26 em 52.006 ms. IDs e contratos listados coincidiram, sem skips, retries ou erros. A decisão continua retain-both fora do recorte; a ferramenta não autoriza retirada. Antes do corte faltam asserções condicionais e relatórios completos autenticados na mesma base, revisão da UIUX e validação dos consumidores do carregador.
+
 Recorte local adicional de 22/12: 28/28 em app-entry, initial-loading, release-version e smoke-server-shutdown. Preflight sem avisos e diff limpo.
 
 22/12/2026 — piloto D3/D4 em base 531a689. Metadata explícita das configurações e runtime-contract.cjs impedem transformar falta de capacidade modular em skip no Vite em authenticated-flows, backup-preview-diagnostic e choice-field. A ordem final dos scripts e a montagem clássica têm prova estática adicional. retirementTrial confronta relatórios com IDs e skips revisados; mesmo no melhor caso exige revisão humana e preservação de bootstrap, Vite, CSP e cutover. Listagem pública: 221 casos comuns, sem diferença de contrato, 118 skips declarados sem credenciais; não equivale à execução autenticada. Nenhuma suíte desligada.

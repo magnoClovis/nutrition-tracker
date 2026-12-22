@@ -2,6 +2,29 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {audit,retirementTrial} = require('../../scripts/ci-legacy-review.cjs');
 const {analyze} = require('../../scripts/ci-smoke-report.cjs');
+const {parity} = require('../../scripts/ci-public-parity.cjs');
+
+test('public parity binds runtime, discovery and execution without approving retirement',()=>{
+  function report(suite,listOnly) {
+    const file='initial-loading.visual.spec.js';
+    const specs=Array.from({length:26},(_,i)=>({file,line:i+1,id:String(i),title:String(i),
+      tests:[{projectId:'mobile',expectedStatus:'passed',status:listOnly?'skipped':'expected',
+        annotations:[],results:listOnly?[]:[{status:'passed',duration:1}]}]}));
+    return {config:{metadata:{trofiaRuntime:suite},workers:4},stats:{duration:20},
+      errors:[],suites:[{title:file,specs}]};
+  }
+  const result=parity(report);
+  assert.equal(result.retire,false);
+  assert.equal(result.savingsMs,null);
+  for (const change of [r=>r.config.workers=2,r=>r.config.metadata.trofiaRuntime='legacy',
+    r=>r.suites[0].specs[0].id='other',r=>r.errors.push('private')]) {
+    assert.throws(()=>parity((suite,listOnly)=>{
+      const r=report(suite,listOnly);
+      if (suite==='vite' && !listOnly) change(r);
+      return r;
+    }));
+  }
+});
 const {waves} = require('../../scripts/ci-operations.cjs');
 const {requireModular} = require('../smoke/runtime-contract.cjs');
 
@@ -47,6 +70,7 @@ test('legacy rehearsal retains both suites on unreviewed skips, drift or unstabl
   one.results=[{status:'passed',duration:1}];
   const skips=analyze(legacy).rows.map(r=>r.id);
   assert.equal(retirementTrial(discovery,legacy,vite,skips).mode,'manual-review');
+  assert.equal(retirementTrial({...discovery,expectedIds:['different']},legacy,vite,skips).mode,'retain-both');
   assert.equal(retirementTrial(discovery,legacy,vite,[]).mode,'retain-both');
   assert.equal(retirementTrial({...discovery,changed:1},legacy,vite,skips).mode,'retain-both');
   assert.equal(retirementTrial(discovery,vite,vite,skips).mode,'retain-both');

@@ -3,10 +3,25 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {select, plan, isPublic} = require('../../scripts/ci-incremental');
 const {argumentsFor} = require('../../scripts/ci-focused');
+const {shadow} = require('../../scripts/ci-incremental');
 const smoke = 'tests/smoke/app.smoke.spec.js';
 const splash = 'tests/smoke/initial-loading.visual.spec.js';
 const event = {action: 'synchronize', before: 'a'.repeat(40),
   pull_request: {draft: true, base: {sha: 'b'.repeat(40)}, head: {sha: 'c'.repeat(40)}}};
+
+test('shadow compares cumulative scope and cannot reduce checks or expose paths',()=>{
+  const current=Object.freeze({mode:'focused',specs:Object.freeze(['old','kept'])});
+  const result=shadow(event,current,(base,head)=>{
+    assert.equal(base,event.pull_request.base.sha);
+    assert.equal(head,event.pull_request.head.sha);
+    return {mode:'advisory',risk:'R3',specs:['kept','private','extra']};
+  });
+  assert.match(result.join(' '),/R3.*\+2 \/ -1/);
+  assert.doesNotMatch(result.join(' '),/private/);
+  assert.deepEqual(shadow({},current),[]);
+  assert.match(shadow(event,current,()=>{throw Error('offline');})[0],/indisponível/);
+  assert.match(shadow(event,current,()=>({risk:'R5',mode:'full',specs:[]}))[1],/integral/);
+});
 
 test('main and review require full even on a previously focused SHA', () => {
   assert.equal(plan({}).mode, 'full');

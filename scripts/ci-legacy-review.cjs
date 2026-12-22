@@ -62,6 +62,7 @@ function audit(legacy,vite,read) {
     }
     if (hints.length) summary.review.push({file,hints});
   }
+  summary.expectedIds = analyze(legacy).rows.map(r=>r.id).sort();
   return summary;
 }
 
@@ -87,6 +88,9 @@ function retirementTrial(discovery,legacy,vite,reviewedSkips) {
         discovery.changed !== 0 || discovery.declaredSkips !== 0 ||
         left.globalErrors || right.globalErrors || left.rows.length !== discovery.common ||
         right.rows.length !== discovery.common || !Array.isArray(reviewedSkips)) return retain;
+    if (!Array.isArray(discovery.expectedIds) || discovery.expectedIds.length!==discovery.common) return retain;
+    const expected = new Set(discovery.expectedIds);
+    if (!left.rows.every(row=>expected.delete(row.id))) return retain;
     const approved = new Set(reviewedSkips);
     const clean = new Set(right.rows.filter(r=>r.clean).map(r=>r.id));
     if (clean.size !== right.rows.length || approved.size !== reviewedSkips.length) return retain;

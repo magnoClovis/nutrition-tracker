@@ -77,17 +77,42 @@ function readRun(id,read) {
     beforeFirstJobMs:sum('beforeFirstJobMs'),betweenAttemptsMs:sum('betweenAttemptsMs')};
 }
 
+// Interval union across runs, excluding pauses between attempts. Never billing.
+function consolidate(ids,read) {
+  requireValid(Array.isArray(ids) && ids.length>0 && ids.length<=20 && new Set(ids).size===ids.length);
+  const intervals=[];
+  const runs=ids.map(id=>readRun(id,path=>{
+    const data=read(path);
+    if (/\/attempts\/\d+$/.test(path)) {
+      intervals.push([time(data.run_attempt===1?data.created_at:data.run_started_at),time(data.updated_at)]);
+    }
+    return data;
+  }));
+  intervals.sort((a,b)=>a[0]-b[0]);
+  let unionMs=0,end=0;
+  for (const [a,b] of intervals) {
+    unionMs+=Math.max(0,b-Math.max(end,a));
+    end=Math.max(end,b);
+  }
+  const sum=field=>runs.reduce((total,row)=>total+row[field],0);
+  return {runs:runs.length,attempts:intervals.length,spanMs:end-intervals[0][0],
+    unionMs,overlapMs:sum('elapsedMs')-unionMs,attemptMs:sum('elapsedMs'),
+    repeatedAttemptMs:sum('repeatedAttemptMs'),jobMs:sum('jobMs'),
+    carried:runs.flatMap(r=>r.rows).reduce((n,r)=>n+r.carried,0),savingsMs:null};
+}
+
 if (require.main===module) {
   try {
     const {execFileSync}=require('node:child_process');
-    const ids=process.argv.slice(2).map(Number);
+    const summary=process.argv[2]==='--summary';
+    const ids=process.argv.slice(summary?3:2).map(Number);
     requireValid(ids.length>0 && ids.length<=20 && new Set(ids).size===ids.length);
     const read=path=>JSON.parse(execFileSync('gh',['api','repos/{owner}/{repo}/'+path],
       {encoding:'utf8',timeout:20000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
-    console.log(JSON.stringify(ids.map(id=>readRun(id,read))));
+    console.log(JSON.stringify(summary?consolidate(ids,read):ids.map(id=>readRun(id,read))));
   } catch {
     console.error('Incomplete run metadata; no timing totals emitted.');
     process.exitCode=1;
   }
 }
-module.exports = {timing,readRun};
+module.exports = {timing,readRun,consolidate};

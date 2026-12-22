@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {timing,readRun} = require('../../scripts/ci-run-timing.cjs');
+const {timing,readRun,consolidate} = require('../../scripts/ci-run-timing.cjs');
 const iso = n => new Date(n*1000).toISOString();
 function fixture() {
   const job = (name,a,b,conclusion='success') => ({name,run_id:42,run_attempt:1,
@@ -44,6 +44,21 @@ test('reader accounts for every completed attempt once and excludes idle time',(
   assert.throws(()=>readRun(43,read));
   data[0].run.path='other';
   assert.throws(()=>readRun(42,read));
+});
+
+test('summary excludes retry gaps and counts concurrent workflows once',()=>{
+  const read=url=>{
+    const id=Number(url.split('/')[2]);
+    const data=fixture();
+    const row=data[url.includes('/attempts/1')?0:1];
+    row.run.id=id;
+    for (const j of row.jobs.jobs) j.run_id=id;
+    return url.includes('/jobs?')?row.jobs:row.run;
+  };
+  assert.deepEqual(consolidate([42,43],read),{runs:2,attempts:4,spanMs:52000,
+    unionMs:27000,overlapMs:27000,attemptMs:54000,repeatedAttemptMs:24000,
+    jobMs:50000,carried:2,savingsMs:null});
+  assert.throws(()=>consolidate([42,42],read));
 });
 
 test('reject truncated, foreign, unfinished, duplicated or unexplained job history',()=>{

@@ -41,6 +41,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-C] - Impacto e integração
 
+- **23/12/2026 — piloto local após #380:** ci-incremental.js compara o plano vigente com o impacto acumulado no resumo, sem promover recortes. Replay 0a33a84 → 7c166a3: R5 integral. Aguardando comparação remota.
+
 - **22/12/2026 — verificação local sobre 2a01bdb:** C9 local: Pages só aceita CI automática de push verde na main interna com SHA, preserva a opção manual e separa grupos inelegíveis. Conferida cadeia build → deploy → verify-deployment. Sem publicação.
 
 - **22/12/2026 — piloto local:** ci-merge-evidence.cjs confirmou por leitura GitHub a mesma árvore 1b98f1d e pais 73d696b/0e98220 para 8d8442e e 35c2d29 (#367). Não comprova equivalência de ambiente. Proteção local de Pages contra gatilho periódico e cancelamento indevido. Busca por postMerge, ci-smoke-selection, pages.yml e workflow_run.conclusion em scripts, testes e workflows: atualizados consumidores unitários e contrato de Pages; sem alteração no app Web/Android. 62/62 unitários de CI, workflows e App Check após disponibilizar @playwright/test pelo NODE_PATH do processo (dois erros iniciais de resolução); preflight sem avisos. CI remota e integração pendentes.
@@ -62,6 +64,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** ci-impact.cjs avalia diff acumulado e dependências mapeadas. postMerge exige equivalência e não publica. 19/19 testes do conjunto CI-OPT; integração pendente.
 
 ### [CI-OPT-D] - Cobertura do legado
+
+- **23/12/2026 — piloto local após #380:** D5 iniciada: ci-public-parity.cjs exige descoberta e resultados pelos mesmos IDs. 26/26 em cada ambiente; escopo público não justifica desligar a suíte.
 
 - **22/12/2026 — piloto local sobre 531a689:** D3/D4: prova estática de inicialização clássica e proteção de cinco desvios modulares e do ramo de imagem. retirementTrial só sugere revisão manual. Descoberta pública 221/221 comuns, 118 skips declarados sem credenciais. Sem retirada de suíte.
 
@@ -151,6 +155,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** batch ordena grupos prontos por impacto e histórico, com uma única conta compartilhada por lote. 19/19 testes do conjunto CI-OPT; integração pendente.
 
 ### [CI-OPT-J] - Eficiência da CI
+
+- **23/12/2026 — piloto local após #380:** J6 iniciada: ci-run-timing.cjs --summary consolidou quatro runs do #379 em seis tentativas. União de intervalos 18.470 s; 55 s sobrepostos. Economia não comprovada.
 
 - **22/12/2026 — verificação local sobre 2a01bdb:** J3/J4 locais: extração real por tentativa do #379 e comparação de concorrência pública. Repetições somam 9.636 s de execução, não economia. Conferir metodologia em CI_OPT_POLITICAS.
 

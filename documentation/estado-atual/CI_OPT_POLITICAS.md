@@ -4,7 +4,9 @@
 
 Branch local codex/ci-opt-1221 iniciada sobre a0d15f7 e sincronizada com 35c2d29 (#367) e piloto UIUX 7f8bb4f. Não substitui AGENTS ou o gate integral. Os protótipos não são uma autoridade para aprovar PRs.
 
-## Controle de 53 entregas — 22/12/2026
+## Controle de 53 entregas — 23/12/2026
+
+Atualização: a tabela agora inclui o piloto local sobre 0a920e1, posterior ao #379. O fechamento documental #380 entrou em 8ef96de e o preflight 51199880241 passou.
 
 Feito inclui implementação local verificada, não necessariamente ativada. C2 integrado na main; C4 e E4 validados localmente. Nenhum ganho de tempo extrapolado. Códigos conforme a tabela do Principal.
 
@@ -13,14 +15,22 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | A | A1, A2, A3, A5 | A4, A6, A7, A8 | — |
 | B | B1, B2, B3 | B4, B5 | — |
 | C | C1, C2, C3, C4, C7, C9 | C5, C6, C8 | — |
-| D | D1, D2 | D3, D4 | D5 |
+| D | D1, D2 | D3, D4, D5 | — |
 | E | E2, E4, E6, E7 | E1, E3, E5, E8, E9 | — |
 | F | F1 | F2 | — |
 | G | G1, G2, G3 | G4 | — |
 | H | H1, H2 | H3 | — |
 | I | I1 | I2 | — |
-| J | J1, J3, J4 | J2, J5 | J6 |
-| Total | 29 | 22 | 2 |
+| J | J1, J3, J4 | J2, J5, J6 | — |
+| Total | 29 | 24 | 0 |
+
+### Consolidação parcial — 23/12/2026
+
+- ci-incremental.js compara o plano vigente com o impacto acumulado no resumo, sem promover recortes. Replay 0a33a84 → 7c166a3: R5 integral. Aguardando comparação remota.
+- D5 iniciada: ci-public-parity.cjs exige descoberta e resultados pelos mesmos IDs. 26/26 em cada ambiente; escopo público não justifica desligar a suíte.
+- J6 iniciada: ci-run-timing.cjs --summary consolidou quatro runs do #379 em seis tentativas. União de intervalos 18.470 s; 55 s sobrepostos. Economia não comprovada.
+
+node scripts/ci-run-timing.cjs --summary 51023761152 51023761227 51062742885 51062742854: janela 22.086 s, soma 18.525 s, união 18.470 s, jobs novos 18.426 s, três jobs transportados, tentativas posteriores 9.636 s. União inclui tempo antes do primeiro job de cada tentativa, exclui intervalos ociosos. Não deduzir economia de uma repetição parcial nem somar duração de casos paralelos como relógio. J6 requer medição integrada posterior. Busca de retirementTrial, ci-legacy-review, ci-run-timing e ci-incremental nos scripts, workflows e testes; 72/72 focados. Sem mudança no produto, publicação ou conta. Reversão: omitir --summary, manter ambas as matrizes e remover apenas a mensagem consultiva.
 
 ### Verificação local de 22/12/2026 sobre 2a01bdb
 
