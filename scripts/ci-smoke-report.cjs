@@ -31,6 +31,7 @@ function analyze(report) {
           check(['passed','failed','skipped','timedOut','interrupted'].includes(result.status));
           check(Number.isSafeInteger(result.duration) && result.duration >= 0);
           durationMs += result.duration;
+          check(Number.isSafeInteger(durationMs));
           return result.status;
         });
         check(['expected','unexpected','flaky','skipped'].includes(test.status));
@@ -140,19 +141,42 @@ function propose(report, evidence, target) {
 
 // Recompute obligations instead of trusting a submitted list of selected cases.
 // Never authorize a merge, even when every pending case passed on the next run.
+function inspectRepeat(original, repeat, target, lookup) {
+  const {first,next} = lookup(target.fingerprint);
+  check(Number.isSafeInteger(first.attempt) && first.attempt > 0 &&
+    Number.isSafeInteger(next.attempt) && next.attempt === first.attempt+1);
+  check(Number.isSafeInteger(first.run) && first.run > 0 &&
+    first.run === next.run && matches(repeat,next,target));
+  const plan = propose(original,first,target);
+  check(plan.mode === 'candidate');
+  const expected = new Set(plan.ids);
+  const second = analyze(repeat);
+  const projects = new Map(target.inventory.map(r => [r.id,r.project]));
+  check(!second.globalErrors && second.rows.every(r=>projects.get(r.id) === r.project));
+  return {expected,second};
+}
+
+// Advisory cost of extra cases, never wall-clock savings or permission to merge.
+function repeatCost(original, repeat, target, lookup) {
+  try {
+    const {expected,second} = inspectRepeat(original,repeat,target,lookup);
+    const cost = {required:0,requiredMs:0,extra:0,extraMs:0,extraNotClean:0,savingsMs:null};
+    for (const row of second.rows) {
+      const kind = expected.delete(row.id) ? 'required' : 'extra';
+      cost[kind]++;
+      cost[kind+'Ms'] += row.durationMs;
+      check(Number.isSafeInteger(cost[kind+'Ms']));
+      if (kind === 'extra' && !row.clean) cost.extraNotClean++;
+    }
+    return expected.size ? null : cost;
+  } catch { return null; }
+}
+
 function reconcile(original, repeat, target, lookup) {
   const fallback = {mode:'full'};
   try {
-    const proof = lookup(target.fingerprint);
-    check(Number.isSafeInteger(proof.first.attempt) && proof.first.attempt > 0 &&
-      Number.isSafeInteger(proof.next.attempt) && proof.next.attempt === proof.first.attempt+1);
-    check(Number.isSafeInteger(proof.first.run) && proof.first.run > 0 &&
-      proof.first.run === proof.next.run && matches(repeat,proof.next,target));
-    const plan = propose(original,proof.first,target);
-    check(plan.mode === 'candidate');
-    const expected = new Set(plan.ids);
-    const second = analyze(repeat);
-    check(!second.globalErrors && second.rows.length === expected.size);
+    const {expected,second} = inspectRepeat(original,repeat,target,lookup);
+    check(second.rows.length === expected.size);
     for (const row of second.rows) check(row.clean && expected.delete(row.id));
     check(!expected.size);
     const first = analyze(original).rows;
@@ -173,4 +197,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = {analyze, propose, reconcile};
+module.exports = {analyze, propose, reconcile, repeatCost};

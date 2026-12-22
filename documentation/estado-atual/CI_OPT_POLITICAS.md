@@ -17,10 +17,23 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | G | G1, G2, G3 | — | G4 |
 | H | H1, H2 | — | H3 |
 | I | I1 | — | I2 |
-| J | J1 | J2, J3, J5 | J4, J6 |
-| Total | 23 | 15 | 15 |
+| J | J1 | J2, J3, J4, J5 | J6 |
+| Total | 23 | 16 | 14 |
 
-CI-OPT-C/E: 46 testes unitários de CI verdes. Recorte público com dois workers, 26/26 no legado e 26/26 no Vite; autenticação não usada. Não há comparação de tempo com um worker. Piloto de campos: no Chromium simulado, 36 → 28 carregamentos. Ainda requer comparação autenticada. Para reverter a concorrência pública, retirar --workers=2 preservando --no-deps e a exclusão de credenciais.
+CI-OPT-C/E: 46 testes unitários de CI verdes no primeiro recorte. Piloto de campos: no Chromium simulado, 36 → 28 carregamentos. Ainda requer comparação autenticada. Para reverter a concorrência pública, retirar --workers=2 preservando --no-deps e a exclusão de credenciais.
+
+### Primeira comparação local E4/J4 — 22/12/2026
+
+Árvore 6abea3f, Chromium desktop e móvel, somente initial-loading e registration-progressive, sem credenciais, dependências de autenticação ou novo build entre amostras. Ordem: legado 1 e 2 workers, depois Vite 1 e 2. Cada execução passou 26/26, sem skips, erros ou instabilidade reportada.
+
+| Configuração | 1 worker (ms) | 2 workers (ms) | Redução observada |
+|---|---:|---:|---:|
+| Legado | 110485,333 | 63594,605 | 42,44% |
+| Vite | 111906,735 | 63720,223 | 43,06% |
+
+Soma de stats.duration: 222392,068 → 127314,828 ms (95,077 s a menos, arredondado). Uma observação por configuração, ordem fixa, possível aquecimento. Não extrapolar para jobs remotos, suíte integral, conta compartilhada ou cobrança. J4 segue parcial.
+
+B4/J2: repeatCost em ci-smoke-report.cjs separa casos obrigatórios (incluindo preparação e grupos seriais) dos extras observados em repetição. Soma duração dos casos, não tempo de relógio. Extras não limpos ficam visíveis. Ausência de caso obrigatório, divergência de projeto, erro global ou provas incompatíveis invalidam a medição. O consumidor reconcile continua rejeitando extras; nenhuma liberação de gate. Faltam fonte confiável e avaliação remota.
 
 ## Preparação, reutilização e segurança (A–D)
 

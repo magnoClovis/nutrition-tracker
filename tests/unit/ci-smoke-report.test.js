@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
-const {analyze, propose, reconcile} = require('../../scripts/ci-smoke-report.cjs');
+const {analyze, propose, reconcile, repeatCost} = require('../../scripts/ci-smoke-report.cjs');
 const {preview} = require('../../scripts/ci-smoke-selection.cjs');
 
 const fingerprint = 'a'.repeat(64);
@@ -100,6 +100,33 @@ function pair() {
     next:{...attest(repeat),run:11,attempt:2}});
   return {report,target,repeat,lookup};
 }
+
+test('extra cases are measured without bypassing strict reconciliation', () => {
+  const {report,target,repeat,lookup} = pair();
+  const specs = repeat.suites[0].specs;
+  specs.push(...structuredClone(report.suites[0].specs.slice(4)));
+  specs[5].tests = [scenario('desktop','flaky','failed','passed')];
+  assert.deepEqual(repeatCost(report,repeat,target,lookup),
+    {required:4,requiredMs:100,extra:3,extraMs:100,extraNotClean:1,savingsMs:null});
+  assert.deepEqual(reconcile(report,repeat,target,lookup),{mode:'full'});
+  specs.shift();
+  assert.equal(repeatCost(report,repeat,target,lookup),null);
+});
+
+test('reject foreign attempts, invalid case totals and mismatched project on missing case', () => {
+  const {report,target,repeat,lookup} = pair();
+  const proof = lookup();
+  proof.next.run++;
+  assert.equal(repeatCost(report,repeat,target,()=>proof),null);
+  report.suites[0].specs.splice(2,2);
+  for (const row of target.inventory.slice(2,4)) row.project = 'e'.repeat(64);
+  assert.deepEqual(new Set(propose(report,attest(report),target).ids),new Set(target.ids.slice(0,4)));
+  assert.equal(repeatCost(report,repeat,target,lookup),null);
+  assert.deepEqual(reconcile(report,repeat,target,lookup),{mode:'full'});
+  const {tests,report:bad} = sample();
+  tests[2].results[0].duration = Number.MAX_SAFE_INTEGER;
+  assert.throws(()=>analyze(bad));
+});
 
 test('complete repeat retains initial incidents and counts setup only once', () => {
   const {report,target,repeat,lookup} = pair();

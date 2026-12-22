@@ -120,6 +120,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-J] - Eficiência da CI
 
+- **22/12/2026:** comparação pública em 6abea3f, 26/26 em cada uma das quatro execuções (1 → 2 workers): legado 110485,333 → 63594,605 ms; Vite 111906,735 → 63720,223 ms. J4 iniciado, sem extrapolar uma amostra local para CI integral. Limites em CI_OPT_POLITICAS.md. Em B4/J2, revisão de consumidores por busca de ci-smoke-report e reconcile: métrica local de casos extras separada da reconciliação estrita, com conferência de projeto na repetição. Sem mudança nos workflows.
+
 - **22/12/2026:** ci-efficiency.cjs emite histórico mínimo v1 sem relatórios brutos; tentativas do mesmo run não multiplicam amostras. 38/38 testes locais ci-*.test.js. Sem ativação remota ou economia medida. Limites em CI_OPT_POLITICAS.md.
 
 - **22/12/2026:** ci-run-timing.cjs separa tempo ativo, soma de jobs, atraso inicial e intervalo entre tentativas. Ensaios de leitura nos runs 50892827732 e 50908320637: repetições de 40 min 15 s e 58 min 07 s. 30/30 testes locais CI-OPT. Sem extrapolar economia nem alterar a CI.
