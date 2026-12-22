@@ -5,7 +5,6 @@ const {
   missingCredentialsMessage,
 } = require('./test-credentials');
 const {
-  dismissTutorialIfVisible,
   expectNoCriticalErrors,
   interceptOptionalExternalApis,
   openApp,
@@ -50,18 +49,7 @@ test.describe('authenticated NumericField visual contract', () => {
     }, foods);
   }
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appThemeDefaultDarkV1', '1');
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
+  const prepareThemes = require('./ui-field-preparation.cjs');
 
   test('RV-10 searches, selects and reviews without committing in both themes', async ({page}, testInfo) => {
     await page.setViewportSize(testInfo.project.name === 'desktop-chromium' ? {width:1440, height:900} : {width:396, height:878});
@@ -71,9 +59,9 @@ test.describe('authenticated NumericField visual contract', () => {
     ]);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await prepareThemes(page);
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
       await page.locator('[data-tutorial="open-log-sheet"]:visible').first().click();
       await page.locator('[data-create-menu-option="manual"]').click();
       const tray = page.locator('[data-search-tray]');
@@ -138,7 +126,7 @@ test.describe('authenticated NumericField visual contract', () => {
     await installPantryFixture(page);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await prepareThemes(page);
 
     const cases = [
       [{ width: 1280, height: 850 }, 'light'],
@@ -149,7 +137,7 @@ test.describe('authenticated NumericField visual contract', () => {
 
     for (const [viewport, theme] of cases) {
       await page.setViewportSize(viewport);
-      await setTheme(page, theme);
+      await setTheme(theme);
       const trigger = await openQuantityField(page);
       await expect(page.locator('[data-app-main="adicionar"] input[type="number"]:visible')).toHaveCount(0);
       await expect(page.getByRole('heading', { name: 'Digite a quantidade', exact: true })).toBeVisible();
