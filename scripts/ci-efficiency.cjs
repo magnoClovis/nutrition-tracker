@@ -5,32 +5,60 @@ const median = values => {
   return (v[Math.floor((v.length-1)/2)]+v[Math.floor(v.length/2)])/2;
 };
 
-function summarize(run, history = []) {
-  const {queuedAt,startedAt,endedAt,environment,report} = run;
+const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+const natural = value => Number.isSafeInteger(value) && value >= 0;
+function inspect(run) {
+  const {queuedAt,startedAt,endedAt,environment,suiteDigest,runId,report} = run;
   if (![queuedAt,startedAt,endedAt].every(t => Number.isSafeInteger(t) && t >= 0) ||
-      queuedAt > startedAt || startedAt > endedAt || typeof environment !== 'string' ||
-      !/^[a-f0-9]{64}$/.test(environment)) throw new Error('Invalid run metadata');
-  const current = analyze(report);
-  const samples = new Map(), dates = new Set();
+      queuedAt > startedAt || startedAt > endedAt || !digest(environment) ||
+      !digest(suiteDigest) || !natural(runId) || !runId) throw new Error('Invalid run metadata');
+  return analyze(report);
+}
+
+function snapshot(run) {
+  const {rows,globalErrors} = inspect(run);
+  if (globalErrors) throw new Error('Incomplete run');
+  const {runId,environment,suiteDigest,endedAt} = run;
+  return {version:1,runId,environment,suiteDigest,endedAt,
+    cases:rows.map(({id,durationMs,clean,status}) => ({id,durationMs,
+      kind:clean ? 'clean' : ['unexpected','flaky'].includes(status) ? 'failure' : 'other'}))};
+}
+
+function comparable(prior,run) {
+  if (prior?.version !== 1 || Object.keys(prior).length !== 6 ||
+      prior.environment !== run.environment || prior.suiteDigest !== run.suiteDigest ||
+      !natural(prior.runId) || !prior.runId || !natural(prior.endedAt) ||
+      prior.endedAt > run.queuedAt || !Array.isArray(prior.cases) || !prior.cases.length) return false;
+  const ids = new Set();
+  for (const row of prior.cases) {
+    if (!digest(row?.id) || Object.keys(row).length !== 3 || ids.has(row.id) ||
+        !natural(row.durationMs) || !['clean','failure','other'].includes(row.kind)) return false;
+    ids.add(row.id);
+  }
+  return true;
+}
+
+function summarize(run, history = []) {
+  const {queuedAt,startedAt,endedAt} = run;
+  const current = inspect(run);
+  const samples = new Map(), dates = new Set(), runs = new Set([run.runId]);
   for (const prior of history) {
-    if (prior.environment !== environment || !Number.isSafeInteger(prior.endedAt) ||
-        prior.endedAt < 0 || prior.endedAt > queuedAt || dates.has(prior.endedAt)) continue;
-    const past = analyze(prior.report);
-    if (past.globalErrors) continue;
+    if (!comparable(prior,run) || runs.has(prior.runId) || dates.has(prior.endedAt)) continue;
+    runs.add(prior.runId);
     dates.add(prior.endedAt);
-    for (const row of past.rows) {
+    for (const row of prior.cases) {
       if (!samples.has(row.id)) samples.set(row.id,[]);
       samples.get(row.id).push(row);
     }
   }
   const cases = current.rows.map(row => {
     const past = samples.get(row.id) || [];
-    const clean = past.filter(r => r.clean).map(r => r.durationMs);
+    const clean = past.filter(r => r.kind === 'clean').map(r => r.durationMs);
     const baselineMs = clean.length >= 5 ? median(clean) : null;
     const delta = baselineMs === null ? null : row.durationMs-baselineMs;
     return {...row,baselineMs, historyCount:past.length,
-      priorFailures:past.filter(r => r.status === 'unexpected' || r.status === 'flaky').length,
-      regression:row.clean && baselineMs !== null && delta >= Math.max(1000,baselineMs*0.5)};
+      priorFailures:past.filter(r => r.kind === 'failure').length,
+      regression:!current.globalErrors && row.clean && baselineMs !== null && delta >= Math.max(1000,baselineMs*0.5)};
   });
   return {queueMs:startedAt-queuedAt,elapsedMs:endedAt-startedAt,globalErrors:current.globalErrors,
     caseMs:cases.reduce((sum,r) => sum+r.durationMs,0),
@@ -58,11 +86,14 @@ function review(legacy, vite) {
 if (require.main === module) {
   try {
     const read = file => JSON.parse(require('node:fs').readFileSync(file,'utf8'));
-    const [current,...previous] = process.argv.slice(2).map(read);
-    console.log(JSON.stringify(summarize(current,previous)));
+    const args = process.argv.slice(2);
+    const compact = args[0] === '--snapshot';
+    if (compact && args.length !== 2) throw new Error('Expected one run');
+    const [current,...previous] = args.slice(compact ? 1 : 0).map(read);
+    console.log(JSON.stringify(compact ? snapshot(current) : summarize(current,previous)));
   } catch {
     console.error('Efficiency report unavailable; review input locally.');
     process.exitCode = 1;
   }
 }
-module.exports = {summarize,review};
+module.exports = {summarize,review,snapshot};

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {classify,fromGit} = require('../../scripts/ci-impact.cjs');
 const {superseded,cacheKey,fullDue,batch,postMerge} = require('../../scripts/ci-operations.cjs');
-const {summarize,review} = require('../../scripts/ci-efficiency.cjs');
+const {summarize,review,snapshot} = require('../../scripts/ci-efficiency.cjs');
 const hash = ch => ch.repeat(64);
 const change = path => ({path,status:'M'});
 
@@ -182,11 +182,12 @@ test('ready groups prioritize impact then failures; one shared account at most',
   assert.equal(batch(groups,5),null);
 });
 
-test('report isolates environments, ignores outlier and avoids claiming savings', () => {
-  const run = (duration,end=20) => ({environment:hash('a'),queuedAt:end-2,startedAt:end-1,endedAt:end,
+const run = (duration,end=20) => ({runId:end,suiteDigest:hash('b'),environment:hash('a'),queuedAt:end-2,startedAt:end-1,endedAt:end,
     report:{errors:[],suites:[{specs:[{id:'secret',tests:[{projectId:'secret',expectedStatus:'passed',
       status:'expected',results:[{status:'passed',duration}]}]}]}]}});
-  const history = [1000,1000,1000,1000,20000].map((n,i) => run(n,i+3));
+
+test('report isolates environments, ignores outlier and avoids claiming savings', () => {
+  const history = [1000,1000,1000,1000,20000].map((n,i) => snapshot(run(n,i+3)));
   const result = summarize(run(2100),history);
   assert.equal(result.regressions,1);
   assert.equal(result.queueMs,1);
@@ -195,4 +196,36 @@ test('report isolates environments, ignores outlier and avoids claiming savings'
   assert.ok(!JSON.stringify(result).includes('secret'));
   history[0].environment = hash('c');
   assert.equal(summarize(run(2100),history).regressions,0);
+});
+
+test('history accepts only distinct prior runs with matching test content', () => {
+  const a = snapshot(run(1000,3));
+  assert.ok(!JSON.stringify(a).includes('secret'));
+  const invalid = [{suiteDigest:hash('c')},{version:2},{endedAt:19},{cases:[...a.cases,...a.cases]},
+    {report:{}},{cases:[{...a.cases[0],durationMs:-1}]},{runId:20}];
+  for (const change of invalid) {
+    assert.equal(summarize(run(2000),[{...a,...change}]).cases[0].historyCount,0);
+  }
+  const result = summarize(run(2000),[a,a,{...a,endedAt:4},{...a,runId:5},run(1000,6)]);
+  assert.equal(result.cases[0].historyCount,1);
+  assert.throws(() => snapshot({...run(1000),suiteDigest:undefined}));
+});
+
+test('only clean samples form a baseline and global errors suppress alerts', () => {
+  const past = [3,4,5,6,7].map(end => snapshot(run(2000,end)));
+  assert.equal(summarize(run(2999),past).regressions,0);
+  assert.equal(summarize(run(3000),past).regressions,1);
+  const current = run(3000);
+  current.report.errors.push({message:'secret'});
+  assert.throws(() => snapshot(current));
+  assert.equal(summarize(current,past).regressions,0);
+  const retry = run(1000,8);
+  const t = retry.report.suites[0].specs[0].tests[0];
+  t.status = 'flaky';
+  t.results.unshift({status:'failed',duration:10});
+  const skip = run(0,9);
+  Object.assign(skip.report.suites[0].specs[0].tests[0],{status:'skipped',results:[]});
+  const row = summarize(run(3000),[...past.slice(1),snapshot(retry),snapshot(skip)]).cases[0];
+  assert.equal(row.priorFailures,1);
+  assert.equal(row.baselineMs,null);
 });
