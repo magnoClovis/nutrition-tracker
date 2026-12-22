@@ -2,6 +2,8 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- **22/12/2026 — resultado posterior:** Primeira integração #379 em 35585cc sobre 0a33a84: diff acumulado no draft, dois workers públicos, preparação de temas e idiomas. Main 51100874336, preflight 51100874397 e Pages 51122376900 aprovados. Não ativa reaproveitamento, repetição seletiva nem remoção do legado. A validação pendente nos registros locais anteriores foi atendida para esse recorte, não para o plano A–J completo.
+
 - **22/12/2026:** A5 verificada localmente na matriz de abas: Vite móvel 13/13, desktop 13/13 e legado 25/25, incluindo três preparações. Quatro abas × três idiomas × dois projetos × duas configurações: 48 recargas de preparação eliminadas. A6 segue parcial. Sem mudança nos limites ou runtime; validação integral remota pendente.
 
 - **22/12/2026:** #379, tentativa 2 de 51023761227: após 220/221 Vite, isolada recarga de idioma na matriz de abas. Busca por setAppLanguage, restoredLanguage, tabDiary e data-tutorial confirmou os consumidores. A5/A6: preferência local antecipada e asserções explícitas de idioma e nome acessível. Vite móvel 13/13 antes e depois, 153,533 → 98,491 s com preparação. Sem alterações no aplicativo ou nas provas específicas de persistência. Ver CI_OPT_POLITICAS.md.
