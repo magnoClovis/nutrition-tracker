@@ -15,7 +15,7 @@ test('main and review require full even on a previously focused SHA', () => {
   assert.equal(select([smoke], false).mode, 'full');
 });
 
-test('synchronize inspects the last push, opening uses the complete PR', () => {
+test('all draft events inspect the complete PR, including synchronize', () => {
   for (const action of ['synchronize', 'opened', 'reopened']) {
     const calls = [];
     const result = plan({...event, action}, (...args) => { calls.push(args); return smoke + '\0'; });
@@ -23,7 +23,25 @@ test('synchronize inspects the last push, opening uses the complete PR', () => {
     assert.equal(result.mode, 'focused');
     assert.deepEqual(result.specs, [smoke]);
     if (delta) assert.deepEqual(calls[0], ['merge-base', '--is-ancestor', event.before, event.pull_request.head.sha]);
-    assert.ok(calls.at(-1).includes((delta ? event.before + '..' : event.pull_request.base.sha + '...') + event.pull_request.head.sha));
+    assert.ok(calls.at(-1).includes(event.pull_request.base.sha + '...' + event.pull_request.head.sha));
+  }
+});
+
+test('a later editorial push cannot mask a workflow change or missing history', () => {
+  const git = (...args) => args.includes(event.pull_request.base.sha + '...' + event.pull_request.head.sha)
+    ? '.github/workflows/ci.yml\0README.md\0' : 'README.md\0';
+  assert.equal(plan(event, git).mode, 'full');
+  assert.equal(plan({...event,before:null},git).mode,'full');
+  assert.equal(plan({...event,pull_request:{...event.pull_request,base:null}},git).mode,'full');
+});
+
+test('only allowlisted public selections get two workers and omit authentication', () => {
+  for (const suite of ['vite','legacy']) {
+    const args = argumentsFor(suite,[splash,'tests/smoke/registration-progressive.visual.spec.js']);
+    assert.ok(args.includes('--workers=2') && args.includes('--no-deps'));
+    for (const specs of [[smoke],[splash,smoke]]) {
+      assert.ok(!argumentsFor(suite,specs).some(arg=>arg.startsWith('--workers') || arg==='--no-deps'));
+    }
   }
 });
 

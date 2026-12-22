@@ -1,6 +1,26 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
-Branch local codex/ci-opt-1221 sobre a0d15f7. Não substitui #367, AGENTS ou o gate integral. Não há integração com a fila, escrita em serviços, leitura de credenciais ou mudança no aplicativo. Os protótipos não são uma autoridade para aprovar PRs.
+Branch local codex/ci-opt-1221 iniciada sobre a0d15f7 e sincronizada com 35c2d29 (#367) e piloto UIUX 7f8bb4f. Não substitui AGENTS ou o gate integral. Os protótipos não são uma autoridade para aprovar PRs.
+
+## Controle de 53 entregas — 22/12/2026
+
+Feito inclui implementação local verificada, não necessariamente ativada. C2 integrado na main; C4 e E4 validados localmente. Nenhum ganho de tempo extrapolado. Códigos conforme a tabela do Principal.
+
+| Frente | Feito | Em progresso | Não iniciado |
+|---|---|---|---|
+| A | A1, A2, A3 | A4, A5, A6, A7 | A8 |
+| B | B1, B2, B3 | B4 | B5 |
+| C | C1, C2, C3, C4, C7 | C5, C6, C8 | C9 |
+| D | D1, D2 | — | D3, D4, D5 |
+| E | E2, E4, E6 | E1, E3, E8 | E5, E7, E9 |
+| F | — | F1 | F2 |
+| G | G1, G2, G3 | — | G4 |
+| H | H1, H2 | — | H3 |
+| I | I1 | — | I2 |
+| J | J1 | J2, J3, J5 | J4, J6 |
+| Total | 23 | 15 | 15 |
+
+CI-OPT-C/E: 46 testes unitários de CI verdes. Recorte público com dois workers, 26/26 no legado e 26/26 no Vite; autenticação não usada. Não há comparação de tempo com um worker. Piloto de campos: no Chromium simulado, 36 → 28 carregamentos. Ainda requer comparação autenticada. Para reverter a concorrência pública, retirar --workers=2 preservando --no-deps e a exclusão de credenciais.
 
 ## Preparação, reutilização e segurança (A–D)
 

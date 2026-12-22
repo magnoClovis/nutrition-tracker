@@ -31,6 +31,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-C] - Impacto e integração
 
+- **22/12/2026:** integração local da main 35c2d29 e piloto 7f8bb4f. Revisados scripts/ci-incremental.js, ci-focused.js, testes e guia CI_INCREMENTAL. Seleção de draft agora considera todo o PR mesmo em synchronize; teste cobre alteração estrutural seguida por documentação. Sem alterar o gate final.
+
 - **22/12/2026 — cadastro e backup:** identificação de cinco specs para cadastro e quatro para backup sem reduzir R5. O teste de data de nascimento também abre o cadastro. Conferência local de 31 testes CI-OPT, sem ativação remota.
 
 - **22/12/2026 — piloto local:** mapa reconciliado com #367 para Diário e Despensa. Diário indica integral por amplitude; sem ativação ou alteração de workflow.
@@ -59,6 +61,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **O que foi feito:** auditoria estática em `b4b9331` ([matriz e critérios](../estado-atual/CI_OPT_LEGADO.md)). A seleção comum não prova equivalência. Manter a comparação visual separada e os gates atuais até confrontar relatórios reais e migrar garantias exclusivas. Sem execução autenticada.
 
 ### [CI-OPT-E] - Concorrência e revisão
+
+- **22/12/2026:** dois workers só no recorte público permitido. Inicialização e cadastro: 26/26 legado e 26/26 Vite, sem credenciais. 46 testes de CI verdes. Descoberta CI-OPT-D: 221 comuns, sem prova de equivalência em execução. Controle de entregas em CI_OPT_POLITICAS.md. Sem ativação remota desta revisão.
 
 - **22/12/2026:** waves agrupa dependências com exclusão de recursos simulados, uma conta compartilhada por lote, sem executar workers. Isolamento real ainda pendente.
 

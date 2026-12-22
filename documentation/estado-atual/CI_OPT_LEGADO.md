@@ -4,6 +4,8 @@ Auditoria estática de 21/12/2026 na árvore local `b4b9331`, anterior à integr
 
 ## Evidências e destino proposto
 
+22/12/2026 — após #367 e piloto UIUX, nova descoberta local em 4495d5f: 221 casos por configuração, 221 comuns, nenhum exclusivo nem contrato divergente na listagem. A CI integral 50973578206 em 8d8442e, anterior ao piloto, executou 211 com sucesso e pulou 10 no legado, versus 221 no Vite. Descoberta não detecta todos os skips em execução. Manter ambas até conferir os ramos.
+
 | Verificação | Evidência na árvore | Decisão antes da migração |
 |---|---|---|
 | Seleção comum | `playwright.config.js:12–13,38–56` e `playwright.vite.config.js:1–16`: Vite herda auth-setup, desktop e mobile. Dos 28 arquivos *.spec.js inventariados, 27 ficam fora da matriz de comparação e são candidatos comuns. | Comparar casos, não apenas arquivos. A busca por skip, nome do projeto, portas, baseURL e detecção de app.js não revelou cenário comum explicitamente exclusivo do legado. |

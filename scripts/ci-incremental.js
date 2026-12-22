@@ -48,12 +48,14 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
     return full('main ou revisão final');
   }
   const update = event.action === 'synchronize';
-  const base = update ? event.before : pr.base.sha;
-  const head = pr.head.sha;
-  if (![base, head].every(sha => /^[a-f0-9]{40}$/.test(sha))) return full('SHA ausente');
+  const base = pr.base?.sha;
+  const head = pr.head?.sha;
+  const required = update ? [base, head, event.before] : [base, head];
+  if (!required.every(sha => typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha))) return full('SHA ausente');
   try {
-    if (update) git('merge-base', '--is-ancestor', base, head);
-    const range = base + (update ? '..' : '...') + head;
+    if (update) git('merge-base', '--is-ancestor', event.before, head);
+    // A follow-up docs commit must not hide an earlier technical change.
+    const range = base + '...' + head;
     const files = git('diff', '--no-renames', '--name-only', '-z', range, '--').split('\0').filter(Boolean);
     if (files.some(file => !fs.existsSync(file))) return full('remoção ou renomeação');
     const result = select(files, true);
