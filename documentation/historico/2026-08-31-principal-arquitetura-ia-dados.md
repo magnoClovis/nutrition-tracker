@@ -2,6 +2,13 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- **22/12/2026 — resultado posterior:** Primeira integração #379 em 35585cc sobre 0a33a84: diff acumulado no draft, dois workers públicos, preparação de temas e idiomas. Main 51100874336, preflight 51100874397 e Pages 51122376900 aprovados. Não ativa reaproveitamento, repetição seletiva nem remoção do legado. A validação pendente nos registros locais anteriores foi atendida para esse recorte, não para o plano A–J completo.
+- **Métricas exclusivas do #379:** 01ce20f (21/12 15:09:46 UTC) → 35585cc (22/12 15:49:39 UTC). Não somar novamente por frente.
+- Tempo decorrido: 24 h 39 min 53 s
+- Minutos de CI: 308 min 45 s (leve: 55 s; pesada: 307 min 50 s)
+- Leve: 51023761152 e 51062742885, 27 + 28 s pelo endpoint das tentativas (o segundo traz 27 s na visão global). Pesada: 51023761227 (6333 + 3683 s, falhas Vite) e 51062742854 (2501 + 5953 s, I8-A desktop na primeira; recorte 2/2 sem reprodução). Excluídos 612 + 1659 s de intervalo entre tentativas. Soma dos runs, não faturamento ou relógio; main separada.
+- Checkout b2bc8b2 e merge com árvore 0f6b1d50. Segunda tentativa no SHA 7c166a3: legado 211 aprovados e 10 pulados, Vite 221/221, CSP e integral verdes. Sem relaxar limites. Consultados ci-focused, ci-incremental, prepareThemes e setAppLanguage em testes, scripts e workflows; sem alteração adicional de contratos neste registro.
+
 - **22/12/2026:** A5 verificada localmente na matriz de abas: Vite móvel 13/13, desktop 13/13 e legado 25/25, incluindo três preparações. Quatro abas × três idiomas × dois projetos × duas configurações: 48 recargas de preparação eliminadas. A6 segue parcial. Sem mudança nos limites ou runtime; validação integral remota pendente.
 
 - **22/12/2026:** #379, tentativa 2 de 51023761227: após 220/221 Vite, isolada recarga de idioma na matriz de abas. Busca por setAppLanguage, restoredLanguage, tabDiary e data-tutorial confirmou os consumidores. A5/A6: preferência local antecipada e asserções explícitas de idioma e nome acessível. Vite móvel 13/13 antes e depois, 153,533 → 98,491 s com preparação. Sem alterações no aplicativo ou nas provas específicas de persistência. Ver CI_OPT_POLITICAS.md.
