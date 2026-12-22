@@ -14,7 +14,9 @@ function argumentsFor(suite, specs, project) {
     return '[/\\\\]' + name.replaceAll('.', '\\.') + '$' + (line ? ':' + line : '');
   });
   return ['test', '--config=' + (suite === 'vite' ? 'playwright.vite.config.js' : 'playwright.config.js'),
-    ...(project ? ['--project=' + project] : []), ...filters];
+    ...(project ? ['--project=' + project] : []),
+    ...(specs.every(require('./ci-incremental').isPublic) ? ['--no-deps','--workers=2'] : []),
+    ...filters];
 }
 
 function run(suite, specs, project) {
@@ -22,7 +24,6 @@ function run(suite, specs, project) {
   const publicOnly = specs.every(require('./ci-incremental').isPublic);
   const env = {...process.env};
   if (publicOnly) {
-    args.push('--no-deps');
     env.TROFIA_PUBLIC_SMOKE = '1';
     for (const key of ['NUTRITION_TEST_EMAIL', 'NUTRITION_TEST_PASSWORD', 'FIREBASE_APPCHECK_DEBUG_TOKEN', 'TROFIA_CI_APP_CHECK_TOKEN']) delete env[key];
   } else if (env.TROFIA_PUBLIC_SMOKE || !require('../tests/smoke/test-credentials').hasCredentials) {

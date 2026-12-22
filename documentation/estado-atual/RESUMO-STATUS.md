@@ -1,5 +1,145 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-A] - Instrumentação e inicialização
+
+- **22/12/2026:** A5 verificada localmente na matriz de abas: Vite móvel 13/13, desktop 13/13 e legado 25/25, incluindo três preparações. Quatro abas × três idiomas × dois projetos × duas configurações: 48 recargas de preparação eliminadas. A6 segue parcial. Sem mudança nos limites ou runtime; validação integral remota pendente.
+
+- **22/12/2026:** #379, tentativa 2 de 51023761227: após 220/221 Vite, isolada recarga de idioma na matriz de abas. Busca por setAppLanguage, restoredLanguage, tabDiary e data-tutorial confirmou os consumidores. A5/A6: preferência local antecipada e asserções explícitas de idioma e nome acessível. Vite móvel 13/13 antes e depois, 153,533 → 98,491 s com preparação. Sem alterações no aplicativo ou nas provas específicas de persistência. Ver CI_OPT_POLITICAS.md.
+
+- **22/12/2026:** em 074fe44, comparação serial autenticada baseline/combined: Vite 353,801 → 322,493 s, legado 349,617 → 319,585 s. Quatro execuções de 14 cenários + preparação, todas verdes. Busca por prepareThemes e TROFIA_CI_FIELD_PREP confirmou os três specs Numeric, Metrics e Temporal e o verificador offline. Preparação combinada habilitada na branch; rollback por baseline. Sem alteração em runtime, limites ou cenários de idioma. Resultados locais e limites em CI_OPT_UI_CAMPOS.md.
+
+Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa projetos e cenários por identificadores opacos. Soma das durações das tentativas não equivale a tempo de relógio. Não emite títulos, URLs, anexos ou mensagens brutas. Apenas dados sintéticos validados até agora.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Distinguir custo de preparação e execução sem reduzir garantias.
+- **O que se planeja fazer:** Medir esperas, aberturas, recargas e contextos por suíte. Comparar movimento normal e reduzido; antecipar idioma só onde a troca não é testada.
+- **Recursos/arquivos principais envolvidos:** tests/smoke, playwright.config.js, playwright.vite.config.js.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** Piloto opcional de recarga e movimento no diagnóstico de backup, com teste simulado; sem alterar specs da UIUX em correção. 19/19 testes do conjunto CI-OPT; integração pendente.
+- **O que foi feito:** revisão das configurações: Vite herda a seleção de specs do legado. Em app.smoke.spec.js há 3 idiomas × 4 abas com recarga; sem alteração dos gates.
+- **Inventário local:** `node scripts/ci-smoke-inventory.cjs` em 28 specs (inclui cutover): 59 ocorrências de openApp, 23 reloads explícitos, 40 chamadas de troca de idioma, 3 contextos e 5 esperas fixas. Contagem textual, não frequência de execução ou prova de redundância. Dois testes unitários do inventário aprovados. Medição em execução e comparação controlada pendentes.
+
+### [CI-OPT-B] - Repetição seletiva
+
+- **22/12/2026 — evidência real:** artefato 17483467170 do run 50892827732 conferido em memória, 209/209 IDs reconhecidos. Os quatro IDs sugeridos coincidem com o recorte local (três falhas e preparação). reconcile exige obrigações completas e preserva incidentes; apenas consultivo, sem combinar aprovações locais e remotas.
+
+- **22/12/2026 — seleção local:** filtro conferido por segunda listagem Playwright em legado e Vite de 5e2da51. Em cada matriz de 209 entradas, três falhas simuladas selecionaram três casos e a preparação. Sem executar cenários ou reduzir a CI real.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar repetir casos válidos.
+- **21/12 — dependências:** simulação local com inventário explícito por cenário (`id`, `project`, `serial` nulo ou grupo, `requires` por projeto). Expande grupos seriais dentro do projeto e pré-requisitos transitivos; ausência ou instabilidade da preparação invalida consumidores. Ciclos, referências ausentes e divergências exigem integral. 9/9 testes locais de inventário e análise, sem CI remota. Simulação não autoriza execução parcial: a origem do inventário e o vínculo com o ambiente ainda precisam ser comprovados.
+- **O que foi feito:** protótipo consultivo em `scripts/ci-smoke-report.cjs`. Sem origem confiável, digest correspondente, identidade equivalente e inventário independente exige integral. Ausências, skips, falhas e repetições continuam pendentes. Seis testes locais verdes incluindo inventário. Ainda faltam validação independente da procedência e do ambiente, mapeamento de dependências e integração. Nenhum gate alterado.
+- **O que se planeja fazer:** Registrar falhas e casos não executados por projeto e ambiente, invalidar resultados afetados e preservar sinal de instabilidade.
+- **Recursos/arquivos principais envolvidos:** relatórios Playwright, GitHub Actions.
+
+### [CI-OPT-C] - Impacto e integração
+
+- **22/12/2026:** integração local da main 35c2d29 e piloto 7f8bb4f. Revisados scripts/ci-incremental.js, ci-focused.js, testes e guia CI_INCREMENTAL. Seleção de draft agora considera todo o PR mesmo em synchronize; teste cobre alteração estrutural seguida por documentação. Sem alterar o gate final.
+
+- **22/12/2026 — cadastro e backup:** identificação de cinco specs para cadastro e quatro para backup sem reduzir R5. O teste de data de nascimento também abre o cadastro. Conferência local de 31 testes CI-OPT, sem ativação remota.
+
+- **22/12/2026 — piloto local:** mapa reconciliado com #367 para Diário e Despensa. Diário indica integral por amplitude; sem ativação ou alteração de workflow.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Dimensionar os gates pelo risco sem publicar artefatos não validados.
+- **21/12 — amostra técnica:** 2 R3 e 22 R5 em 24 commits sem merge. Corrigidos oito vínculos de navegação; simulação do #361 exige consulta independente. 22 testes locais verdes. Sem validação real do provedor ou ativação.
+- **21/12 — ensaio histórico:** 30 commits até a0d15f7, 17 documentais e 13 integrais após ajuste de seis classificações documentais. Nenhuma economia técnica comprovada nesta amostra. 21 testes locais verdes, incluindo regras de permissões e alterações cumulativas. Detalhes em CI_OPT_POLITICAS.md.
+- **O que se planeja fazer:** Classificar R0–R5 pelo diff acumulado e consumidores. Validar equivalência confiável antes de reutilizar CI na main, preservando Pages e exigindo integral em caso de dúvida.
+- **Recursos/arquivos principais envolvidos:** CI, Pages, AGENTS.md, PADRAO-DOCUMENTACAO.md.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** ci-impact.cjs avalia diff acumulado e dependências mapeadas. postMerge exige equivalência e não publica. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-D] - Cobertura do legado
+
+- **22/12/2026:** ci-legacy-review.cjs, descoberta offline em 5e2da51: 209 entradas em cada configuração, todas comuns; cinco pontos de skip modular e ramo de imagem pendentes de validação de execução. Nenhuma suíte retirada.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Eliminar matrizes redundantes com prova de equivalência.
+- **O que se planeja fazer:** Mapear garantias únicas e migrá-las antes de aposentar testes duplicados. Não remover módulos de produção.
+- **Recursos/arquivos principais envolvidos:** tests/fixtures/index.legacy.html, Vite, testes unitários.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** review compara relatórios sintéticos para triagem de lacunas sem remover testes. 19/19 testes do conjunto CI-OPT; integração pendente.
+- **O que foi feito:** auditoria estática em `b4b9331` ([matriz e critérios](../estado-atual/CI_OPT_LEGADO.md)). A seleção comum não prova equivalência. Manter a comparação visual separada e os gates atuais até confrontar relatórios reais e migrar garantias exclusivas. Sem execução autenticada.
+
+### [CI-OPT-E] - Concorrência e revisão
+
+- **22/12/2026:** dois workers só no recorte público permitido. Inicialização e cadastro: 26/26 legado e 26/26 Vite, sem credenciais. 46 testes de CI verdes. Descoberta CI-OPT-D: 221 comuns, sem prova de equivalência em execução. Controle de entregas em CI_OPT_POLITICAS.md. Sem ativação remota desta revisão.
+
+- **22/12/2026:** waves agrupa dependências com exclusão de recursos simulados, uma conta compartilhada por lote, sem executar workers. Isolamento real ainda pendente.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Reduzir fila sem compartilhar dados mutáveis entre testes.
+- **O que se planeja fazer:** Separar casos independentes, validar isolamento antes de paralelizar contas, auditar obsolescência e exigir integral em 30 dias ou 15 sob atividade intensa.
+- **Recursos/arquivos principais envolvidos:** coordenador autenticado, workflows, relatórios.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** fullDue simula periodicidade e batch limita concorrência. Isolamento de contas ainda não provisionado. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-F] - Execuções substituídas
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Execuções substituídas no plano de redução de espera.
+- **O que se planeja fazer:** Identificar rascunhos superados na mesma origem sem interromper outra frente, execução protegida ou limpeza.
+- **Recursos/arquivos principais envolvidos:** scripts consultivos, testes unitários, documentação CI-OPT.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** superseded sinaliza somente rascunho público em fila, da mesma origem e coberto por nova execução. Sem cancelamento real. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-G] - Regressões de duração
+
+- **22/12/2026:** comparação local por caso com ambiente e conteúdo de suíte coincidentes. Mediana de cinco ou mais amostras limpas distintas; alerta informativo a partir de 1 s e 50% simultaneamente. Falta validar os identificadores na base integrada.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Regressões de duração no plano de redução de espera.
+- **O que se planeja fazer:** Comparar cenários equivalentes contra histórico robusto e destacar regressões sem afrouxar limites.
+- **Recursos/arquivos principais envolvidos:** scripts consultivos, testes unitários, documentação CI-OPT.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** summarize compara duração com mediana de casos limpos equivalentes. Sem limiar bloqueante. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-H] - Cache de ferramentas
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Cache de ferramentas no plano de redução de espera.
+- **O que se planeja fazer:** Separar chaves por confiança, plataforma, versões e dependências; excluir sessões e dados de usuário.
+- **Recursos/arquivos principais envolvidos:** scripts consultivos, testes unitários, documentação CI-OPT.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** cacheKey separa confiança, versões e dependências. Cache npm existente mantido; nenhum dado gravado. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-I] - Ordem por risco
+
+- **22/12/2026:** simulação de múltiplas ondas com prioridade por impacto, falhas e duração entre grupos disponíveis. 36 testes locais CI-OPT verdes, sem mudança do workflow.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Ordem por risco no plano de redução de espera.
+- **O que se planeja fazer:** Priorizar conjuntos afetados e falhas recorrentes sem romper grupos seriais nem pré-requisitos.
+- **Recursos/arquivos principais envolvidos:** scripts consultivos, testes unitários, documentação CI-OPT.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** batch ordena grupos prontos por impacto e histórico, com uma única conta compartilhada por lote. 19/19 testes do conjunto CI-OPT; integração pendente.
+
+### [CI-OPT-J] - Eficiência da CI
+
+- **22/12/2026:** comparação pública em 6abea3f, 26/26 em cada uma das quatro execuções (1 → 2 workers): legado 110485,333 → 63594,605 ms; Vite 111906,735 → 63720,223 ms. J4 iniciado, sem extrapolar uma amostra local para CI integral. Limites em CI_OPT_POLITICAS.md. Em B4/J2, revisão de consumidores por busca de ci-smoke-report e reconcile: métrica local de casos extras separada da reconciliação estrita, com conferência de projeto na repetição. Sem mudança nos workflows.
+
+- **22/12/2026:** ci-efficiency.cjs emite histórico mínimo v1 sem relatórios brutos; tentativas do mesmo run não multiplicam amostras. 38/38 testes locais ci-*.test.js. Sem ativação remota ou economia medida. Limites em CI_OPT_POLITICAS.md.
+
+- **22/12/2026:** ci-run-timing.cjs separa tempo ativo, soma de jobs, atraso inicial e intervalo entre tentativas. Ensaios de leitura nos runs 50892827732 e 50908320637: repetições de 40 min 15 s e 58 min 07 s. 30/30 testes locais CI-OPT. Sem extrapolar economia nem alterar a CI.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Eficiência da CI no plano de redução de espera.
+- **O que se planeja fazer:** Distinguir fila, tempo decorrido, tentativas, falhas e economia mensurável, sem expor conteúdo dos testes.
+- **Recursos/arquivos principais envolvidos:** scripts consultivos, testes unitários, documentação CI-OPT.
+- **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** Relatório local separa fila, duração, soma de casos, instabilidade e repetições; economia ainda não medida. 19/19 testes do conjunto CI-OPT; integração pendente.
+
 ### [CONTRATOS-324] - Validação proporcional dos consumidores
 
 - **Status:** concluído — **Chat:** Trofia-Principal.
@@ -3529,3 +3669,14 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **Correções locais de 20/12/2026:** No Android, o gradiente aparece imediatamente e o T só é revelado após 100 ms de geometria estável, com limite de 300 ms dentro dos 900 ms existentes. O teste simula os dois deslocamentos medidos. Abertura H2, curvas, ordem e saída preservadas. O aviso exclusivo de pesagem agora flutua acima do conteúdo, com superfície inversa, topo de 14 mais recuo seguro conforme MetricsScreen.dc.html, laterais de 16, altura mínima 52 e raio 18. Desfazer mantém os 3 segundos e o controle de versão do registro.
 - **Ajustes secundários:** Edição preenchida, com salvamento inativo até alteração válida de data ou medida normalizada. Contraste e contorno da indicação de relatórios desativados reforçados intencionalmente em relação ao PNG. A reabertura privilegia o idioma local válido e consulta a conta como alternativa. Login explícito mantém a preferência da conta. A divergência física de idioma ocorreu uma vez e sua origem exata não foi isolada.
 - **Verificação local:** 1.735/1.735 unitários, 12/12 casos públicos de abertura Vite no Chromium, build 852 módulos e 16 arquivos permitidos, CSP aprovado. Em 320, 384, 396 e 1280 px nos dois temas, o aviso deslocou o botão em 0 px. Edição, restauração, cintura, composição com meta, previsão e ajuda conferidas com dados isolados. Evidência local em UI_visuals/auditoria-device/2026-12-20-RV37-Chromium com 56 imagens e duas pranchas. Pendentes prova autenticada após liberação da CI concorrente e nova partida física em futura versão Android. RV-31 iniciado depois, em frente isolada.
+
+### [CI-OPT-UI] - Preparação dos campos em dois temas
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 22/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar uma recarga redundante na preparação visual dos campos sem perder validações.
+- **O que se planeja fazer:** comparar a preparação original e a combinada em NumericField, TemporalField e Métricas, conferir localmente as duas sequências e depois medir com autenticação em janela coordenada. Integração e CI integral pendentes.
+- **Recursos/arquivos principais envolvidos:** três specs de campos, Playwright, Chromium e preparação local de idioma e tema.
+- **O que foi feito:** piloto local opcional em quatro cenários. No Chromium com página simulada, 36 recargas na preparação original e 28 na combinada somando duas larguras. Sem medição de tempo autenticado e sem ativação na CI. Ver [protocolo](CI_OPT_UI_CAMPOS.md).
+- **Dupla conferência de 22/12:** listas de 221 casos idênticas entre base e piloto em cada configuração, segunda simulação de 36 para 28 recargas e inventário estático de 28 specs em CI_OPT_UI_CAMPOS.md. Ainda faltam comparação autenticada, medição de tempo e integração coordenada.

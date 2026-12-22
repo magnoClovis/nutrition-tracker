@@ -22,8 +22,8 @@ Trocar vite por legacy para o cliente legado. Sem sufixo de linha, roda o arquiv
 
 ## Seleção automática
 
-- GitHub separa documentação por caminhos: documentation/**, *.md e *.txt na raiz. Em PR misto, o filtro do GitHub considera o PR inteiro; o planejador de draft usa o delta do push.
-- Na abertura/reabertura de draft: diferença desde a base comum. Em synchronize: anterior até o novo head, não apenas o último commit. Execução sobre o checkout de integração do GitHub. Histórico ausente, rebase não ancestral, remoção, diff vazio, escopo desconhecido, mais de oito arquivos de teste ou mudança estrutural: integral.
+- GitHub separa documentação por caminhos: documentation/**, *.md e *.txt na raiz. O #367 usava o delta do push em synchronize. Na revisão CI-OPT-C todos os eventos de draft usam a diferença acumulada desde a base comum, para não ocultar mudanças anteriores. Em synchronize também se exige ancestralidade do head anterior. Execução sobre o checkout de integração do GitHub. Histórico ausente, rebase não ancestral, remoção, diff vazio, escopo desconhecido, mais de oito arquivos de teste ou mudança estrutural: integral.
+- CI-OPT-E: apenas o recorte inteiramente público de initial-loading e/ou registration-progressive usa dois workers e dispensa a preparação autenticada. Seleções mistas e suítes integrais conservam as dependências, a serialização e os limites anteriores.
 - quick: alteração apenas de unitários ou documentação em draft misto. Preflight e unitários sem segredos.
 - public: exclusivamente initial-loading e registration-progressive. Acrescenta build e Playwright legado/Vite em runner sem conta, sem dependência auth-setup.
 - focused: preflight e unitários, build e arquivos Playwright afetados em legado e Vite. Mapa exato em scripts/ci-incremental.js: cadastro, perfil, despensa, Diário, metas, métricas, backup e seletores. Combina e deduplica arquivos. Um spec editado roda inteiro em ambos os projetos; não há reaproveitamento de resultado de outro SHA. Componentes centrais, notificações nativas sem mapeamento, Android, regras, Worker, Functions, dependências e infraestrutura não reconhecida usam integral.
