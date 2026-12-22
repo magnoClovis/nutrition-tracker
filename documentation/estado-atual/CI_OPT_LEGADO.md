@@ -17,6 +17,10 @@ Auditoria estática de 21/12/2026 na árvore local `b4b9331`, anterior à integr
 
 ## Condições para reduzir a bateria
 
+Resultado de 23/12: Vite 13/13 em 174,212 s; legado 3 aprovados, 10 skips esperados em 121,886 s. Sem falhas ou flaky. O legado limpou o JSON Vite. --legacy-only confirmou os motivos, sem provar paridade. No próximo recorte coordenado usar node scripts/ci-auth-parity.cjs --run-pair após build, com conta reservada: captura JSON em memória antes da limpeza. Coleta verificada com dados simulados; nova execução real pendente. Não repetir por padrão nem retirar o legado.
+
+23/12/2026 — recorte autenticado de 6b9ca96, Vite e legado em série. Após as duas execuções, usar node scripts/ci-auth-parity.cjs test-results/playwright-results.json test-results/vite-playwright-results.json na mesma worktree. Conferir separadamente procedência, árvore e datas. Escopo: auth.setup.js, authenticated-flows:66/86/106/258, backup-preview-diagnostic:23 e choice-field.visual:46. Conferir mudanças de linha contra os consumidores antes de reutilizar. O teste sintético ci-auth-parity.test.js rejeita ausência, troca de identidade, projeto desconhecido, skip por credencial, retry e desvio do Vite. Prova real pendente; não publicar relatórios brutos ou considerar o recorte uma validação integral.
+
 23/12/2026 — D5 iniciada sem cortar cobertura. Após build Vite local, node scripts/ci-public-parity.cjs rodou initial-loading e registration-progressive sem credenciais, sem dependências autenticadas e com quatro workers. Legado 26/26 em 52.028 ms; Vite 26/26 em 52.006 ms. IDs e contratos listados coincidiram, sem skips, retries ou erros. A decisão continua retain-both fora do recorte; a ferramenta não autoriza retirada. Antes do corte faltam asserções condicionais e relatórios completos autenticados na mesma base, revisão da UIUX e validação dos consumidores do carregador.
 
 Recorte local adicional de 22/12: 28/28 em app-entry, initial-loading, release-version e smoke-server-shutdown. Preflight sem avisos e diff limpo.

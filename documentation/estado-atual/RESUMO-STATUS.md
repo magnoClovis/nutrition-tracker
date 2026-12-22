@@ -65,6 +65,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-D] - Cobertura do legado
 
+- **23/12/2026:** D3/D5 em 6b9ca96: Vite 13 aprovados (174,212 s); legado 3 aprovados e 10 skips conferidos (121,886 s). Sem falhas ou flaky. JSON Vite removido ao iniciar legado, comparação de IDs pendente. Coleta em memória preparada; manter ambas as matrizes.
+
 - **23/12/2026 — piloto local após #380:** D5 iniciada: ci-public-parity.cjs exige descoberta e resultados pelos mesmos IDs. 26/26 em cada ambiente; escopo público não justifica desligar a suíte.
 
 - **22/12/2026 — piloto local sobre 531a689:** D3/D4: prova estática de inicialização clássica e proteção de cinco desvios modulares e do ramo de imagem. retirementTrial só sugere revisão manual. Descoberta pública 221/221 comuns, 118 skips declarados sem credenciais. Sem retirada de suíte.
@@ -81,6 +83,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **O que foi feito:** auditoria estática em `b4b9331` ([matriz e critérios](../estado-atual/CI_OPT_LEGADO.md)). A seleção comum não prova equivalência. Manter a comparação visual separada e os gates atuais até confrontar relatórios reais e migrar garantias exclusivas. Sem execução autenticada.
 
 ### [CI-OPT-E] - Concorrência e revisão
+
+- **23/12/2026:** Reservas 51200857725 e 51201364148 concluídas em série. Lock e portas livres; fila devolvida à UIUX. Sem paralelismo entre contas.
 
 - **22/12/2026 — verificação local sobre 2a01bdb:** E7 local: duas specs públicas juntas, quatro workers. 26/26 por amostra em Vite e legado com três workers e duas vezes com quatro, zero skips e flaky. Padrão anterior mantido fora da seleção dupla do workflow local.
 

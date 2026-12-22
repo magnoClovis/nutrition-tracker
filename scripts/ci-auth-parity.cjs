@@ -1,0 +1,80 @@
+'use strict';
+const {analyze} = require('./ci-smoke-report.cjs');
+const {readFileSync} = require('node:fs');
+const reasons = new Map([
+  ['authenticated-flows.spec.js:66','legacy runtime does not expose modular Firestore diagnostics'],
+  ['authenticated-flows.spec.js:86','legacy runtime does not use the modular persistent cache'],
+  ['authenticated-flows.spec.js:106','legacy runtime does not use modular multi-tab persistence'],
+  ['authenticated-flows.spec.js:258','C24 is composed only by the production Vite runtime'],
+  ['backup-preview-diagnostic.spec.js:23','requires the modular Vite Firestore runtime'],
+  ['choice-field.visual.spec.js:46',null]
+]);
+function check(ok) { if (!ok) throw Error('Incomplete authenticated evidence'); }
+
+function inspect(report,runtime) {
+  const {rows,globalErrors}=analyze(report);
+  check(!globalErrors && report.config.metadata.trofiaRuntime===runtime && rows.length===13);
+  const ids=new Map();
+  function visit(suite) {
+    for (const spec of suite.specs) for (const test of spec.tests) {
+      const location=spec.file+':'+spec.line;
+      const project=test.projectId;
+      const setup=project==='auth-setup' && spec.file==='auth.setup.js';
+      check(setup || (reasons.has(location) && ['desktop-chromium','mobile-chromium'].includes(project)));
+      const key=setup?'setup':project+':'+location;
+      check(!ids.has(key));
+      const row=rows[ids.size];
+      const reason=runtime==='legacy' && !setup && reasons.get(location);
+      if (reason) {
+        const skips=test.annotations.filter(x=>x.type==='skip');
+        check(skips.length===1 && skips[0].description===reason && row.status==='skipped' &&
+          row.outcomes.length===1 && row.outcomes[0]==='skipped');
+      } else check(row.clean);
+      ids.set(key,row.id);
+    }
+    for (const child of suite.suites || []) visit(child);
+  }
+  report.suites.forEach(visit);
+  check(ids.size===13 && ids.has('setup'));
+  return ids;
+}
+
+function compare(legacy,vite) {
+  const a=inspect(legacy,'legacy'), b=inspect(vite,'vite');
+  for (const [key,id] of a) check(b.get(key)===id);
+  return {matched:a.size,legacyPassed:3,legacySkipped:10,vitePassed:13,retire:false};
+}
+
+// Read each result before Playwright cleans its output for the next runtime.
+function collect(run) {
+  const vite=run('vite');
+  inspect(vite,'vite');
+  return compare(run('legacy'),vite);
+}
+if (require.main===module) {
+  try {
+    const read=p=>JSON.parse(readFileSync(p,'utf8'));
+    if (process.argv[2]==='--run-pair') {
+      check(!process.env.TROFIA_PUBLIC_SMOKE && !process.env.GITHUB_ACTIONS &&
+        require('../tests/smoke/test-credentials').hasCredentials);
+      const {argumentsFor}=require('./ci-focused.js');
+      const specs=[...reasons.keys()].map(x=>'tests/smoke/'+x);
+      console.log(JSON.stringify(collect(runtime=>{
+        const args=argumentsFor(runtime,specs);
+        check(!args.includes('--no-deps'));
+        const env={...process.env};
+        for(const k of Object.keys(env)) if (/^PLAYWRIGHT_JSON/i.test(k)) delete env[k];
+        return JSON.parse(require('node:child_process').execFileSync(process.execPath,
+          [require.resolve('@playwright/test/cli'),...args,'--reporter=json'],
+          {env,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:16000000}));
+      })));
+    } else if (process.argv[2]==='--legacy-only') {
+      const ids=inspect(read(process.argv[3]),'legacy');
+      console.log(JSON.stringify({legacyChecked:ids.size,paired:false,retire:false}));
+    } else console.log(JSON.stringify(compare(read(process.argv[2]),read(process.argv[3]))));
+  } catch {
+    console.error('Authenticated comparison unavailable; retain both suites.');
+    process.exitCode=1;
+  }
+}
+module.exports={compare,collect};
