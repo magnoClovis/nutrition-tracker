@@ -31,6 +31,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-C] - Impacto e integração
 
+- **22/12/2026 — cadastro e backup:** identificação de cinco specs para cadastro e quatro para backup sem reduzir R5. O teste de data de nascimento também abre o cadastro. Conferência local de 31 testes CI-OPT, sem ativação remota.
+
 - **22/12/2026 — piloto local:** mapa reconciliado com #367 para Diário e Despensa. Diário indica integral por amplitude; sem ativação ou alteração de workflow.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

@@ -28,6 +28,8 @@ No #361 a árvore 4078072 coincide em 6918d99 e no merge 354981c, com primeiro p
 
 ## Operação (E–J)
 
+CI-OPT-C, 22/12: busca de Criar conta, Create account, Crear cuenta, registration-birth-date-trigger, campo de email e backup nos smoke de ca19c17 e na base local. O seletor de data de nascimento e app-orchestration complementam os três consumidores de login do #367. Backup-modal também aciona restauração (restoreFullAccountBackup), portanto não é só apresentação. Nos caminhos críticos mapeados a lista serve exclusivamente para priorizar diagnóstico. O modo full prevalece inclusive quando há outros arquivos no diff; a matriz cutover é separada. 31 testes CI-OPT aprovados.
+
 - fullDue: milissegundos UTC desde a última integral verde aplicável, 30 dias ou 15 quando houver ao menos 10 merges técnicos nos 15 dias anteriores (limiar piloto). Incidente, release, risco crítico ou evidência ausente exigem integral. Não há agendamento ativo. Checar histórico confiável e não contar tentativas vermelhas.
 - batch: apenas grupos prontos, membros seriais indivisíveis, primeiro afetados, depois mais falhas e maior duração. Até quatro grupos, no máximo um compartilhado por lote. Não substitui lock global. Testar inicialmente 1 e 2 workers independentes; 3 e 4 só após verificar colisões, consumo e duração. Nenhuma conta adicional provisionada.
 - superseded: recomenda retirar apenas execução pública ainda na fila, em rascunho interno da mesma origem, PR, branch e workflow, coberta por execução posterior e sem lock ou limpeza pendente. Nunca cancela nada. Revalidar estados e identidade imediatamente antes de qualquer ação futura.

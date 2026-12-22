@@ -1,6 +1,21 @@
 'use strict';
 const {execFileSync} = require('node:child_process');
 
+// Exact reviewed paths only. Critical maps order diagnostics, never narrow the gate.
+const critical = new Map();
+for (const file of ['login-screen.js','verify-email-screen.js','required-profile-modal.js',
+    'profile-validation.js','src/components/login-screen.js','src/components/verify-email-screen.js',
+    'src/components/required-profile-modal.js','src/composite/profile-validation.js',
+    'src/leaf/authenticated-profile-gate.js']) {
+  critical.set(file,['app.smoke','app-orchestration','registration-progressive.visual',
+    'profile-choice-field.visual','temporal-field-date.visual']);
+}
+const backup = ['app.smoke','authenticated-flows','generic-dialog.visual','backup-preview-diagnostic'];
+for (const file of ['backup-modal.js','src/components/backup-modal.js',
+    'firebase-backup-internal.js','firebase-backup-merge-internal.js',
+    'src/firebase/firebase-backup-internal.js','src/firebase/firebase-backup-merge-internal.js']) {
+  critical.set(file,backup);
+}
 const scopes = new Map([
   ['profile-choice-field.visual', ['registration-progressive.visual']],
   ['pantry-screen.js', ['i8-pantry-shell.visual','pantry-choice-field.visual','authenticated-flows',
@@ -42,6 +57,11 @@ function classify(changes) {
         /^documentation\/snapshots\/\d{4}-\d{2}-\d{2}\/[^/]+\.(pdf|docx)$/.test(file) ||
         ['README.md','ROADMAP.md','VERSIONING.md','bug-inventory.txt'].includes(file)) continue;
     if (change.status !== 'M') return full();
+    if (critical.has(file)) {
+      level = 5;
+      critical.get(file).forEach(include);
+      continue;
+    }
     const unit = /^tests\/unit\/(diary-screen|pantry-screen|metrics-screen)\.test\.js$/.exec(file);
     if (unit && changes.some(c => c?.path === unit[1]+'.js' && c.status === 'M')) continue;
     if (file === 'index.html' && titleOnly(change.before,change.after)) {
@@ -61,7 +81,7 @@ function classify(changes) {
     include(file);
   }
   // Keep the affected list for review even when the draft selector would require full CI.
-  return {risk:'R'+level, mode:level === 0 ? 'preflight' : level === 4 || specs.size > 8 ? 'full' : 'advisory',
+  return {risk:'R'+level, mode:level === 0 ? 'preflight' : level >= 4 || specs.size > 8 ? 'full' : 'advisory',
     specs:[...specs].sort()};
 }
 

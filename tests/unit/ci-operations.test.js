@@ -69,6 +69,30 @@ test('screen maps retain incremental coverage and escalate broad selections', ()
   assert.equal(classify([change('tests/smoke/cutover-visual-matrix.spec.js')]).mode,'full');
 });
 
+test('critical paths retain full CI and flag login and backup consumers for early feedback',()=>{
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = path.join(__dirname,'../smoke');
+  for (const [file,pattern] of [
+    ['login-screen.js',/Criar conta|Create account|Crear cuenta|registration-birth-date-trigger|type=.email/],
+    ['backup-modal.js',/[Bb]ackup/]
+  ]) {
+    const plan = classify([change(file)]);
+    assert.equal(plan.mode,'full');
+    assert.equal(plan.risk,'R5');
+    assert.deepEqual(classify([change('src/components/'+file)]),plan);
+    for (const name of fs.readdirSync(dir).filter(n=>n.endsWith('.spec.js') && n !== 'cutover-visual-matrix.spec.js')) {
+      if (pattern.test(fs.readFileSync(path.join(dir,name),'utf8')))
+        assert.ok(plan.specs.includes('tests/smoke/'+name),name);
+    }
+  }
+  for (const file of ['src/leaf/authenticated-profile-gate.js','firebase-backup-merge-internal.js']) {
+    const plan = classify([change('pantry-screen.js'),change(file),change('metrics-screen.js')]);
+    assert.equal(plan.risk,'R5');
+    assert.equal(plan.mode,'full');
+  }
+});
+
 test('risk is cumulative and a title cannot mask other changes', () => {
   const title = {...change('index.html'),before:'  <title>Trofia</title>',after:'  <title>Início</title>'};
   assert.equal(classify([change('README.md')]).risk,'R0');
