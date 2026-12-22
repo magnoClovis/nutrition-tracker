@@ -78,6 +78,8 @@ Minutos de CI: <total e divisão leve/pesado>
 
 ### Evidência sem segunda execução integral no mesmo PR técnico
 
+Na [CI incremental](estado-atual/CI_INCREMENTAL.md), identificar modo, SHA, escopo, skips e resultado por execução. Não somar aprovações parciais como prova integral. Contabilizar tentativas e distinguir tempo de fila, duração dos runs e tempo dos jobs; checks em paralelo não representam tempo corrido somado. Para código, exigir a execução integral vigente antes do merge e registrar separadamente a da main.
+
 1. O PR técnico já deve conter o plano, escopo, estado e documentação conhecidos antes da validação. Execute os gates aplicáveis no SHA técnico final e confira também os checks exigidos pelo PR.
 2. Quando todos estiverem verdes, acrescente ao **corpo do PR** os links/IDs, contagens, skips e resultado real do CI. Não crie no mesmo PR um commit exclusivamente documental para copiar essa evidência: como o diff do PR ainda contém código, o CI integral roda de novo. Se código, configuração, infraestrutura, base relevante ou contrato mudarem, revalide proporcionalmente e exija os checks aplicáveis no novo SHA.
 3. Depois do merge, calcule o tempo exato desde o primeiro commit e o total real de CI do PR (leve/pesado). Registre esses valores, o resultado do CI da `main` quando aplicável e as evidências finais no resumo, histórico e documento específico por PR **exclusivamente documental**. Copie os mesmos valores para a descrição do PR técnico original, mantendo `Chat-Origin` na última linha.

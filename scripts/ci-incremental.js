@@ -1,0 +1,74 @@
+const {execFileSync} = require('node:child_process');
+const fs = require('node:fs');
+
+// Only exact, reviewed paths qualify for narrower checks in a draft.
+const scopes = new Map();
+function map(files, specs) {
+  for (const file of files.split(' ')) scopes.set(file, specs.split(' '));
+}
+map('login-screen.js verify-email-screen.js required-profile-modal.js profile-validation.js src/leaf/authenticated-profile-gate.js',
+  'app.smoke registration-progressive.visual profile-choice-field.visual');
+map('pantry-screen.js pantry-suggestions-ai.js',
+  'i8-pantry-shell.visual pantry-choice-field.visual searchable-choice-field.visual authenticated-flows');
+map('diary-screen.js goal-calculator.js goal-toast-feedback-runtime.js',
+  'desktop-diary.visual i4-create-menu.visual i4b-add-sheet.visual authenticated-flows');
+map('metrics-screen.js', 'app.smoke i10-metrics-journey.visual metrics-choice-field.visual metrics-numeric-field.visual');
+map('backup-modal.js firebase-backup-internal.js firebase-backup-merge-internal.js',
+  'app.smoke authenticated-flows generic-dialog.visual backup-preview-diagnostic');
+map('choice-field.js', 'choice-field.visual pantry-choice-field.visual profile-choice-field.visual metrics-choice-field.visual');
+map('searchable-choice-field.js', 'searchable-choice-field.visual pantry-choice-field.visual');
+map('tests/smoke/meal-suggestion-pantry.js', 'choice-field.visual selection-controls.visual');
+
+const specPattern = /^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/;
+const isPublic = file => /^tests\/smoke\/(initial-loading|registration-progressive)\.visual\.spec\.js(:\d+)?$/.test(file);
+const full = reason => ({mode: 'full', reason, specs: []});
+function select(files, draft) {
+  if (!draft) return full('main ou revisão final');
+  if (!files.length) return full('diff vazio');
+  const specs = new Set();
+  for (const file of files) {
+    if (/^(documentation\/.*|[^/]+\.(md|txt)|tests\/unit\/[\w.-]+\.test\.js)$/.test(file)) continue;
+    if (specPattern.test(file) && file !== 'tests/smoke/cutover-visual-matrix.spec.js') {
+      specs.add(file);
+      continue;
+    }
+    const key = file.replace(/^src\/(?:components|leaf|firebase|composite)\//, '');
+    if (!scopes.has(key)) return full('mudança estrutural ou sem mapeamento');
+    for (const name of scopes.get(key)) specs.add('tests/smoke/' + name + '.spec.js');
+  }
+  if (specs.size > 8) return full('impacto amplo');
+  const publicOnly = [...specs].every(isPublic);
+  const mode = !specs.size ? 'quick' : publicOnly ? 'public' : 'focused';
+  return {mode, reason: 'rascunho', specs: [...specs].sort()};
+}
+
+function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'utf8'})) {
+  const pr = event.pull_request;
+  if (pr?.draft !== true || !['opened', 'reopened', 'synchronize'].includes(event.action)) {
+    return full('main ou revisão final');
+  }
+  const update = event.action === 'synchronize';
+  const base = update ? event.before : pr.base.sha;
+  const head = pr.head.sha;
+  if (![base, head].every(sha => /^[a-f0-9]{40}$/.test(sha))) return full('SHA ausente');
+  try {
+    if (update) git('merge-base', '--is-ancestor', base, head);
+    const range = base + (update ? '..' : '...') + head;
+    const files = git('diff', '--no-renames', '--name-only', '-z', range, '--').split('\0').filter(Boolean);
+    if (files.some(file => !fs.existsSync(file))) return full('remoção ou renomeação');
+    const result = select(files, true);
+    return result.specs.every(file => fs.existsSync(file)) ? result : full('spec ausente');
+  } catch {
+    return full('histórico indisponível');
+  }
+}
+
+if (require.main === module) {
+  const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+  const {mode, reason, specs} = plan(event);
+  const summary = ['### CI: ' + mode, reason, ...specs.map(file => '- ' + file)];
+  if (mode !== 'full') summary.push('Parcial: não autoriza merge. Marque pronto para revisão para executar a matriz integral.');
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
+  fs.appendFileSync(process.env.GITHUB_OUTPUT, 'mode=' + mode + '\nspecs=' + JSON.stringify(specs) + '\n');
+}
+module.exports = {select, plan, isPublic};

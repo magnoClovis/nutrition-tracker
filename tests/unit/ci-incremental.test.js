@@ -1,0 +1,78 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {select, plan, isPublic} = require('../../scripts/ci-incremental');
+const {argumentsFor} = require('../../scripts/ci-focused');
+const smoke = 'tests/smoke/app.smoke.spec.js';
+const splash = 'tests/smoke/initial-loading.visual.spec.js';
+const event = {action: 'synchronize', before: 'a'.repeat(40),
+  pull_request: {draft: true, base: {sha: 'b'.repeat(40)}, head: {sha: 'c'.repeat(40)}}};
+
+test('main and review require full even on a previously focused SHA', () => {
+  assert.equal(plan({}).mode, 'full');
+  assert.equal(plan({...event, action: 'ready_for_review'}).mode, 'full');
+  assert.equal(plan({...event, pull_request: {...event.pull_request, draft: false}}).mode, 'full');
+  assert.equal(select([smoke], false).mode, 'full');
+});
+
+test('synchronize inspects the last push, opening uses the complete PR', () => {
+  for (const action of ['synchronize', 'opened', 'reopened']) {
+    const calls = [];
+    const result = plan({...event, action}, (...args) => { calls.push(args); return smoke + '\0'; });
+    const delta = action === 'synchronize';
+    assert.equal(result.mode, 'focused');
+    assert.deepEqual(result.specs, [smoke]);
+    if (delta) assert.deepEqual(calls[0], ['merge-base', '--is-ancestor', event.before, event.pull_request.head.sha]);
+    assert.ok(calls.at(-1).includes((delta ? event.before + '..' : event.pull_request.base.sha + '...') + event.pull_request.head.sha));
+  }
+});
+
+test('unavailable history, deleted files, unknown paths and shared runtime fail back to full', () => {
+  assert.equal(plan(event, () => { throw Error('rebase'); }).mode, 'full');
+  assert.equal(plan(event, () => 'tests/smoke/missing.spec.js\0').mode, 'full');
+  for (const file of ['src/App.jsx', 'package.json', 'worker/index.js', 'android/app/build.gradle',
+    'tests/smoke/test-helpers.js', 'tests/smoke/cutover-visual-matrix.spec.js', '.github/workflows/ci.yml']) {
+    assert.equal(select([smoke, file], true).mode, 'full');
+  }
+  assert.equal(select([], true).mode, 'full');
+});
+
+test('draft distinguishes unit, public and authenticated scopes, including wrappers', () => {
+  assert.equal(select(['tests/unit/a.test.js', 'README.md'], true).mode, 'quick');
+  assert.equal(select([splash], true).mode, 'public');
+  assert.equal(select([splash, smoke], true).mode, 'focused');
+  assert.ok(isPublic(splash + ':11'));
+  assert.ok(!isPublic(smoke));
+  for (const file of ['login-screen.js','pantry-screen.js','metrics-screen.js','diary-screen.js',
+    'src/components/choice-field.js','firebase-backup-internal.js','goal-toast-feedback-runtime.js']) {
+    const result = select([file, file], true);
+    assert.equal(result.mode, 'focused');
+    assert.equal(result.specs.length, new Set(result.specs).size);
+    assert.ok(result.specs.every(f => fs.existsSync(f)));
+  }
+});
+
+test('focused CLI selects a single file, line and browser without accepting arbitrary flags', () => {
+  const args = argumentsFor('vite', [smoke + ':225'], 'desktop-chromium');
+  assert.ok(args.includes('--project=desktop-chromium'));
+  assert.ok(args.at(-1).endsWith(':225'));
+  const pattern = new RegExp(args.at(-1).split(':')[0]);
+  assert.match('/tests/smoke/app.smoke.spec.js', pattern);
+  assert.match('C:\\tests\\smoke\\app.smoke.spec.js', pattern);
+  assert.doesNotMatch('/tests/smoke/other-app.smoke.spec.js', pattern);
+  for (const specs of [[], ['--no-deps'], ['../app.js'], [smoke + ':0']]) {
+    assert.throws(() => argumentsFor('legacy', specs));
+  }
+  assert.throws(() => argumentsFor('vite', [smoke], 'auth-setup'));
+});
+
+test('only authenticated jobs use the shared queue and the final check requires both jobs', () => {
+  const workflow = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
+  assert.match(workflow, /types: .*ready_for_review/);
+  const quick = workflow.split('  quick:')[1].split('  focused:')[0];
+  assert.doesNotMatch(quick, /secrets\.|concurrency:/);
+  assert.match(quick, /npm run test:unit/);
+  assert.match(workflow, /concurrency: &account\s+group: nutrition-authenticated-suite\s+queue: max/);
+  assert.equal(workflow.match(/concurrency: \*account/g).length, 2);
+  for (const name of ['test', 'vite-smoke']) assert.ok(workflow.includes('needs.' + name + '.result }}" = success'));
+});

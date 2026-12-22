@@ -21,7 +21,7 @@
 - **Propósito:** reduzir repetições em rascunhos sem substituir a validação integral.
 - **O que se planeja fazer:** classificar impacto, isolar casos afetados, serializar testes autenticados e validar a integração completa antes de aprovar.
 - **Recursos/arquivos principais envolvidos:** workflows, scripts/ci-incremental.js e CI_INCREMENTAL.md do ramo #367.
-- **O que foi feito:** o PR #367 em `7e577dd` selecionou CI integral; dois cenários de ChoiceField falharam. Correção local `e04ef02` ainda precisa ser conciliada com a fixture do #366. A main não adotou o fluxo parcial.
+- **O que foi feito:** o PR #367 em `7e577dd` selecionou CI integral; dois cenários de ChoiceField falharam. Em `138758c`, a correção `e04ef02` foi conciliada com a fixture e a espera do botão habilitado do #366. Seletor de draft, test:focus e fila compartilhada implementados na branch. Integração local com `580ff6e` após #374; nova CI integral pendente. A main não adotou o fluxo parcial.
 
 ### Revisão editorial 1.2 dos snapshots de setembro e novembro de 2026
 
