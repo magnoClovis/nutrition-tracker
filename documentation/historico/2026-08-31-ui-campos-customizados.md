@@ -3300,3 +3300,4 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Minutos de CI:** 0 min; não iniciado
 - **PRs/commits relacionados:** base ca19c17 após #368. Trabalho local separado do diagnóstico de preferências.
 - **Compatibilidade:** busca por setTheme, setAppLanguage, recargas e nomes dos três specs em testes e scripts. Preservadas as três matrizes de idioma, preparação da sessão de Métricas, fixture de Despensa, persistência de idioma e verificações de tema e abertura. Descoberta em legado e Vite de 14 casos por configuração mais a preparação. Sem alterações no app Web, Android ou iOS.
+- **Dupla conferência de 22/12:** listas de 221 casos idênticas entre base e piloto em cada configuração, segunda simulação de 36 para 28 recargas e inventário estático de 28 specs em CI_OPT_UI_CAMPOS.md. Ainda faltam comparação autenticada, medição de tempo e integração coordenada.

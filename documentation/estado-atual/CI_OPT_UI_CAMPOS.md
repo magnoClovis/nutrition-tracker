@@ -21,3 +21,22 @@ Somando as larguras iniciais de 1280 e 390 px, foram 36 recargas no modo origina
 1. Coordenar a conta e executar em série na mesma árvore com o mesmo ambiente. Comparar a variável TROFIA_CI_FIELD_PREP ausente com o valor combined. Manter a variável restrita ao processo de teste.
 2. Em legado e Vite, verificar os sete cenários dos três specs em desktop e mobile. Comparar duração, erros críticos, restauração de sessão, alternância de temas, idioma, escrita e estado da fixture. Não contabilizar preparação compartilhada como um caso funcional.
 3. Exigir resultados equivalentes, sem alterar limites, tentativas ou asserções. Em divergência, retirar a variável e preservar a evidência. Coordenar a integração com o Principal e manter CI integral antes do merge.
+
+## Dupla conferência local em 22/12/2026
+
+A base ca19c17 e o piloto 5ee87a7 apresentaram listas idênticas de 221 casos por configuração em legado e Vite, comparando projeto, arquivo e títulos após retirar números de linha e coluna. A lista inclui a preparação. Isso verifica descoberta, sem comprovar execução ou equivalência das asserções. As três matrizes de idioma ficaram inalteradas. O segundo ensaio offline confirmou 36 → 28 recargas.
+
+### Inventário e cuidados na próxima janela
+
+O inventário estático do Principal aplicado aos 28 specs do piloto, incluindo cutover, encontrou 62 ocorrências de openApp, 23 de page.reload, 35 de setAppLanguage, 3 de criação de contexto e 5 de espera fixa. As chamadas internas de auxiliares e o número de iterações ficam de fora. A extração do código para um auxiliar pode mudar essas contagens mesmo sem ganho real.
+
+- Revisar primeiro choice-field, metrics-choice-field, pantry-choice-field, searchable-choice-field, generic-dialog e selection-controls. Há configuração de português antes da matriz de temas. Conferir as preferências de cada fixture e o estado inicial, sem copiar uma configuração comum às cegas.
+- Rever separadamente desktop-diary, desktop-shell, i4-create-menu e i4b-add-sheet. Preservar isolamento do Diário, dimensões, foco e a ordem de abertura. Não misturar o teste de repetição com o de temas.
+- Os cinco pontos de espera explícita estão em authenticated-flows (2), backup-preview-diagnostic (1) e cutover-visual-matrix (2). Não remover aguardas de sincronização, limpeza ou transição sem prova específica. Manter movimento normal nas provas visuais até comparar nos dois modos.
+- Não dispensar o legado pela mera igualdade das listas. Preservar a inicialização clássica, recuperação de sessão, múltiplas abas e os caminhos específicos de cada carregador.
+
+### Conferência de integração
+
+Em 3a3b14e os 23 testes locais de CI-OPT passaram. Os seis do incremental 5e2da51 passaram isoladamente. O piloto agora cobre o menu I4-A no Diário. Na consulta por arquivo, Diário e componentes ChoiceField ainda exigem integral no piloto, enquanto o incremental propõe seleção menor em rascunho. Despensa sugere seis arquivos em vez de quatro. A comparação deve confrontar a seleção com resultados integrais antes de promover a política.
+
+Na leitura em memória do relatório real da tentativa 1 do #368 (artefato 17490753769), o analisador reconheceu 217 casos limpos e quatro inesperados, sem repetição ou salto. Isso não autentica a procedência do inventário nem autoriza reaproveitamento. Nos 30 commits pelo primeiro pai até ca19c17, a simulação de impacto contou 16 R0 e 14 R5. Nenhuma economia de tempo foi atribuída.
