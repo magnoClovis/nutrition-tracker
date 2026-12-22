@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const {analyze, propose} = require('../../scripts/ci-smoke-report.cjs');
+const {preview} = require('../../scripts/ci-smoke-selection.cjs');
 
 const fingerprint = 'a'.repeat(64);
 function scenario(projectId, status, ...results) {
@@ -74,6 +75,47 @@ function graph() {
   }));
   return {report,specs,target:{fingerprint,ids,inventory}};
 }
+
+function discovery() {
+  const {report,target} = graph();
+  const list = structuredClone(report);
+  list.suites[0].title = 'example.spec.js';
+  for (const spec of list.suites[0].specs) {
+    spec.title = 'case [' + spec.id + '] (PT|EN) + .*';
+    const t = spec.tests[0];
+    t.projectName = t.projectId;
+    t.results = [];
+    t.status = 'skipped';
+  }
+  const run = discover => preview(report,attest(report),target,list,discover);
+  return {list,target,run};
+}
+
+test('discovery selects exact project, dependencies and serial siblings with literal punctuation', () => {
+  const {list,target,run} = discovery();
+  const plan = run(args => {
+    assert.deepEqual(args.slice(0,3),['--list','--reporter=json','--grep']);
+    const matches = new RegExp(args[3]);
+    const copy = structuredClone(list);
+    const suite = copy.suites[0];
+    suite.specs = suite.specs.filter(s => matches.test(s.tests[0].projectId+' '+suite.title+' '+s.title));
+    return copy;
+  });
+  assert.equal(plan.mode,'candidate');
+  assert.deepEqual(new Set(plan.ids),new Set(target.ids.slice(0,4)));
+  assert.ok(!JSON.stringify(plan).includes('example.spec'));
+});
+
+test('extra, missing, renamed, executed or unavailable discovery falls back to full', () => {
+  const {list,run} = discovery();
+  assert.deepEqual(run(()=>list),{mode:'full'});
+  for (const mutate of [s=>s.pop(), s=>s[1].title='changed',
+    s=>s[0].tests[0].results.push({status:'passed',duration:1}), s=>{throw Error('offline');}]) {
+    const copy = structuredClone(list);
+    copy.suites[0].specs.length = 4;
+    assert.deepEqual(run(()=>{mutate(copy.suites[0].specs);return copy;}),{mode:'full'});
+  }
+});
 
 test('reruns the serial group and transitive prerequisites but not unrelated projects', () => {
   const {report,target} = graph();

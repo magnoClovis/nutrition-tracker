@@ -19,6 +19,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **22/12/2026:** ci-smoke-selection.cjs cruza inventário e descoberta independente antes de recomendar repetição. Duas configurações de 5e2da51, falhas simuladas nos casos de Diário, Métricas e Despensa do run 50892827732: 4/209 listados em cada, incluindo preparação. Sem navegador, conta ou CI. 25/25 unitários CI-OPT. Testes cobrem grupos seriais, pontuação, omissões, extras e erros da descoberta. Execução e verificação de origem ainda pendentes.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.

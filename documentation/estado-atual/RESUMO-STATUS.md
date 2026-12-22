@@ -16,6 +16,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **22/12/2026 — seleção local:** filtro conferido por segunda listagem Playwright em legado e Vite de 5e2da51. Em cada matriz de 209 entradas, três falhas simuladas selecionaram três casos e a preparação. Sem executar cenários ou reduzir a CI real.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
