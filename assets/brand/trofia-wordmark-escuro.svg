@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="422" height="154" viewBox="0 0 422 154">
+<title id="title">Trofia</title>
+<g transform="translate(-24 -16) scale(1)">
+<path fill="#fff9de" d="M36 50C59 40 88 43 122 45C115 52 111 62 111 75V150C92 148 84 139 84 120V73C62 75 42 78 36 50Z"/>
+<g transform="translate(118 67) scale(1)">
+<g transform="matrix(1 0.105 0 1.04 0 0)">
+<g transform="translate(-118 -74) scale(1)">
+<path fill="#abd975" d="M118 74C121 49 137 40 173 44C166 68 148 77 118 74Z"/>
+</g>
+</g>
+</g>
+<g transform="translate(133 0) scale(1)">
+<path fill-rule="evenodd" fill="#fff9de" d="M0 77Q17 77 18 90Q28 73 48 76Q50 94 39 95Q20 97 20 119V150Q0 150 0 133Z"/>
+<g transform="translate(50 0) scale(1)">
+<path fill-rule="evenodd" fill="#fff9de" d="M38 75A38 38.5 0 1 1 37.9 75ZM38 93A18.5 20.5 0 1 0 38.1 93Z"/>
+</g>
+<g transform="translate(132 0) scale(1)">
+<path fill-rule="evenodd" fill="#fff9de" d="M0 77H12V73Q12 42 52 45Q52 60 42 62Q32 64 32 77H52Q52 94 36 94H32V150Q12 150 12 132V94Q0 94 0 77Z"/>
+</g>
+<g transform="translate(195 0) scale(1)">
+<path fill-rule="evenodd" fill="#fff9de" d="M0 77Q20 77 20 93V150Q0 150 0 134Z"/>
+</g>
+<g transform="translate(226 0) scale(1)">
+<path fill-rule="evenodd" fill="#fff9de" d="M56 85V77H75V150H56V142C35 164 0 148 0 114C0 79 34 63 56 85ZM38 93A18.5 20.5 0 1 0 38.1 93Z"/>
+</g>
+<circle cx="205" cy="55" r="11.3" fill="#d99a3b"/>
+</g>
+</g>
+</svg>

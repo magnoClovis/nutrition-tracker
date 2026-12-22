@@ -17,6 +17,8 @@ Primeiro commit `44c55be` em 17/12 às 19:37:38 UTC, merge `354981c` em 21/12 à
 
 **Após o merge:** preflight `50764278963` aprovado; CI integral `50764278973` aprovada: legado 199 + 10 skips; Vite 208/209 na primeira tentativa (navegação fora do viewport após Escape no seletor de ingredientes), 209/209 na repetição do job Vite/CSP sem mudança do SHA. Pages `50778311575` aprovado em `cd97e61` após #371 e #372. Antes de integrar #368, conferir leitura de código, busca explícita por nome e produto sem código em `applyFoodDbProduct`. Descartar não pode criar um alimento ou reutilizar o código anterior.
 
+**UI/UX · #368.** A integração local 86b27ea preservou a revisão de duplicatas ao salvar um resultado externo. A CI integral 50790540041 passou em eea7ff8. A versão 39 está em teste interno e a conferência física permanece pendente.
+
 ## A — Identificação local
 
 Por lote, indexar códigos com 8, 12, 13 ou 14 dígitos (zeros à esquerda até 14), nome normalizado e faixas logarítmicas de energia adjacentes. Código ou nome igual basta para sugerir revisão, nunca para determinar identidade. Não há hash, IA ou consulta remota para procurar candidatos.

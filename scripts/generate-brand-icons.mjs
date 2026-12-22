@@ -10,9 +10,9 @@ const { chromium } = require('@playwright/test');
 
 const targets = [
   ['assets/brand/trofia-mark.svg', 'trofia-favicon-32.png', 32],
-  ['assets/brand/trofia-mark.svg', 'trofia-apple-touch-icon.png', 180],
-  ['assets/brand/trofia-mark.svg', 'trofia-icon-192.png', 192],
-  ['assets/brand/trofia-mark.svg', 'trofia-icon-512.png', 512],
+  ['assets/brand/trofia-mark-square.svg', 'trofia-apple-touch-icon.png', 180],
+  ['assets/brand/trofia-mark-square.svg', 'trofia-icon-192.png', 192],
+  ['assets/brand/trofia-mark-square.svg', 'trofia-icon-512.png', 512],
   ['assets/brand/trofia-mark.svg', 'android/app/src/main/res/mipmap-mdpi/ic_launcher.png', 48],
   ['assets/brand/trofia-mark-round.svg', 'android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png', 48],
   ['assets/brand/trofia-mark.svg', 'android/app/src/main/res/mipmap-hdpi/ic_launcher.png', 72],
@@ -28,6 +28,7 @@ const targets = [
   ['assets/brand/trofia-mark-foreground.svg', 'android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png', 216],
   ['assets/brand/trofia-mark-foreground.svg', 'android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png', 324],
   ['assets/brand/trofia-mark-foreground.svg', 'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png', 432],
+  ['assets/brand/trofia-mark.svg', 'android/app/src/main/res/drawable-xxxhdpi/trofia_splash_mark.png', 328],
 ];
 
 const browser = await chromium.launch({ headless: true });

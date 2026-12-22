@@ -192,11 +192,11 @@ contractTest("keeps logout callbacks running in order when signOut rejects", asy
   assert.deepEqual(order, ["signOut", "onLogout", "onClose"]);
 });
 
-contractTest("shows managed AI as ready without credential controls", createSettingsPanel => {
+contractTest("shows managed AI as configured without credential controls", createSettingsPanel => {
   const cases = [
-    ["pt", "IA do Trofia — pronta para usar"],
-    ["en", "Trofia AI — ready to use"],
-    ["es", "IA de Trofia — lista para usar"]
+    ["pt", "IA do Trofia — configurada"],
+    ["en", "Trofia AI — configured"],
+    ["es", "IA de Trofia — configurada"]
   ];
 
   for (const [lang, expected] of cases) {

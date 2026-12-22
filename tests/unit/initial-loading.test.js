@@ -15,9 +15,13 @@ for (const [label, file] of sources) {
 
     assert.match(source, /id="loading" role="status" aria-live="polite" aria-atomic="true"/);
     assert.match(source, /class="initial-loading-mark"/);
-    assert.match(source, /class="initial-loading-wordmark">Trofia</);
-    assert.match(source, /class="initial-loading-aura"/);
-    assert.match(source, /class="initial-loading-progress" aria-hidden="true"/);
+    const artwork = source.split('class="initial-loading-mark"')[1].split('</svg>')[0];
+    const curves = svg => Array.from(svg.matchAll(/<path[^>]* d="([^"]+)"/g), m => m[1]);
+    const master = fs.readFileSync(path.join(root, 'assets/brand/trofia-wordmark-claro.svg'), 'utf8');
+    assert.deepEqual(curves(artwork), curves(master));
+    assert.match(artwork, /class="brand-letters"/);
+    assert.match(artwork, /class="brand-dot" cx="338" cy="55"/);
+    assert.match(source, /clip-path="url\(#brand-opening\)"/);
     assert.doesNotMatch(source, /border-top-color:#2a6a2a;animation:spin/);
   });
 
@@ -38,17 +42,17 @@ for (const [label, file] of sources) {
     assert.match(source, /Math\.max\(0, window\.INITIAL_LOADING_MIN_MS - elapsed\)/);
     assert.match(source, /if \(window\.initialLoadingHideRequested\) return/);
     assert.match(source, /clearTimeout\(window\.initialLoadingHideTimer\)/);
-    assert.match(source, /clearTimeout\(window\.initialLoadingRemoveTimer\)/);
+    assert.match(source, /fade.finished.then/);
+    assert.match(source, /if \(!loading.classList.contains\('is-ready'\)\) return/);
     assert.match(source, /window\.initialLoadingHideRequested = false/);
-    assert.match(source, /el\.classList\.remove\('is-hidden'\)/);
+    assert.match(source, /el\.classList\.remove\('is-hidden', 'is-ready'\)/);
   });
 
   test(`${label}: exposes a static reduced-motion presentation`, () => {
     const source = fs.readFileSync(file, 'utf8');
 
     assert.match(source, /@media \(prefers-reduced-motion:reduce\)/);
-    assert.match(source, /\.initial-loading-mark\{transform:scale\(1\);opacity:1;animation:none!important\}/);
-    assert.match(source, /\.initial-loading-aura\{transform:scale\(1\);opacity:\.55;animation:none!important\}/);
-    assert.match(source, /\.initial-loading-progress span\{width:100%;transform:none;animation:none!important\}/);
+    assert.match(source, /#loading,#loading \*.*animation:none!important/);
+    assert.match(source, /\.brand-signature,\.brand-letters,\.brand-dot\{transform:none\}/);
   });
 }

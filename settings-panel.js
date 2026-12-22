@@ -112,15 +112,15 @@
         intelligence: pickLang(normalizedLang, 'Intelig\u00eancia', 'Intelligence', 'Inteligencia'),
         aiReady: pickLang(
           normalizedLang,
-          'IA do Trofia \u2014 pronta para usar',
-          'Trofia AI \u2014 ready to use',
-          'IA de Trofia \u2014 lista para usar'
+          'IA do Trofia \u2014 configurada',
+          'Trofia AI \u2014 configured',
+          'IA de Trofia \u2014 configurada'
         ),
         aiReadyHint: pickLang(
           normalizedLang,
-          'As fun\u00e7\u00f5es com \u2726 est\u00e3o dispon\u00edveis para sua conta.',
-          '\u2726 features are available for your account.',
-          'Las funciones con \u2726 est\u00e1n disponibles para tu cuenta.'
+          'As fun\u00e7\u00f5es com \u2726 est\u00e3o sujeitas à verificação da sessão.',
+          '\u2726 features require session verification.',
+          'Las funciones con \u2726 est\u00e1n sujetas a la verificación de la sesión.'
         ),
         feedbackSupport: pickLang(normalizedLang, 'Feedback e suporte', 'Feedback & support', 'Comentarios y soporte'),
         feedbackLabel: pickLang(normalizedLang, 'Enviar feedback / reportar erro', 'Send feedback / report a bug', 'Enviar comentarios / reportar error'),

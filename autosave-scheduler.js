@@ -29,7 +29,7 @@
   function stateFor(timersByKey) {
     let state = schedulerStateByTimerMap.get(timersByKey);
     if (!state) {
-      state = { suspensionDepth: 0, inFlightWrites: new Set() };
+      state = { suspensionDepth: 0, inFlightWrites: new Set(), latest: new Map() };
       schedulerStateByTimerMap.set(timersByKey, state);
     }
     return state;
@@ -44,7 +44,7 @@
    * @param {function(*): void} dependencies.clearTimer Clears a previous timer handle.
    * @param {Object<string, *>} dependencies.timersByKey Persistent timer handles keyed by storage key.
    * @param {function(string): void} dependencies.onPersisted Marks a key only after a successful write.
-   * @returns {{scheduleSave: function(string, *, number=): void, suspend: function(): Promise<void>, resume: function(): void}} Autosave scheduler API.
+   * @returns {{scheduleSave: function(string, *, number=): void, saveNow: function(string, *): Promise<void>, suspend: function(): Promise<void>, resume: function(): void}} Autosave scheduler API.
    */
   function createAutosaveScheduler({ storage, setTimer, clearTimer, timersByKey, onPersisted }) {
     if (
@@ -71,6 +71,32 @@
       await Promise.allSettled([...state.inFlightWrites]);
     }
 
+    // Explicit deletion must supersede a queued snapshot and follow any write
+    // already started for this key, even when React recreated the scheduler.
+    function persist(key, value) {
+      const start = async () => {
+        await storage.set(key, typeof value === "string" ? value : JSON.stringify(value));
+        onPersisted(key);
+      };
+      const prior = state.latest.get(key);
+      const write = prior ? prior.then(start, start) : start();
+      state.latest.set(key, write);
+      state.inFlightWrites.add(write);
+      const done = () => {
+        state.inFlightWrites.delete(write);
+        if (state.latest.get(key) === write) state.latest.delete(key);
+      };
+      write.then(done, done);
+      return write;
+    }
+
+    async function saveNow(key, value) {
+      if (state.suspensionDepth > 0) throw new Error("autosave-suspended");
+      if (timersByKey[key] != null) clearTimer(timersByKey[key]);
+      delete timersByKey[key];
+      await persist(key, value);
+    }
+
     function resume() {
       state.suspensionDepth = Math.max(0, state.suspensionDepth - 1);
     }
@@ -88,21 +114,11 @@
       if (timersByKey[key]) clearTimer(timersByKey[key]);
       timersByKey[key] = setTimer(() => {
         if (state.suspensionDepth > 0) return;
-        let storageWrite;
-        try {
-          storageWrite = storage.set(key, typeof value === "string" ? value : JSON.stringify(value));
-        } catch (error) {
-          storageWrite = Promise.reject(error);
-        }
-        const write = Promise.resolve(storageWrite)
-          .then(() => onPersisted(key))
-          .catch(() => {});
-        state.inFlightWrites.add(write);
-        write.finally(() => state.inFlightWrites.delete(write));
+        persist(key, value).catch(() => {});
       }, delay);
     }
 
-    return { scheduleSave, suspend, resume };
+    return { scheduleSave, saveNow, suspend, resume };
   }
 
   return { createAutosaveScheduler };

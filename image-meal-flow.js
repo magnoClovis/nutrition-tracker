@@ -585,6 +585,11 @@
     return {
       getState: snapshot,
       subscribe,
+      // A Diary shortcut must never trigger the browser file picker on mount.
+      openEmbeddedFromDiary() {
+        if (state.phase !== "empty" || !embeddedCameraPreview?.isSupported()) return;
+        return openCamera();
+      },
       captureFromCamera: openCamera,
       startEmbeddedCamera,
       captureEmbeddedCamera,

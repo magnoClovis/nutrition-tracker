@@ -13,9 +13,53 @@ const {
   setAppLanguage,
 } = require('./test-helpers');
 
-test.describe('authenticated Metrics NumericField visual contract', () => {
+test.describe('authenticated Metrics weigh-in visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+
+  // Keep the original loading assertions. On failure, distinguish a late
+  // hydration from an overlay whose animation did not finish in Chromium.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const times = {};
+      window.__metricsBootTimes = times;
+      const observer = new MutationObserver(() => {
+        const phase = document.documentElement?.dataset.bootstrapPhase;
+        if (phase === 'daily-hydration' || phase === 'daily-ready-timeout' || phase === 'splash-hide') {
+          times[phase] ??= Math.round(performance.now());
+        }
+        const layer = document.getElementById('loading');
+        if (layer?.classList.contains('is-ready')) times.ready ??= Math.round(performance.now());
+        if (times.ready != null && !layer) observer.disconnect();
+      });
+      observer.observe(document, { subtree: true, childList: true, attributes: true,
+        attributeFilter: ['class', 'data-bootstrap-phase'] });
+    });
+  });
+
+  test.afterEach(async ({ page }, testInfo) => {
+    if (testInfo.status === testInfo.expectedStatus || page.isClosed()) return;
+    const snapshot = await page.evaluate(() => {
+      const layer = document.getElementById('loading');
+      const fade = layer?.getAnimations().find(a => a.animationName === 'brandFade');
+      const t = window.__metricsBootTimes || {};
+      return {
+        elapsed: Math.round(performance.now()), hidden: document.hidden, loading: !!layer,
+        hydration: t['daily-hydration'], fallback: t['daily-ready-timeout'],
+        requested: t['splash-hide'], ready: t.ready,
+        fadeRunning: fade?.playState === 'running', fadeTime: Math.round(fade?.currentTime ?? -1),
+      };
+    }).catch(() => null);
+    if (snapshot) console.log('metrics-bootstrap-ms', JSON.stringify(snapshot));
+  });
+
+  // The public sign-in screen also has a theme and no loading indicator.
+  // Wait for the restored session before writing preferences or using the tabs.
+  async function waitForMetricsSession(page) {
+    await page.waitForFunction(() => (
+      typeof window.fbIsLoggedIn === 'function' && window.fbIsLoggedIn()
+    ));
+  }
 
   async function setTheme(page, theme) {
     await page.evaluate(nextTheme => {
@@ -31,17 +75,20 @@ test.describe('authenticated Metrics NumericField visual contract', () => {
   }
 
   async function openTracking(page, metricsLabel = /M.tricas/i) {
+    await waitForMetricsSession(page);
     await clickByTutorialKeyOrText(page, 'tab-metricas', metricsLabel);
     const logWeighIn = page.locator('[data-tutorial="metrics-measures"]');
     await expect(logWeighIn).toBeVisible();
-    return { logWeighIn, measures: page.locator('#metrics-weigh-in-legacy') };
+    return { logWeighIn, measures: page.locator('.mw-sheet') };
   }
 
   test('uses the approved keypad for frequent body measurements in every viewport and theme', async ({ page }) => {
     test.setTimeout(150000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
+    await waitForMetricsSession(page);
     await setAppLanguage(page, 'pt');
+    await waitForMetricsSession(page);
 
     const cases = [
       [{ width: 1280, height: 850 }, 'light'],
@@ -55,73 +102,57 @@ test.describe('authenticated Metrics NumericField visual contract', () => {
       await setTheme(page, theme);
       const { logWeighIn, measures } = await openTracking(page);
       await logWeighIn.click();
-      await expect(page.getByRole('heading', { name: 'Informar peso', exact: true })).toBeVisible();
-      await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
       await expect(measures).toBeVisible();
-      await expect(measures.locator('[data-numeric-field="true"]')).toHaveCount(4);
+      await expect(measures.getByRole('heading', {name:'Registrar pesagem'})).toBeVisible();
+      await expect(measures.locator('.mw-fields button')).toHaveCount(4);
       await expect(measures.locator('input[type="number"]:visible')).toHaveCount(0);
-
       for (const id of ['metrics-weight', 'metrics-body-fat', 'metrics-waist', 'metrics-muscle-mass']) {
         await expect(page.locator(`#${id}-trigger`)).toBeVisible();
       }
-
-      const trigger = page.locator('#metrics-weight-trigger');
-      await trigger.click();
-      await expect(page.getByRole('heading', { name: 'Informar peso', exact: true })).toBeVisible();
-      const keypadValue = page.locator('[data-numeric-keypad-value="true"]');
+      const trigger = measures.locator('#metrics-weight-trigger');
+      const keypadValue = measures.locator('.mw-value');
       await expect(keypadValue).toHaveAttribute('data-state', 'neutral');
-
-      const styles = await page.evaluate(() => {
-        const triggerNode = document.querySelector('#metrics-weight-trigger');
-        const appMainNode = document.querySelector('[data-app-main="metricas"]');
-        const metricsCardNode = document.querySelector('#metrics-weigh-in-legacy');
-        const sheetNode = document.querySelector('[data-numeric-field-sheet="true"]');
-        const valueNode = document.querySelector('[data-numeric-keypad-value="true"]');
-        const appMainStyle = getComputedStyle(appMainNode);
-        const metricsCardStyle = getComputedStyle(metricsCardNode);
-        const sheetStyle = getComputedStyle(sheetNode);
-        const valueStyle = getComputedStyle(valueNode);
+      await expect(measures.locator('.mw-save')).toBeDisabled();
+      const styles = await measures.evaluate(sheet => {
+        const app = getComputedStyle(document.querySelector('[data-app-main="metricas"]'));
         return {
-          appMainAnimation: appMainStyle.animationName,
-          appMainTransform: appMainStyle.transform,
-          metricsCardBackdrop: metricsCardStyle.backdropFilter || metricsCardStyle.webkitBackdropFilter,
-          metricsCardOverflow: metricsCardStyle.overflow,
-          triggerBackground: getComputedStyle(triggerNode).backgroundColor,
-          sheetRadius: sheetStyle.borderTopLeftRadius,
-          sheetBackdrop: sheetStyle.backdropFilter || sheetStyle.webkitBackdropFilter,
-          valueBackground: valueStyle.backgroundColor,
-          valueColor: valueStyle.color,
-          viewportWidth: document.documentElement.clientWidth,
-          scrollWidth: document.documentElement.scrollWidth,
+          radius:getComputedStyle(sheet).borderTopLeftRadius,
+          transform:app.transform, animation:app.animationName,
+          tile:getComputedStyle(sheet.querySelector('[aria-pressed=true]')).backgroundColor,
+          key:getComputedStyle(sheet.querySelector('[data-numeric-keypad-grid] button')).backgroundColor,
+          value:getComputedStyle(sheet.querySelector('.mw-value')).backgroundColor,
+          height:sheet.querySelector('.mw-save').offsetHeight,
+          width:sheet.scrollWidth, viewport:sheet.clientWidth,
+          page:document.documentElement.scrollWidth, client:document.documentElement.clientWidth
         };
       });
-
-      expect(styles.sheetRadius).toBe('28px');
-      expect(styles.sheetBackdrop).not.toBe('none');
-      expect(styles.appMainAnimation).toBe('none');
-      expect(styles.appMainTransform).toBe('none');
-      expect(styles.metricsCardBackdrop).toBe('none');
-      expect(styles.metricsCardOverflow).toBe('visible');
-      expect(styles.scrollWidth).toBe(styles.viewportWidth);
-      if (theme === 'light') {
-        expect(styles.triggerBackground).toBe('rgb(247, 246, 242)');
-        expect(styles.valueBackground).toBe('rgb(247, 246, 242)');
-        expect(styles.valueColor).toBe('rgb(28, 28, 26)');
-      } else {
-        expect(styles.triggerBackground).toBe('rgb(38, 38, 36)');
-        expect(styles.valueBackground).toBe('rgb(38, 38, 36)');
-        expect(styles.valueColor).toBe('rgb(241, 239, 232)');
-      }
-
+      expect(styles.radius).toBe('28px');
+      expect(styles.transform).toBe('none');
+      expect(styles.animation).toBe('none');
+      expect(styles.width).toBe(styles.viewport);
+      expect(styles.page).toBe(styles.client);
+      expect(styles.height).toBe(50);
+      expect(styles.tile).toBe(theme==='light'?'rgb(234, 243, 222)':'rgb(23, 52, 4)');
+      expect(styles.key).toBe(theme==='light'?'rgb(241, 239, 232)':'rgb(38, 38, 36)');
+      expect(styles.value).toBe('rgba(0, 0, 0, 0)');
+      await measures.locator('button[aria-label="0"]').click();
+      await expect(measures.locator('.mw-save')).toBeDisabled();
+      await measures.locator('[data-numeric-keypad-backspace]').click();
       for (const digit of ['7', '2']) {
         await page.getByRole('button', { name: digit, exact: true }).click();
       }
       await page.locator('[data-numeric-keypad-decimal="true"]').click();
       await page.getByRole('button', { name: '5', exact: true }).click();
       await expect(keypadValue).toHaveAttribute('data-state', 'valid');
-      await page.locator('[data-numeric-keypad-confirm="true"]').click();
+      await expect(measures.locator('.mw-save')).toBeEnabled();
+      await measures.locator('[data-numeric-keypad]').press('Enter');
+      await expect(measures).toBeVisible();
       await expect(trigger).toContainText('72,5');
       await expect(trigger).toContainText('kg');
+      await measures.locator('#metrics-waist-trigger').click();
+      await expect(trigger).toContainText('72,5');
+      await measures.locator('.mw-handle').click();
+      await expect(measures).toHaveCount(0);
     }
 
     await expectNoCriticalErrors(errors);
@@ -131,22 +162,25 @@ test.describe('authenticated Metrics NumericField visual contract', () => {
     test.setTimeout(90000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
+    await waitForMetricsSession(page);
     const languages = [
-      { code: 'pt', metrics: /M.tricas/i, title: 'Informar gordura corporal', invalid: 'Informe um valor entre 1 e 70%.' },
-      { code: 'en', metrics: /Metrics/i, title: 'Enter body fat', invalid: 'Enter a value between 1 and 70%.' },
-      { code: 'es', metrics: /M.tricas/i, title: 'Indicar grasa corporal', invalid: 'Indica un valor entre 1 y 70%.' },
+      { code: 'pt', metrics: /M.tricas/i, title: 'Gordura', invalid: 'Informe um valor entre 1 e 70%.' },
+      { code: 'en', metrics: /Metrics/i, title: 'Body fat', invalid: 'Enter a value between 1 and 70%.' },
+      { code: 'es', metrics: /M.tricas/i, title: 'Grasa', invalid: 'Indica un valor entre 1 y 70%.' },
     ];
 
     for (const language of languages) {
       await setAppLanguage(page, language.code);
       const { logWeighIn } = await openTracking(page, language.metrics);
       await logWeighIn.click();
-      await page.getByRole('button', { name: /Cancelar|Cancel/ }).click();
-      await page.locator('#metrics-body-fat-trigger').click();
-      await expect(page.getByRole('heading', { name: language.title, exact: true })).toBeVisible();
-      await page.locator('[data-numeric-keypad-confirm="true"]').click();
-      await expect(page.locator('[data-numeric-keypad-error="true"]')).toHaveText(language.invalid);
-      await page.getByRole('button', { name: /Cancelar|Cancel/ }).click();
+      const field=page.locator('#metrics-body-fat-trigger');
+      await expect(field).toContainText(language.title);
+      await field.click();
+      for (const digit of ['7','5']) await page.locator(`.mw-sheet button[aria-label="${digit}"]`).click();
+      await expect(page.locator('.mw-hint')).toHaveText(language.invalid);
+      await expect(page.locator('.mw-save')).toBeDisabled();
+      await page.locator('.mw-handle').click();
+      await expect(page.locator('.mw-sheet')).toHaveCount(0);
     }
 
     await expectNoCriticalErrors(errors);

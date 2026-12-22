@@ -217,6 +217,7 @@ contractTest("uses the reusable ChoiceField for controlled meal selection", AddS
   let describedMeal = null;
   const describeView = AddScreen(baseProps({
     describeMode: true,
+    describeResult: { dishName: "Rice", items: [] },
     setDescribeMeal: value => { describedMeal = value; }
   }));
   const describeChoice = findNodes(
@@ -262,7 +263,7 @@ contractTest("renders staged meal assembly and invokes its controlled callbacks"
   }));
 
   assert.match(textContent(view), /Oats/);
-  assert.match(textContent(view), /13g prot/);
+  assert.match(textContent(view), /13 g prot/);
   assert.match(textContent(view), /389 kcal/);
 
   const buttons = findNodes(view, node => node.type === "button");
@@ -310,6 +311,28 @@ contractTest("passes saved-template state and edit callback to SavedMealCard", A
   assert.equal(cards[0].props.template, template);
   cards[0].props.onEdit(template);
   assert.equal(edited, template);
+});
+
+contractTest("keeps the description separate from registration until review", AddScreen => {
+  for (const [lang, text, portion] of [["pt", "Estimar", "cerca de 1 prato"], ["en", "Estimate", "about 1 plate"], ["es", "Estimar", "aprox. 1 plato"]]) {
+    let draft = "Rice  ", back = 0, sent = 0;
+    const props = baseProps({ describeMode: true, batchMode: false, lang, mealDescription: draft,
+      onBackToMenu: () => back++, setMealDescription: value => { draft = value; },
+      estimateMealDescription: () => sent++ });
+    for (const section of ["header", "recent"]) assert.equal(AddScreen({ ...props, section }), null);
+    const sheet = AddScreen(props);
+    assert.equal(findNodes(sheet, node => node.type === "textarea")[0].props.value, draft);
+    const buttons = findNodes(sheet, node => node.type === "button");
+    assert.equal(buttons.length, 5);
+    buttons[1].props.onClick();
+    assert.equal(draft, "Rice, " + portion);
+    buttons[0].props.onClick();
+    assert.equal(back, 1);
+    assert.equal(sent, 0);
+    assert.equal(textContent(buttons[4]), text);
+    buttons[4].props.onClick();
+    assert.equal(sent, 1);
+  }
 });
 
 contractTest("renders dish-description loading/result states and delegates actions", AddScreen => {
@@ -518,9 +541,13 @@ contractTest("opens the shared result sheet from a saved-food search result", Ad
   const directView = AddScreen(baseProps({
     batchMode: false,
     manualMealResult: openedEstimate,
+    stageManualMealResult: (estimate, meal) => { staged = { estimate, meal }; },
     confirmManualMealResult: (estimate, meal) => { confirmed = { estimate, meal }; }
   }));
   const directSheet = findNodes(directView, node => node.type === MealResultSheet)[0];
+  directSheet.props.onAddFood();
+  assert.deepEqual(staged, { estimate: openedEstimate, meal: "Café da manhã" });
+  assert.equal(confirmed, null);
   directSheet.props.onConfirm();
   assert.equal(confirmed.estimate, openedEstimate);
   assert.equal(confirmed.meal, "Café da manhã");
@@ -603,4 +630,41 @@ contractTest("RV-10 isolates mobile search and opens review without committing",
   findNodes(review, n => n.props?.["data-return-search"])[0].props.onClick();
   assert.deepEqual(entry, {foodSearch:"Aveia", filter:"all", review:false});
   assert.equal(commits, 0);
+});
+
+contractTest("camera picker and recovery replace the header, recents and mode grid", AddScreen => {
+  const panel = React.createElement("section", {role: "alert"}, "Camera unavailable");
+  for (const isMobileView of [true, false]) {
+    const props = baseProps({ isMobileView, cameraPickerVisible: true, imageMealOpen: true, imageMealNode: panel });
+    for (const section of ["header", "recent"]) assert.equal(AddScreen({...props, section}), null);
+    assert.equal(AddScreen({...props, section: "content"}), panel);
+  }
+});
+
+contractTest("staged portions edit by entry identity through the shared quantity pad", AddScreen => {
+  const calls = [];
+  const view = AddScreen(baseProps({
+    mobileSearch: true, addEntry: {review:true}, saveEditStaged: (...args) => calls.push(args)
+  }));
+  const [field] = findNodes(view, node => node.props?.quantityPad);
+  assert.equal(field.props.value, "100");
+  assert.equal(field.props.unit, "g");
+  assert.equal(field.props.minValue, 0.01);
+  assert.equal(field.props.maxDecimals, 2);
+  field.props.onChange("225.5");
+  assert.deepEqual(calls, [["entry-1","225.5"]]);
+  const portion = findNodes(view, node => node.props?.["data-meal-result-portion"])[0];
+  const steps = findNodes(portion, node => node.type === "button");
+  steps.forEach(step => step.props.onClick());
+  assert.deepEqual(calls.slice(1), [["entry-1",90],["entry-1",110]]);
+  const metrics = findNodes(view, node => node.props?.["data-meal-result-metric"]);
+  assert.deepEqual(metrics.map(node => node.props["data-meal-result-metric"]), ["kcal","carbs","protein","fat"]);
+  const empty = AddScreen(baseProps({mobileSearch:true,addEntry:{review:true},staged:{...baseProps().staged,items:[]}}));
+  assert.equal(findNodes(empty, node => node.props?.["data-add-orchestration-header"]).length,1);
+  assert.equal(findNodes(empty, node => node.props?.quantityPad).length,0);
+  const duplicate = baseProps().staged;
+  duplicate.items.push({...duplicate.items[0],id:"second"});
+  const batch = AddScreen(baseProps({mobileSearch:true,addEntry:{review:true},staged:duplicate}));
+  assert.equal(findNodes(batch, node => node.props?.quantityPad).length,2);
+  assert.equal(findNodes(batch, node => node.props?.["data-add-orchestration-header"]).length,1);
 });

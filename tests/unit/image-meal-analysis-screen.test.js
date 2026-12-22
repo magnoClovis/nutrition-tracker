@@ -58,6 +58,10 @@ test('renders the captured photo unblurred, localized honest copy, and reachable
     assert.equal(photo.props.src, 'blob:frozen');
     assert.equal(photo.props['aria-hidden'], 'true');
     assert.ok(scrim);
+    const ring = nodes.find(node => node.props?.['data-image-meal-analysis-ring']);
+    const bars = nodes.find(node => node.props?.['data-image-meal-analysis-progress']);
+    assert.equal(ring.props['aria-hidden'], 'true');
+    assert.equal(bars.props['aria-hidden'], 'true');
     assert.equal(status.props.role, 'status');
     assert.match(textContent(view), new RegExp(heading));
     cancel.props.onClick();
@@ -76,7 +80,9 @@ test('keeps processing language honest and free from fabricated backend phases',
 
 test('uses a solid corner mask and never blurs the captured photo', () => {
   const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', 'one-ui.css'), 'utf8');
-  assert.match(css, /rgb\(6, 16, 13\) var\(--camera-stage-radius\)/);
+  assert.match(css, /var\(--camera-mask\) var\(--camera-stage-radius\)/);
+  assert.match(css, /--camera-mask: #7b7f78;/);
+  assert.match(css, /--camera-mask: #090b0a;/);
   assert.doesNotMatch(css, /\[data-image-meal-analysis-photo="true"\][^{]*\{[^}]*filter\s*:/s);
   assert.match(css, /body:has\(\[data-image-meal-analysis="true"\]\)[^{]*\{[^}]*overflow:\s*hidden/s);
 });
@@ -128,6 +134,7 @@ test('wires retry, recovery, close, and quota actions without restarting the cam
     });
     const nodes = [];
     walk(view, node => nodes.push(node));
+    assert.equal(nodes.some(node => node.props?.['data-image-meal-cancel'] === 'true'), false);
     return {
       primary: nodes.find(node => node.props?.['data-image-meal-error-primary'] === 'true'),
       secondary: nodes.find(node => node.props?.['data-image-meal-error-secondary'] === 'true'),

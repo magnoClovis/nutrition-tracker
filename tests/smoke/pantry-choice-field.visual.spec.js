@@ -43,8 +43,9 @@ test.describe('authenticated Pantry ChoiceField visual contract', () => {
 
   async function openFoodRegistration(page) {
     await selectPantryView(page, /^(Alimentos|Foods)$/i);
-    await page.locator('[data-screen="despensa"]')
-      .getByRole('button', { name: /^\+\s*(Novo|New|Nuevo)$/i })
+    const mobile = page.viewportSize().width < 1024;
+    await page.locator(mobile ? '[data-app-header]' : '[data-screen="despensa"]')
+      .getByRole('button', { name: mobile ? /^\+\s*(Novo|New|Nuevo)$/i : /^(Novo alimento|New food|Nuevo alimento)$/i })
       .click();
     await expect(page.locator('#pantry-food-unit-trigger')).toBeVisible();
   }
@@ -108,7 +109,7 @@ test.describe('authenticated Pantry ChoiceField visual contract', () => {
       await expect(inlineOptions).toHaveCount(0);
       await expect(foodTrigger).toContainText('ml');
 
-      await page.locator('[data-screen="despensa"]')
+      await page.locator(page.viewportSize().width < 1024 ? '[data-app-header]' : '[data-screen="despensa"]')
         .getByRole('button', { name: /^(Fechar|Close|Cerrar)$/i })
         .click();
       await openSupplementRegistration(page);
@@ -172,7 +173,7 @@ test.describe('authenticated Pantry ChoiceField visual contract', () => {
       await expect(page.getByRole('option', { name: language.single, exact: true })).toBeVisible();
       await page.getByRole('option', { name: language.single, exact: true }).click();
       await expect(foodTrigger).toContainText(language.single);
-      await page.locator('[data-screen="despensa"]')
+      await page.locator(page.viewportSize().width < 1024 ? '[data-app-header]' : '[data-screen="despensa"]')
         .getByRole('button', { name: /^(Fechar|Close|Cerrar)$/i })
         .click();
 
