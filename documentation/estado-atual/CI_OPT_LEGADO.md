@@ -17,6 +17,10 @@ Auditoria estática de 21/12/2026 na árvore local `b4b9331`, anterior à integr
 
 ## Condições para reduzir a bateria
 
+Recorte local adicional de 22/12: 28/28 em app-entry, initial-loading, release-version e smoke-server-shutdown. Preflight sem avisos e diff limpo.
+
+22/12/2026 — piloto D3/D4 em base 531a689. Metadata explícita das configurações e runtime-contract.cjs impedem transformar falta de capacidade modular em skip no Vite em authenticated-flows, backup-preview-diagnostic e choice-field. A ordem final dos scripts e a montagem clássica têm prova estática adicional. retirementTrial confronta relatórios com IDs e skips revisados; mesmo no melhor caso exige revisão humana e preservação de bootstrap, Vite, CSP e cutover. Listagem pública: 221 casos comuns, sem diferença de contrato, 118 skips declarados sem credenciais; não equivale à execução autenticada. Nenhuma suíte desligada.
+
 Ensaio de 22/12/2026: executar a partir de checkout confiável já instalado, com Node e o caminho do script scripts/ci-legacy-review.cjs. O CLI importa specs em --list --reporter=json para as duas configurações, sem iniciar navegador, conta ou servidor. Não executar código de PR não confiável. A saída restringe-se a totais, nomes de arquivos de teste e linhas para revisão.
 
 Em 5e2da51: 209 entradas por configuração, incluindo preparação. Mesmo projeto, arquivo, hierarquia e título nas 209; zero exclusivas ou diferenças nos metadados comparados. Zero skips declarados na descoberta não significa zero skips em execução: o status skipped bruto de --list não serve para contá-los. A triagem encontrou o skip de preparação sem credenciais, quatro desvios em authenticated-flows, um em backup-preview-diagnostic e condição em choice-field.visual. A busca textual não inspeciona helpers transitivos nem prova execução de ramos. A suíte da base integrada precisa de nova comparação; não aplicar as contagens a outra árvore.

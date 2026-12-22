@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const {requireModular} = require('./runtime-contract.cjs');
 const crypto = require('node:crypto');
 const { test: base, expect } = require('./app-check-fixture');
 const {
@@ -66,7 +67,7 @@ test.describe('authenticated critical data flows', () => {
     await interceptOptionalExternalApis(page);
     await openApp(page);
     const available = await page.evaluate(() => typeof window.debugFirestoreReadMetrics === 'function');
-    test.skip(!available, 'legacy runtime does not expose modular Firestore diagnostics');
+    test.skip(!requireModular(test.info(),available), 'legacy runtime does not expose modular Firestore diagnostics');
 
     const result = await page.evaluate(async () => {
       window.debugFirestoreReadMetrics({reset: true});
@@ -86,7 +87,7 @@ test.describe('authenticated critical data flows', () => {
     await interceptOptionalExternalApis(page);
     await openApp(page);
     const available = await page.evaluate(() => typeof window.debugFirestoreReadMetrics === 'function');
-    test.skip(!available, 'legacy runtime does not use the modular persistent cache');
+    test.skip(!requireModular(test.info(),available), 'legacy runtime does not use the modular persistent cache');
 
     const online = await readStorage(page, 'pantry_v2');
     let offline;
@@ -106,7 +107,7 @@ test.describe('authenticated critical data flows', () => {
     await interceptOptionalExternalApis(page);
     await openApp(page);
     const available = await page.evaluate(() => typeof window.debugFirestoreReadMetrics === 'function');
-    test.skip(!available, 'legacy runtime does not use modular multi-tab persistence');
+    test.skip(!requireModular(test.info(),available), 'legacy runtime does not use modular multi-tab persistence');
 
     const secondPage = await context.newPage();
     await interceptOptionalExternalApis(secondPage);
@@ -258,7 +259,7 @@ test.describe('authenticated critical data flows', () => {
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
     const usesFrozenLegacyLoader = await page.locator('script[src*="app.js"]').count() > 0;
-    test.skip(usesFrozenLegacyLoader, 'C24 is composed only by the production Vite runtime');
+    test.skip(!requireModular(test.info(),!usesFrozenLegacyLoader), 'C24 is composed only by the production Vite runtime');
     await setAppLanguage(page, 'pt');
     await openStagedMeal(page, "image");
 

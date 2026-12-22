@@ -11,14 +11,29 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | A | A1, A2, A3, A5 | A4, A6, A7, A8 | — |
 | B | B1, B2, B3 | B4, B5 | — |
 | C | C1, C2, C3, C4, C7 | C5, C6, C8, C9 | — |
-| D | D1, D2 | — | D3, D4, D5 |
-| E | E2, E4, E6 | E1, E3, E8 | E5, E7, E9 |
-| F | — | F1 | F2 |
-| G | G1, G2, G3 | — | G4 |
-| H | H1, H2 | — | H3 |
-| I | I1 | — | I2 |
+| D | D1, D2 | D3, D4 | D5 |
+| E | E2, E4, E6 | E1, E3, E5, E7, E8, E9 | — |
+| F | — | F1, F2 | — |
+| G | G1, G2, G3 | G4 | — |
+| H | H1, H2 | H3 | — |
+| I | I1 | I2 | — |
 | J | J1 | J2, J3, J4, J5 | J6 |
-| Total | 24 | 18 | 11 |
+| Total | 24 | 27 | 2 |
+
+### Ensaios locais de 22/12/2026 — sem promoção
+
+Base 531a689. Busca em scripts, configurações, testes e fixtures pelos consumidores de legacy runtime, usesFrozenLegacyLoader, test.skip, cacheKey, fullDue, waves, superseded e summarize. Sem alteração em código de produto Web/Android. O recorte de CI, workflows e App Check passou 67/67. Scripts consultivos sem integração ao Actions. Reversão: manter os controles de 7c166a3; retirar helper e seus consumidores juntos.
+
+- D3/D4: prova estática de inicialização clássica e proteção de cinco desvios modulares e do ramo de imagem. retirementTrial só sugere revisão manual. Descoberta pública 221/221 comuns, 118 skips declarados sem credenciais. Sem retirada de suíte.
+- E5/E7/E9: isolamento simulado por conta, porta, diretório e fixture. Legado público 26/26 com três processos (59,825 s) e quatro (51,132 s), sem skips ou instabilidade. Periodicidade de 15/30 dias simulada, sem agendamento novo.
+- F2: dupla leitura de rascunhos públicos elegíveis. Mudança de estado ou reserva impede recomendação; não cancela execuções.
+- G4: formatação de alertas sanitizados a partir da mediana comparável. Testes sintéticos, sem envio de mensagens.
+- H3: ensaio de custo do Chromium inclui restauração e verificação. Sem restauração real; ainda faltam amostras confiáveis.
+- I2: executor local por prioridade com travas simuladas. Aguarda todos os grupos do lote e exige liberação comprovada antes do próximo. Sem execução autenticada.
+
+E7: stats.duration em ms 59824,977 e 51132,184 (arredondado); uma amostra sequencial por configuração com --no-deps e TROFIA_PUBLIC_SMOKE=1 em initial-loading e registration-progressive. Não comparar com outra árvore como prova de ganho causal. Repetir em Vite e medir estabilidade antes de alterar o padrão de dois workers públicos.
+
+scripts/ci-pilot.cjs: adaptador de dispatch deve declarar autenticação, reservar atomicamente recursos opacos e confirmar limpeza. Não existe provisionamento nem acesso a contas. periodic requer histórico completo verificado; agenda simulada não publica. replacement é apenas revisão: a fila pode mudar após a leitura. alerts não imprime títulos. cacheTrial usa três ou mais pares de execuções distintas de origem confiável, mesma chave; não salva executáveis. Pendentes integração segura, validação real e reversão controlada.
 
 22/12/2026 — Piloto local sobre 7c166a3, sem ativação. B5: retrySelection pede a um adaptador independente current (reserva e evidência), list (descoberta JSON), execute (argv sem shell) e receipt (prova da repetição). Divergência antes de executar exige integral; depois de iniciar fica pendente, sem segunda execução automática. Resultado review nunca aprova merge. Faltam adaptador confiável, persistência de evidência e prova remota.
 

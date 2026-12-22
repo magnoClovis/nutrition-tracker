@@ -78,4 +78,25 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = {audit};
+// Rehearse a smaller legacy lane only. Never return an executable skip decision.
+function retirementTrial(discovery,legacy,vite,reviewedSkips) {
+  const retain = {mode:'retain-both'};
+  try {
+    const left = analyze(legacy), right = analyze(vite);
+    if (!discovery.common || discovery.legacy !== discovery.common || discovery.vite !== discovery.common ||
+        discovery.changed !== 0 || discovery.declaredSkips !== 0 ||
+        left.globalErrors || right.globalErrors || left.rows.length !== discovery.common ||
+        right.rows.length !== discovery.common || !Array.isArray(reviewedSkips)) return retain;
+    const approved = new Set(reviewedSkips);
+    const clean = new Set(right.rows.filter(r=>r.clean).map(r=>r.id));
+    if (clean.size !== right.rows.length || approved.size !== reviewedSkips.length) return retain;
+    for (const row of left.rows) {
+      if (!clean.delete(row.id)) return retain;
+      if (!row.clean && (row.status !== 'skipped' || row.outcomes.some(s=>s!=='skipped') ||
+          !approved.delete(row.id))) return retain;
+    }
+    if (approved.size || clean.size) return retain;
+    return {mode:'manual-review',preserve:['legacy-bootstrap','vite-full','csp','cutover']};
+  } catch { return retain; }
+}
+module.exports = {audit,retirementTrial};

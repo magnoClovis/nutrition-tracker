@@ -9,6 +9,7 @@ const { defineConfig, devices } = require('@playwright/test');
  * ignored playwright/.auth/user.json state avoids logging in before every test.
  */
 module.exports = defineConfig({
+  metadata: {trofiaRuntime:'legacy'},
   testDir: './tests/smoke',
   testIgnore: /cutover-visual-matrix\.spec\.js/,
   globalSetup: require.resolve('./tests/smoke/app-check-global-setup.js'),

@@ -4,6 +4,7 @@ const {classify,fromGit} = require('../../scripts/ci-impact.cjs');
 const {superseded,cacheKey,fullDue,batch,postMerge} = require('../../scripts/ci-operations.cjs');
 const {summarize,review,snapshot} = require('../../scripts/ci-efficiency.cjs');
 const hash = ch => ch.repeat(64);
+const {periodic,replacement,cacheTrial,alerts,dispatch} = require('../../scripts/ci-pilot.cjs');
 const change = path => ({path,status:'M'});
 
 test('review reports coverage gaps and skips without inferring redundancy', () => {
@@ -161,6 +162,11 @@ test('obsolete queued drafts only, same trusted context with confirmed coverage'
     sha:'a'.repeat(40),state:'queued'};
   const next = {...old,sequence:2,sha:'b'.repeat(40),coversPrevious:true};
   assert.ok(superseded(old,next));
+  const lookup = id=>({...(id===1?old:next),id});
+  assert.deepEqual(replacement(1,2,lookup),{review:1,replacedBy:2});
+  let reads=0;
+  assert.equal(replacement(1,2,id=>({...lookup(id),hasLease:++reads>2})),null);
+  assert.equal(replacement(1,2,()=>{throw Error('offline');}),null);
   for (const patch of [{repo:'x'},{pr:2},{branch:'x'},{workflow:'x'},{sequence:1},
     {hasLease:true},{draft:false},{cleanupPending:true},{internal:false},{coversPrevious:false}]) {
     assert.equal(superseded(old,{...next,...patch}),false);
@@ -172,6 +178,12 @@ test('cache identity cannot cross trust, toolchain or lock boundaries', () => {
   const input = {kind:'chromium',scope:'trusted',repo:'repo',os:'Windows',arch:'x64',
     node:'24',npm:'11',playwright:'version',revision:'revision',lockDigest:hash('a'),installDigest:hash('b')};
   const key = cacheKey(input);
+  const browser = {...input,kind:'chromium',scope:'trusted'};
+  const sample = [1,2,3].map(run=>({run,key:cacheKey(browser),verified:true,downloadMs:50,restoreMs:30,verifyMs:22}));
+  assert.deepEqual(cacheTrial(browser,sample),{trial:false,medianMs:-2});
+  assert.equal(cacheTrial(browser,sample.map(s=>({...s,verifyMs:5}))).trial,true);
+  assert.equal(cacheTrial(browser,[sample[0],...sample]),null);
+  assert.equal(cacheTrial({...browser,scope:'untrusted'},sample),null);
   assert.ok(key);
   for (const patch of [{scope:'untrusted'},{os:'linux'},{lockDigest:hash('c')},{revision:'new'}])
     assert.notEqual(cacheKey({...input,...patch}),key);
@@ -189,6 +201,54 @@ test('cadence at 15 or 30 days, mandatory events and missing evidence take prece
   assert.ok(fullDue({...age(1),last:null}));
 });
 
+test('calendar deduplicates main merges, ignores failed validations and defers on busy account',()=>{
+  const now=100*86400000;
+  const context={now,complete:true,critical:false,release:false,incident:false,free:false};
+  const merges=Array.from({length:10},(_,i)=>({sha:String(i).repeat(40),branch:'main',technical:true,type:'merge',at:now-i}));
+  const last={...merges[0],at:now-15*86400000,type:'validation',verified:true,integral:true,conclusion:'success'};
+  assert.equal(periodic(context,[last,merges[1],...merges.slice(1)]).action,'wait');
+  assert.equal(periodic(context,[last,...merges,{...last,at:now,conclusion:'failure'}]).action,'defer');
+  assert.equal(periodic({...context,free:true},[last,...merges]).action,'propose-full');
+  assert.equal(periodic(context,[last,...merges,{...last,at:now}]).action,'wait');
+  assert.equal(periodic(context,[...merges,{...merges[1],technical:false}]).action,'review');
+});
+
+test('dispatcher orders by risk, respects locks, waits for cleanup and blocks downstream after failure',async()=>{
+  const group=(id,resource,affected=false,requires=[])=>({id:hash(id),requires,resources:[hash(resource)],
+    affected,scope:'isolated',authenticated:false,ready:true,failures:0,durationMs:1});
+  const groups=[group('a','1'),group('b','1',true),group('c','2'),group('d','3',true,[hash('b')])];
+  const active=new Set(), calls=[];
+  assert.equal((await dispatch([{...groups[0],authenticated:true}],2,{})).status,'invalid');
+  const isolation={account:hash('1'),port:hash('2'),directory:hash('3'),fixture:hash('4')};
+  const account={...groups[0],authenticated:true,resources:Object.values(isolation),isolation};
+  const runs=[];
+  assert.equal((await dispatch([account,{...account,id:hash('f')}],2,{
+    acquire:async()=>{runs.push('lock');return ()=>{runs.push('release');return true;};},
+    run:async()=>true
+  })).status,'review');
+  assert.deepEqual(runs,['lock','release','lock','release']);
+  const adapter={
+    acquire:async(id,[key])=>{
+      assert.ok(!active.has(key));
+      active.add(key);
+      return ()=>active.delete(key);
+    },
+    run:async id=>{calls.push(id[0]);return true;}
+  };
+  assert.equal((await dispatch(groups,4,adapter)).status,'review');
+  assert.deepEqual(calls,['b','c','d','a']);
+  assert.equal(active.size,0);
+  calls.length=0;
+  const failure=await dispatch(groups,4,{...adapter,run:async id=>{calls.push(id[0]);throw Error('failure');}});
+  assert.equal(failure.status,'failed');
+  assert.deepEqual(calls,['b','c']);
+  assert.equal(active.size,0);
+  const busy=await dispatch(groups,3,{...adapter,acquire:(id,keys)=>id===hash('c')?null:adapter.acquire(id,keys)});
+  assert.equal(busy.status,'blocked');
+  assert.equal(active.size,0);
+  await assert.rejects(dispatch(groups,2,{...adapter,acquire:()=>()=>false}),/Unconfirmed/);
+});
+
 test('ready groups prioritize impact then failures; one shared account at most', () => {
   const groups = ['a','b','c','d','e'].map((ch,i) => ({id:hash(ch),ready:i!==4,
     scope:i<2?'shared':'isolated',failures:i,affected:i===0,durationMs:10}));
@@ -204,6 +264,10 @@ const run = (duration,end=20) => ({runId:end,suiteDigest:hash('b'),environment:h
 test('report isolates environments, ignores outlier and avoids claiming savings', () => {
   const history = [1000,1000,1000,1000,20000].map((n,i) => snapshot(run(n,i+3)));
   const result = summarize(run(2100),history);
+  const warnings = alerts(run(2100),history);
+  assert.equal(warnings.length,1);
+  assert.match(warnings[0],/^::warning title=CI duration::[a-f0-9]{64} 1000ms -> 2100ms$/);
+  assert.deepEqual(alerts(run(1001),history),[]);
   assert.equal(result.regressions,1);
   assert.equal(result.queueMs,1);
   assert.equal(result.caseMs,2100);

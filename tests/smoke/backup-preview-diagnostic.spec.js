@@ -29,7 +29,8 @@ test.describe('Vite backup preview diagnostics', () => {
     const diagnosticsAvailable = await page.evaluate(
       () => typeof window.debugFirestoreReadMetrics === 'function'
     );
-    test.skip(!diagnosticsAvailable, 'requires the modular Vite Firestore runtime');
+    const {requireModular} = require('./runtime-contract.cjs');
+    test.skip(!requireModular(testInfo,diagnosticsAvailable), 'requires the modular Vite Firestore runtime');
 
     await clickByTutorialKeyOrText(page, 'menu-settings', /Configura/i);
     await clickFirstButtonMatching(page, /Backup e restaurar/i);
