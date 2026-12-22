@@ -2,6 +2,8 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- **23/12/2026 — ensaio isolado sobre 6b9ca96:** Backup: Chromium offline com abertura real e preferências simuladas, sem recarga em PT; movimento reduzido apenas na abertura. A/B autenticado ainda necessário.
+
 - **22/12/2026 — resultado posterior:** Primeira integração #379 em 35585cc sobre 0a33a84: diff acumulado no draft, dois workers públicos, preparação de temas e idiomas. Main 51100874336, preflight 51100874397 e Pages 51122376900 aprovados. Não ativa reaproveitamento, repetição seletiva nem remoção do legado. A validação pendente nos registros locais anteriores foi atendida para esse recorte, não para o plano A–J completo.
 
 - **22/12/2026:** A5 verificada localmente na matriz de abas: Vite móvel 13/13, desktop 13/13 e legado 25/25, incluindo três preparações. Quatro abas × três idiomas × dois projetos × duas configurações: 48 recargas de preparação eliminadas. A6 segue parcial. Sem mudança nos limites ou runtime; validação integral remota pendente.
@@ -24,6 +26,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **23/12/2026 — ensaio isolado sobre 6b9ca96:** Playwright isolado: três casos, um falhou e só ele repetiu. Dois resultados preservados sem aprovação. Guarda de reserva revalidada.
+
 - **22/12/2026 — piloto local sobre 7c166a3:** controlador de repetição com dupla descoberta, reserva, tentativa consecutiva e reconciliação. Adaptador simulado, sem suíte autenticada, sem push. Ainda faltam origem confiável dos comprovantes e integração remota.
 
 - **22/12/2026 — evidência real:** artefato 17483467170 do run 50892827732 conferido em memória, 209/209 IDs reconhecidos. Os quatro IDs sugeridos coincidem com o recorte local (três falhas e preparação). reconcile exige obrigações completas e preserva incidentes; apenas consultivo, sem combinar aprovações locais e remotas.
@@ -40,6 +44,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Recursos/arquivos principais envolvidos:** relatórios Playwright, GitHub Actions.
 
 ### [CI-OPT-C] - Impacto e integração
+
+- **23/12/2026 — ensaio isolado sobre 6b9ca96:** Prova estrutural #379, tentativa 2 do run 51062742854, árvore 0f6b1d50. Sem dispensa de CI ou publicação.
 
 - **23/12/2026 — piloto local após #380:** ci-incremental.js compara o plano vigente com o impacto acumulado no resumo, sem promover recortes. Replay 0a33a84 → 7c166a3: R5 integral. Aguardando comparação remota.
 

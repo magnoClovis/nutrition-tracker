@@ -54,6 +54,28 @@ test('only an equivalent verified integral run can suggest a shorter post-merge 
     assert.deepEqual(postMerge({...target,...patch},lookup),{mode:'full',publish:false});
 });
 
+test('structural confirmation never authorizes reuse; reject incomplete jobs, foreign checkouts and stale runs',()=>{
+  const {structuralProof}=require('../../scripts/ci-merge-evidence.cjs');
+  const repo={full_name:'owner/repo'}, head='a'.repeat(40), base='b'.repeat(40);
+  const pr={number:1,merged:true,base:{ref:'main',sha:base,repo},head:{ref:'topic',sha:head,repo},
+    merge_commit_sha:'c'.repeat(40),merged_at:'2026-12-22T13:00:00Z'};
+  const run={id:2,repository:repo,head_repository:repo,event:'pull_request',status:'completed',
+    conclusion:'success',path:'.github/workflows/ci.yml',head_sha:head,head_branch:'topic',
+    run_attempt:2,updated_at:'2026-12-22T12:00:00Z'};
+  const jobs=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']
+    .map(name=>({name,conclusion:'success',run_id:2,head_sha:head,run_attempt:2,status:'completed'}));
+  const check=(patch={},data={jobs,total_count:4})=>structuralProof(repo.full_name,1,2,'d'.repeat(40),
+    path=>path==='pulls/1'?pr:path==='actions/runs/2'?{...run,...patch}:data,
+    (_,id)=>[id,'e'.repeat(40),base,head]);
+  assert.equal(check().mode,'structural-match');
+  assert.equal(check().reuse,false);
+  for (const patch of [{head_repository:{full_name:'other/repo'}},{run_attempt:1},
+    {updated_at:'2026-12-22T13:00:01Z'},{head_sha:base},{event:'push'},{conclusion:'failure'}])
+    assert.equal(check(patch).mode,'full');
+  assert.equal(check({},{jobs,total_count:5}).mode,'full');
+  assert.equal(check({},{jobs:[...jobs,jobs[0]],total_count:5}).mode,'full');
+});
+
 test('screen impact includes direct navigation consumers across the smoke suite', () => {
   const fs = require('node:fs');
   const path = require('node:path');

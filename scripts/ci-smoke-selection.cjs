@@ -76,10 +76,10 @@ async function retrySelection(original, request, adapter) {
     });
     if (plan.mode !== 'candidate' || !isDeepStrictEqual(state,snapshot())) return full;
     started = true;
-    const result = await adapter.execute([...args,...filter]);
+    const result = structuredClone(await adapter.execute([...args,...filter]));
     if (result.code !== 0 || !isDeepStrictEqual(state,snapshot())) return failed;
     const next = await adapter.receipt({suite,run,attempt});
-    if (next?.suite !== suite) return failed;
+    if (next?.suite !== suite || !isDeepStrictEqual(state,snapshot())) return failed;
     const outcome = reconcile(report,result.report,target,()=>({first,next}));
     return outcome.mode === 'review' ? outcome : failed;
   } catch {

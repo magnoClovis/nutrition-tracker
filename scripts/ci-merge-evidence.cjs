@@ -32,17 +32,51 @@ function assess(target, lookup, read=githubCommit) {
     const candidate = postMerge(target,()=>proof);
     if (candidate.mode !== 'integration-candidate') return full;
     const {checkout,jobs} = proof.receipt;
-    const required = ['plan','Preflight, unit and legacy Playwright',
-      'Vite Playwright and CSP','Trofia - integral'];
-    if (!Array.isArray(jobs) || !required.every(name=>{
-      const matches = jobs.filter(job=>job.name === name);
-      return matches.length === 1 && matches[0].conclusion === 'success';
-    }) || jobs.some(job=>!required.includes(job.name) &&
-      (!['Draft - preflight and unit tests (partial)','Draft - affected Playwright specs (partial)'].includes(job.name) ||
-       job.conclusion !== 'skipped'))) return full;
+    if (!completeJobs(jobs)) return full;
     const evidence = compare(target.repository,target.merge,checkout,read);
     return evidence && Object.keys(evidence).every(key=>target[key] === evidence[key]) ? candidate : full;
   } catch { return full; }
 }
 
-module.exports = {compare,assess};
+function completeJobs(jobs) {
+  const required=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
+  const draft=['Draft - preflight and unit tests (partial)','Draft - affected Playwright specs (partial)'];
+  return Array.isArray(jobs) && new Set(jobs.map(j=>j.name)).size===jobs.length &&
+    required.every(name=>jobs.some(j=>j.name===name && j.conclusion==='success')) &&
+    jobs.every(j=>required.includes(j.name) || (draft.includes(j.name) && j.conclusion==='skipped'));
+}
+
+// The run API may omit pull_requests after merge. Do not infer checkout from head_sha.
+function structuralProof(repo,prId,runId,checkout,api,read=githubCommit) {
+  const full={mode:'full',publish:false};
+  try {
+    if (![prId,runId].every(n=>Number.isSafeInteger(n)&&n>0) ||
+        !/^[\w-]+\/[\w.-]+$/.test(repo) || !sha(checkout)) return full;
+    const pr=api('pulls/'+prId);
+    const run=api('actions/runs/'+runId);
+    if (pr.number!==prId || pr.merged!==true || pr.base.ref!=='main' ||
+        [pr.base.repo,pr.head.repo,run.repository,run.head_repository].some(r=>r.full_name!==repo) ||
+        run.id!==runId || run.event!=='pull_request' || run.path!=='.github/workflows/ci.yml' ||
+        run.status!=='completed' || run.conclusion!=='success' || run.head_sha!==pr.head.sha ||
+        run.head_branch!==pr.head.ref || !Number.isSafeInteger(run.run_attempt) || run.run_attempt<1 ||
+        !(Date.parse(run.updated_at)<=Date.parse(pr.merged_at))) return full;
+    const data=api('actions/runs/'+runId+'/attempts/'+run.run_attempt+'/jobs?per_page=100');
+    const jobs=data.jobs;
+    if (!completeJobs(jobs) || jobs.length!==data.total_count ||
+        jobs.some(j=>j.run_id!==runId || j.head_sha!==run.head_sha ||
+          j.run_attempt!==run.run_attempt || j.status!=='completed')) return full;
+    const evidence=compare(repo,pr.merge_commit_sha,checkout,read);
+    if (!evidence || evidence.base!==pr.base.sha || evidence.head!==pr.head.sha) return full;
+    return {mode:'structural-match',attempt:run.run_attempt,...evidence,reuse:false,publish:false};
+  } catch {return full;}
+}
+
+if (require.main===module) {
+  const [repo,pr,run,checkout]=process.argv.slice(2);
+  const proof=structuralProof(repo,Number(pr),Number(run),checkout,path=>JSON.parse(execFileSync('gh',
+    ['api','--hostname','github.com','repos/'+repo+'/'+path],
+    {encoding:'utf8',timeout:15000,maxBuffer:8000000,stdio:['ignore','pipe','pipe']})));
+  console.log(JSON.stringify(proof));
+  if (proof.mode==='full') process.exitCode=1;
+}
+module.exports = {compare,assess,structuralProof};

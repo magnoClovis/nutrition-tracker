@@ -24,6 +24,14 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | J | J1, J3, J4 | J2, J5, J6 | — |
 | Total | 29 | 24 | 0 |
 
+### Quatro ensaios locais — 23/12/2026, base 6b9ca96
+
+- Preparação do backup: ci-backup-probe.cjs usa Chromium, HTML real, duas abas Diário (oculta e visível), preferências simuladas e rede bloqueada. Em PT concordante não recarregou. Sem opção, mantém o fluxo anterior. Exigir A/B autenticado antes de promoção.
+- Movimento: normal → reduced apenas durante a abertura; preferência de mídia devolvida antes da prévia. Uma amostra por modo, 390 px 3423 → 1412 ms; 1280 px 3457 → 1364 ms. Não é medição de exportação ou da CI. Reverter omitindo TROFIA_BACKUP_PREPARATION.
+- Repetição: node scripts/ci-retry-demo/run.cjs, Playwright local com falha induzida, 3 iniciais, 1 repetido, 2 transportados. Não aprova o resultado. Perda de reserva durante a leitura da prova impede seleção. Falta integrar com artefatos confiáveis no Actions.
+- Pós-merge: ci-merge-evidence.cjs, #379, run 51062742854 tentativa 2 e checkout b2bc8b2, mesma árvore 0f6b1d50 e pais 0a33a84 e 7c166a3. Não substitui prova confiável do ambiente e dos jobs. Sem suprimir CI nem acionar Pages.
+- 75/75 focados em CI, workflows e App Check. Manter a bateria vigente fora dos pilotos. Nenhum resultado simulado habilita aprovação ou alteração no produto.
+
 ### Consolidação parcial — 23/12/2026
 
 - ci-incremental.js compara o plano vigente com o impacto acumulado no resumo, sem promover recortes. Replay 0a33a84 → 7c166a3: R5 integral. Aguardando comparação remota.

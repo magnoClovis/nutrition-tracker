@@ -143,6 +143,14 @@ test('stale attempt, lost lease or drift during discovery never start a retry', 
   }
 });
 
+test('lease loss while fetching a receipt invalidates the selective repeat',async()=>{
+  const f=retryFixture();
+  const lookup=f.adapter.receipt;
+  f.adapter.receipt=async()=>{f.state.lease=false;return lookup();};
+  assert.equal((await f.run()).mode,'unresolved');
+  assert.equal(f.calls.length,1);
+});
+
 test('execution failure or missing proof stays unresolved without a second run', async () => {
   for (const change of [r=>r.code=1,r=>r.report.suites[0].specs.pop(),
     (r,f)=>f.state.lease=false,(r,f)=>f.adapter.receipt=()=>null,()=>{throw Error('offline');}]) {
