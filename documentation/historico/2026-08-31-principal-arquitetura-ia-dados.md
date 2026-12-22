@@ -33,6 +33,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-C] - Impacto e integração
 
+- **22/12/2026:** comparação com 5e2da51 e busca de consumidores em ca19c17 por tab-diario, tab-despensa, open-log-sheet e data-diary-create-menu. CI-OPT preserva a união e inclui escolha, quantidade e horário; teste de regressão cobre o menu e o limite agregado. Sem alteração em #367 ou #368. Integração e medições remotas pendentes.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.

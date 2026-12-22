@@ -27,6 +27,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-C] - Impacto e integração
 
+- **22/12/2026 — piloto local:** mapa reconciliado com #367 para Diário e Despensa. Diário indica integral por amplitude; sem ativação ou alteração de workflow.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.

@@ -36,4 +36,6 @@ No #361 a árvore 4078072 coincide em 6918d99 e no merge 354981c, com primeiro p
 
 ## Validação e reversão
 
+22/12/2026 — Revisão local posterior aos 22 testes iniciais: 23 testes CI-OPT. Em relação ao #367 (5e2da51), preservar no Diário o I4-A e também os consumidores do botão open-log-sheet (choice-field, numeric-field e temporal-field). Despensa preserva app.smoke e generic-dialog além dos quatro do #367. A classificação de módulo continua R3, mas mais de oito specs distintas no conjunto exigem modo full (Diário: 11; Despensa isolada: 6). A lista é diagnóstica, não um filtro em modo full. Cutover pertence a outra configuração; a referência ao botão na matriz precisa ser avaliada separadamente antes de promover. Caminhos desconhecidos continuam integrais. Nenhuma economia de tempo inferida.
+
 22 testes locais de ci-*.test.js, incluindo dados fictícios e navegador simulado. Não há prova de ganho real. Antes da promoção: integrar após estabilização, confrontar relatórios reais sanitizados, testar ausência de seleção indevida e preservar checks integrais, revisão do legado e isolamento. Para voltar à preparação original, não definir a variável. Nenhum módulo consultivo foi ligado ao GitHub Actions.

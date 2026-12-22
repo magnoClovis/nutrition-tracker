@@ -45,10 +45,28 @@ test('screen impact includes direct navigation consumers across the smoke suite'
   for (const [screen,tab] of [['diary','diario'],['pantry','despensa'],['metrics','metricas']]) {
     const selection = classify([change(screen+'-screen.js')]);
     for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.spec.js'))) {
-      if (fs.readFileSync(path.join(dir,file),'utf8').includes('tab-'+tab))
+      // Cutover is a separate project, not selectable in smoke.
+      const source = fs.readFileSync(path.join(dir,file),'utf8');
+      if (source.includes('tab-'+tab) ||
+          (screen === 'diary' && file !== 'cutover-visual-matrix.spec.js' &&
+           /open-log-sheet|data-diary-create-menu/.test(source)))
         assert.ok(selection.specs.includes('tests/smoke/'+file),screen+': '+file);
     }
   }
+});
+
+test('screen maps retain incremental coverage and escalate broad selections', () => {
+  for (const [file,required,mode] of [
+    ['diary-screen.js',['desktop-diary.visual','i4-create-menu.visual','i4b-add-sheet.visual','authenticated-flows'],'full'],
+    ['pantry-screen.js',['i8-pantry-shell.visual','pantry-choice-field.visual','searchable-choice-field.visual','authenticated-flows'],'advisory']
+  ]) {
+    const plan = classify([change(file)]);
+    assert.equal(plan.mode,mode);
+    for (const spec of [...required,'app.smoke','generic-dialog.visual'])
+      assert.ok(plan.specs.includes('tests/smoke/'+spec+'.spec.js'),spec);
+  }
+  assert.equal(classify([change('pantry-screen.js'),change('metrics-screen.js')]).mode,'full');
+  assert.equal(classify([change('tests/smoke/cutover-visual-matrix.spec.js')]).mode,'full');
 });
 
 test('risk is cumulative and a title cannot mask other changes', () => {

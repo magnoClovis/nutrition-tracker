@@ -6,6 +6,7 @@ const scopes = new Map([
   ['pantry-screen.js', ['i8-pantry-shell.visual','pantry-choice-field.visual','authenticated-flows',
     'app.smoke','generic-dialog.visual','searchable-choice-field.visual']],
   ['diary-screen.js', ['desktop-diary.visual','i4b-add-sheet.visual','authenticated-flows',
+    'i4-create-menu.visual','choice-field.visual','numeric-field.visual','temporal-field.visual',
     'app.smoke','generic-dialog.visual','searchable-choice-field.visual','selection-controls.visual']],
   ['metrics-screen.js', ['app.smoke','i10-metrics-journey.visual','metrics-choice-field.visual','metrics-numeric-field.visual']],
   ['choice-field.js', ['profile-choice-field.visual','pantry-screen.js','metrics-screen.js','choice-field.visual']],
@@ -59,7 +60,8 @@ function classify(changes) {
     level = Math.max(level,file.endsWith('choice-field.js') ? 4 : 3);
     include(file);
   }
-  return {risk:'R'+level, mode:level === 0 ? 'preflight' : level === 4 ? 'full' : 'advisory',
+  // Keep the affected list for review even when the draft selector would require full CI.
+  return {risk:'R'+level, mode:level === 0 ? 'preflight' : level === 4 || specs.size > 8 ? 'full' : 'advisory',
     specs:[...specs].sort()};
 }
 
