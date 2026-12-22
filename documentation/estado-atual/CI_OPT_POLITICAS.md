@@ -1,5 +1,7 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+22/12/2026 — Primeira integração #379 em 35585cc sobre 0a33a84: diff acumulado no draft, dois workers públicos, preparação de temas e idiomas. Main 51100874336, preflight 51100874397 e Pages 51122376900 aprovados. Não ativa reaproveitamento, repetição seletiva nem remoção do legado. A tabela abaixo retrata o recorte integrado, não experimentos posteriores. Métricas do PR no histórico Principal.
+
 Branch local codex/ci-opt-1221 iniciada sobre a0d15f7 e sincronizada com 35c2d29 (#367) e piloto UIUX 7f8bb4f. Não substitui AGENTS ou o gate integral. Os protótipos não são uma autoridade para aprovar PRs.
 
 ## Controle de 53 entregas — 22/12/2026
