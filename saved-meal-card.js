@@ -136,10 +136,13 @@
       const entries = templateEntries(template);
       const totals = templateTotals(template);
       const editing = Boolean(isEditing && editDraft);
+      const canSave = editing && editDraft.name.trim() && editDraft.items.length &&
+        editDraft.items.every(item => Number.isFinite(Number(item.qty)) && Number(item.qty) > 0);
       const pctOf = (value, target) => target ? Math.round(value / target * 100) : 0;
       const proteinPct = pctOf(totals.protein, goals.protein);
       const kcalPct = pctOf(totals.kcal, goals.kcal);
       const cardHeader = React.createElement("div", {
+        "data-saved-meal-heading": context === "add" ? "add" : undefined,
         style: { display: "flex", alignItems: "center", gap: 8 }
       }, React.createElement("button", {
         onClick: () => onToggleExpanded(template.id),
@@ -152,7 +155,7 @@
         style: { flex: 1, minWidth: 0 }
       }, React.createElement("div", {
         style: {
-          fontSize: 14, color: "var(--text2)", marginBottom: 4, whiteSpace: "nowrap",
+          fontSize: 14, color: "var(--text2)", marginBottom: 4, whiteSpace: context === "add" ? "normal" : "nowrap",
           overflow: "hidden", textOverflow: "ellipsis"
         }
       }, template.name), React.createElement("div", {
@@ -183,6 +186,7 @@
           const refreshed = templateItemEntry(item);
           return React.createElement("div", {
             key: (item.foodId || item.name || "item") + idx,
+            className:"meal-ingredient",
             style: {
               display: "grid",
               gridTemplateColumns: isMobileView ? "1fr" : "minmax(150px, 1fr) 96px 34px",
@@ -190,10 +194,12 @@
             }
           }, React.createElement("div", {
             style: { color: "var(--text2)", fontSize: 14, minWidth: 0 }
-          }, item.name, React.createElement("div", {
+          }, item.name, item.unit ? " · " + item.unit : "", React.createElement("div", {
             style: { color: "var(--muted)", fontSize: 12, marginTop: 2 }
           }, Math.round(refreshed.kcal || 0), " kcal \u00b7 ", Math.round(refreshed.protein || 0), "g ", uiText("prote\u00edna", "protein", "prote\u00edna"))), React.createElement("input", {
             type: "number",
+            "aria-label": item.name + (item.unit ? " (" + item.unit + ")" : ""),
+            "aria-invalid": !(Number(item.qty) > 0), step:"any", min:0,
             value: item.qty,
             onChange: event => onUpdateItem(idx, { qty: event.target.value }),
             style: { ...inputStyle, marginTop: 0 }
@@ -208,6 +214,7 @@
         });
 
       const editContent = editing && React.createElement("div", {
+        className:"meal-edit-body",
         style: { marginTop: 10, paddingTop: 10, borderTop: "1px solid var(--border3)" }
       }, React.createElement("div", {
         style: {
@@ -218,6 +225,7 @@
       }, React.createElement("div", null, React.createElement("label", {
         style: labelStyle
       }, uiText("Nome da refei\u00e7\u00e3o", "Template name", "Nombre de la comida")), React.createElement("input", {
+        "aria-label": uiText("Nome da refeição","Template name","Nombre de la comida"),
         value: editDraft.name,
         onChange: event => onEditDraftChange(draft => ({ ...draft, name: event.target.value })),
         style: inputStyle
@@ -247,13 +255,14 @@
         closeLabel: uiText("Fechar seletor", "Close selector", "Cerrar selector")
       }), React.createElement("input", {
         type: "number",
+        "aria-label":uiText("Quantidade a adicionar","Quantity to add","Cantidad a añadir"), step:"any", min:0,
         value: editDraft.addQty,
         onChange: event => onEditDraftChange(draft => ({ ...draft, addQty: event.target.value })),
         placeholder: uiText("Qtd", "Qty", "Cant."),
         style: inputStyle
       }), React.createElement("button", {
         onClick: onAddItem,
-        disabled: !editDraft.addFoodId || !editDraft.addQty,
+        disabled: !editDraft.addFoodId || !(Number(editDraft.addQty) > 0),
         style: {
           ...buttonStyle("var(--btn-info)", "var(--btn-info-border)", "var(--btn-info-text)"),
           height: 36, opacity: editDraft.addFoodId && editDraft.addQty ? 1 : 0.45
@@ -261,14 +270,14 @@
       }, uiText("Adicionar", "Add", "A\u00f1adir")), React.createElement("div", {
         style: { display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 12 }
       }, React.createElement("button", {
-        onClick: onCancelEdit,
+        onClick: onCancelEdit, className:"meal-cancel",
         style: buttonStyle("transparent", "var(--border2)", "var(--muted)")
       }, uiText("Cancelar", "Cancel", "Cancelar")), React.createElement("button", {
-        onClick: onSaveEdit,
-        disabled: !editDraft.name.trim() || !editDraft.items.length,
+        onClick: onSaveEdit, className:"meal-save",
+        disabled: !canSave,
         style: {
           ...buttonStyle("var(--btn-ok)", "var(--btn-ok-border)", "var(--btn-ok-text)"),
-          opacity: editDraft.name.trim() && editDraft.items.length ? 1 : 0.45
+          opacity: canSave ? 1 : 0.45
         }
       }, uiText("Salvar altera\u00e7\u00f5es", "Save changes", "Guardar cambios"))))));
 
@@ -298,7 +307,7 @@
           border: "1px solid var(--border3)", borderRadius: 8, padding: "10px 12px",
           background: "var(--surface2, var(--surface))"
         }
-      }, cardHeader, editContent, detailsContent);
+      }, context === "pantry" && editing ? null : cardHeader, editContent, detailsContent);
     }
 
     return { SavedMealCard };

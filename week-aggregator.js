@@ -91,7 +91,7 @@
         const dayLog = logsByDate[date] || {};
         const entries = Object.values(dayLog).flat();
         const dayIsTraining = trainingByDate[date] ?? true;
-        const { rawGoal, effectiveGoal: g } = resolveHistoricalGoals({
+        const { rawGoal, effectiveGoal: g, weightEntry } = resolveHistoricalGoals({
           date,
           today,
           dayIsTraining,
@@ -103,6 +103,13 @@
           customGoals: goalContext.customGoals,
           frozenGoal: goalContext.goalHistory[date]
         });
+        // Frozen targets take precedence. For unfrozen dates use the Diary model.
+        const waterMl = g.water ?? goalContext.buildDailyGoalModel?.({
+          baseGoals: rawGoal, customGoals: goalContext.customGoals,
+          nutritionPrefs: goalContext.nutritionPrefs,
+          viewWeight: weightEntry?.weight || goalContext.currentWeight,
+          isTraining: dayIsTraining
+        }).calculatedGoals.water;
         const protein = entries.reduce((s, e) => s + (e.protein ?? 0), 0);
         const kcal = entries.reduce((s, e) => s + (e.kcal ?? 0), 0);
         const isTodayEntry = date === today;
@@ -140,6 +147,7 @@
           salt: Math.round(salt * 10) / 10,
           sugars: Math.round(sugars * 10) / 10,
           satfat: Math.round(satfat * 10) / 10,
+          ...(waterMl > 0 ? {waterGoal:waterMl / 1000} : {}),
           carbsGoal: g.carbs,
           fatGoal: g.fat,
           fiberGoal: g.fiber,

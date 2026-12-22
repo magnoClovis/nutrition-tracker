@@ -92,6 +92,26 @@ function contractTest(name, callback) {
   });
 }
 
+contractTest('offers gallery and barcode only when ready and preserves recovery without a photo', ImageMealScreen => {
+  const calls = [];
+  const handlers = { onChoose: () => calls.push('gallery'), onBarcode: () => calls.push('barcode') };
+  const button = (state, key) => elements(ImageMealScreen(baseProps(state, handlers)), 'button')
+    .find(item => item.props['data-' + key]);
+  for (const key of ['camera-gallery', 'camera-barcode']) {
+    assert.equal(button({ phase: 'camera-opening' }, key).props.disabled, true);
+    assert.equal(button({ phase: 'camera-capturing' }, key).props.disabled, true);
+    const ready = button({ phase: 'camera-active' }, key);
+    assert.ok(ready.props['aria-label']);
+    assert.equal(ready.props.disabled, false);
+    ready.props.onClick();
+  }
+  assert.deepEqual(calls, ['gallery', 'barcode']);
+  for (const error of ['camera-unavailable', 'permission-denied']) {
+    assert.ok(button({ phase: 'error', error }, 'image-meal-barcode'));
+  }
+  assert.ok(button({ phase: 'empty' }, 'image-meal-barcode'));
+});
+
 contractTest('renders the no-photo state in PT/EN/ES and delegates both sources', ImageMealScreen => {
   for (const [lang, title] of [['pt', 'Reconhecer refeição'], ['en', 'Recognize meal'], ['es', 'Reconocer comida']]) {
     const calls = [];

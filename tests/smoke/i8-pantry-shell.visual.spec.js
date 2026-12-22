@@ -54,9 +54,11 @@ test.describe('I8-A Foods shell visual contract', () => {
       const screen = page.locator('[data-screen="despensa"]');
       const search = screen.locator('.pantry-library-search');
       const tabs = screen.locator('[role="tab"]');
-      const titleArea = page.viewportSize().width < 1024 ? page.locator('[data-app-header]') : screen;
+      const titleArea = page.locator('[data-app-header]');
       await expect(titleArea.getByRole('heading', { name: 'Foods', exact: true })).toBeVisible();
-      await expect(screen.getByRole('button', { name: '+ New', exact: true })).toBeVisible();
+      const mobile = viewport.width < 1024;
+      await expect((mobile ? titleArea : screen).getByRole('button', { name: mobile ? '+ New' : 'New food', exact: true })).toBeVisible();
+      await expect(screen.getByRole('button', { name: 'Scan barcode', exact: true })).toBeVisible();
       await expect(search).toBeVisible();
       await expect(tabs).toHaveCount(4);
       await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
@@ -67,18 +69,30 @@ test.describe('I8-A Foods shell visual contract', () => {
         const tabNode = node.querySelector('.pantry-library-tabs [role="tab"]');
         return {
           searchHeight: searchNode?.getBoundingClientRect().height || 0,
+          searchCssHeight: getComputedStyle(searchNode).height,
           searchRadius: getComputedStyle(searchNode).borderRadius,
           tabHeight: tabNode?.getBoundingClientRect().height || 0,
+          tabCssHeight: getComputedStyle(tabNode).height,
           viewportWidth: document.documentElement.clientWidth,
           scrollWidth: document.documentElement.scrollWidth,
         };
       });
-      expect(geometry.searchHeight).toBeGreaterThanOrEqual(50);
-      expect(geometry.searchRadius).toBe('16px');
-      expect(geometry.tabHeight).toBeGreaterThanOrEqual(40);
+      // Chromium can report 50.00000762939453 for an exact 50px CSS box.
+      expect(geometry.searchCssHeight).toBe('50px');
+      expect(geometry.searchHeight).toBeCloseTo(50, 4);
+      expect(geometry.searchRadius).toBe(mobile ? '16px' : '18px');
+      expect(geometry.tabCssHeight).toBe(mobile ? '40px' : '44px');
+      expect(geometry.tabHeight).toBeCloseTo(mobile ? 40 : 44, 4);
       expect(geometry.scrollWidth).toBe(geometry.viewportWidth);
 
-      await tabs.filter({ hasText: 'Categories' }).click();
+      const scanned = screen.locator('[data-pantry-filter="scanned"]');
+      await scanned.click();
+      await expect(scanned).toHaveAttribute('aria-pressed', 'true');
+      await expect(scanned).toBeInViewport({ ratio: 0.99 });
+      await tabs.first().press('End');
+      await expect(tabs.last()).toHaveAccessibleName('Categories');
+      await expect(tabs.last()).toBeFocused();
+      await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
       await expect(screen).toHaveAttribute('data-pantry-view', 'categories');
       await expect(screen.locator('[data-pantry-categories]')).toBeVisible();
       const categoryTiles = screen.locator('[data-pantry-category-tile]');
@@ -94,10 +108,31 @@ test.describe('I8-A Foods shell visual contract', () => {
       await expect(screen).toHaveAttribute('data-pantry-search-mode', 'true');
       await expect(tabs).toHaveCount(0);
       await expect(screen.getByText('In your library')).toBeVisible();
-      await expect(screen.getByText('No results')).toBeVisible();
+      await expect(screen.getByText('Nothing saved matches yet.')).toBeVisible();
+      const database = screen.locator('.fr-database');
+      await expect(database.getByRole('heading', { name: 'Open database' })).toBeVisible();
+      await database.getByRole("button", { name: "Search database" }).click();
+      // The shared optional API fixture returns HTTP 503. It must not be reported as zero matches.
+      await expect(database.getByRole('status')).toContainText('Database unavailable.');
+      await expect(database.getByRole('button', { name: 'Try again' })).toBeVisible();
+      await expect(database.getByText('0 results')).toHaveCount(0);
+      await page.route('https://world.openfoodfacts.org/cgi/search.pl?**', route =>
+        route.fulfill({ json: { products: [] } }), { times: 1 });
+      await database.getByRole('button', { name: 'Try again' }).click();
+      await expect(database.getByText('0 results')).toBeVisible();
+      await expect(database.getByRole('status')).toContainText('No matches. Try the barcode');
       await screen.getByRole('button', { name: 'Clear search' }).click();
       await expect(screen).toHaveAttribute('data-pantry-search-mode', 'false');
       await expect(screen.locator('[role="tab"]')).toHaveCount(4);
+      await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
+      await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
+      await tabs.last().press('Home');
+      await expect(scanned).toHaveAttribute('aria-pressed', 'true');
+      await expect(scanned).toBeInViewport({ ratio: 0.99 });
+      await screen.locator('[data-pantry-filter="all"]').click();
+      await tabs.filter({ hasText: 'Categories' }).click();
+      await expect(screen).toHaveAttribute('data-pantry-view', 'categories');
+      await tabs.first().click();
     }
 
     await expectNoCriticalErrors(errors);
@@ -117,7 +152,7 @@ test.describe('I8-A Foods shell visual contract', () => {
       await setAppLanguage(page, language.code);
       await openFoods(page);
       const screen = page.locator('[data-screen="despensa"]');
-      const titleArea = page.viewportSize().width < 1024 ? page.locator('[data-app-header]') : screen;
+      const titleArea = page.locator('[data-app-header]');
       await expect(titleArea.getByRole('heading', { name: language.title, exact: true })).toBeVisible();
       await expect(screen.getByRole('tab', { name: language.meals, exact: true })).toBeVisible();
       await expect(screen.getByRole('tab', { name: language.categories, exact: true })).toBeVisible();

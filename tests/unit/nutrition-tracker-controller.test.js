@@ -43,9 +43,54 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
   const { NutritionTracker } = createController(createNutritionTrackerController);
   const source = NutritionTracker.toString();
 
-  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 169);
-  assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 43);
-  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 31);
+  assert.equal((source.match(/\buseState\s*\(/g) || []).length, 167); // RV-33 keeps the nutrient draft in the sheet.
+  assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 44);
+  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 34); // RV-35.01 tracks the acknowledged deletion.
+});
+
+contractTest("updates only the selected nutrient against the latest preferences", createControllerModule => {
+  const { NutritionTracker } = createController(createControllerModule);
+  const source = NutritionTracker.toString();
+  const save = source.slice(source.indexOf("function saveGoals("), source.indexOf("// Persists nutrition"));
+  let goals = Object.freeze({ protein: 130, fiber: 32 });
+  const calls = [];
+  const submit = new Function("editingGoals", "setCustomGoals", "setEditingGoals", "notify", "uiText",
+    save + "return saveGoals;")("protein", update => { goals = update(goals); },
+    key => calls.push(key), msg => calls.push(msg), (_, en) => en);
+  for (const invalid of [NaN, Infinity, -1, 0, ""]) submit(invalid);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(goals, { protein: 130, fiber: 32 });
+  goals = Object.freeze({ ...goals, water: 2750 });
+  submit(142.5);
+  assert.deepEqual(goals, { protein: 142.5, fiber: 32, water: 2750 });
+  submit(null);
+  assert.deepEqual(goals, { fiber: 32, water: 2750 });
+  assert.deepEqual(calls, [false, "Custom goal saved.", false, "Back to auto goal."]);
+});
+
+contractTest("ignores duplicate requests and stale dish estimates after returning to the menu", async createControllerModule => {
+  const { NutritionTracker } = createController(createControllerModule);
+  const source = NutritionTracker.toString();
+  const estimate = source.slice(source.indexOf("async function estimateMealDescription"), source.indexOf("function currentDescribedEntries"));
+  const close = source.slice(source.indexOf("async function closeMealRegistration"), source.indexOf("async function saveMealRegistration"));
+  assert.match(close, /descriptionRequestRef.current = null/);
+  const request = {current: null}, replies = [], results = [], loading = [];
+  const submit = new Function("descriptionRequestRef", "requestDishEstimate", "setDescribeResult", "setDescribeLoading",
+    'const mealDescription = "Rice", lang = "en"; ' + estimate + "return estimateMealDescription;")(
+    request, () => new Promise(resolve => replies.push(resolve)), result => results.push(result), state => loading.push(state));
+  const pending = submit();
+  await submit();
+  assert.equal(replies.length, 1);
+  request.current = null;
+  const next = submit();
+  replies[0]({status: "success", result: "stale"});
+  await pending;
+  assert.deepEqual(results, [null, null]);
+  assert.equal(loading.at(-1), true);
+  replies[1]({status: "success", result: "current"});
+  await next;
+  assert.deepEqual(results, [null, null, "current"]);
+  assert.equal(loading.at(-1), false);
 });
 
 contractTest("reuses the complete pantry ordering when search is empty", createNutritionTrackerController => {
@@ -53,7 +98,7 @@ contractTest("reuses the complete pantry ordering when search is empty", createN
   const source = NutritionTracker.toString();
 
   assert.match(source, /const sortedAllPantry = \[\.\.\.pantry\]\.sort\(comparePantryName\)/);
-  assert.match(source, /const sortedPantry = pantrySearch \? \[\.\.\.filteredPantry\]\.sort\(comparePantryName\) : sortedAllPantry/);
+  assert.match(source, /const sortedPantry = pantrySearch\.trim\(\) \? libraryMatches\(sortedAllPantry, pantrySearch\) : sortedAllPantry/);
 });
 
 contractTest("routes every I4 creation path through the existing Add contracts", createNutritionTrackerController => {
@@ -80,7 +125,8 @@ contractTest("routes browser dialog decisions through the injected generic servi
 
   assert.doesNotMatch(source, /window\.(?:alert|confirm|prompt)\s*\(/);
   assert.match(source, /await dialog\.prompt\(\{/);
-  assert.equal((source.match(/await dialog\.confirm\(\{/g) || []).length, 3);
+  assert.equal((source.match(/await dialog\.confirm\(\{/g) || []).length, 6);
+  assert.match(source, /async function removeWater[\s\S]*?await dialog\.confirm[\s\S]*?setWaterIntake/);
   assert.match(source, /tone: "danger"/);
 });
 
@@ -740,7 +786,9 @@ contractTest("delegates the image meal category to the shared result sheet", cre
   const { NutritionTracker } = createController(createNutritionTrackerController);
   const source = NutritionTracker.toString();
   const start = source.indexOf("React.createElement(imageMealFeature.ImageMealScreen");
-  const end = source.indexOf("onClose: closeImageMealMode", start);
+  const end = source.indexOf("onClose: imageMealFromMenu.current ? backToCreateMenu : closeImageMealMode", start);
+  assert.ok(end > start);
+  assert.match(source, /imageMealFromMenu\.current = fromDiary/);
   const screenBlock = source.slice(start, end);
 
   assert.ok(start >= 0);
@@ -757,7 +805,7 @@ contractTest("routes the saved-food result through existing persistence and revi
   assert.match(source, /const \[manualMealResult, setManualMealResult\] = useState\(null\)/);
   assert.match(source, /function resolveManualResultEntry\(estimate\)[\s\S]*?buildEntry\(food, quantity\)/);
   assert.match(source, /async function confirmManualMealResult\(estimate, meal\)[\s\S]*?saveMealRegistration\(meal, \[entry\]\)/);
-  assert.match(source, /function stageManualMealResult\(estimate\)[\s\S]*?items: \[\.\.\.current\.items, resolved\.entry\]/);
+  assert.match(source, /function stageManualMealResult\(estimate, destination\)[\s\S]*?setBatchMode\(true\)[\s\S]*?meal: destination \|\| current\.meal,[\s\S]*?items: \[\.\.\.current\.items, resolved\.entry\]/);
   assert.match(source, /function reviewManualMealResult\(estimate, meal\)[\s\S]*?openMealReview\(meal, \[resolved\.entry\], "manual"\)/);
   assert.match(source, /mealReview\.source === "manual"[\s\S]*?setManualMealResult\(null\)/);
 });
@@ -988,14 +1036,14 @@ contractTest("separates supplement creation from one valid daily dose using the 
   let state = [];
   const calls = [];
   const make = new Function("window", "suppPantry", "setSuppLog", "setPantrySearch", "setPantryView",
-    "setShowSuppForm", "openTab", "setSuppAddId", "setSuppAddDose", "setShowSuppAdd", "notify", "uiText",
+    "setSuppForm", "setShowSuppForm", "openTab", "setSuppAddId", "setSuppAddDose", "setShowSuppAdd", "notify", "uiText",
     block + "; return {openNewSupplement, logSupp};");
   const track = v => calls.push(v);
   const api = make({ DailyEntryModel: require("../../daily-entry-model.js") },
     [{id: "a", name: "D", dose: 5, unit: "UI"}], f => { state = f(state); },
-    track, track, track, track, track, track, track, track, pt => pt);
+    track, track, track, track, track, track, track, track, track, pt => pt);
   api.openNewSupplement();
-  assert.deepEqual(calls, ["", "supplements", true, "despensa"]);
+  assert.deepEqual(calls, [{name:"",dose:"",unit:"un",notes:""}, "", "supplements", true, "despensa"]);
   api.logSupp("unknown", 5);
   api.logSupp("a", -1);
   assert.equal(state.length, 0);
@@ -1062,4 +1110,292 @@ contractTest("meal actions protect the selected day, existing entries and reusab
   ref.current.set(day, {...original, Dinner: [first]});
   assert.equal(run("Lunch", lunch, "move", "Dinner"), false);
   assert.equal(writes.length, 3);
+});
+
+contractTest("RV-17 preserves metadata and requires confirmation before reversible deletion", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const code = source.slice(source.indexOf("function toggleFoodFavorite"), source.indexOf("function startEdit(food)"));
+  const food = {id:"a", name:"A", isFavorite:true, unit:"g", barcode:"123"};
+  let foods = [food, {id:"b"}], undo, confirmed = false;
+  const actions = new Function("pantry", "setPantry", "dialog", "uiText", "notifyWithAction", "setExpandedPantryIds",
+    code + ";return {toggleFoodFavorite, removeFood}")(foods, update => { foods = update(foods); },
+    {confirm: async options => { assert.equal(options.tone, "danger"); return confirmed; }},
+    pt => pt, (_, label, action) => { assert.equal(label,"Desfazer"); undo = action; }, () => {});
+  actions.toggleFoodFavorite("a");
+  assert.deepEqual(foods[0], {id:"a", name:"A", unit:"g", barcode:"123", favorite:false});
+  actions.toggleFoodFavorite("a");
+  assert.equal(foods[0].favorite, true);
+  await actions.removeFood("a");
+  assert.equal(foods.length, 2);
+  assert.equal(undo, undefined);
+  confirmed = true;
+  await actions.removeFood("a");
+  assert.deepEqual(foods, [{id:"b"}]);
+  foods.push({id:"c"});
+  undo();
+  undo();
+  assert.deepEqual(foods, [food, {id:"b"}, {id:"c"}]);
+});
+
+contractTest("RV-17 saves only the chosen portion, then undoes just its own entry", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const code = source.slice(source.indexOf("async function saveMealRegistration("), source.indexOf("async function saveImageMealRegistration("))
+    + source.slice(source.indexOf("async function registerPantryFood("),source.indexOf("function saveEditStaged("));
+  const food = Object.freeze({id:"a",name:"Egg",unit:"g",kcal100:165,portionSize:120});
+  const {buildEntry} = require("../../food-entry.js").createFoodEntry({
+    divisor:()=>100,createEntryId:()=>"new",getEntryTime:()=>"19:30",getPantry:()=>[food],buildDayTotals:()=>({})
+  });
+  const snapshots = new Map(), writes = [];
+  let undo, closed = 0, fail = true;
+  const ctx = {
+    window:{DailyEntryModel:require("../../daily-entry-model.js")}, buildEntry, viewDate:"today", TODAY:"today",
+    viewDateRef:{current:"today"}, activeLog:{Dinner:[{id:"old"}]}, pantryMeal:"Dinner",
+    mealLabel:meal=>meal, uiText:(_,en)=>en, setExpandedPantryIds:()=>closed++,
+    mealRegistrationSavingRef:{current:false}, setMealRegistrationSaving:()=>{}, menuDateRef:{},
+    hydratedStorageKeysRef:{current:new Set()}, dailyLogSnapshotsRef:{current:snapshots},
+    setActiveLog:update=>{const next=update(ctx.activeLog); snapshots.set("today",next); return next;},
+    dailyEntryPersistence:{granular:true,persist:async(kind,date,log)=>{
+      if(fail) throw Error("offline");
+      writes.push({kind,date,log});
+    }},
+    notify:()=>{},setLog:()=>{},notifyWithAction:(message,label,action)=>{undo=action;}
+  };
+  const save = new Function(...Object.keys(ctx), code+";return registerPantryFood")(...Object.values(ctx));
+  await save(food,130);
+  assert.equal(closed,0);
+  assert.equal(undo,undefined);
+  fail=false;
+  await Promise.all([save(food,130),save(food,130)]);
+  assert.equal(closed,1);
+  assert.equal(writes.length,1);
+  assert.equal(writes[0].log.Dinner[1].qty,130);
+  assert.equal(writes[0].log.Dinner[1].kcal,214.5);
+  snapshots.set("today",{Dinner:[...writes[0].log.Dinner,{id:"later"}]});
+  await undo();
+  assert.deepEqual(writes[1],{kind:"meal",date:"today",log:{Dinner:[{id:"old"},{id:"later"}]}});
+});
+
+contractTest("RV-18 ranks accent-free local matches and keeps a single copy per external product", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const moduleSource = require("node:fs").readFileSync(require.resolve("../../nutrition-tracker-controller.js"), "utf8");
+  const search = new Function(moduleSource.slice(moduleSource.indexOf("function libraryMatches("), moduleSource.indexOf("async function searchTrayDatabase("))+";return libraryMatches")();
+  const items = ["Com café", "Café quente", "Café", "Chá"].map(name=>({name}));
+  assert.deepEqual(search(items," CAFE "),[items[2],items[1],items[0]]);
+  assert.equal(search(items,"  "),items);
+  let foods = [];
+  let accept = false;
+  const save = new Function("setPantry","notify","uiText","pantry","reviewPantry",
+    source.slice(source.indexOf("async function saveDatabaseFood("),source.indexOf("function toggleFoodFavorite("))+
+    ";return saveDatabaseFood")(update=>{foods=update(foods);},()=>{},pt=>pt,foods,
+      async (_,incoming)=>accept ? incoming : []);
+  const external = Object.freeze({id:"off:1",name:"Café",kcal100:4,protein100:1,unit:"g"});
+  await save(external,true);
+  assert.equal(foods.length,0);
+  accept = true;
+  await save(external,true);
+  await save(external,false);
+  assert.equal(foods.length,1);
+  assert.equal(foods[0].favorite,true);
+  assert.equal(foods[0].databaseId,external.id);
+  assert.notEqual(foods[0].id,external.id);
+});
+
+contractTest("RV-19 scales snapshots and legacy quantities without changing the saved recipe and undoes only those entries", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const code = source.slice(source.indexOf("async function registerSavedMeal("),source.indexOf("function saveEditStaged("));
+  let id = 0, undo, closed = 0;
+  const entry = require("../../food-entry.js").createFoodEntry({
+    divisor:unit=>unit==="un"?1:100,createEntryId:()=>String(++id),getEntryTime:()=>"19:30",getPantry:()=>[],buildDayTotals:()=>({})
+  });
+  const snapshots = new Map(), writes = [];
+  const ctx = {
+    ...entry, window:{DailyEntryModel:require("../../daily-entry-model.js")},
+    viewDate:"today", TODAY:"today", viewDateRef:{current:"today"}, activeLog:{Dinner:[{id:"old"}]},
+    pantryMeal:"Dinner", mealLabel:meal=>meal, uiText:(_,en)=>en, setExpandedPantryIds:()=>closed++,
+    dailyLogSnapshotsRef:{current:snapshots},
+    saveMealRegistration:async (meal,items)=>{writes.push(items);return {[meal]:items};},
+    dailyEntryPersistence:{granular:true,persist:async(kind,date,log)=>writes.push(log.Dinner)},
+    notify:()=>{},setLog:()=>{},notifyWithAction:(message,label,action)=>{undo=action;}
+  };
+  const save = new Function(...Object.keys(ctx), code+";return registerSavedMeal")(...Object.values(ctx));
+  const recipe = {name:"Lunch",items:[
+    {qty:50,foodSnapshot:{id:"a",name:"Rice",unit:"g",kcal100:131,protein100:2}},
+    {qty:1,name:"Egg",unit:"un",kcal:80,protein:7}
+  ]};
+  const before = structuredClone(recipe);
+  await save(recipe,0);
+  await save(recipe,1.5);
+  await save({items:[]},1);
+  assert.equal(writes.length,0);
+  await save(recipe,2);
+  assert.equal(closed,1);
+  assert.deepEqual(writes[0].map(e=>[e.qty,e.kcal,e.protein]),[[100,131,2],[2,160,14]]);
+  assert.notEqual(writes[0][0].id,writes[0][1].id);
+  assert.deepEqual(writes[0].map(e=>e.time),["19:30","19:30"]);
+  snapshots.set("today",{Dinner:[{id:"old"},...writes[0],{id:"later"}]});
+  await undo();
+  assert.deepEqual(writes[1],[{id:"old"},{id:"later"}]);
+  assert.deepEqual(recipe,before);
+});
+
+contractTest("RV-19 editing preserves favorites and original legacy ratios, deletion is reversible", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const code = source.slice(source.indexOf("function beginTemplateEdit("),source.indexOf("function renderSavedMealCard("))
+    + source.slice(source.indexOf("function toggleMealFavorite("),source.indexOf("function loadTemplate("));
+  const entry = require("../../food-entry.js").createFoodEntry({
+    divisor:()=>100,createEntryId:()=>"1",getEntryTime:()=>"19:30",getPantry:()=>[],buildDayTotals:()=>({})
+  });
+  const make = new Function("entry","confirm","undo",`
+    const {templateItemEntry,recalcEntryQuantity}=entry, dialog={confirm}, uiText=pt=>pt;
+    let mealTemplates=[{id:"a",name:"Lunch",items:[{name:"Rice",qty:100,kcal:130,unit:"g"}]}], editingTemplateId, templateEditDraft;
+    const setMealTemplates=fn=>mealTemplates=fn(mealTemplates), setEditingTemplateId=value=>editingTemplateId=value;
+    const setTemplateEditDraft=value=>templateEditDraft=typeof value==="function"?value(templateEditDraft):value;
+    const setExpandedTemplateIds=()=>{},setExpandedPantryIds=()=>{},notify=()=>{},notifyWithAction=(_,label,fn)=>undo(fn);
+    ${code}
+    return {read:()=>mealTemplates,beginTemplateEdit,updateTemplateDraftItem,saveTemplateEdit,toggleMealFavorite,deleteTemplate};
+  `);
+  let allow=false,restore;
+  const m=make(entry,async()=>allow,fn=>restore=fn);
+  m.toggleMealFavorite("a");
+  m.beginTemplateEdit(m.read()[0]);
+  m.updateTemplateDraftItem(0,{qty:""});
+  m.saveTemplateEdit();
+  assert.equal(m.read()[0].items[0].qty,100);
+  m.updateTemplateDraftItem(0,{qty:"50"});
+  m.saveTemplateEdit();
+  assert.equal(m.read()[0].items[0].kcal,65);
+  assert.equal(m.read()[0].favorite,true);
+  await m.deleteTemplate("a");
+  assert.equal(m.read().length,1);
+  allow=true;
+  await m.deleteTemplate("a");
+  assert.equal(m.read().length,0);
+  restore(); restore();
+  assert.equal(m.read().length,1);
+});
+
+contractTest("uses the last compatible supplement by name and unit, bounded to seven indexed days", async create => {
+  const {readSupplementHistory} = createController(create);
+  const items = [{id:1,name:"D",unit:"UI"},{id:2,name:"D",unit:"mg"}];
+  const reads = [];
+  const storage = {
+    list: async prefix => ({keys:[prefix+"2026-12-17"]}),
+    listDailyDates: async () => ["2026-12-19","2026-12-20","2026-12-18"],
+    async listDailyEntriesCompatible(kind,date) {
+      assert.equal(kind,"supplement");
+      reads.push(date);
+      return [{id:"entry",date,entry:{name:"D",unit:date.endsWith("18") ? "mg" : "UI"}}];
+    }
+  };
+  const lookup = (list=items) => readSupplementHistory(storage,"2026-12-19",list,()=>false);
+  const result = await lookup();
+  assert.equal(result.complete,true);
+  assert.deepEqual(reads,["2026-12-18","2026-12-17"]);
+  assert.deepEqual([...result.dates],[[2,"2026-12-18"],[1,"2026-12-17"]]);
+  assert.equal((await lookup([...items,{...items[0],id:3}])).dates.has(1),false);
+  storage.listDailyDates = async () => Array.from({length:10},(_,i)=> "2026-11-"+(10+i));
+  reads.length = 0;
+  assert.equal((await lookup([{id:4,name:"C",unit:"g"}])).complete,false);
+  assert.equal(reads.length,7);
+  storage.list = async () => { throw Error("offline"); };
+  assert.equal((await lookup()).complete,false);
+});
+
+contractTest("supplement removal requires confirmation and undo restores its position once", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const start = source.indexOf("async function removeSuppPantry");
+  const block = source.slice(start,source.indexOf("// Custom goals",start));
+  let items = [{id:1,name:"A"},{id:2,name:"B"}], undo, confirmed = false;
+  const remove = new Function("suppPantry","setSuppPantry","setExpandedPantryIds","dialog","uiText","notifyWithAction",
+    block+";return removeSuppPantry;")(items,fn=>{items=fn(items);},()=>{},
+      {confirm:opts=>{assert.equal(opts.tone,"danger");return confirmed;}},pt=>pt,(_msg,_label,fn)=>{undo=fn;});
+  await remove(1);
+  assert.equal(items.length,2);
+  confirmed = true;
+  await remove(1);
+  assert.deepEqual(items.map(item=>item.id),[2]);
+  undo();
+  undo();
+  assert.deepEqual(items.map(item=>item.id),[1,2]);
+});
+
+contractTest("persists the selected category for custom and barcode foods without requiring it for old forms", async create => {
+  const source = createController(create).NutritionTracker.toString();
+  const block = source.slice(source.indexOf("async function addFood()"),source.indexOf("async function saveDatabaseFood("));
+  const make = new Function("form","ALL_FIELDS","setPantry","setForm","emptyFood","setNewFoodOpen","addingFood","notify","uiText","pantry","reviewPantry",
+    block+";return addFood;");
+  const noop=()=>{};
+  let items=[];
+  for (const extra of [{category:"Dairy"},{category:"Drinks",barcode:"123"},{}]) {
+    await make({name:"Milk",unit:"ml",protein100:"2",kcal100:"40",...extra},[],fn=>{items=fn(items);},
+      noop,noop,noop,false,noop,noop,items,async(existing,incoming,context)=>{
+        assert.equal(context,"create");
+        assert.equal(existing,items);
+        assert.equal(incoming[0].barcode,extra.barcode);
+        return incoming;
+      })();
+  }
+  assert.deepEqual(items.map(i=>[i.source,i.category]),[["custom","Dairy"],["scanned","Drinks"],["custom",undefined]]);
+});
+
+contractTest("a scan overrides the lookup code and name searches never inherit an old barcode", create => {
+  const source = createController(create).NutritionTracker.toString();
+  const block = source.slice(source.indexOf("function applyFoodDbProduct("), source.indexOf("function closeBarcodeModal("));
+  let form = {barcode:"old", unit:"g"};
+  const noop = () => {};
+  const apply = new Function("setForm","mapOpenFoodFactsProductToForm","notify","pickLang","lang",
+    block+";return applyFoodDbProduct")(update=>{form=update(form);}, (product,current)=>({...current,name:product.product_name}),noop,noop,"pt");
+  apply({product_name:"Scan",code:"999"}, "00123");
+  assert.equal(form.barcode,"00123");
+  apply({product_name:"Search",code:" 00456 "});
+  assert.equal(form.barcode,"00456");
+  apply({product_name:"No code"});
+  assert.equal(form.barcode,"");
+  assert.equal(form.name,"No code");
+});
+
+test("weigh-ins preserve unrelated dates, protect the last entry and scope undo to the saved change", async () => {
+  const src = require("node:fs").readFileSync(require.resolve("../../nutrition-tracker-controller.js"), "utf8");
+  const vm = require("node:vm");
+  const {createBodyMetricsModel}=require("../../body-metrics-model.js");
+  const model=createBodyMetricsModel({computeGoals:()=>({bmr:1400}),formatDateDM:x=>x,differenceInCivilDays:()=>1,createMeasurementId:()=>"test"});
+  const A={date:"2026-04-04",weight:72,id:"A",height:177,bodyFatPct:20,waistCm:83,extra:"test"};
+  const B={date:"2026-04-06",weight:71,id:"B",height:180};
+  const c={...model,TODAY:"2026-04-09",formatDateDMY:x=>x,currentHeight:181,bmrMeasurementContext:{},calculateBmrForMeasurement:()=>1400,
+  weightHistory:[A,B],uiText:(a,b)=>b,notifyWithAction:(m,l,undo,ms,kind)=>{assert.equal(kind,"weigh-in");assert.equal(ms,3000);c.undo=undo;},setWeightHistory:f=>c.weightHistory=f(c.weightHistory),setWeighInField:()=>{},setEditingWeightId:k=>c.editingWeightId=k};
+  vm.runInNewContext(src.slice(src.indexOf('function weightNotice'),src.indexOf('// Export/Import',src.indexOf('function weightNotice'))),c);
+  c.saveWeight({date:"2026-04-08",weight:"70.3"});
+  assert.equal(c.weightHistory[2].bodyFatPct,null);
+  assert.equal(c.weightHistory[2].height,181);
+  c.undo();
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.saveWeight({date:A.date,weight:"71.2"});
+  assert.equal(c.weightHistory[0].waistCm,83);
+  c.undo();
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.startEditWeight(A);
+  c.saveWeightEdit({date:B.date,weight:"70"});
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.saveWeightEdit({date:"2026-04-05",weight:"71.5",waistCm:"84"});
+  assert.equal(c.weightHistory[0].height,177);
+  assert.equal(c.weightHistory[0].extra,"test");
+  c.undo();
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.startEditWeight(A);
+  c.savedDeletion={current:null};
+  c.saveNow=async()=>{throw Error("offline")};
+  assert.equal(await c.deleteWeight(),false);
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.saveNow=async(key,value)=>{assert.equal(key,"weightHistory");assert.deepEqual(value,[B])};
+  await c.deleteWeight();
+  assert.deepEqual(c.weightHistory,[B]);
+  c.startEditWeight(B);
+  await c.deleteWeight();
+  assert.deepEqual(c.weightHistory,[B]);
+  c.undo();
+  assert.deepEqual(c.weightHistory,[A,B]);
+  c.saveWeight({date:B.date,weight:"71.2"});
+  c.weightHistory[1]={...c.weightHistory[1],weight:75};
+  c.undo();
+  assert.equal(c.weightHistory[1].weight,75);
 });

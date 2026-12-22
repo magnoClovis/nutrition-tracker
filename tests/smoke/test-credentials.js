@@ -15,7 +15,7 @@ function readLocalCredentials() {
   }
 }
 
-const localCredentials = readLocalCredentials();
+const localCredentials = process.env.TROFIA_PUBLIC_SMOKE === '1' ? {} : readLocalCredentials();
 const email = String(process.env.NUTRITION_TEST_EMAIL || localCredentials.email || '').trim();
 const password = String(process.env.NUTRITION_TEST_PASSWORD || localCredentials.password || '');
 const hasCredentials = Boolean(email && password);

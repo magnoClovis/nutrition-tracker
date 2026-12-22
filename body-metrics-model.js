@@ -170,6 +170,7 @@
       }).bmr || null;
       const bmrChartData = normalizeWeightHistory(weightHistory).map(entry => ({
         date: formatDateDM(entry.date),
+        isoDate: entry.date,
         bmr: Number(entry.bmr) || calculateBmrForMeasurement(entry, measurementContext)
       })).filter(entry => Number(entry.bmr) > 0);
 
@@ -223,12 +224,14 @@
       const sortedComposition = [...weightHistory].filter(e => Number(e.weight) > 0).sort((a, b) => a.date.localeCompare(b.date));
       const measured = sortedComposition.filter(e => Number(e.bodyFatPct) > 0 || Number(e.waistCm) > 0 || Number(e.muscleMassKg) > 0);
       const latest = [...measured].reverse()[0] || null;
-      const currentFatPct = latest && Number(latest.bodyFatPct) > 0 ? Number(latest.bodyFatPct) : null;
-      const currentWeightForBody = latest?.weight || currentWeight || null;
+      // Waist-only measurements must not replace the last paired fat and weight.
+      const latestFat = measured.filter(entry => Number(entry.bodyFatPct) > 0).pop();
+      const currentFatPct = latestFat ? Number(latestFat.bodyFatPct) : null;
+      const currentWeightForBody = latestFat?.weight || null;
       const fatKg = currentFatPct && currentWeightForBody ? currentWeightForBody * currentFatPct / 100 : null;
       const leanMassKg = fatKg && currentWeightForBody ? currentWeightForBody - fatKg : null;
       const targetPct = Number(nutritionPrefs.bodyFatGoal || 0);
-      const weightTarget = leanMassKg && targetPct > 0 && targetPct < 60 ? leanMassKg / (1 - targetPct / 100) : null;
+      const weightTarget = leanMassKg && targetPct > 0 && targetPct <= 60 ? leanMassKg / (1 - targetPct / 100) : null;
       const fatToLose = weightTarget && currentWeightForBody ? Math.max(0, currentWeightForBody - weightTarget) : null;
       const fatEntries = sortedComposition.filter(e => Number(e.bodyFatPct) > 0 && Number(e.weight) > 0).map(e => ({
         ...e,

@@ -183,6 +183,35 @@ contractTest("suspends stale saves until a backup import can safely win", async 
   assert.equal(timer.pending.size, 0);
 });
 
+contractTest("explicit saves supersede queued data, serialize with in-flight writes and propagate failure", async ({createAutosaveScheduler})=>{
+  const timer = createTimerHarness();
+  const timersByKey = {}, writes = [];
+  let release;
+  const scheduler = () => createAutosaveScheduler({
+    storage:{set:async (key,v)=>{
+      writes.push(v);
+      if(v==="pending") await new Promise(resolve=>{release=resolve});
+      if(v==="failure") throw Error("offline");
+    }},
+    setTimer:timer.setTimer,clearTimer:timer.clearTimer,timersByKey,onPersisted:()=>{}
+  });
+  const first = scheduler();
+  first.scheduleSave("weightHistory","pending");
+  timer.fire(1);
+  first.scheduleSave("weightHistory","stale");
+  const next = scheduler();
+  const saving = next.saveNow("weightHistory",[1]);
+  timer.fire(2);
+  assert.deepEqual(writes,["pending"]);
+  release();
+  await saving;
+  assert.deepEqual(writes,["pending","[1]"]);
+  await assert.rejects(next.saveNow("weightHistory","failure"),/offline/);
+  await first.suspend();
+  await assert.rejects(next.saveNow("weightHistory",[]),/suspended/);
+  first.resume();
+});
+
 contractTest("publishes the same factory and requires every scheduler dependency", ({ createAutosaveScheduler }) => {
   assert.equal(typeof createAutosaveScheduler, "function");
   assert.throws(

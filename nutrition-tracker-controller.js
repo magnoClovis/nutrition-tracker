@@ -145,6 +145,39 @@
     }
   }
 
+  // Diary entries have no pantry ID. Never attribute a shared name/unit to one of two cards.
+  async function readSupplementHistory(storage, today, items, cancelled) {
+    const dates = new Map();
+    const counts = new Map();
+    const key = item => JSON.stringify([item.name, item.unit === "IU" ? "UI" : item.unit]);
+    for (const item of items) counts.set(key(item), (counts.get(key(item)) || 0) + 1);
+    const pending = new Map(items.filter(item => counts.get(key(item)) === 1).map(item => [key(item),item.id]));
+    if (!pending.size) return {dates, complete:true};
+    try {
+      const [daily, legacy] = await Promise.all([
+        storage.listDailyDates?.() ?? [], storage.list("suppLog_")
+      ]);
+      const candidates = [...new Set([...daily, ...legacy.keys.map(k => k.slice(8))])]
+        .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) && date < today).sort().reverse();
+      // Bound the read cost even when a supplement has never been taken.
+      for (const date of candidates.slice(0, 7)) {
+        if (cancelled() || !pending.size) break;
+        const entries = storage.listDailyEntriesCompatible
+          ? (await storage.listDailyEntriesCompatible("supplement",date)).map(document => document.entry)
+          : JSON.parse((await storage.get("suppLog_"+date)).value);
+        for (const entry of entries) {
+          const k = key(entry);
+          if (!pending.has(k)) continue;
+          dates.set(pending.get(k),date);
+          pending.delete(k);
+        }
+      }
+      return {dates, complete:!pending.size || candidates.length <= 7};
+    } catch {
+      return {dates, complete:false};
+    }
+  }
+
   async function readDailyStateForDate({ storage, date, normalizeMealKeys }) {
     const keys = {
       log: DAILY_STORAGE_PREFIXES.log + date,
@@ -835,6 +868,16 @@
       return status;
     }
 
+    function libraryMatches(items, query) {
+      const fold = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+      const term = fold(query);
+      if (!term) return items;
+      return items.map(item => {
+        const name = fold(item.name);
+        return {item, rank:name === term ? 0 : name.startsWith(term) ? 1 : name.includes(term) ? 2 : 3};
+      }).filter(match => match.rank < 3).sort((a,b) => a.rank-b.rank).map(match => match.item);
+    }
+
     async function searchTrayDatabase(term) {
       const products = await searchOpenFoodFactsProducts(term);
       const foods = new Map();
@@ -843,6 +886,8 @@
         if (!mapped.name || mapped.kcal100 == null || mapped.protein100 == null) continue;
         const id = "off:" + JSON.stringify([mapped.name, product.brands, product.quantity, mapped.kcal100, mapped.protein100, mapped.carbs100, mapped.fat100]);
         const food = {id, name:mapped.name, unit:"g"};
+        const code = String(product.code ?? "").trim();
+        if (code) food.barcode = code;
         for (const [key, value] of Object.entries(mapped)) {
           if (key.endsWith("100") && value != null && value !== "" && Number.isFinite(Number(value))) food[key] = Number(value);
         }
@@ -1087,6 +1132,7 @@
       const mealRegistrationSavingRef = useRef(false);
       const [imageMealOpen, setImageMealOpen] = useState(false);
       const [imageMealState, setImageMealState] = useState(null);
+      const imageMealFromMenu = useRef(false);
       const imageMealFlowRef = useRef(null);
       const imageMealUnsubscribeRef = useRef(null);
       const imageMealClosePromiseRef = useRef(null);
@@ -1094,6 +1140,7 @@
       const imageMealPreviousPhaseRef = useRef(null);
       function openTab(nextTab, opts = {}) {
         const normalizedTab = normalizeTabKey(nextTab);
+        if (normalizedTab === "semana" && tab === normalizedTab) window.scrollTo?.(0,0);
         setTab(currentTab => {
           tabHistoryRef.current = resolveNextTabHistory(tabHistoryRef.current, {
             currentTab,
@@ -1181,6 +1228,10 @@
           setBarcodeModalOpen(mode === "barcode");
           return;
         }
+        if (mode === "image") {
+          openImageMealMode({ fromDiary: true });
+          return;
+        }
         selectAddMode(mode);
       }
       function closeCreateMenu() {
@@ -1231,6 +1282,7 @@
       const [describeMeal, setDescribeMeal] = useState("Almoço");
       const [describeResult, setDescribeResult] = useState(null);
       const [describeLoading, setDescribeLoading] = useState(false);
+      const descriptionRequestRef = useRef(null);
       const [feedbackLoading, setFeedbackLoading] = useState(false);
       const [feedbackText, setFeedbackText] = useState("");
       const [feedbackPeriod, setFeedbackPeriod] = useState(null);
@@ -1329,6 +1381,7 @@
       const [diaryMealEvaluationDetail, setDiaryMealEvaluationDetail] = useState(null);
       const [entryMenuId, setEntryMenuId] = useState(null);
       const [weightHistory, setWeightHistory] = useState([]);
+      const savedDeletion = useRef(null);
       const [profileData, setProfileData] = useState({ birthDate: "", gender: "", height: "" });
       const [goalHistory, setGoalHistory] = useState({});
       const hydratedStorageKeysRef = useRef(new Set());
@@ -1363,14 +1416,6 @@
         date: TODAY
       });
       const [editingWeightId, setEditingWeightId] = useState(null);
-      const [editWeightForm, setEditWeightForm] = useState({
-        weight: "",
-        height: "",
-        bodyFatPct: "",
-        waistCm: "",
-        muscleMassKg: "",
-        date: ""
-      });
       const [bodyGoalForm, setBodyGoalForm] = useState({
         currentFatPct: "",
         targetFatPct: "",
@@ -1387,8 +1432,6 @@
       const [recentMeals, setRecentMeals] = useState([]);
       const [historyRevision, setHistoryRevision] = useState(0);
       const [showRecentMeals, setShowRecentMeals] = useState(false);
-      const [editStagedIdx, setEditStagedIdx] = useState(null);
-      const [editStagedQty, setEditStagedQty] = useState("");
       // Water
       const [waterIntake, setWaterIntake] = useState([]);
       const [waterInput, setWaterInput] = useState("");
@@ -1415,7 +1458,6 @@
       // Custom goals
       const [customGoals, setCustomGoals] = useState({});
       const [editingGoals, setEditingGoals] = useState(false);
-      const [goalDraft, setGoalDraft] = useState({});
       const [pantrySearch, setPantrySearch] = useState("");
       const [pantryView, setPantryView] = useState("foods");
       const [pantryFilter, setPantryFilter] = useState("all");
@@ -1427,7 +1469,8 @@
       const [addTemplateSearch, setAddTemplateSearch] = useState("");
       const [expandedTemplateIds, setExpandedTemplateIds] = useState({});
       const [expandedPantryIds, setExpandedPantryIds] = useState({});
-      const [expandedWeightHistoryIds, setExpandedWeightHistoryIds] = useState({});
+      const [weighInField,setWeighInField] = useState(null);
+      const [historyLimit, setHistoryLimit] = useState(5);
       const [browsedWeek, setBrowsedWeek] = useState(null);
       const [weekMarkers, setWeekMarkers] = useState({});
       const weekGestureRef = useRef(null);
@@ -1436,6 +1479,18 @@
       const [calendarMonth, setCalendarMonth] = useState(TODAY.slice(0, 7));
       const [calendarData, setCalendarData] = useState({});
       const [calendarLoading, setCalendarLoading] = useState(false);
+      const [suppHistory, setSuppHistory] = useState(null);
+      const readSupplements = loaded && tab === "despensa" && pantryView === "supplements" && !pantrySearch.trim();
+      const historyKey = readSupplements && suppPantry.length ?
+        JSON.stringify(suppPantry.map(({id,name,unit}) => ({id,name,unit}))) : "";
+      useEffect(() => {
+        if (!historyKey) return;
+        let cancelled = false;
+        readSupplementHistory(storage, TODAY, JSON.parse(historyKey), () => cancelled).then(result => {
+          if (!cancelled) setSuppHistory({...result, today:TODAY, historyKey});
+        });
+        return () => { cancelled = true; };
+      }, [historyKey, TODAY]);
       const [suppPantryOpen, setSuppPantryOpen] = useState(false);
       const [editEntryId, setEditEntryId] = useState(null);
       const [editEntryQty, setEditEntryQty] = useState("");
@@ -1446,7 +1501,7 @@
         dailyEntryPersistenceRef.current = window.DailyEntryPersistence.createDailyEntryPersistence({storage});
       }
       const dailyEntryPersistence = dailyEntryPersistenceRef.current;
-      const { scheduleSave, suspend: suspendAutosaves, resume: resumeAutosaves } = window.AutosaveScheduler.createAutosaveScheduler({
+      const { scheduleSave, saveNow, suspend: suspendAutosaves, resume: resumeAutosaves } = window.AutosaveScheduler.createAutosaveScheduler({
         storage,
         setTimer: (callback, delay) => setTimeout(callback, delay),
         clearTimer: handle => clearTimeout(handle),
@@ -1678,6 +1733,7 @@
         if (loaded && canPersistHydratedKey("trainingByDate", trainingByDate, hydratedStorageKeysRef.current)) scheduleSave("trainingByDate", trainingByDate);
       }, [trainingByDate, loaded]);
       useEffect(() => {
+        if (weightHistory === savedDeletion.current) return;
         if (loaded && canPersistHydratedKey("weightHistory", weightHistory, hydratedStorageKeysRef.current)) scheduleSave("weightHistory", weightHistory);
       }, [weightHistory, loaded]);
       // Update function refs on every render (data refs set later, after activeLog is declared)
@@ -1830,13 +1886,16 @@
           loadWeekData();
         }
 
-      }, [tab, loaded, log, trainingByDate, goalHistory, weightHistory, customGoals, nutritionPrefs, historyRevision]);
+      }, [tab, loaded, TODAY, log, waterIntake, waterGoal, trainingByDate, goalHistory, weightHistory, profileData, customGoals, nutritionPrefs, historyRevision]);
       async function loadWeekData() {
         const days = await loadWeekRows({
           today: TODAY,
+          todayWater: tab === "semana" ? waterIntake : undefined,
+          waterGoal,
           todayLog: log,
           trainingByDate,
           goalContext: {
+            buildDailyGoalModel,
             weightHistory,
             currentWeight,
             currentHeight,
@@ -1853,6 +1912,7 @@
         setMealAverages(avgs);
       }
       const mobileSearch = tab === "adicionar" && !addingFood && batchMode && !imageMealOpen && !describeMode;
+      const descriptionOpen = tab === "adicionar" && !addingFood && describeMode && !imageMealOpen && !describeResult;
       const showRegistration = tab === "adicionar" || createMenuOpen;
       useEffect(() => {
         if (!loaded || !showRegistration) return;
@@ -1874,7 +1934,7 @@
           setNotification("");
         }, duration));
       }
-      function notifyWithAction(message, actionLabel, onAction, duration = 8000) {
+      function notifyWithAction(message, actionLabel, onAction, duration = 8000, presentation) {
         const activeTimer = notificationTimers.get(setNotification);
         if (activeTimer) clearTimeout(activeTimer);
         const dismiss = () => {
@@ -1885,6 +1945,7 @@
         };
         setNotification({
           text: message,
+          ...(presentation && { presentation }),
           actionLabel,
           onAction: async () => {
             dismiss();
@@ -2131,7 +2192,9 @@
         return `${rnd(value)}${unit} / ${rnd(target)}${unit} (${pct}%)`;
       }
       function applyFoodDbProduct(product, barcode = product.code) {
-        setForm(formValue => ({...mapOpenFoodFactsProductToForm(product, formValue), barcode: barcode || ""}));
+        // A leitura tem prioridade. Um novo produto sem código limpa o anterior.
+        const code = String(barcode ?? "").trim();
+        setForm(current => ({...mapOpenFoodFactsProductToForm(product, current), barcode: code}));
         notify(pickLang(lang, "Valores importados do Open Food Facts. Revise antes de salvar.", "Values imported from Open Food Facts. Please review before saving.", "Valores importados de Open Food Facts. Revisa antes de guardar."), 6000);
       }
       function closeBarcodeModal() {
@@ -2265,7 +2328,7 @@
           }
         });
       }
-      function openImageMealMode() {
+      function openImageMealMode({ fromDiary = false } = {}) {
         if (!imageMealFeature || typeof imageMealFeature.createFlow !== "function" ||
             typeof imageMealFeature.ImageMealScreen !== "function") {
           notify(uiText(
@@ -2305,7 +2368,9 @@
         setAddTemplatesOpen(false);
         setDescribeMode(false);
         setBatchMode(false);
+        imageMealFromMenu.current = fromDiary;
         setImageMealOpen(true);
+        if (fromDiary) void imageMealFlowRef.current.openEmbeddedFromDiary?.();
       }
       useEffect(() => () => {
         const unsubscribe = imageMealUnsubscribeRef.current;
@@ -2343,7 +2408,7 @@
         imageMealPreviousPhaseRef.current = phase;
         let selector = null;
         if (phase === "camera-opening") selector = "[data-camera-close='true']";
-        else if (phase === "error" && imageMealState.error === "permission-denied") {
+        else if (phase === "error" && !imageMealState.photo && ["permission-denied", "camera-unavailable"].includes(imageMealState.error)) {
           selector = "[data-camera-open-settings='true'], [data-image-meal-choose-gallery='true']";
         } else if (phase === "processing" && previousPhase === "camera-frozen") {
           selector = "[data-image-meal-cancel='true']";
@@ -2351,10 +2416,15 @@
           selector = "[data-image-meal-open-camera='true']";
         }
         if (!selector) return;
-        requestAnimationFrame(() => {
+        const frame = requestAnimationFrame(() => {
           const target = document.querySelector(selector);
+          if (phase === "error") {
+            const panel = target?.closest('[data-app-main="adicionar"]');
+            if (panel) panel.scrollTop = 0;
+          }
           if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
         });
+        return () => cancelAnimationFrame(frame);
       }, [imageMealOpen, imageMealState?.phase, imageMealState?.error]);
       function applySelectedMealTime(items, control = mealTimeControl) {
         return applyMealRegistrationTime(
@@ -2367,12 +2437,15 @@
           notify(pickLang(lang, "Descreva o prato primeiro.", "Describe the dish first.", "Describe el plato primero."));
           return;
         }
+        if (descriptionRequestRef.current) return;
+        const request = {};
+        descriptionRequestRef.current = request;
         setDescribeLoading(true);
         setDescribeResult(null);
         const dishDescription = mealDescription.trim();
-        const estimateRequest = requestDishEstimate({ description: dishDescription, lang });
         try {
-          const estimate = await estimateRequest;
+          const estimate = await requestDishEstimate({ description: dishDescription, lang });
+          if (descriptionRequestRef.current !== request) return;
           if (estimate.status === "success") {
             setDescribeResult(estimate.result);
           } else if (estimate.status === "not-identifiable") {
@@ -2383,9 +2456,14 @@
             ), 7000);
           }
         } catch (_) {
+          if (descriptionRequestRef.current !== request) return;
           notify(pickLang(lang, "Erro: ", "Error: ", "Error: ") + (_.message || pickLang(lang, "Não foi possível estimar.", "Could not estimate.", "No fue posible estimar.")), 8000);
+        } finally {
+          if (descriptionRequestRef.current === request) {
+            descriptionRequestRef.current = null;
+            setDescribeLoading(false);
+          }
         }
-        setDescribeLoading(false);
       }
       function currentDescribedEntries() {
         try {
@@ -2458,7 +2536,20 @@
         if (isNaN(parsed) || parsed <= 0) return;
         setWaterCustomPreset(parsed);
       }
-      function removeWater(id) {
+      function editWater(id, ml, time) {
+        if (!id || !Number.isInteger(ml) || ml<1 || ml>2000 || (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) return;
+        setWaterIntake(previous=>window.DailyEntryModel.applyEntryListMutation(previous,{
+          type:"update", entryId:id, update:entry=>({...entry,ml,time:time||entry.time})
+        }));
+      }
+      async function removeWater(id) {
+        const entry = waterIntake.find(item=>item.id===id);
+        if (!entry || !await dialog.confirm({
+          title:uiText("Excluir registro de água?", "Delete water entry?", "¿Eliminar registro de agua?"),
+          message:entry.ml+" ml · "+entry.time, tone:"danger",
+          confirmLabel:uiText("Excluir","Delete","Eliminar"),
+          cancelLabel:uiText("Cancelar","Cancel","Cancelar")
+        })) return;
         setWaterIntake(previous => window.DailyEntryModel.applyEntryListMutation(
           previous,
           {type: "remove", entryId: id}
@@ -2468,12 +2559,13 @@
       // Supplements
       function addSuppToPantry() {
         if (!suppForm.name.trim() || !Number.isFinite(Number(suppForm.dose)) || Number(suppForm.dose) <= 0) return;
-        setSuppPantry(p => [...p, {
-          id: Date.now().toString(),
-          ...suppForm,
-          name: suppForm.name.trim(),
-          dose: Number(suppForm.dose)
-        }]);
+        const item = {
+          id: suppForm.id ?? Date.now().toString(),
+          name: suppForm.name.trim(), unit:suppForm.unit,
+          notes:(suppForm.notes || "").trim(), dose:Number(suppForm.dose)
+        };
+        setSuppPantry(previous => suppForm.id == null ? [...previous,item] :
+          previous.map(s => s.id === item.id ? {...s,...item} : s));
         setSuppForm({
           name: "",
           dose: "",
@@ -2484,6 +2576,7 @@
         notify(uiText("Suplemento salvo.", "Supplement saved.", "Suplemento guardado."));
       }
       function openNewSupplement() {
+        setSuppForm({name:"",dose:"",unit:"un",notes:""});
         setPantrySearch("");
         setPantryView("supplements");
         setShowSuppForm(true);
@@ -2519,31 +2612,41 @@
           {type: "remove", entryId: id}
         ));
       }
-      function removeSuppPantry(id) {
+      async function removeSuppPantry(id) {
+        const index = suppPantry.findIndex(s => s.id === id);
+        if (index < 0) return;
+        const item = suppPantry[index];
+        const ok = await dialog.confirm({
+          title:uiText("Excluir suplemento?", "Delete supplement?", "¿Eliminar suplemento?"),
+          message:item.name, tone:"danger",
+          confirmLabel:uiText("Excluir","Delete","Eliminar"),
+          cancelLabel:uiText("Cancelar","Cancel","Cancelar")
+        });
+        if (!ok) return;
+        setExpandedPantryIds({});
         setSuppPantry(p => p.filter(s => s.id !== id));
+        notifyWithAction(uiText("Suplemento excluído.", "Supplement deleted.", "Suplemento eliminado."),
+          uiText("Desfazer","Undo","Deshacer"), () => {
+            setSuppPantry(p => p.some(s => s.id === id) ? p :
+              [...p.slice(0,index),item,...p.slice(index)]);
+          });
       }
 
       // Custom goals
-      function startEditGoals() {
-        setGoalDraft({
-          protein: customGoals.protein || "",
-          kcal: customGoals.kcal || "",
-          carbs: customGoals.carbs || "",
-          fat: customGoals.fat || "",
-          fiber: customGoals.fiber || "",
-          salt: customGoals.salt || "",
-          water: customGoals.water || ""
+      // Only the confirmed nutrient changes. The keypad owns its unsaved draft.
+      function saveGoals(value) {
+        const key = editingGoals;
+        if (!key || (value !== null && (!Number.isFinite(value) || value <= 0))) return;
+        setCustomGoals(previous => {
+          const next = {...previous};
+          if (value === null) delete next[key];
+          else next[key] = value;
+          return next;
         });
-        setEditingGoals(true);
-      }
-      function saveGoals() {
-        const cg = {};
-        Object.entries(goalDraft).forEach(([k, v]) => {
-          if (v !== "") cg[k] = parseFloat(v);
-        });
-        setCustomGoals(cg);
         setEditingGoals(false);
-        notify(uiText("Metas atualizadas.", "Targets updated.", "Metas actualizadas."));
+        notify(value === null
+          ? uiText("Meta automática restaurada.", "Back to auto goal.", "Meta automática restaurada.")
+          : uiText("Meta personalizada salva.", "Custom goal saved.", "Meta personalizada guardada."));
       }
       // Persists nutrition and body-goal preferences. The object is kept flat because
       // Firestore stores these as profile fields under nutrition/{uid}; empty values
@@ -2621,6 +2724,8 @@
             return;
           }
           setPatternsText(result.text);
+          setPatternsLoading(false);
+          return result.text;
         } catch (_) {
           notify(pickLang(lang, "Erro: ", "Error: ", "Error: ") + (_.message || pickLang(lang, "Não foi possível analisar.", "Could not analyze.", "No se pudo analizar.")), 8000);
         }
@@ -2935,7 +3040,7 @@
               ]))
             },
             week: weekData.map(day => ({
-              hasData: day.hasData,
+              hasData: day.hasData && !day.isToday,
               date: day.date,
               protein: day.protein,
               proteinGoal: day.proteinGoal,
@@ -2963,6 +3068,8 @@
             return;
           }
           setFeedbackText(result.text);
+          setFeedbackLoading(false);
+          return result.text;
         } catch (_) {
           notify(pickLang(lang, "Erro: ", "Error: ", "Error: ") + (_.message || pickLang(lang, "Não foi possível gerar o feedback.", "Could not generate feedback.", "No fue posible generar el feedback.")), 8000);
         }
@@ -3313,6 +3420,10 @@
           setCreateMeal(staged.meal);
           setCreateTime(mealTimeControl.open ? mealTimeControl.value : "");
         }
+        // A late estimate must not replace the draft on the next visit.
+        descriptionRequestRef.current = null;
+        setDescribeLoading(false);
+        setDescribeResult(null);
         pendingScrollRestoreRef.current = origin.scrollY;
         mealRegistrationOriginRef.current = null;
         setManualMealResult(null);
@@ -3345,9 +3456,9 @@
           ));
         } catch (_) {
           notify(uiText(
-            "Não foi possível salvar a refeição. Verifique a conexão e tente novamente.",
-            "Could not save the meal. Check your connection and try again.",
-            "No se pudo guardar la comida. Comprueba la conexión e inténtalo de nuevo."
+            "Erro ao salvar a refeição. Confira o Diário antes de tentar novamente.",
+            "Error saving the meal. Check the Diary before trying again.",
+            "Error al guardar la comida. Revisa el Diario antes de volver a intentarlo."
           ), 8000);
           return null;
         } finally {
@@ -3428,6 +3539,9 @@
           name: form.name.trim(),
           unit: form.unit
         };
+        if (food.unit !== "un" && portion > 0) food.portionSize = portion;
+        if (form.category) food.category = form.category;
+        food.source = form.barcode ? "scanned" : "custom";
         if (convertUnitFrom100g) food.unitWeightG = unitWeight;
         if (form.barcode) food.barcode = String(form.barcode);
         ALL_FIELDS.forEach(f => {
@@ -3455,8 +3569,41 @@
           )
           : uiText("Alimento salvo.", "Food saved.", "Alimento guardado."));
       }
-      function removeFood(id) {
-        setPantry(p => p.filter(f => f.id !== id));
+      async function saveDatabaseFood(food, favorite) {
+        const alreadySaved = item => item.databaseId === food.id || item.id === food.id;
+        if (pantry.some(alreadySaved)) return;
+        const copy = {...food, id:Date.now().toString(), databaseId:food.id, source:"database", favorite};
+        const accepted = await reviewPantry(pantry, [copy], "create");
+        if (!accepted?.length) return;
+        setPantry(current => current.some(alreadySaved) ? current : [...current, copy]);
+        notify(uiText("Salvo nos meus alimentos.", "Saved to my foods.", "Guardado en mis alimentos."));
+      }
+      function toggleFoodFavorite(id) {
+        setPantry(current => current.map(food => {
+          if (food.id !== id) return food;
+          const {isFavorite, ...rest} = food;
+          return {...rest, favorite: !(food.favorite || isFavorite)};
+        }));
+      }
+      async function removeFood(id) {
+        const index = pantry.findIndex(food => food.id === id);
+        if (index < 0) return;
+        const food = pantry[index];
+        const ok = await dialog.confirm({
+          title: uiText("Excluir alimento?", "Delete food?", "¿Eliminar alimento?"),
+          message: food.name,
+          tone: "danger",
+          confirmLabel: uiText("Excluir", "Delete", "Eliminar"),
+          cancelLabel: uiText("Cancelar", "Cancel", "Cancelar")
+        });
+        if (!ok) return;
+        setExpandedPantryIds({});
+        setPantry(current => current.filter(item => item.id !== id));
+        notifyWithAction(uiText("Alimento excluído.", "Food deleted.", "Alimento eliminado."),
+          uiText("Desfazer", "Undo", "Deshacer"), () => {
+            setPantry(current => current.some(item => item.id === id) ? current :
+              [...current.slice(0, index), food, ...current.slice(index)]);
+          });
       }
       function startEdit(food) {
         const f = {
@@ -3593,11 +3740,13 @@
         notify(uiText(`${resolved.food.name} adicionado.`, `${resolved.food.name} added.`, `${resolved.food.name} añadido.`));
         await closeMealRegistration();
       }
-      function stageManualMealResult(estimate) {
+      function stageManualMealResult(estimate, destination) {
         const resolved = resolveManualResultEntry(estimate);
         if (!resolved) return;
+        setBatchMode(true);
         setStaged(current => ({
           ...current,
+          meal: destination || current.meal,
           items: [...current.items, resolved.entry]
         }));
         setManualMealResult(null);
@@ -3761,15 +3910,20 @@
         setShowSaveTemplateModal(false);
         notify(uiText("Modelo salvo.", "Meal template saved.", "Modelo guardado."));
       }
+      function toggleMealFavorite(id) {
+        setMealTemplates(list => list.map(t => t.id === id ? {...t, favorite:!t.favorite} : t));
+      }
       async function deleteTemplate(id) {
         const tmpl = mealTemplates.find(t => t.id === id);
-        const templateName = tmpl?.name || "";
+        if (!tmpl) return;
+        const index = mealTemplates.indexOf(tmpl);
+        const templateName = tmpl.name;
         const ok = await dialog.confirm({
           title: uiText("Excluir refeição salva?", "Delete saved meal?", "¿Eliminar comida guardada?"),
           message: uiText(
-            `"${templateName}" será removida das suas refeições salvas. Esta ação não pode ser desfeita.`,
-            `"${templateName}" will be removed from your saved meals. This action cannot be undone.`,
-            `"${templateName}" se eliminará de tus comidas guardadas. Esta acción no se puede deshacer.`
+            `"${templateName}" será removida das suas refeições salvas.`,
+            `"${templateName}" will be removed from your saved meals.`,
+            `"${templateName}" se eliminará de tus comidas guardadas.`
           ),
           tone: "danger",
           confirmLabel: uiText("Excluir", "Delete", "Eliminar"),
@@ -3783,7 +3937,12 @@
           delete next[id];
           return next;
         });
-        notify(uiText("Refeição salva apagada.", "Saved meal deleted.", "Comida guardada eliminada."));
+        setExpandedPantryIds({});
+        notifyWithAction(uiText("Refeição salva apagada.", "Saved meal deleted.", "Comida guardada eliminada."),
+          uiText("Desfazer","Undo","Deshacer"), () => {
+            setMealTemplates(list => list.some(t => t.id === id) ? list :
+              [...list.slice(0,index), tmpl, ...list.slice(index)]);
+          });
       }
       function loadTemplate(t) {
         const items = templateEntries(t).filter(Boolean);
@@ -3858,8 +4017,40 @@
         resetMealTimeControl();
         if (fromMenu) closeCreateMenu();
         else await closeMealRegistration();
-        notifyWithAction(
+        offerMealUndo(meal, items, registrationDate, savedLog,
           uiText("Refeição repetida no Diário.", "Meal logged again.", "Comida repetida en el Diario."),
+          uiText("Repetição desfeita.", "Repeat undone.", "Repetición deshecha."));
+      }
+      async function registerSavedMeal(template, multiplier) {
+        if (!Number.isSafeInteger(multiplier) || multiplier < 1 || !activeLog || viewDateRef.current !== viewDate) return;
+        const items = templateEntries(template).map(entry => recalcEntryQuantity(entry, Number(entry.qty) * multiplier));
+        if (!items.length || items.some(item => !Number.isFinite(item.qty) || item.qty <= 0)) {
+          notify(uiText("Revise as quantidades dos ingredientes.", "Check ingredient quantities.", "Revisa las cantidades de los ingredientes."));
+          return;
+        }
+        const saved = await saveMealRegistration(pantryMeal, items);
+        if (!saved) return;
+        setExpandedPantryIds({});
+        const label = mealLabel(pantryMeal);
+        const kcal = Math.round(items.reduce((sum,item) => sum + Number(item.kcal || 0), 0));
+        offerMealUndo(pantryMeal, items, viewDate, saved,
+          uiText(`${template.name} em ${label}`, `${template.name} added to ${label}`, `${template.name} en ${label}`) + ` · ${kcal} kcal`,
+          uiText("Registro desfeito.", "Entry undone.", "Registro deshecho."));
+      }
+      async function registerPantryFood(food, quantity) {
+        if (!Number.isFinite(quantity) || quantity <= 0 || !activeLog || viewDateRef.current !== viewDate) return;
+        const item = buildEntry(food, quantity);
+        const saved = await saveMealRegistration(pantryMeal, [item]);
+        if (!saved) return;
+        setExpandedPantryIds({});
+        const label = mealLabel(pantryMeal);
+        const calories = item.kcal == null ? "" : ` · ${Math.round(item.kcal)} kcal`;
+        offerMealUndo(pantryMeal, [item], viewDate, saved,
+          uiText(`${food.name} em ${label}`, `${food.name} added to ${label}`, `${food.name} en ${label}`) + calories,
+          uiText("Registro desfeito.", "Entry undone.", "Registro deshecho."));
+      }
+      function offerMealUndo(meal, items, registrationDate, savedLog, message, undone) {
+        notifyWithAction(message,
           uiText("Desfazer", "Undo", "Deshacer"),
           async () => {
             let nextLog = dailyLogSnapshotsRef.current.get(registrationDate) || savedLog;
@@ -3878,8 +4069,8 @@
               }
               dailyLogSnapshotsRef.current.set(registrationDate, nextLog);
               if (registrationDate === TODAY) setLog(nextLog);
-              else if (registrationDate === viewDate) setHistoryLog(nextLog);
-              notify(uiText("Repetição desfeita.", "Repeat undone.", "Repetición deshecha."));
+              else if (registrationDate === viewDateRef.current) setHistoryLog(nextLog);
+              notify(undone);
             } catch (_) {
               notify(uiText(
                 "Não foi possível desfazer agora.",
@@ -3890,20 +4081,13 @@
           }
         );
       }
-      function saveEditStaged() {
-        const qty = parseFloat(editStagedQty);
-        if (isNaN(qty) || qty <= 0) {
-          setEditStagedIdx(null);
-          return;
-        }
-        setStaged(s => ({
-          ...s,
-          items: s.items.map((item, i) => {
-            if (i !== editStagedIdx) return item;
-            return recalcEntryQuantity(item, qty);
-          })
+      function saveEditStaged(id, value) {
+        const qty = Number(value);
+        if (!Number.isFinite(qty) || qty <= 0 || mealRegistrationSavingRef.current) return;
+        setStaged(current => ({
+          ...current,
+          items: current.items.map(item => item.id === id ? recalcEntryQuantity(item, qty) : item)
         }));
-        setEditStagedIdx(null);
       }
 
       // Backfills a dated BMR snapshot for existing weight measurements once the
@@ -3922,65 +4106,62 @@
         });
       }, [loaded, profileData.birthDate, profileData.gender, profileData.height]);
 
-      // Saves the daily measurement record. Optional body-composition fields stay in
-      // the same weightHistory entry so charts, forecasts and exports can read one
-      // chronological source of truth.
-      function saveWeight() {
-        if (!weightForm.weight && !weightForm.height && !weightForm.bodyFatPct && !weightForm.waistCm && !weightForm.muscleMassKg) return;
-        const entryDate = weightForm.date || TODAY;
-        const existing = getWeightForDate(weightHistory, entryDate);
+      function weightNotice(message, before, after) {
+        notifyWithAction(message,uiText("Desfazer","Undo","Deshacer"),()=>{
+          setWeightHistory(history=>{
+            const current = history.find(e=>e.date===(after || before).date);
+            // Undo only the change shown, never a later edit or another date.
+            if (after ? !current || Object.keys(after).some(k=>current[k]!==after[k]) : current) return history;
+            if (before && after && before.date!==after.date && history.some(e=>e.date===before.date)) return history;
+            if (!before) return history.filter(e=>e.date!==after.date);
+            return upsertWeightEntry(history,before,after?.date);
+          });
+        },3000,"weigh-in");
+      }
+
+      function saveWeight(draft, previousDate) {
+        if (!draft.date || draft.date > TODAY || !(Number(draft.weight)>0 && Number(draft.weight)<=400)) return;
+        const existing = weightHistory.find(item=>item.date===(previousDate || draft.date));
+        if (previousDate && (!existing || (previousDate!==draft.date && weightHistory.some(e=>e.date===draft.date)))) return;
+        const measurement = key => optionalNumber(draft[key]) ?? (previousDate ? null : existing?.[key] ?? null);
         const entry = {
+          ...existing,
           id: existing?.id || Date.now().toString(),
-          date: entryDate,
-          weight: optionalNumber(weightForm.weight) ?? existing?.weight ?? currentWeight ?? null,
-          height: optionalNumber(weightForm.height) ?? existing?.height ?? currentHeight ?? null,
-          bodyFatPct: optionalNumber(weightForm.bodyFatPct) ?? existing?.bodyFatPct ?? null,
-          waistCm: optionalNumber(weightForm.waistCm) ?? existing?.waistCm ?? null,
-          muscleMassKg: optionalNumber(weightForm.muscleMassKg) ?? existing?.muscleMassKg ?? null
+          date: draft.date,
+          weight: Number(draft.weight),
+          height: existing?.height ?? currentHeight ?? null,
+          bodyFatPct: measurement("bodyFatPct"),
+          waistCm: measurement("waistCm"),
+          muscleMassKg: measurement("muscleMassKg")
         };
         entry.bmr = calculateBmrForMeasurement(entry, bmrMeasurementContext) ?? existing?.bmr ?? null;
-        setWeightHistory(h => upsertWeightEntry(normalizeWeightHistory(h), entry));
-        setWeightForm({
-          weight: "",
-          height: "",
-          bodyFatPct: "",
-          waistCm: "",
-          muscleMassKg: "",
-          date: TODAY
-        });
-        notify(uiText("Peso atualizado.", "Weight updated.", "Peso actualizado."));
+        setWeightHistory(h => upsertWeightEntry(normalizeWeightHistory(h), entry, previousDate));
+        setWeighInField(null);
+        setEditingWeightId(null);
+        const message = previousDate ? uiText("Pesagem atualizada","Weigh-in updated","Pesaje actualizado")
+          : uiText("Pesagem salva","Weigh-in saved","Pesaje guardado");
+        weightNotice(message+" · "+entry.weight.toLocaleString(uiText("pt-BR","en-US","es-ES"),{minimumFractionDigits:1,maximumFractionDigits:2})+" kg",existing,entry);
       }
       function startEditWeight(e) {
         setEditingWeightId(e.date);
-        setEditWeightForm({
-          weight: String(e.weight),
-          height: e.height ? String(e.height) : "",
-          bodyFatPct: e.bodyFatPct ? String(e.bodyFatPct) : "",
-          waistCm: e.waistCm ? String(e.waistCm) : "",
-          muscleMassKg: e.muscleMassKg ? String(e.muscleMassKg) : "",
-          date: e.date
-        });
       }
-      // Updates an existing measurement while keeping optional fields nullable.
-      // Null values mean "not measured", not zero.
-      function saveWeightEdit() {
-        if (!editWeightForm.weight) return;
-        const original = weightHistory.find(e => e.date === editingWeightId) || {};
-        const entry = {
-          ...original,
-          id: original.id || Date.now().toString(),
-          date: editWeightForm.date || original.date || TODAY,
-          weight: optionalNumber(editWeightForm.weight),
-          height: optionalNumber(editWeightForm.height) ?? original.height ?? null,
-          bodyFatPct: optionalNumber(editWeightForm.bodyFatPct),
-          waistCm: optionalNumber(editWeightForm.waistCm),
-          muscleMassKg: optionalNumber(editWeightForm.muscleMassKg)
-        };
-        entry.bmr = calculateBmrForMeasurement(entry, bmrMeasurementContext) ?? original.bmr ?? null;
-
-        setWeightHistory(h => upsertWeightEntry(normalizeWeightHistory(h), entry, editingWeightId));
+      function saveWeightEdit(draft) {
+        if (editingWeightId) saveWeight(draft,editingWeightId);
+      }
+      async function deleteWeight() {
+        const original=weightHistory.find(e=>e.date===editingWeightId);
+        if (!original || !weightHistory.some(e=>e.date!==editingWeightId)) return;
+        const remaining = weightHistory.filter(e=>e.date!==editingWeightId);
+        try {
+          await saveNow("weightHistory",remaining);
+        } catch {
+          return false;
+        }
+        savedDeletion.current = remaining;
+        setWeightHistory(history => history === weightHistory ? remaining :
+          history.filter(e=>e!==original));
         setEditingWeightId(null);
-        notify(uiText("Registro atualizado.", "Record updated.", "Registro actualizado."));
+        weightNotice(uiText("Pesagem excluída","Weigh-in deleted","Pesaje eliminado")+" · "+formatDateDMY(original.date), original, null);
       }
 
       // Export/Import
@@ -4533,10 +4714,23 @@
           marginBottom: 8
         }
       }) : null;
-      const filteredPantry = pantrySearch ? pantry.filter(f => f.name.toLowerCase().includes(pantrySearch.toLowerCase())) : pantry;
       const comparePantryName = (a, b) => (a.name || "").localeCompare(b.name || "", sortLocaleForLang(lang), { sensitivity: "base" });
       const sortedAllPantry = [...pantry].sort(comparePantryName);
-      const sortedPantry = pantrySearch ? [...filteredPantry].sort(comparePantryName) : sortedAllPantry;
+      const sortedPantry = pantrySearch.trim() ? libraryMatches(sortedAllPantry, pantrySearch) : sortedAllPantry;
+      const pantryUses = new Map();
+      if (!pantrySearch && tab === "despensa") {
+        // Count only the days already loaded, without additional reads.
+        const days = new Map(dailyLogSnapshotsRef.current);
+        days.set(viewDate, activeLog);
+        for (const day of days.values()) {
+          for (const key of MEALS) {
+            if (!Array.isArray(day?.[key])) continue;
+            for (const entry of day[key]) {
+              if (entry?.foodId) pantryUses.set(entry.foodId, (pantryUses.get(entry.foodId) || 0) + 1);
+            }
+          }
+        }
+      }
       const remainProtein = Math.max(0, Math.round(goals.protein - tot.protein));
       const remainKcal = Math.max(0, Math.round(goals.kcal - tot.kcal));
       const dayProteinPct = goals.protein ? Math.round(tot.protein / goals.protein * 100) : 0;
@@ -4647,7 +4841,13 @@
       function updateTemplateDraftItem(idx, patch) {
         setTemplateEditDraft(d => ({
           ...d,
-          items: d.items.map((item, i) => i === idx ? {...item, ...patch} : item)
+          items: d.items.map((item, i) => {
+            if (i !== idx) return item;
+            // Older templates store totals for the original quantity, without a per-unit snapshot.
+            if (item.foodSnapshot || patch.qty == null || (item.kcal == null && item.protein == null)) return {...item, ...patch};
+            const original = item.original || item;
+            return {...recalcEntryQuantity(original, Number(patch.qty)), ...patch, original};
+          })
         }));
       }
       function removeTemplateDraftItem(idx) {
@@ -4683,6 +4883,7 @@
       }
       function saveTemplateEdit() {
         if (!editingTemplateId || !templateEditDraft || !templateEditDraft.name.trim() || !templateEditDraft.items.length) return;
+        if (templateEditDraft.items.some(item => !Number.isFinite(Number(item.qty)) || Number(item.qty) <= 0)) return;
         const updated = {
           id: editingTemplateId,
           name: templateEditDraft.name.trim(),
@@ -4704,7 +4905,7 @@
             };
           })
         };
-        setMealTemplates(list => list.map(t => t.id === editingTemplateId ? updated : t));
+        setMealTemplates(list => list.map(t => t.id === editingTemplateId ? {...t, ...updated} : t));
         cancelTemplateEdit();
         notify(uiText("Refeição salva atualizada.", "Saved meal updated.", "Comida guardada actualizada."));
       }
@@ -4813,7 +5014,7 @@
       function updateBodyFatGoalTarget(value) {
         const targetPct = Number(value || 0);
         const currentFatPct = Number(bodyComposition.currentFatPct || 0);
-        const baseWeight = Number(bodyComposition.latest?.weight || currentWeight || 0);
+        const baseWeight = Number(bodyComposition.fatEntries.at(-1)?.weight || currentWeight || 0);
         const nextPrefs = {
           ...nutritionPrefs,
           bodyFatGoal: value
@@ -5002,6 +5203,8 @@
         label: darkMode ? "#aaa" : "#777"
       };
       const greetingHour = new Date().getHours();
+      const pantryMeal = MEALS[greetingHour < 5 ? 6 : greetingHour < 11 ? 0 : greetingHour < 15 ? 3 :
+        greetingHour < 18 ? 4 : greetingHour < 22 ? 5 : 6];
       const greetingPeriod = getGreetingPeriod(greetingHour);
       const greetingKey = greetingPeriod === "morning" ? "greetingMorning" : greetingPeriod === "afternoon" ? "greetingAfternoon" : "greetingEvening";
       const greetingFirstName = userName.trim().split(/\s+/).filter(Boolean)[0] || "";
@@ -5353,6 +5556,7 @@
 
       const nutritionBackStateRef = useRef(null);
       nutritionBackStateRef.current = () => {
+        if (weighInField) { setWeighInField(null); return true; }
         const resolution = resolveBackAction({
           mealReviewHelpOpen,
           showSaveTemplateModal,
@@ -5383,7 +5587,6 @@
           editingId,
           editingWeightId,
           editingTemplateId,
-          editStagedIdx,
           editWaterGoal,
           editingGoals,
           showExportPanel,
@@ -5441,10 +5644,6 @@
             break;
           case "cancelWeightEdit": setEditingWeightId(null); break;
           case "cancelTemplateEdit": cancelTemplateEdit(); break;
-          case "cancelStagedEdit":
-            setEditStagedIdx(null);
-            setEditStagedQty("");
-            break;
           case "cancelWaterGoalEdit": setEditWaterGoal(false); break;
           case "cancelGoalsEdit": setEditingGoals(false); break;
           case "closeExportPanel": setShowExportPanel(null); break;
@@ -5458,7 +5657,7 @@
           case "cancelImageMealCamera": void imageMealFlowRef.current?.cancelEmbeddedCamera(); break;
           case "returnToToday": changeViewDate(TODAY); break;
           case "leaveAddScreen": {
-            if (mobileSearch) backToCreateMenu();
+            if (mobileSearch || descriptionOpen) backToCreateMenu();
             else closeMealRegistration();
             break;
           }
@@ -5496,13 +5695,14 @@
       }
       const imageMealNode = imageMealOpen && imageMealState && imageMealFeature?.ImageMealScreen
         ? /*#__PURE__*/React.createElement(imageMealFeature.ImageMealScreen, {
+            registerBackHandler, backHandlerPriority,
             state: imageMealState,
             lang,
             isMobileView,
             mealValue: staged.meal,
             mealOptions: MEALS.map(meal => ({ value: meal, label: mealLabel(meal) })),
             onMealChange: value => setStaged(current => ({ ...current, meal: value })),
-            onClose: closeImageMealMode,
+            onClose: imageMealFromMenu.current ? backToCreateMenu : closeImageMealMode,
             onRequestReauthentication: requestReauthenticationAfterSessionExpired,
             onCapture: async () => {
               const next = await imageMealFlowRef.current?.captureFromCamera();
@@ -5518,8 +5718,19 @@
             canOpenCameraSettings: Boolean(imageMealFeature.canOpenCameraSettings?.()),
             onOpenCameraSettings: () => imageMealFeature.openCameraSettings?.(),
             onChoose: async () => {
-              const next = await imageMealFlowRef.current?.chooseFromGallery();
-              if (next?.phase === "photo") await imageMealFlowRef.current?.process(lang);
+              const flow = imageMealFlowRef.current;
+              if (!flow) return;
+              if (imageMealState.phase === "camera-active") await flow.cancelEmbeddedCamera();
+              if (flow !== imageMealFlowRef.current) return;
+              const next = await flow.chooseFromGallery();
+              if (flow === imageMealFlowRef.current && next?.phase === "photo") await flow.process(lang);
+            },
+            onBarcode: async () => {
+              await closeImageMealMode();
+              setAddingFood(true);
+              setBarcodeMessage("");
+              setBarcodeInput("");
+              setBarcodeModalOpen(true);
             },
             onProcess: () => imageMealFlowRef.current?.process(lang),
             onCancelProcessing: () => imageMealFlowRef.current?.cancelProcessing(),
@@ -5545,9 +5756,11 @@
           const items = index < 0 ? [...current.items, entry] : current.items.filter((_, i) => i !== index);
           return { ...current, items };
         });
-        setEditStagedIdx(null);
       }
       const addScreenProps = {
+        cameraPickerVisible: imageMealState?.phase === "empty" || imageMealState?.phase === "error" && !imageMealState.photo &&
+          ["permission-denied", "camera-unavailable"].includes(imageMealState.error),
+        registerBackHandler, backHandlerPriority,
         mobileSearch, toggleFood, searchDatabase:searchTrayDatabase, onBackToMenu:backToCreateMenu,
         lang,
         isMobileView,
@@ -5623,23 +5836,23 @@
         addToLog,
         addToStaged,
         setStaged,
-        editStagedIdx,
-        editStagedQty,
-        setEditStagedQty,
         saveEditStaged,
-        setEditStagedIdx,
         removeFromStaged,
         stagedTot,
         commitStaged,
         evaluateStagedMeal,
         openSaveTemplateModal
       };
-      const mobileDiary = isMobileView && tab === "diario";
+      // Only the visual background follows the origin. Navigation and persistence
+      // still belong to Add until the user exits the description.
+      const diaryBehindDescription = (descriptionOpen || mobileSearch || (imageMealOpen && imageMealFromMenu.current)) && mealRegistrationOriginRef.current?.tab === "diario";
+      const headerTab = diaryBehindDescription ? "diario" : tab;
+      const mobileDiary = isMobileView && headerTab === "diario";
       const diaryScreenProps = {
         weekStart,
         weekGestureRef,
         onBrowseWeek: setBrowsedWeek,
-        weekMarkers: tab === "diario" ? {
+        weekMarkers: headerTab === "diario" ? {
           ...weekMarkers, [TODAY]: calendarMarkerFor(log, dayGoalForDate(TODAY))
         } : undefined,
         tab,
@@ -5754,6 +5967,7 @@
         setWaterInput,
         waterIntake: isToday ? waterIntake : historicalSummary?.entries ?? [],
         removeWater,
+        editWater,
         suppLog: isToday || !isMobileView ? suppLog : historicalSummary?.supplements ?? [],
         removeSuppLog,
         entryMenuId,
@@ -5818,7 +6032,12 @@
           ...THEME
         }
       }, /*#__PURE__*/React.createElement(AppHeaderNavigation, {
-        activeTab: tab,
+        activeTab: headerTab,
+        library: tab === "despensa" ? {
+          counts: [pantry.length, mealTemplates.length, suppPantry.length],
+          uiText, newFoodOpen, setNewFoodOpen
+        } : null,
+        backgroundOnly: diaryBehindDescription,
         isMobileView,
         title: mobileDiary ? uiText("Diário", "Diary", "Diario") : text('appTitle'),
         dateText: mobileDiary && viewDate.slice(0, 4) !== TODAY.slice(0, 4)
@@ -5836,13 +6055,13 @@
             setCalendarOpen(true);
           }
         } : null,
-        weekNode: tab === "diario" && React.createElement(DiaryScreen, { ...diaryScreenProps, section: "week" }),
-        desktopDateNode: !isMobileView && tab === "diario" && React.createElement(DiaryScreen, {
+        weekNode: headerTab === "diario" && React.createElement(DiaryScreen, { ...diaryScreenProps, section: "week" }),
+        desktopDateNode: !isMobileView && headerTab === "diario" && React.createElement(DiaryScreen, {
           ...diaryScreenProps, section: "desktop-date", headerDate: dateStr
         }),
         titleInHeader,
         settingsLabel: text("settings"),
-        helpNode: (titleInHeader || (tab === "diario" && !isMobileView)) ? renderContextualHelpButton() : null,
+        helpNode: (titleInHeader || tab === "despensa" || (tab === "diario" && !isMobileView)) ? renderContextualHelpButton() : null,
         menuOpen,
         languageMenuOpen: headerLanguageMenuOpen,
         onToggleMenu: () => setMenuOpen(m => !m),
@@ -5967,7 +6186,10 @@
         addLabel: uiText("Adicionar alimento", "Add food", "Añadir alimento"),
         isAddOpen: createMenuOpen,
         miniProgressItems,
-        summaryNode: /*#__PURE__*/React.createElement(DiaryScreen, { ...diaryScreenProps, section: "summary" }),
+        summaryNode: diaryBehindDescription
+          ? React.createElement("div", { inert: "", "aria-hidden": true, style: { display: "contents" } },
+              React.createElement(DiaryScreen, { ...diaryScreenProps, tab: "diario", section: "summary" }))
+          : React.createElement(DiaryScreen, { ...diaryScreenProps, section: "summary" }),
         goalToast: isToday && goalToast?.date === viewDate ? goalToast : null,
         notification
       }), tab !== "diario" && createMenuOpen && React.createElement(DiaryScreen, {
@@ -5987,7 +6209,8 @@
       }), /*#__PURE__*/React.createElement("div", {
         key: tab,
         "data-app-main": tab,
-        "data-tray-open": mobileSearch && !addEntry.review || undefined,
+        "data-tray-open": descriptionOpen || (mobileSearch && !addEntry.review) || undefined,
+        "data-describing": descriptionOpen || undefined,
         style: {
           padding: tab === "adicionar" ? (isMobileView ? "18px calc(18px + var(--app-safe-right)) calc(22px + var(--app-safe-bottom)) calc(18px + var(--app-safe-left))" : "22px 24px 26px") : (tab === "metricas" && isMobileView ? "14px 10px calc(90px + var(--app-safe-bottom))" : "20px clamp(18px, 3vw, 34px) 32px"),
           order: 9,
@@ -6014,7 +6237,7 @@
       }, tab === "adicionar" && /*#__PURE__*/React.createElement(AddScreen, {
         ...addScreenProps,
         section: "header"
-      }), tab !== "adicionar" && tab !== "diario" && !titleInHeader && /*#__PURE__*/React.createElement("div", {
+      }), tab !== "adicionar" && tab !== "diario" && tab !== "despensa" && !titleInHeader && /*#__PURE__*/React.createElement("div", {
         "data-contextual-help-row": "true",
         style: {
           display: "flex",
@@ -6827,6 +7050,10 @@
       }, exportResult.filename)))))
       }), (tab === "despensa" || (tab === "adicionar" && addingFood)) && /*#__PURE__*/React.createElement(PantryScreen, {
         editorOnly: tab === "adicionar",
+        libraryHeader: tab === "despensa",
+        templateTotals,
+        templateEntries,
+        setExpandedTemplateIds,
         titleInHeader,
         lang,
         isMobileView,
@@ -6880,8 +7107,11 @@
         suppPantryOpen,
         setSuppPantryOpen,
         pantry,
-        filteredPantry,
         sortedPantry,
+        matchingMeals: pantrySearch.trim() ? libraryMatches(mealTemplates, pantrySearch) : [],
+        searchLibraryDatabase: searchTrayDatabase,
+        saveDatabaseFood,
+        pantryUses,
         sortedAllPantry,
         mealTemplates,
         suppPantry,
@@ -6901,8 +7131,17 @@
         startEdit,
         saveEdit,
         removeFood,
+        toggleFoodFavorite,
+        registerPantryFood,
+        registerSavedMeal,
+        toggleMealFavorite,
+        pantryMealLabel: mealLabel(pantryMeal) + (isToday ? "" : " · " + viewDate),
+        pantrySaving: mealRegistrationSaving || !activeLog,
         addSuppToPantry,
-        removeSuppPantry,
+        removeSuppPantry, logSupp, suppLog, today:TODAY, isToday,
+        suppHistory:suppHistory?.today === TODAY && suppHistory.historyKey === historyKey ? suppHistory : null,
+        toggleSuppFavorite:id => setSuppPantry(p => p.map(item => item.id === id ?
+          {...item,favorite:!item.favorite} : item)),
         SavedMealCard,
         goals,
         editingTemplateId,
@@ -6927,6 +7166,7 @@
         getMealLabel: mealLabel,
         chartTheme: CT,
         weekData,
+        registerBackHandler, backHandlerPriority,
         mealAverages,
         goals,
         latestWeekPoint,
@@ -6945,40 +7185,55 @@
         feedbackText,
         feedbackPeriod,
         feedbackSaved,
-        showExportPanel,
-        exportResult,
+        readWeekCharts() {
+          try {
+            const account = localStorage.getItem("fb_email");
+            return account ? JSON.parse(localStorage.getItem("weekCharts:"+account)) : null;
+          } catch { return null; }
+        },
+        saveWeekCharts(next) {
+          try {
+            const account = localStorage.getItem("fb_email");
+            if (account) localStorage.setItem("weekCharts:"+account, JSON.stringify(next));
+          } catch { /* Selection is still usable in memory. */ }
+        },
         onOpenDay: date => {
           openTab("diario", { skipTutorial: true });
           changeViewDate(date);
         },
-        onToggleWeekExport: () => setShowExportPanel(showExportPanel === "week" ? null : "week"),
-        onRunWeekExport: format => runExport("week", format),
-        onDismissExportResult: () => setExportResult(null),
-        onCopyExportResult: () => {
-          navigator.clipboard.writeText(exportResult.content).then(() => {
-            setExportResult(r => ({
-              ...r,
-              copied: true
-            }));
-            setTimeout(() => setExportResult(r => r ? {
-              ...r,
-              copied: false
-            } : r), 3000);
-          }).catch(() => notify(text('selectCopyManual')));
-        },
         onGeneratePatterns: generateFoodPatterns,
         onSavePatterns: savePatterns,
         onGenerateWeekFeedback: () => generateFeedback("week"),
-        onSaveFeedback: saveFeedbackAsNote
+        onSaveFeedback: saveFeedbackAsNote,
+        onSaveWeekNote: content => {
+          if (!content) return;
+          setTodayNote(previous => [previous,content].filter(Boolean).join("\n\n"));
+          setPatternsSaved(true);
+          setFeedbackSaved(true);
+          notify(pickLang(lang,"Salvo nas notas de hoje","Saved to today's notes","Guardado en las notas de hoy"));
+        }
       }), tab === "metricas" && /*#__PURE__*/React.createElement(MetricsScreen, {
         titleInHeader,
         lang,
         isMobileView,
         metricsSection,
         setMetricsSection,
+        readChartPreference(name) {
+          try {
+            const account = localStorage.getItem("fb_email");
+            return account ? JSON.parse(localStorage.getItem(name + ":" + account)) : null;
+          } catch { return null; }
+        },
+        saveChartPreference(name, value) {
+          try {
+            const account = localStorage.getItem("fb_email");
+            if (account) localStorage.setItem(name + ":" + account, JSON.stringify(value));
+          } catch { /* Continue with the in-memory preference. */ }
+        },
         text,
         activityLevels: ACTIVITY_LEVELS,
         nutritionPrefs,
+        notify,
         saveNutritionPrefs,
         profileData,
         saveProfileHeight,
@@ -6990,17 +7245,16 @@
         calorieBase,
         calorieAdjustment,
         goals,
-        automaticGoalAdjustment: getGoalAdjustment(nutritionPrefs),
+        automaticGoalAdjustment: getGoalAdjustment({...nutritionPrefs, manualAdjustment:""}),
         automaticProteinMultiplier: defaultProteinMultiplier(nutritionPrefs.goalType).toFixed(1),
         editingGoals,
         saveGoals,
-        startEditGoals,
-        goalDraft,
-        setGoalDraft,
+        startEditGoals: setEditingGoals,
+        nutrientDefaults: {...todayBaseGoals, water: todayGoalModel.baseWaterGoal},
         customGoals,
         calorieAdjustmentWarning,
-        weightForm,
-        setWeightForm,
+        weighInField,
+        setWeighInField,
         currentWeight,
         today: TODAY,
         saveWeight,
@@ -7026,15 +7280,12 @@
         bodyMetrics,
         normalizedWeightEntries,
         editingWeightId,
-        editWeightForm,
-        setEditWeightForm,
-        expandedWeightHistoryIds,
-        setExpandedWeightHistoryIds,
-        historyFieldAvailability,
+        setEditingWeightId,
+        deleteWeight,
+        historyLimit,
+        setHistoryLimit,
         saveWeightEdit,
         startEditWeight,
-        setWeightHistory,
-        weightHistory,
         bodyCompositionOpen,
         setBodyCompositionOpen,
         bodyGoalForm,
@@ -7124,6 +7375,7 @@
       restoreAccountBackupSafely,
       millisecondsUntilNextLocalDay,
       createLocalDayClock,
+      readSupplementHistory,
       readDailyStateForDate,
       rolloverDailyStateSafely
     };

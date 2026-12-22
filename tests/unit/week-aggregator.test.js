@@ -253,3 +253,20 @@ contractTest("publishes the factory and validates its two direct dependencies", 
     /requires resolveHistoricalGoals and formatDateDM/
   );
 });
+
+contractTest("uses the effective water target on each day in litres", ({createAggregator})=>{
+  const {aggregateWeekRows}=createAggregator(({dayIsTraining,frozenGoal})=>goalResult({water:frozenGoal?.water ?? (dayIsTraining?3000:2650)}));
+  const rows=aggregateWeekRows(weekSnapshot({trainingByDate:{"2026-07-21":false},goalContext:{...weekSnapshot().goalContext,goalHistory:{"2026-07-20":{water:2800}}}}));
+  assert.deepEqual(rows.map(row=>row.waterGoal),[2.8,2.65,3]);
+});
+
+contractTest("unfrozen dates share the diary model and historical weight", ({createAggregator})=>{
+  const {aggregateWeekRows}=createAggregator(()=>({...goalResult(),weightEntry:{weight:75}}));
+  const rows=aggregateWeekRows(weekSnapshot({trainingByDate:{"2026-07-21":false},goalContext:{...weekSnapshot().goalContext,
+    buildDailyGoalModel:({viewWeight,isTraining})=>{
+      assert.equal(viewWeight,75);
+      return {calculatedGoals:{water:isTraining?3000:2650}};
+    }
+  }}));
+  assert.deepEqual(rows.map(row=>row.waterGoal),[3,2.65,3]);
+});

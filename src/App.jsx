@@ -172,6 +172,7 @@ function hasSeenTutorial(record) {
 const {
   LANGUAGE_OPTIONS,
   normalizeLanguage,
+  restoredLanguage,
   getLanguageOption,
   pickLang,
   getLocalizedValue,
@@ -283,6 +284,7 @@ const {
 const {
   TemporalField,
   DateField,
+  NumericKeypad,
   NumericField,
 } = TemporalFieldModule.createTemporalField({ React });
 
@@ -717,6 +719,7 @@ const {
   BmrTrendChart,
   BodyFatTrendChart,
   ChoiceField,
+  NumericKeypad,
   NumericField,
 });
 
@@ -1188,12 +1191,9 @@ export function App() {
         setAuthed(true);
         markBootstrapPhase('preferences');
         const savedLang = await storage.get('language').catch(() => null);
-        const normalizedSavedLang = normalizeLanguage(savedLang?.value || localStorage.getItem('appLang') || 'pt');
+        const normalizedSavedLang = restoredLanguage(localStorage.getItem('appLang'), savedLang?.value);
         localStorage.setItem('appLang', normalizedSavedLang);
         setLang(normalizedSavedLang);
-        if (savedLang?.value !== normalizedSavedLang) {
-          storage.set('language', normalizedSavedLang).catch(() => {});
-        }
         storage.set('lastLoginAt', new Date().toISOString()).catch(() => {});
         await checkVisualUpdateNotice(false);
         const tutorialVersion = await storage.get(MOST_RECENT_TUTORIAL_KEY).catch(() => null);

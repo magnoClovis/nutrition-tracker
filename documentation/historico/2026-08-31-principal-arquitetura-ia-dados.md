@@ -186,11 +186,14 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Propósito:** reduzir repetições em rascunhos sem substituir a validação integral.
 - **O que se planeja fazer:** classificar impacto, isolar casos afetados, serializar testes autenticados e validar a integração completa antes de aprovar.
 - **Recursos/arquivos principais envolvidos:** workflows, scripts/ci-incremental.js e CI_INCREMENTAL.md do ramo #367.
-- **O que foi feito:** o PR #367 em `7e577dd` selecionou CI integral; dois cenários de ChoiceField falharam. Correção local `e04ef02` ainda precisa ser conciliada com a fixture do #366. A main não adotou o fluxo parcial.
+- **O que foi feito:** o PR #367 em `7e577dd` selecionou CI integral; dois cenários de ChoiceField falharam. Em `138758c`, a correção `e04ef02` foi conciliada com a fixture e a espera do botão habilitado do #366. Seletor de draft, test:focus e fila compartilhada implementados na branch. Integração local com `580ff6e` após #374; nova CI integral pendente. A main não adotou o fluxo parcial.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 25 min 59 s na primeira execução (24 s leve + 25 min 35 s pesado), não o total definitivo.
 - **Alinhamento:** validação incompleta. Legado com 197 aprovados e duas falhas, sem execução Vite/CSP. A reprodução local demonstrou a dependência de uma despensa não vazia, não o conteúdo da conta remota. Preservar a preparação isolada e a espera do botão habilitado do #366.
 - **PRs/commits relacionados:** #367, preflight `50649977242`, CI `50649977225`. Para revisão dos consumidores de contratos, ver CONTRATOS-324; o #324 não altera workflows.
+- A primeira tentativa local encontrou o bloqueio preventivo da conta ocupada. Os dois specs públicos autorizados agora executam sem credenciais, sem dependência de login e sem lease. Validação Chromium: carregamento legado desktop 3/3 e retorno no cadastro Vite móvel 1/1. O caso de backup foi apenas listado. YAML validado localmente; proteção da main não alterada. O PR de infraestrutura exige matriz integral e aguarda fila livre.
+- O plano integral foi selecionado corretamente. Legado: 197 aprovados, 2 falhas na linha 155 de choice-field.visual.spec.js (desktop e mobile); Vite/CSP não executado. O seletor de refeição alvo não apareceu. A execução isolada de openMealSuggestions comprovou o bloqueio com despensa vazia e abertura com alimento. Não há registro do conteúdo remoto naquele instante. Extraída a fixture de selection-controls para garantir essa pré-condição nos dois temas, mantendo expectativas e limites. Chromium isolado confirmou leitura e escrita locais e reinicialização após reload. Falta comprovação autenticada.
+- Histórico local: 1.668 unitários e build Vite (16 arquivos) aprovados na preparação; 1.685 unitários em `138758c`. UIUX informada. [Guia operacional](../estado-atual/CI_INCREMENTAL.md).
 
 ### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
 
