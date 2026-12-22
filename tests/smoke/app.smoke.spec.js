@@ -189,8 +189,19 @@ test.describe('authenticated app smoke tests', () => {
       { key: 'metrics', tutorial: 'tab-metricas', label: language.metrics, screen: '[data-screen="metricas"]', content: language.metricText }
     ]) {
       test(`opens the ${tab.key} tab in ${language.name}`, async ({ page }) => {
+        // Navigation uses the device locale of this restored session. Keep
+        // language-switch and persistence tests on their real reload paths.
+        await page.addInitScript(code => {
+          if (window === window.top && location.pathname.endsWith('/index.html')) {
+            localStorage.setItem('appLang', code);
+          }
+        }, language.code);
         const errors = await openApp(page);
-        await setAppLanguage(page, language.code);
+        expect(await page.evaluate(() => localStorage.getItem('appLang'))).toBe(language.code);
+        // PT and ES share three labels. The diary accent distinguishes them.
+        await expect(page.locator('[data-tutorial="tab-diario"]:visible'))
+          .toHaveText({ pt: 'Diário', en: 'Diary', es: 'Diario' }[language.code]);
+        await expect(page.locator(`[data-tutorial="${tab.tutorial}"]:visible`)).toHaveAccessibleName(tab.label);
         await clickByTutorialKeyOrText(page, tab.tutorial, tab.label);
         await dismissTutorialIfVisible(page);
         await expect(page.locator(tab.screen)).toBeVisible({ timeout: 10000 });

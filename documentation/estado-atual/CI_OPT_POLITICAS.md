@@ -8,7 +8,7 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 
 | Frente | Feito | Em progresso | Não iniciado |
 |---|---|---|---|
-| A | A1, A2, A3 | A4, A5, A6, A7, A8 | — |
+| A | A1, A2, A3, A5 | A4, A6, A7, A8 | — |
 | B | B1, B2, B3 | B4 | B5 |
 | C | C1, C2, C3, C4, C7 | C5, C6, C8 | C9 |
 | D | D1, D2 | — | D3, D4, D5 |
@@ -18,7 +18,7 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | H | H1, H2 | — | H3 |
 | I | I1 | — | I2 |
 | J | J1 | J2, J3, J4, J5 | J6 |
-| Total | 23 | 17 | 13 |
+| Total | 24 | 16 | 13 |
 
 CI-OPT-C/E: 46 testes unitários de CI verdes no primeiro recorte. Piloto de campos: no Chromium simulado, 36 → 28 recargas. Para reverter a concorrência pública, retirar --workers=2 preservando --no-deps e a exclusão de credenciais.
 
@@ -38,6 +38,14 @@ B4/J2: repeatCost em ci-smoke-report.cjs separa casos obrigatórios (incluindo p
 O comparativo autenticado dos campos em 074fe44 passou nas quatro execuções (56 casos e quatro preparações). Combined agora é padrão local para os quatro cenários de tema; ver [medição e reversão](CI_OPT_UI_CAMPOS.md). A8 parcial: faltam outros fluxos e medidas no GitHub.
 
 ## Preparação, reutilização e segurança (A–D)
+
+### A5/A6 — navegação em três idiomas, 22/12/2026
+
+A5 validada localmente nesta matriz: Vite móvel 13/13, Vite desktop 13/13 (saída do processo, 1,5 min arredondado; o JSON anterior não permaneceu no diretório compartilhado), legado desktop e móvel 25/25 em 133,231 s. São 48 casos e três preparações, sem somar a medição de referência. A6 continua parcial para outros fluxos. Não confundir recortes com o gate integral.
+
+No #379, execução 51023761227, tentativa 2, 220/221 Vite: a aba Semana em português no móvel parou em splash-hide na recarga usada para preparar o idioma (artefato 17547305377). Não se comprovou causa exclusiva. A matriz de quatro abas × três idiomas agora define appLang no documento principal antes da navegação e confere a preferência, o texto exato de Diário e o nome acessível da aba. A sessão restaurada prioriza o idioma local (i18n.js e src/App.jsx). O contrato de app-header-navigation.js fornece o texto e o nome do botão. Não se alteraram a sessão compartilhada, os limites nem os fluxos dedicados de troca de idioma e persistência. Reversão: restaurar setAppLanguage após openApp apenas nessa matriz.
+
+Vite móvel, mesma árvore de produto: em 69a727a e depois da alteração local, 12 casos + preparação passaram em cada execução, sem skips ou instabilidade reportada. Duração total 153533,057 → 98491,300 ms (−35,85%); soma dos 12 casos 110859 → 55378 ms (−50,05%). Uma amostra por modo, não representa a CI inteira. Foram eliminadas 12 chamadas de recarga por projeto e configuração nessa matriz. A comprovação remota continua pendente.
 
 - No diagnóstico de backup, sem TROFIA_BACKUP_PREPARATION mantém-se abertura e recarga. Com normal, só se pula a recarga quando appLang, idioma da conta e aba Diário visível concordam em PT. Com reduced aplica-se a mesma regra mais movimento reduzido antes da abertura. Erros de leitura não são ocultados. Medir preparationMs e preparationReloads separadamente do tempo de prévia. Conservar storageState isolado por contexto, IndexedDB da preparação já existente e o gate de erros. Não compartilhar contexto gravável, não copiar sessões entre contas ou ambientes. Não usar em troca de idioma, restauração, transições, inicialização real ou provas de movimento. A/B autenticado pendente, em série, mesma árvore, conta de teste e dispositivo, exportação sem importar.
 - Repetição: ver ci-smoke-report.cjs. Requer inventário independente completo, vínculo ao relatório, ambiente e dependências. Nunca aceitar trusted ou verified de código do PR. Falhas, ausências, skips e repetições permanecem pendentes. Mudanças de SHA exigem nova análise; não há reaproveitamento automático de um resultado vermelho.
