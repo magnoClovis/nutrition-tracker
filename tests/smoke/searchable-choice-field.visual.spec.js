@@ -110,7 +110,10 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
   }
 
   async function openDiarySupplement(page, diaryLabel = /Di.rio|Diary/i, registerLabel = /Registrar suplemento|Log supplement/i) {
-    await clickByTutorialKeyOrText(page, 'tab-diario', diaryLabel);
+    await dismissTutorialIfVisible(page);
+    const diary = page.locator('[data-tutorial="tab-diario"]:visible');
+    await expect(diary).toHaveAccessibleName(diaryLabel);
+    await diary.click();
     await page.getByRole('button', { name: registerLabel }).click();
     const dialog = page.locator('dialog[data-diary-supplements]');
     await expect(dialog).toBeVisible();
@@ -233,9 +236,12 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
 
     for (const language of languages) {
       await setAppLanguage(page, language.code);
-      await openSavedMealIngredient(page, language.pantry);
+      const ingredient = await openSavedMealIngredient(page, language.pantry);
       await expect(page.getByRole('combobox')).toHaveAttribute('placeholder', language.ingredientSearch);
       await page.keyboard.press('Escape');
+      // The picker restores focus on the next frame, which can scroll the desktop page.
+      await expect(page.locator('[data-searchable-choice-field-sheet="true"]')).toHaveCount(0);
+      await expect(ingredient).toBeFocused();
 
       const supplement = await openDiarySupplement(page, language.diary);
       const search = supplement.getByRole('searchbox');

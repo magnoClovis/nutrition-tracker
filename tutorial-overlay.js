@@ -106,11 +106,11 @@
           { title: 'Progresso e metas', text: 'A aba foi dividida em duas áreas: Progresso para acompanhar a evolução e Metas para configurar objetivos.', tab: 'metricas', highlight: null },
           { title: 'Registro rápido', text: 'Em Progresso, registre peso e medidas opcionais como gordura corporal, cintura e massa muscular. A altura fica como dado de perfil.', tab: 'metricas', highlight: 'metrics-measures' },
           { title: 'Atuais e gráficos', text: 'Veja peso, IMC e TMB atual em cartões organizados, além da composição corporal, evolução do peso e histórico.', tab: 'metricas', highlight: 'metrics-current' },
-          { title: 'Evolução da TMB', text: 'A TMB é registrada junto às medidas corporais. Quando houver histórico suficiente, este gráfico mostra como ela mudou ao longo do tempo.', tab: 'metricas', highlight: 'bmr-chart' },
+          { title: 'Evolução da TMB', text: 'Selecione TMB no botão de gráficos visíveis para acompanhar a taxa metabólica basal entre pesagens.', tab: 'metricas', highlight: 'metrics-charts' },
           { title: 'Composição corporal', text: 'Use gordura corporal, cintura e massa muscular como tendência. Esses dados são opcionais e podem variar conforme o método de medição.', tab: 'metricas', highlight: 'body-composition' },
           { title: 'Progresso e previsão', text: 'A seção mostra déficit, superávit, aderência semanal e tendência usando dias concluídos, sem contar o dia atual.', tab: 'metricas', highlight: 'metrics-progress' },
           { title: 'Metas', text: 'Na subárea Metas ficam atividade física, objetivo, meta de gordura, kg a perder, semanas, ajuste calórico, proteína por kg e metas personalizadas.', tab: 'metricas', highlight: 'nutrition-profile' },
-          { title: 'Memória de cálculo', text: 'O resumo mostra TMB, base do dia, ajuste do objetivo, meta final e proteína calculada para manter transparência.', tab: 'metricas', highlight: 'metrics-target-summary' },
+          { title: 'Metas diárias', text: 'Compare calorias e macronutrientes de treino e descanso. Abra Ajuste calórico para ver o cálculo do dia.', tab: 'metricas', highlight: 'metrics-target-summary' },
           { title: 'Relatórios', text: 'Gere relatórios HTML ou PDF para dia, semana, mês ou histórico completo.', tab: 'metricas', highlight: 'advanced-reports' }
         ],
         'release-highlights': [
@@ -161,11 +161,11 @@
           { title: 'Progress and goals', text: 'The tab is split into two areas: Progress for tracking change and Goals for objective settings.', tab: 'metricas', highlight: null },
           { title: 'Quick log', text: 'In Progress, log weight and optional measurements like body fat, waist, and muscle mass. Height stays as profile data.', tab: 'metricas', highlight: 'metrics-measures' },
           { title: 'Current and charts', text: 'Review current weight, BMI, and BMR in organized cards, plus body composition, weight trend, and history.', tab: 'metricas', highlight: 'metrics-current' },
-          { title: 'BMR trend', text: 'BMR is stored with body measurements. Once enough history exists, this chart shows how it changed over time.', tab: 'metricas', highlight: 'bmr-chart' },
+          { title: 'BMR trend', text: 'Select BMR in the charts shown menu to track basal metabolic rate across weigh-ins.', tab: 'metricas', highlight: 'metrics-charts' },
           { title: 'Body composition', text: 'Use body fat, waist, and muscle mass as trends. These values are optional and can vary by measurement method.', tab: 'metricas', highlight: 'body-composition' },
           { title: 'Progress and forecast', text: 'This section shows deficit, surplus, weekly adherence, and trend using completed days, excluding today.', tab: 'metricas', highlight: 'metrics-progress' },
           { title: 'Goals', text: 'The Goals area contains activity, objective, body-fat target, kg to lose, weeks, calorie adjustment, protein per kg, and custom goals.', tab: 'metricas', highlight: 'nutrition-profile' },
-          { title: 'Calculation memory', text: 'The summary shows BMR, day base, goal adjustment, final target, and calculated protein for transparency.', tab: 'metricas', highlight: 'metrics-target-summary' },
+          { title: 'Daily targets', text: 'Compare training and rest day calories and macros. Open Calorie adjustment to see the daily calculation.', tab: 'metricas', highlight: 'metrics-target-summary' },
           { title: 'Reports', text: 'Generate HTML or PDF reports for day, week, month, or full history.', tab: 'metricas', highlight: 'advanced-reports' }
         ],
         'release-highlights': [
@@ -217,11 +217,11 @@
           { title: 'Progreso y metas', text: 'La pesta\u00f1a est\u00e1 dividida en dos \u00e1reas: Progreso para ver la evoluci\u00f3n y Metas para configurar objetivos.', tab: 'metricas', highlight: null },
           { title: 'Registro r\u00e1pido', text: 'En Progreso registra peso y medidas opcionales como grasa corporal, cintura y masa muscular. La altura queda como dato de perfil.', tab: 'metricas', highlight: 'metrics-measures' },
           { title: 'Actuales y gr\u00e1ficos', text: 'Revisa peso, IMC y TMB actual en tarjetas organizadas, adem\u00e1s de composici\u00f3n corporal, evoluci\u00f3n del peso e historial.', tab: 'metricas', highlight: 'metrics-current' },
-          { title: 'Evoluci\u00f3n de la TMB', text: 'La TMB se guarda con las medidas corporales. Cuando haya historial suficiente, este gr\u00e1fico muestra c\u00f3mo cambi\u00f3 con el tiempo.', tab: 'metricas', highlight: 'bmr-chart' },
+          { title: 'Evoluci\u00f3n de la TMB', text: 'Selecciona TMB en el menú de gráficos visibles para ver la tasa metabólica basal entre pesajes.', tab: 'metricas', highlight: 'metrics-charts' },
           { title: 'Composici\u00f3n corporal', text: 'Usa grasa corporal, cintura y masa muscular como tendencia. Son datos opcionales y pueden variar seg\u00fan el m\u00e9todo de medici\u00f3n.', tab: 'metricas', highlight: 'body-composition' },
           { title: 'Progreso y previsi\u00f3n', text: 'Muestra d\u00e9ficit, super\u00e1vit, adherencia semanal y tendencia usando d\u00edas completados, sin contar hoy.', tab: 'metricas', highlight: 'metrics-progress' },
           { title: 'Metas', text: 'En Metas est\u00e1n actividad, objetivo, meta de grasa, kg a perder, semanas, ajuste cal\u00f3rico, prote\u00edna por kg y metas personalizadas.', tab: 'metricas', highlight: 'nutrition-profile' },
-          { title: 'Memoria de c\u00e1lculo', text: 'El resumen muestra TMB, base del d\u00eda, ajuste del objetivo, meta final y prote\u00edna calculada para mantener transparencia.', tab: 'metricas', highlight: 'metrics-target-summary' },
+          { title: 'Metas diarias', text: 'Compara las calorías y los macronutrientes de entrenamiento y descanso. Abre Ajuste calórico para ver el cálculo del día.', tab: 'metricas', highlight: 'metrics-target-summary' },
           { title: 'Informes', text: 'Genera informes HTML o PDF para d\u00eda, semana, mes o historial completo.', tab: 'metricas', highlight: 'advanced-reports' }
         ],
         'release-highlights': [
@@ -265,7 +265,23 @@
           if (cancelled) return;
           const key = current.highlight;
           if (!key) { setRect(null); return; }
-          const el = document.querySelector('[data-tutorial="' + key + '"]');
+          // Point to the visible entry control when the form or subtab is closed.
+          const entryPoints = {
+            'add-modes': '[data-tutorial="open-log-sheet"]',
+            'pantry-food-name': '.pantry-library-new-button',
+            'pantry-save-button': '.pantry-library-new-button',
+            'barcode-scan-button': '.pantry-library-barcode-button',
+            'pantry-meal-templates': '[data-library-view="meals"]',
+            'pantry-supplements': '[data-library-view="supplements"]',
+            'nutrition-profile': '[data-metrics-section="goals"]',
+            'metrics-target-summary': '[data-metrics-section="goals"]'
+          };
+          let el = document.querySelector('[data-tutorial="' + key + '"]');
+          if (key === 'week-days') el = el?.querySelector?.('.wk-plot') || el;
+          if (key === 'body-composition') el = el?.querySelector?.('.mc-heading') || el;
+          if (entryPoints[key] && !el?.getBoundingClientRect().width) {
+            el = document.querySelector(entryPoints[key]);
+          }
           if (!el) { setRect(null); return; }
           el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
           const r = el.getBoundingClientRect();
@@ -383,7 +399,7 @@
             React.createElement('button', {
               onClick: onDone,
               style:{fontSize:12,color:'var(--muted,#888)',background:'none',border:'none',cursor:'pointer',fontFamily:'inherit',padding:'6px 0',marginRight:'auto'}
-            }, isPt?'Pular':'Skip'),
+            }, isPt?'Pular':isEs?'Saltar':'Skip'),
             !isFirst && React.createElement('button', {
               onClick: () => setStep(s=>s-1),
               style:{fontSize:13,padding:'8px 14px',borderRadius:8,background:'none',border:'1px solid var(--border2,#444)',color:'var(--text2,#aaa)',cursor:'pointer',fontFamily:'inherit'}
@@ -391,7 +407,7 @@
             React.createElement('button', {
               onClick: isLast ? finishTutorial : ()=>setStep(s=>s+1),
               style:{fontSize:13,padding:'8px 18px',borderRadius:8,background:'#7ec87e',border:'none',color:'#111',fontWeight:600,cursor:'pointer',fontFamily:'inherit'}
-            }, isLast ? doneLabel : (isPt?'Próximo':'Next'))
+            }, isLast ? doneLabel : (isPt?'Próximo':isEs?'Siguiente':'Next'))
           )
         )
       );

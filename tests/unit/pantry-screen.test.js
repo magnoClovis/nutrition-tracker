@@ -230,7 +230,9 @@ contractTest("renders empty and populated pantry states", PantryScreen => {
     sortedAllPantry: [food]
   }));
   assert.match(textContent(populated), /Oats/);
-  assert.match(textContent(populated), /13g protein/);
+  const stats = findNodes(populated, node => node.props?.className === "fr-stat fr-n1");
+  assert.equal(stats.length, 1);
+  assert.match(textContent(stats[0]), /13\s*g\s*protein/);
 });
 
 contractTest("renders the approved Foods shell with real counts and four views", PantryScreen => {
@@ -284,6 +286,15 @@ contractTest("exposes food filters only in the Foods view", PantryScreen => {
   assert.equal(findNodes(mealView, node => node.props?.["data-pantry-filter"]).length, 0);
 });
 
+contractTest("RV-16 suspends hidden filters while searching without resetting the selection", PantryScreen => {
+  const food = { id:"oats", name:"Oats", unit:"g", kcal100:389, protein100:13 };
+  const props = baseProps({pantryFilter:"scanned", pantry:[food], sortedPantry:[food], sortedAllPantry:[food]});
+  assert.match(textContent(PantryScreen({...props, pantrySearch:"oat"})), /Oats/);
+  const cleared = PantryScreen(props);
+  assert.doesNotMatch(textContent(cleared), /Oats/);
+  assert.equal(findNodes(cleared, n => n.props?.["data-pantry-filter"] === "scanned")[0].props["aria-pressed"], true);
+});
+
 contractTest("preserves search result and no-result presentation", PantryScreen => {
   const withoutFoodDbResults = PantryScreen(baseProps({
     pantrySearch: "missing",
@@ -294,7 +305,7 @@ contractTest("preserves search result and no-result presentation", PantryScreen 
     pantrySearch: "missing",
     foodDbResults: [{ code: "unused-result" }]
   }));
-  assert.match(textContent(withoutFoodDbResults), /No results/);
+  assert.match(textContent(withoutFoodDbResults), /Nothing saved matches yet/);
   assert.match(textContent(withoutFoodDbResults), /In your library/);
   assert.equal(findNodes(withoutFoodDbResults, node => node.props?.role === "tab").length, 0);
   assert.equal(withoutFoodDbResults.props["data-pantry-search-mode"], "true");
@@ -519,5 +530,153 @@ contractTest("RV-09 embeds just the editor without opening a camera or duplicati
     assert.deepEqual(calls, []);
     findNodes(view, n => n.props?.onClick === save)[0].props.onClick();
     assert.deepEqual(calls, ["save"]);
+  }
+});
+
+contractTest("Diary barcode entry prioritizes the scanner and restores the editor after lookup", PantryScreen => {
+  const props = baseProps({editorOnly:true,newFoodOpen:true,barcodeModalOpen:true});
+  const lookup = PantryScreen(props);
+  assert.equal(findNodes(lookup, node => node.props?.className === "phrona-barcode-camera-button").length, 1);
+  assert.equal(findNodes(lookup, node => node.props?.inputMode === "numeric").length, 1);
+  assert.equal(findNodes(lookup, node => node.props?.["data-tutorial"] === "barcode-scan-button").length, 0);
+  assert.equal(React.Children.toArray(lookup.props.children)[0].props["data-diary-barcode"], true);
+  assert.match(textContent(lookup), /New food/);
+  assert.match(textContent(PantryScreen({...props,barcodeModalOpen:false})), /New food/);
+});
+
+contractTest("RV-16 keeps one scanner, four reachable tabs and desktop previews from real entries", PantryScreen => {
+  for (const isMobileView of [true, false]) {
+    const calls = [];
+    const view = PantryScreen(baseProps({
+      isMobileView, libraryHeader: true,
+      mealTemplates: [{ id: "m", name: "Lunch", items: [{name:"Rice"}] }],
+      templateEntries: meal => meal.items,
+      templateTotals: () => ({kcal: 184}),
+      setBarcodeModalOpen: value => calls.push(value),
+      setNewFoodOpen: value => calls.push(value)
+    }));
+    assert.equal(findNodes(view, node => node.type === "h1").length, 0);
+    const buttons = name => findNodes(view, node => node.props?.className === name);
+    const scanner = buttons("pantry-library-barcode-button");
+    assert.equal(scanner.length, 1);
+    scanner[0].props.onClick();
+    assert.deepEqual(calls, [true, true]);
+    assert.deepEqual(findNodes(view, node => node.props?.role === "tab").map(n => n.props.tabIndex), [0,-1,-1,-1]);
+    assert.equal(buttons("foods-quick").length, isMobileView ? 0 : 2);
+    if (!isMobileView) assert.match(textContent(view), /LunchRice184 kcal/);
+  }
+});
+
+contractTest("RV-17 keeps a single draft portion and restores the default on collapse", PantryScreen => {
+  const foods = [
+    Object.freeze({id:"a", name:"Oil", unit:"g", portionSize:15, kcal100:900, fat100:100}),
+    Object.freeze({id:"b", name:"Milk", unit:"ml", portionSize:200, kcal100:46, carbs100:5})
+  ];
+  let expanded = {}, added;
+  const draw = () => PantryScreen(baseProps({
+    isMobileView:true, pantry:foods, sortedPantry:foods, sortedAllPantry:foods,
+    filteredPantry:foods, expandedPantryIds:expanded, pantryMealLabel:"Dinner",
+    setExpandedPantryIds:update => { expanded = typeof update === "function" ? update(expanded) : update; },
+    registerPantryFood:(food,qty) => { added = [food.id,qty]; }
+  }));
+  const buttons = cls => findNodes(draw(), node => node.props?.className === cls);
+  const more = () => findNodes(draw(), node => node.props?.["aria-label"] === "More")[0].props.onClick();
+  buttons("fr-toggle")[0].props.onClick();
+  more();
+  assert.deepEqual(expanded,{a:20});
+  assert.match(textContent(buttons("fr-tiles")[0]),/180/);
+  assert.match(textContent(buttons("fr-tiles")[0]),/—/);
+  buttons("fr-toggle")[1].props.onClick();
+  more();
+  assert.deepEqual(expanded,{b:201});
+  buttons("fr-add")[0].props.onClick();
+  assert.deepEqual(added,["b",201]);
+  buttons("fr-toggle")[1].props.onClick();
+  assert.deepEqual(expanded,{});
+  buttons("fr-toggle")[0].props.onClick();
+  assert.deepEqual(expanded,{a:15});
+  assert.equal(foods[0].portionSize,15);
+});
+
+contractTest("RV-19 meal portion drafts reset on collapse and never reach the food actions", PantryScreen => {
+  const meal = Object.freeze({id:"m",name:"Rice",items:[{qty:50,kcal:65.5,protein:1.6,carbs:14,fat:0.2}]});
+  let expanded = {}, added, edited, removed, starred;
+  const draw = () => PantryScreen(baseProps({
+    isMobileView:true, pantryView:"meals", mealTemplates:[meal], templateEntries:m=>m.items,
+    expandedPantryIds:expanded, setExpandedPantryIds:update=>{expanded=typeof update==="function"?update(expanded):update;},
+    registerSavedMeal:(m,n)=>{added=[m,n];},beginTemplateEdit:m=>{edited=m;},
+    deleteTemplate:id=>{removed=id;},toggleMealFavorite:id=>{starred=id;}
+  }));
+  const get = cls=>findNodes(draw(),node=>node.props?.className===cls)[0];
+  const click = cls=>get(cls).props.onClick();
+  click("fr-toggle");
+  assert.match(textContent(get("fr-step")),/1 meal/);
+  findNodes(draw(),node=>node.props?.["aria-label"]==="More")[0].props.onClick();
+  assert.match(textContent(get("fr-tiles")),/131/);
+  click("fr-add");
+  assert.deepEqual(added,[meal,2]);
+  click("fr-toggle");
+  click("fr-toggle");
+  assert.match(textContent(get("fr-step")),/1 meal/);
+  const actions=findNodes(get("fr-actions"),node=>node.type==="button");
+  actions.forEach(action=>action.props.onClick());
+  assert.equal(edited,meal);
+  assert.equal(starred,"m");
+  assert.equal(removed,"m");
+  assert.equal(meal.items[0].qty,50);
+});
+
+contractTest("separates default dose, dated history and Diary action in the supplement list", PantryScreen => {
+  const logged = [];
+  const item = {id:"a",name:"D",dose:0.1,unit:"UI"};
+  const draw = overrides => PantryScreen(baseProps({
+    pantryView:"supplements", suppPantry:[item], today:"2026-12-19",
+    expandedPantryIds:{"supp:a":3}, suppHistory:{dates:new Map(),complete:true},
+    logSupp:(...args)=>logged.push(args),...overrides
+  }));
+  const view = draw({suppLog:[{...item,unit:"IU",time:"20:33"},{...item,time:"07:00"}]});
+  assert.match(textContent(view),/0.1 IU.*taken today 20:33/);
+  const action = findNodes(view,n=>n.props?.className==="fr-add")[0];
+  assert.match(textContent(action),/Log 0.3 IU dose/);
+  action.props.onClick();
+  assert.deepEqual(logged,[["a",0.3]]);
+  assert.match(textContent(draw({})),/never taken/);
+  assert.match(textContent(draw({suppHistory:{dates:new Map([["a","2026-12-18"]])}})),/last taken yesterday/);
+  assert.match(textContent(draw({suppHistory:{dates:new Map(),complete:false}})),/partial history/);
+  assert.match(textContent(draw({suppPantry:[item,{...item,id:"b"}]})),/ambiguous history/);
+});
+
+contractTest("orders real category families, preserves their colors and opens uncategorized foods", PantryScreen => {
+  const sortedAllPantry = ["Drinks","Proteínas","Protein","Dairy",null].map((category,i)=>({
+    id:String(i), name:"Item "+i, category, unit:"g"
+  }));
+  let selected = "";
+  const draw = () => PantryScreen(baseProps({pantryView:"categories",pantryCategory:selected,sortedAllPantry,
+    pantryUses:new Map([["2",8]]),setPantryCategory:value=>{selected=value;}}));
+  const tiles = findNodes(draw(),n=>n.props?.["data-pantry-category-tile"]);
+  assert.deepEqual(tiles.map(n=>n.props["data-tint"]),["amber","plain","blue","plain"]);
+  assert.match(textContent(tiles[0]),/Protein.*2 foods/);
+  tiles[0].props.onClick();
+  const names = findNodes(draw(),n=>n.props?.className==="fr-name").map(textContent);
+  assert.deepEqual(names,["Item 2","Item 1"]);
+  tiles.at(-1).props.onClick();
+  assert.match(textContent(draw()),/Uncategorized.*1 food.*Item 4/);
+  findNodes(draw(),n=>n.props?.["aria-label"]==="Back")[0].props.onClick();
+  assert.equal(selected,"");
+  selected = "Gone";
+  assert.match(textContent(draw()),/No foods in this category yet/);
+});
+
+contractTest("the localized category field keeps the same stored label for new and edited foods", PantryScreen => {
+  const food = {id:"x",name:"Rice",unit:"g",category:"Bebidas"};
+  let saved;
+  const update = fn=>{saved=fn(food);};
+  const view = PantryScreen(baseProps({lang:"pt",newFoodOpen:true,form:food,editForm:food,editingId:"x",
+    sortedPantry:[food],sortedAllPantry:[food],setEditForm:update,setForm:update}));
+  for (const id of ["pantry-food-category","pantry-edit-category-x"]) {
+    const field = findNodes(view,n=>n.props?.id===id)[0];
+    assert.equal(field.props.value,"Drinks");
+    field.props.onChange(field.props.options.find(o=>o.label==="Proteínas").value);
+    assert.deepEqual(saved,{...food,category:"Protein"});
   }
 });

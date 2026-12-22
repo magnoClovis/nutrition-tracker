@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const { test, expect } = require('./app-check-fixture');
+const { test: base, expect } = require('./app-check-fixture');
 const {
   AUTH_STATE_PATH,
   hasCredentials,
@@ -19,13 +19,45 @@ const {
   setAppLanguage
 } = require('./test-helpers');
 
+// A test timeout also exhausts its finally block. Playwright tears this
+// fixture down in the teardown budget, while the authenticated context lives.
+const test = base.extend({
+  mealFixture: async ({ page, context }, use) => {
+    let restore;
+    try {
+      await use(callback => { restore = callback; });
+    } finally {
+      if (restore) {
+        if (!page.isClosed()) await page.close();
+        const cleanup = await context.newPage();
+        try {
+          const { installCiAppCheckForTarget } = require('./app-check-fixture');
+          await installCiAppCheckForTarget(cleanup);
+          await interceptOptionalExternalApis(cleanup);
+          await openApp(cleanup);
+          await waitForSession(cleanup);
+          // Let hydration finish its delayed pantry save before restoring shared records.
+          await cleanup.waitForTimeout(1000);
+          await restore(cleanup);
+        } finally {
+          await cleanup.close();
+        }
+      }
+    }
+  },
+});
+
+async function waitForSession(page) {
+  await page.waitForFunction(() => window.fbIsLoggedIn?.() && window.storage?.get instanceof Function && window._exportData?.todaySnapshot?.ready);
+}
+
 test.describe('authenticated critical data flows', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
 
   async function readStorage(page, key) {
     return page.evaluate(async (storageKey) => {
-      const result = await window.storage.get(storageKey).catch(() => null);
+      const result = await window.storage.get(storageKey);
       return result && result.value !== undefined ? { exists: true, value: result.value } : { exists: false, value: null };
     }, key);
   }
@@ -117,7 +149,7 @@ test.describe('authenticated critical data flows', () => {
         const state = await window.storage.readDailyStateCompatible(civilDate);
         return state?.log || {};
       }
-      const result = await window.storage.get(`log_v2_${civilDate}`).catch(() => null);
+      const result = await window.storage.get(`log_v2_${civilDate}`);
       return JSON.parse(result?.value || '{}');
     }, date);
   }
@@ -139,17 +171,41 @@ test.describe('authenticated critical data flows', () => {
     }, dayOffset);
   }
 
-  async function replacePantry(page, foods) {
-    const previous = await readStorage(page, 'pantry_v2');
-    await replaceStorage(page, 'pantry_v2', JSON.stringify(foods));
-    await page.evaluate(async () => {
-      const tutorialTypes = ['main', 'diario', 'adicionar', 'despensa', 'semana', 'metricas'];
-      await Promise.all(tutorialTypes.map(type => window.storage.set(`tutorialSeen_${type}`, 'true')));
+  async function prepareMeal(page, register, date, food, language, beforeReload) {
+    await waitForSession(page);
+    const previousLog = await readDailyLog(page, date);
+    const keys = ['pantry_v2', 'language', ...['main', 'diario', 'adicionar', 'despensa', 'semana', 'metricas']
+      .map(type => `tutorialSeen_${type}`)];
+    const snapshots = await Promise.all(keys.map(key => readStorage(page, key)));
+    register(async cleanup => {
+      await restoreFixtureActions([
+        ...keys.map((key, index) => async () => {
+          const before = snapshots[index];
+          if (before.exists) await writeStorage(cleanup, key, before.value);
+          else await cleanup.evaluate(k => window.storage.delete(k), key);
+        }),
+        () => replaceDailyLog(cleanup, date, previousLog),
+      ]);
+      await cleanup.reload({ waitUntil: 'domcontentloaded' });
+      await waitForSession(cleanup);
+      const { isDeepStrictEqual } = require('node:util');
+      const restored = await Promise.all(keys.map(key => readStorage(cleanup, key)));
+      const failed = keys.filter((key, index) => !isDeepStrictEqual(restored[index], snapshots[index]));
+      if (!isDeepStrictEqual(await readDailyLog(cleanup, date), previousLog)) failed.push('diary');
+      if (failed.length) throw new Error('authenticated-meal-restore-mismatch:' + failed.join(','));
     });
+    if (language && beforeReload) {
+      // The fixture reload below applies the language and template together.
+      await page.evaluate(lang => localStorage.setItem('appLang', lang), language);
+      await writeStorage(page, 'language', language);
+    } else if (language) await setAppLanguage(page, language);
+    await replaceDailyLog(page, date, {});
+    await replaceStorage(page, 'pantry_v2', JSON.stringify([food]));
+    await Promise.all(keys.slice(2).map(key => writeStorage(page, key, 'true')));
+    if (beforeReload) await beforeReload();
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
     await dismissTutorialIfVisible(page);
-    return previous;
   }
 
   function compactScore(entry, language, digits) {
@@ -212,11 +268,15 @@ test.describe('authenticated critical data flows', () => {
     const imageScreen = addModal.locator('[data-image-meal-screen="true"]');
     await expect(imageScreen).toBeVisible();
     await expect(imageScreen.getByRole('heading', { name: /Reconhecer refeição por foto/i })).toBeVisible();
-    await expect(imageScreen.getByRole('button', { name: 'Tirar foto', exact: true })).toBeVisible();
+    await expect(imageScreen.getByRole('button', { name: 'Tirar foto', exact: true })).toBeInViewport();
+    await expect(addModal.locator('[data-add-mode], [data-add-orchestration-header], [data-add-repeat-recent]')).toHaveCount(0);
     await expect(imageScreen.getByRole('button', { name: 'Escolher da galeria', exact: true })).toBeVisible();
     // CAM-RED-7 moves meal selection into the result sheet. The idle camera
     // entry point must not expose the old pre-capture category control.
     await expect(imageScreen.locator('#image-meal-category-trigger')).toHaveCount(0);
+    await imageScreen.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await expect(page.locator('[data-diary-create-menu]:visible')).toBeVisible();
+    await expect(imageScreen).toHaveCount(0);
     await expectNoCriticalErrors(errors);
   });
 
@@ -282,11 +342,52 @@ test.describe('authenticated critical data flows', () => {
     }
   });
 
-  test('adds a meal to a past date and opens it from Week history', async ({ page }) => {
+  test('RV-36 saves and reopens a mixed legacy template on a past day', async ({page, mealFixture}) => {
+    await interceptOptionalExternalApis(page);
+    const errors = await openApp(page);
+    const date = await readLocalCivilDate(page, -1);
+    const key = 'mealTemplates';
+    await waitForSession(page);
+    const before = await readStorage(page, key);
+    const marker = 'RV36-' + Date.now();
+    const food = {id:marker, name:marker+' A', unit:'g', kcal100:200, protein100:10};
+    await prepareMeal(page, restore => mealFixture(async cleanup => {
+      await restoreFixtureActions([
+        () => restoreStorage(cleanup, key, before),
+        () => restore(cleanup),
+      ]);
+      if (!require('node:util').isDeepStrictEqual(await readStorage(cleanup,key), before))
+        throw new Error('authenticated-meal-restore-mismatch:mealTemplates');
+    }), date, food, 'pt', () => replaceStorage(page,key,JSON.stringify([{id:marker,name:marker,items:[
+      {qty:100, foodSnapshot:food},
+      {qty:1, unit:'un', name:marker+' B', kcal:80, protein:7, foodSnapshot:null}
+    ]}])));
+    await waitForSession(page);
+    await dismissTutorialIfVisible(page);
+    await selectEarlierDiaryDate(page,date);
+    await clickByTutorialKeyOrText(page,'tab-despensa',/Alimentos/i);
+    await page.getByRole('tab',{name:'Refeições',exact:true}).click();
+    const row=page.locator('.fr-slot').filter({hasText:marker});
+    await row.locator('.fr-toggle').click();
+    await row.locator('.fr-add').click();
+    const check = async () => {
+      const entries=Object.values(await readDailyLog(page,date)).flat();
+      return entries.length===2 && new Set(entries.map(e=>e.id)).size===2 &&
+        entries.every(e=>e.id && /^\d\d:\d\d$/.test(e.time)) &&
+        [' A',' B'].every(suffix=>entries.some(e=>e.name===marker+suffix)) &&
+        entries.reduce((sum,e)=>sum+e.kcal,0)===280;
+    };
+    await expect.poll(check).toBe(true);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await waitForSession(page);
+    await expect.poll(check).toBe(true);
+    await expectNoCriticalErrors(errors);
+  });
+
+  test('adds a meal to a past date and opens it from Week history', async ({ page, mealFixture }) => {
     test.setTimeout(60000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
 
     const fixture = {
       id: `retro-food-${Date.now()}`,
@@ -300,45 +401,39 @@ test.describe('authenticated critical data flows', () => {
       salt100: 0.4
     };
     const yesterday = await readLocalCivilDate(page, -1);
-    const previousLog = await readDailyLog(page, yesterday);
-    await replaceDailyLog(page, yesterday, {});
-    const previousPantry = await replacePantry(page, [fixture]);
+    await prepareMeal(page, mealFixture, yesterday, fixture, 'pt');
+    await selectEarlierDiaryDate(page, yesterday);
+    await expect(page.getByRole('button', { name: 'Hoje', exact: true })).toBeVisible();
+    await openStagedMeal(page);
+    await addPantryFoodToStagedMeal(page, fixture.name, 100);
+    const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
+    await stagedMeal.getByRole('button', { name: 'Registrar', exact: true }).click();
+    await expect.poll(async () => {
+      const current = await readDailyLog(page, yesterday);
+      return JSON.stringify(current);
+    }, { timeout: 30000 }).toContain(fixture.name);
+    await expect(stagedMeal).toBeHidden();
+    await dismissTutorialIfVisible(page);
+    await clickByTutorialKeyOrText(page, 'tab-semana', /Semana/i);
 
-    try {
-      await selectEarlierDiaryDate(page, yesterday);
-      await expect(page.getByRole('button', { name: 'Hoje', exact: true })).toBeVisible();
-      await openStagedMeal(page);
-      await addPantryFoodToStagedMeal(page, fixture.name, 100);
-      const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
-      await stagedMeal.getByRole('button', { name: 'Registrar', exact: true }).click();
-      await expect.poll(async () => {
-        const current = await readDailyLog(page, yesterday);
-        return JSON.stringify(current);
-      }, { timeout: 30000 }).toContain(fixture.name);
-      await expect(stagedMeal).toBeHidden();
-      await dismissTutorialIfVisible(page);
-      await clickByTutorialKeyOrText(page, 'tab-semana', /Semana/i);
-
-      const yesterdayLabel = yesterday.slice(5).split('-').reverse().join('-');
-      const yesterdayCard = page.locator('[data-tutorial="week-days"] > div').filter({ hasText: yesterdayLabel }).first();
-      await expect(yesterdayCard).toBeVisible({ timeout: 15000 });
-      await yesterdayCard.click();
-      await expect(page.getByText(fixture.name, { exact: true }).filter({ visible: true })).toBeVisible();
-      await expectNoCriticalErrors(errors);
-    } finally {
-      await replaceDailyLog(page, yesterday, previousLog);
-      await restoreStorage(page, 'pantry_v2', previousPantry);
-    }
+    const yesterdayCard = page.locator(`[data-tutorial="week-days"] [data-week-date="${yesterday}"]`).first();
+    await expect(yesterdayCard).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('.wk-chart').first().locator('[data-week-date]')).toHaveCount(8);
+    await expect(page.locator('.wk-chart').first().locator('[aria-current="date"]')).toHaveCount(1);
+    await yesterdayCard.click();
+    const openDay = page.locator(`dialog:modal [data-open-week-day="${yesterday}"]`);
+    await expect(openDay).toBeVisible();
+    await openDay.click();
+    await expect(page.getByText(fixture.name, { exact: true }).filter({ visible: true })).toBeVisible();
+    await expectNoCriticalErrors(errors);
   });
 
-  test('edits, re-evaluates, and logs a locally scored meal while AI times out', async ({ page }) => {
+  test('edits, re-evaluates, and logs a locally scored meal while AI times out', async ({ page, mealFixture }) => {
     test.setTimeout(60000);
     await interceptOptionalExternalApis(page, { aiDelayMs: 300 });
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
 
     const today = await readLocalCivilDate(page);
-    const previousLog = await readDailyLog(page, today);
     const fixture = {
       id: `review-food-${Date.now()}`,
       name: `Avaliação local ${Date.now()}`,
@@ -350,129 +445,145 @@ test.describe('authenticated critical data flows', () => {
       fiber100: 4,
       salt100: 0.3
     };
-    await replaceDailyLog(page, today, {});
-    const previousPantry = await replacePantry(page, [fixture]);
+    const editTheme = test.info().project.name === 'mobile-chromium' ? 'light' : 'dark';
+    await page.evaluate(value => {
+      localStorage.setItem('appDarkMode', String(value === 'dark'));
+      localStorage.setItem('appThemePolicyVersion', '2');
+      localStorage.setItem('appThemePreference', value);
+    }, editTheme);
+    await prepareMeal(page, mealFixture, today, fixture, 'pt');
+    await openStagedMeal(page);
+    await addPantryFoodToStagedMeal(page, fixture.name, 100);
+    const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
+    await stagedMeal.getByRole('button', { name: /Avaliar refeição/i }).click();
 
-    try {
-      await openStagedMeal(page);
-      await addPantryFoodToStagedMeal(page, fixture.name, 100);
-      const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
-      await stagedMeal.getByRole('button', { name: /Avaliar refeição/i }).click();
+    const modal = page.locator('[data-meal-review-modal="true"]');
+    await expect(modal).toBeVisible();
+    await expect(modal.getByText('Adequação ao restante do dia', { exact: true })).toBeVisible();
+    await expect(modal.getByText(/Confiança dos dados: Alta/)).toBeVisible();
+    await expect(modal.getByText(/Faixas: 0–2,99 pouco alinhada/)).toBeVisible();
+    // Only the overall score has a scale label. Nutrient scores also have two decimals.
+    const localScore = modal.getByText('de 5,00', { exact: true })
+      .locator('..').getByText(/^(?:[0-4],\d{2}|5,00)$/);
+    await expect(localScore).toBeVisible();
+    await modal.getByRole('button', { name: 'Editar', exact: true }).click();
 
-      const modal = page.locator('[data-meal-review-modal="true"]');
-      await expect(modal).toBeVisible();
-      await expect(modal.getByText('Adequação ao restante do dia', { exact: true })).toBeVisible();
-      await expect(modal.getByText(/Confiança dos dados: Alta/)).toBeVisible();
-      await expect(modal.getByText(/Faixas: 0–2,99 pouco alinhada/)).toBeVisible();
-      await expect(modal.getByText(/^\d\.\d{2}$/).first()).toBeVisible();
-      await modal.getByRole('button', { name: 'Editar', exact: true }).click();
+    const stagedItem = stagedMeal.locator('[data-tutorial="pantry-food-name"]').filter({ hasText: fixture.name });
+    const amount = stagedItem.locator('[data-numeric-field-trigger]');
+    await expect(stagedItem.locator('[data-meal-result-metric]')).toHaveCount(4);
+    await stagedItem.getByRole('button', {name:'Aumentar porção'}).click();
+    await expect(amount).toHaveText(/110\s*g/);
+    await stagedItem.getByRole('button', {name:'Diminuir porção'}).click();
+    await expect(amount).toHaveText(/100\s*g/);
+    await amount.click();
+    const keypad = stagedItem.locator('[data-quantity-pad]');
+    await expect(keypad).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', editTheme);
+    await expect(keypad).toBeInViewport({ratio: 0.99});
+    await page.keyboard.press('Escape');
+    await expect(keypad).toHaveCount(0);
+    await expect(amount).toHaveText(/100\s*g/);
+    await amount.click();
+    for (const digit of '200') await keypad.getByRole('button', { name: digit, exact: true }).click();
+    await keypad.locator('[data-numeric-keypad-confirm]').click();
+    await expect(amount).toHaveText(/200\s*g/);
+    await expect(stagedItem.locator('[data-meal-result-metric="kcal"] strong')).toHaveText('360');
+    await expect(stagedItem.locator('[data-meal-result-metric="protein"] strong')).toHaveText('50');
+    await stagedMeal.getByRole('button', { name: /Avaliar refeição/i }).click();
 
-      const stagedItem = stagedMeal.locator('[data-tutorial="pantry-food-name"]').filter({ hasText: fixture.name });
-      await stagedItem.getByText('100g', { exact: true }).click();
-      await stagedItem.locator('input[type="number"]').fill('200');
-      await stagedItem.getByRole('button', { name: '✓', exact: true }).click();
-      await stagedMeal.getByRole('button', { name: /Avaliar refeição/i }).click();
-
-      await expect(modal).toBeVisible();
-      await expect(modal.getByText(/^\d\.\d{2}$/).first()).toBeVisible();
-      await modal.getByRole('button', { name: /Registrar refeição/i }).click();
-      await expect.poll(async () => {
-        const current = await readDailyLog(page, today);
-        return JSON.stringify(current);
-      }, { timeout: 30000 }).toContain(fixture.name);
-      await expect(stagedMeal).toBeHidden();
-      await dismissTutorialIfVisible(page);
-      await expect(page.getByText(fixture.name, { exact: true }).filter({ visible: true })).toBeVisible();
-      const storedLog = await readDailyLog(page, today);
-      const storedEntry = Object.values(storedLog).flat().find(item => item.name === fixture.name);
-      const diaryEntryRow = page.locator('[data-diary-meal-items="true"] > div')
-        .filter({hasText: fixture.name}).first();
-      const collapsedMeal = page.locator('details[data-diary-meal-card]:not([open])').filter({ hasText: fixture.name });
-      if (await collapsedMeal.count()) await collapsedMeal.locator('summary .event-items, summary .meal-preview').click();
-      await diaryEntryRow.getByRole('button', {name: `Opções · ${fixture.name}`, exact: true}).click();
-      await diaryEntryRow.getByRole('button', {name: 'Detalhes', exact: true}).click();
-      const entryDetail = page.locator('[data-diary-entry-detail-modal="true"]');
-      await expect(entryDetail).toBeVisible();
-      await expect(entryDetail.getByText(fixture.name, {exact: true})).toBeVisible();
-      await expect(entryDetail.getByText('Categoria', {exact: true})).toBeVisible();
-      await expect(entryDetail.getByText('Café da manhã', {exact: true})).toBeVisible();
-      await expect(entryDetail.locator('[data-diary-entry-nutrient="protein"]')).toContainText('50');
-      await expect(entryDetail.locator('[data-diary-entry-nutrient="kcal"]')).toContainText('360');
-      await page.keyboard.press('Escape');
-      await expect(entryDetail).toBeHidden();
-      expect(storedEntry.qty).toBe(200);
-      expect(storedEntry.mealScoreSnapshot.algorithmVersion).toBe('meal-score-v2');
-      expect(storedEntry.mealScoreSnapshot.confidence).toBe('high');
-      expect(storedEntry.mealScoreSnapshot.provisional).toBe(false);
-      expect(storedEntry.mealScoreSnapshot.mealOccurredAt).toMatch(new RegExp(`^${today}T`));
-      expect(storedEntry.mealScoreSnapshot.score).toBeGreaterThanOrEqual(0);
-      expect(storedEntry.mealScoreSnapshot.score).toBeLessThanOrEqual(5);
-      expect(storedEntry.mealScoreSnapshot.components.protein.mealAmount).toBe(50);
-      expect(storedEntry.mealScoreSnapshot.components.kcal.mealAmount).toBe(360);
-      expect(storedEntry.mealEvaluationId).toBeTruthy();
-      const evaluationBadge = page.locator(`[data-meal-evaluation-badge="${storedEntry.mealEvaluationId}"]`);
-      await expect(evaluationBadge).toHaveCount(1);
-      if (await evaluationBadge.evaluate(node => Boolean(node.closest("summary")))) {
-        await expect(evaluationBadge).toContainText(compactScore(storedEntry, 'pt', 1));
-        await expect(evaluationBadge).toHaveAccessibleName(new RegExp(compactScore(storedEntry, 'pt', 2).replace(".", "[.]") + "/5$"));
-      } else {
-        await expect(evaluationBadge).toContainText(`${storedEntry.mealScoreSnapshot.score.toFixed(2)}/5`);
-      }
-      await evaluationBadge.click();
-      const savedEvaluation = page.locator('[data-diary-meal-evaluation-modal="true"]');
-      await expect(savedEvaluation).toBeVisible();
-      await expect(savedEvaluation.getByText('Avaliação salva', { exact: true })).toBeVisible();
-      await expect(savedEvaluation.getByText(/Confiança dos dados: Alta/)).toBeVisible();
-      await expect(savedEvaluation.getByText(/Cobertura: 100%/)).toBeVisible();
-      await expect(savedEvaluation.getByRole('button', { name: 'Editar', exact: true })).toHaveCount(0);
-      await expect(savedEvaluation.getByRole('button', { name: /Registrar refeição/i })).toHaveCount(0);
-      await savedEvaluation.getByRole('button', { name: 'Fechar', exact: true }).first().click();
-      await expect(savedEvaluation).toBeHidden();
-
-      await diaryEntryRow.getByRole('button', {name: `Opções · ${fixture.name}`, exact: true}).click();
-      await diaryEntryRow.getByRole('button', {name: 'Editar', exact: true}).click();
-      const entryEditor = page.locator(`[data-diary-entry-editor="${storedEntry.id}"]`);
-      await expect(entryEditor).toBeVisible();
-      await expect(entryEditor.locator('[data-diary-entry-evaluation-warning="true"]')).toBeVisible();
-      await entryEditor.getByLabel('Quantidade', {exact: true}).fill('250');
-      await entryEditor.locator('[data-choice-field-trigger="true"]').click();
-      await page.getByRole('option', {name: 'Jantar', exact: true}).click();
-      await entryEditor.getByRole('button', {name: 'Confirmar', exact: true}).click();
-      await expect.poll(async () => {
-        const current = await readDailyLog(page, today);
-        const moved = (current.Jantar || []).find(item => item.id === storedEntry.id);
-        return moved ? {
-          id: moved.id,
-          qty: moved.qty,
-          time: moved.time,
-          evaluationId: moved.mealEvaluationId || null,
-          hasSnapshot: !!moved.mealScoreSnapshot,
-        } : null;
-      }, {timeout: 30000}).toEqual({
-        id: storedEntry.id,
-        qty: 250,
-        time: storedEntry.time,
-        evaluationId: null,
-        hasSnapshot: false,
-      });
-      await expect(evaluationBadge).toHaveCount(0);
-      const unexpectedErrors = errors.filter(error => !/kind=net::ERR_TIMED_OUT/i.test(error));
-      await expectNoCriticalErrors(unexpectedErrors);
-    } finally {
-      await replaceDailyLog(page, today, previousLog);
-      await restoreStorage(page, 'pantry_v2', previousPantry);
+    await expect(modal).toBeVisible();
+    await expect(localScore).toBeVisible();
+    await modal.getByRole('button', { name: /Registrar refeição/i }).click();
+    await expect.poll(async () => {
+      const current = await readDailyLog(page, today);
+      return JSON.stringify(current);
+    }, { timeout: 30000 }).toContain(fixture.name);
+    await expect(stagedMeal).toBeHidden();
+    await dismissTutorialIfVisible(page);
+    await expect(page.getByText(fixture.name, { exact: true }).filter({ visible: true })).toBeVisible();
+    const storedLog = await readDailyLog(page, today);
+    const storedEntry = Object.values(storedLog).flat().find(item => item.name === fixture.name);
+    const diaryEntryRow = page.locator('[data-diary-meal-items="true"] > div')
+      .filter({hasText: fixture.name}).first();
+    const collapsedMeal = page.locator('details[data-diary-meal-card]:not([open])').filter({ hasText: fixture.name });
+    if (await collapsedMeal.count()) await collapsedMeal.locator('summary .event-items, summary .meal-preview').click();
+    await diaryEntryRow.getByRole('button', {name: `Opções · ${fixture.name}`, exact: true}).click();
+    await diaryEntryRow.getByRole('button', {name: 'Detalhes', exact: true}).click();
+    const entryDetail = page.locator('[data-diary-entry-detail-modal="true"]');
+    await expect(entryDetail).toBeVisible();
+    await expect(entryDetail.getByText(fixture.name, {exact: true})).toBeVisible();
+    await expect(entryDetail.getByText('Categoria', {exact: true})).toBeVisible();
+    await expect(entryDetail.getByText('Café da manhã', {exact: true})).toBeVisible();
+    await expect(entryDetail.locator('[data-diary-entry-nutrient="protein"]')).toContainText('50');
+    await expect(entryDetail.locator('[data-diary-entry-nutrient="kcal"]')).toContainText('360');
+    await page.keyboard.press('Escape');
+    await expect(entryDetail).toBeHidden();
+    expect(storedEntry.qty).toBe(200);
+    expect(storedEntry.mealScoreSnapshot.algorithmVersion).toBe('meal-score-v2');
+    expect(storedEntry.mealScoreSnapshot.confidence).toBe('high');
+    expect(storedEntry.mealScoreSnapshot.provisional).toBe(false);
+    expect(storedEntry.mealScoreSnapshot.mealOccurredAt).toMatch(new RegExp(`^${today}T`));
+    expect(storedEntry.mealScoreSnapshot.score).toBeGreaterThanOrEqual(0);
+    expect(storedEntry.mealScoreSnapshot.score).toBeLessThanOrEqual(5);
+    expect(storedEntry.mealScoreSnapshot.components.protein.mealAmount).toBe(50);
+    expect(storedEntry.mealScoreSnapshot.components.kcal.mealAmount).toBe(360);
+    expect(storedEntry.mealEvaluationId).toBeTruthy();
+    const evaluationBadge = page.locator(`[data-meal-evaluation-badge="${storedEntry.mealEvaluationId}"]`);
+    await expect(evaluationBadge).toHaveCount(1);
+    if (await evaluationBadge.evaluate(node => Boolean(node.closest("summary, .event-history")))) {
+      await expect(evaluationBadge).toContainText(compactScore(storedEntry, 'pt', 1));
+      await expect(evaluationBadge).toHaveAccessibleName(new RegExp(compactScore(storedEntry, 'pt', 2).replace(".", "[.]") + "/5$"));
+    } else {
+      await expect(evaluationBadge).toContainText(`${storedEntry.mealScoreSnapshot.score.toFixed(2)}/5`);
     }
+    await evaluationBadge.click();
+    const savedEvaluation = page.locator('[data-diary-meal-evaluation-modal="true"]');
+    await expect(savedEvaluation).toBeVisible();
+    await expect(savedEvaluation.getByText('Avaliação salva', { exact: true })).toBeVisible();
+    await expect(savedEvaluation.getByText(/Confiança dos dados: Alta/)).toBeVisible();
+    await expect(savedEvaluation.getByText(/Cobertura: 100%/)).toBeVisible();
+    await expect(savedEvaluation.getByRole('button', { name: 'Editar', exact: true })).toHaveCount(0);
+    await expect(savedEvaluation.getByRole('button', { name: /Registrar refeição/i })).toHaveCount(0);
+    await savedEvaluation.getByRole('button', { name: 'Fechar', exact: true }).first().click();
+    await expect(savedEvaluation).toBeHidden();
+
+    await diaryEntryRow.getByRole('button', {name: `Opções · ${fixture.name}`, exact: true}).click();
+    await diaryEntryRow.getByRole('button', {name: 'Editar', exact: true}).click();
+    const entryEditor = page.locator(`[data-diary-entry-editor="${storedEntry.id}"]`);
+    await expect(entryEditor).toBeVisible();
+    await expect(entryEditor.locator('[data-diary-entry-evaluation-warning="true"]')).toBeVisible();
+    await entryEditor.getByLabel('Quantidade', {exact: true}).fill('250');
+    await entryEditor.locator('[data-choice-field-trigger="true"]').click();
+    await page.getByRole('option', {name: 'Jantar', exact: true}).click();
+    await entryEditor.getByRole('button', {name: 'Confirmar', exact: true}).click();
+    await expect.poll(async () => {
+      const current = await readDailyLog(page, today);
+      const moved = (current.Jantar || []).find(item => item.id === storedEntry.id);
+      return moved ? {
+        id: moved.id,
+        qty: moved.qty,
+        time: moved.time,
+        evaluationId: moved.mealEvaluationId || null,
+        hasSnapshot: !!moved.mealScoreSnapshot,
+      } : null;
+    }, {timeout: 30000}).toEqual({
+      id: storedEntry.id,
+      qty: 250,
+      time: storedEntry.time,
+      evaluationId: null,
+      hasSnapshot: false,
+    });
+    await expect(evaluationBadge).toHaveCount(0);
+    const unexpectedErrors = errors.filter(error => !/kind=net::ERR_TIMED_OUT/i.test(error));
+    await expectNoCriticalErrors(unexpectedErrors);
   });
 
-  test('accepts and reopens the contextual meal assessment in PT, EN, and ES', async ({ page }) => {
+  test('accepts and reopens the contextual meal assessment in PT, EN, and ES', async ({ page, mealFixture }) => {
     test.setTimeout(120000);
     await interceptOptionalExternalApis(page, { aiDelayMs: 300 });
     const errors = await openApp(page);
 
     const today = await readLocalCivilDate(page);
-    const previousLog = await readDailyLog(page, today);
-    const previousLanguage = await readStorage(page, 'language');
-    const previousPantry = await readStorage(page, 'pantry_v2');
     const fixture = {
       id: `score-language-food-${Date.now()}`,
       name: `Score language matrix ${Date.now()}`,
@@ -529,86 +640,81 @@ test.describe('authenticated critical data flows', () => {
       }
     ];
     const seenEvaluationIds = new Set();
+    setCriticalErrorPhase(errors, 'meal-assessment-setup');
+    const theme = test.info().project.name === 'mobile-chromium' ? 'dark' : 'light';
+    await page.evaluate(value => {
+      localStorage.setItem('appDarkMode', String(value === 'dark'));
+      localStorage.setItem('appThemePolicyVersion', '2');
+      localStorage.setItem('appThemePreference', value);
+    }, theme);
+    await prepareMeal(page, mealFixture, today, fixture);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    setCriticalErrorPhase(errors, 'meal-assessment');
+    for (const copy of languageMatrix) {
+      await setAppLanguage(page, copy.language);
+      await openStagedMeal(page);
+      await addPantryFoodToStagedMeal(page, fixture.name, 100);
 
-    try {
-      setCriticalErrorPhase(errors, 'meal-assessment-setup');
-      await replaceDailyLog(page, today, {});
-      await replacePantry(page, [fixture]);
-      setCriticalErrorPhase(errors, 'meal-assessment');
-      for (const copy of languageMatrix) {
-        await setAppLanguage(page, copy.language);
-        await openStagedMeal(page);
-        await addPantryFoodToStagedMeal(page, fixture.name, 100);
+      const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
+      await stagedMeal.getByRole('button', { name: /Avaliar refeição|Evaluate meal|Evaluar comida/i }).click();
 
-        const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
-        await stagedMeal.getByRole('button', { name: /Avaliar refeição|Evaluate meal|Evaluar comida/i }).click();
+      const modal = page.locator('[data-meal-review-modal="true"]');
+      await expect(modal).toBeVisible();
+      await expect(modal.getByText(copy.heading, { exact: true })).toBeVisible();
+      await expect(modal.getByText(copy.confidence)).toBeVisible();
+      await expect(modal.getByText(copy.ranges)).toBeVisible();
+      await modal.getByRole('button', { name: copy.help }).click();
+      await expect(modal.getByText(copy.disclaimer)).toBeVisible();
+      await modal.getByRole('button', { name: copy.confirm, exact: true }).click();
 
-        const modal = page.locator('[data-meal-review-modal="true"]');
-        await expect(modal).toBeVisible();
-        await expect(modal.getByText(copy.heading, { exact: true })).toBeVisible();
-        await expect(modal.getByText(copy.confidence)).toBeVisible();
-        await expect(modal.getByText(copy.ranges)).toBeVisible();
-        await modal.getByRole('button', { name: copy.help }).click();
-        await expect(modal.getByText(copy.disclaimer)).toBeVisible();
-        await modal.getByRole('button', { name: copy.confirm, exact: true }).click();
+      let acceptedEntry = null;
+      await expect.poll(async () => {
+        const current = await readDailyLog(page, today);
+        acceptedEntry = Object.values(current).flat().find(item => (
+          item.name === fixture.name
+          && item.mealEvaluationId
+          && !seenEvaluationIds.has(item.mealEvaluationId)
+        )) || null;
+        return acceptedEntry?.mealEvaluationId || '';
+      }, { timeout: 30000 }).not.toBe('');
+      await expect(stagedMeal).toBeHidden();
+      await dismissTutorialIfVisible(page);
+      seenEvaluationIds.add(acceptedEntry.mealEvaluationId);
 
-        let acceptedEntry = null;
-        await expect.poll(async () => {
-          const current = await readDailyLog(page, today);
-          acceptedEntry = Object.values(current).flat().find(item => (
-            item.name === fixture.name
-            && item.mealEvaluationId
-            && !seenEvaluationIds.has(item.mealEvaluationId)
-          )) || null;
-          return acceptedEntry?.mealEvaluationId || '';
-        }, { timeout: 30000 }).not.toBe('');
-        await expect(stagedMeal).toBeHidden();
-        await dismissTutorialIfVisible(page);
-        seenEvaluationIds.add(acceptedEntry.mealEvaluationId);
-
-        const evaluationBadge = page.locator(`[data-meal-evaluation-badge="${acceptedEntry.mealEvaluationId}"]`);
-        await expect(evaluationBadge).toHaveCount(1);
-        const closedCard = page.locator('details[data-diary-meal-card]:not([open])').filter({ has: evaluationBadge });
-        if (await closedCard.count() && !await evaluationBadge.isVisible()) await closedCard.locator("summary .meal-preview").click();
-        if (await evaluationBadge.evaluate(node => Boolean(node.closest("summary")))) {
-          await expect(evaluationBadge).toContainText(compactScore(acceptedEntry, copy.language, 1));
-          await expect(evaluationBadge).toHaveAccessibleName(new RegExp(compactScore(acceptedEntry, copy.language, 2).replace(".", "[.]") + "/5$"));
-        } else {
-          await expect(evaluationBadge).toContainText(`${acceptedEntry.mealScoreSnapshot.score.toFixed(2)}/5`);
-        }
-        await evaluationBadge.click();
-
-        const savedEvaluation = page.locator('[data-diary-meal-evaluation-modal="true"]');
-        await expect(savedEvaluation).toBeVisible();
-        await expect(savedEvaluation.getByText(copy.savedHeading, { exact: true })).toBeVisible();
-        await expect(savedEvaluation.getByText(copy.savedConfidence)).toBeVisible();
-        await expect(savedEvaluation.getByText(copy.savedCoverage)).toBeVisible();
-        await expect(savedEvaluation.getByRole('button', { name: copy.edit, exact: true })).toHaveCount(0);
-        await expect(savedEvaluation.getByRole('button', { name: copy.confirm, exact: true })).toHaveCount(0);
-        await savedEvaluation.getByRole('button', { name: copy.close, exact: true }).first().click();
-        await expect(savedEvaluation).toBeHidden();
+      const evaluationBadge = page.locator(`[data-meal-evaluation-badge="${acceptedEntry.mealEvaluationId}"]`);
+      await expect(evaluationBadge).toHaveCount(1);
+      const closedCard = page.locator('details[data-diary-meal-card]:not([open])').filter({ has: evaluationBadge });
+      if (await closedCard.count() && !await evaluationBadge.isVisible()) await closedCard.locator("summary .meal-preview, summary .event-title").click();
+      if (await evaluationBadge.evaluate(node => Boolean(node.closest("summary, .event-history")))) {
+        await expect(evaluationBadge).toContainText(compactScore(acceptedEntry, copy.language, 1));
+        await expect(evaluationBadge).toHaveAccessibleName(new RegExp(compactScore(acceptedEntry, copy.language, 2).replace(".", "[.]") + "/5$"));
+      } else {
+        await expect(evaluationBadge).toContainText(`${acceptedEntry.mealScoreSnapshot.score.toFixed(2)}/5`);
       }
+      await evaluationBadge.click();
 
-      const unexpectedErrors = errors.filter(error => !/kind=net::ERR_TIMED_OUT/i.test(error));
-      Object.defineProperty(unexpectedErrors, 'diagnostics', { value: errors.diagnostics });
-      await expectNoCriticalErrors(unexpectedErrors);
-    } finally {
-      await restoreFixtureActions([
-        () => replaceDailyLog(page, today, previousLog),
-        () => restoreStorage(page, 'pantry_v2', previousPantry),
-        () => restoreStorage(page, 'language', previousLanguage)
-      ]);
+      const savedEvaluation = page.locator('[data-diary-meal-evaluation-modal="true"]');
+      await expect(savedEvaluation).toBeVisible();
+      await expect(savedEvaluation.getByText(copy.savedHeading, { exact: true })).toBeVisible();
+      await expect(savedEvaluation.getByText(copy.savedConfidence)).toBeVisible();
+      await expect(savedEvaluation.getByText(copy.savedCoverage)).toBeVisible();
+      await expect(savedEvaluation.getByRole('button', { name: copy.edit, exact: true })).toHaveCount(0);
+      await expect(savedEvaluation.getByRole('button', { name: copy.confirm, exact: true })).toHaveCount(0);
+      await savedEvaluation.getByRole('button', { name: copy.close, exact: true }).first().click();
+      await expect(savedEvaluation).toBeHidden();
     }
+
+    const unexpectedErrors = errors.filter(error => !/kind=net::ERR_TIMED_OUT/i.test(error));
+    Object.defineProperty(unexpectedErrors, 'diagnostics', { value: errors.diagnostics });
+    await expectNoCriticalErrors(unexpectedErrors);
   });
 
-  test('adds a GA suggestion and preserves the suggested nutrient math', async ({ page }) => {
+  test('adds a GA suggestion and preserves the suggested nutrient math', async ({ page, mealFixture }) => {
     test.setTimeout(90000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
 
     const today = await readLocalCivilDate(page);
-    const previousLog = await readDailyLog(page, today);
     const fixture = {
       id: `ga-food-${Date.now()}`,
       name: `Alimento GA ${Date.now()}`,
@@ -620,42 +726,35 @@ test.describe('authenticated critical data flows', () => {
       fiber100: 2,
       salt100: 0.1
     };
-    await replaceDailyLog(page, today, {});
-    const previousPantry = await replacePantry(page, [fixture]);
+    await prepareMeal(page, mealFixture, today, fixture, 'pt');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await dismissTutorialIfVisible(page);
+    await page.locator('[data-tutorial="suggest-meal-button"]').click();
+    await page.getByRole('button', { name: /Ajustes avançados opcionais/i }).click();
+    await page.getByRole('spinbutton', { name: /Calorias máximas/i }).fill('1000');
+    await page.getByRole('spinbutton', { name: /Proteína máxima/i }).fill('100');
+    await page.getByRole('button', { name: /Buscar sugestões/i }).click();
 
-    try {
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await dismissTutorialIfVisible(page);
-      await page.locator('[data-tutorial="suggest-meal-button"]').click();
-      await page.getByRole('button', { name: /Ajustes avançados opcionais/i }).click();
-      await page.getByRole('spinbutton', { name: /Calorias máximas/i }).fill('1000');
-      await page.getByRole('spinbutton', { name: /Proteína máxima/i }).fill('100');
-      await page.getByRole('button', { name: /Buscar sugestões/i }).click();
+    const addButton = page.getByRole('button', { name: /Adicionar ao diário/i }).first();
+    await expect(addButton).toBeVisible({ timeout: 45000 });
+    const resultCard = addButton.locator('..');
+    const resultText = await resultCard.textContent();
+    const quantityMatch = resultText.match(new RegExp(`${fixture.name}:\\s*(\\d+)g`));
+    expect(quantityMatch).not.toBeNull();
+    const suggestedQuantity = Number(quantityMatch[1]);
+    await addButton.click();
 
-      const addButton = page.getByRole('button', { name: /Adicionar ao diário/i }).first();
-      await expect(addButton).toBeVisible({ timeout: 45000 });
-      const resultCard = addButton.locator('..');
-      const resultText = await resultCard.textContent();
-      const quantityMatch = resultText.match(new RegExp(`${fixture.name}:\\s*(\\d+)g`));
-      expect(quantityMatch).not.toBeNull();
-      const suggestedQuantity = Number(quantityMatch[1]);
-      await addButton.click();
+    const entry = await expect.poll(async () => {
+      const current = await readDailyLog(page, today);
+      return Object.values(current).flat().find(item => item.name === fixture.name) || null;
+    }, { timeout: 30000 }).not.toBeNull();
+    void entry;
 
-      const entry = await expect.poll(async () => {
-        const current = await readDailyLog(page, today);
-        return Object.values(current).flat().find(item => item.name === fixture.name) || null;
-      }, { timeout: 30000 }).not.toBeNull();
-      void entry;
-
-      const savedLog = await readDailyLog(page, today);
-      const savedEntry = Object.values(savedLog).flat().find(item => item.name === fixture.name);
-      expect(savedEntry.qty).toBe(suggestedQuantity);
-      expect(savedEntry.protein).toBeCloseTo(fixture.protein100 * suggestedQuantity / 100, 6);
-      expect(savedEntry.kcal).toBeCloseTo(fixture.kcal100 * suggestedQuantity / 100, 6);
-      await expectNoCriticalErrors(errors);
-    } finally {
-      await replaceDailyLog(page, today, previousLog);
-      await restoreStorage(page, 'pantry_v2', previousPantry);
-    }
+    const savedLog = await readDailyLog(page, today);
+    const savedEntry = Object.values(savedLog).flat().find(item => item.name === fixture.name);
+    expect(savedEntry.qty).toBe(suggestedQuantity);
+    expect(savedEntry.protein).toBeCloseTo(fixture.protein100 * suggestedQuantity / 100, 6);
+    expect(savedEntry.kcal).toBeCloseTo(fixture.kcal100 * suggestedQuantity / 100, 6);
+    await expectNoCriticalErrors(errors);
   });
 });

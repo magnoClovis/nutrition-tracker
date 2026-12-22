@@ -14,6 +14,23 @@ function replaceExactlyOnce(source, original, replacement, label) {
 }
 
 function patchCameraPreview(source) {
+  source = replaceExactlyOnce(
+    source,
+    '    @Override\n    public void onCameraStarted() {',
+    `    @Override
+    public void onCameraOpenFailed() {
+        PluginCall pending = bridge.getSavedCall(cameraStartCallbackId);
+        if (pending != null) {
+            // The adapter stops the native preview on rejection.
+            pending.reject("Camera unavailable");
+            bridge.releaseCall(pending);
+        }
+    }
+
+    @Override
+    public void onCameraStarted() {`,
+    'reject camera startup on unavailable hardware',
+  );
   return replaceExactlyOnce(
     source,
     '                            fragmentTransaction.commit();\n                            fragment = null;',
@@ -144,7 +161,24 @@ function patchCameraActivity(source) {
     'capture lock exit',
   );
 
-  return patched;
+  patched = replaceExactlyOnce(
+    patched, '        void onCameraStarted();',
+    '        void onCameraStarted();\n        void onCameraOpenFailed();',
+    'camera open failure listener',
+  );
+  return replaceExactlyOnce(
+    patched,
+    '        mCamera = Camera.open(defaultCameraId);',
+    `        try {
+            mCamera = Camera.open(defaultCameraId);
+        } catch (RuntimeException unavailable) {
+            // A granted runtime permission does not guarantee access to the service.
+            mCamera = null;
+            eventListener.onCameraOpenFailed();
+            return;
+        }`,
+    'handle camera service access failure on resume',
+  );
 }
 
 function applyPatch(packageRoot = PACKAGE_ROOT) {

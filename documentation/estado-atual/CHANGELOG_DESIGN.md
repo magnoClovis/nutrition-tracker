@@ -1,4 +1,4 @@
-> **Cópia documental — histórico de entregas.** Fonte: `/CHANGELOG_DESIGN.md`, sincronizada no PR #172 em 01/09/2026. O original da raiz continua sendo a fonte operacional.
+> **Cópia documental — histórico de entregas.** Fonte: `/CHANGELOG_DESIGN.md`, sincronizada em 21/12/2026. O original da raiz continua sendo a fonte operacional.
 
 # Trofia — Changelog de Design e UX
 
@@ -8,6 +8,78 @@ experiência do usuário. Bugs técnicos continuam catalogados separadamente em
 
 Cada rodada deve receber uma seção datada, um título curto e uma tabela com o
 escopo, os principais arquivos afetados e a referência de implementação.
+
+## 2026-12-21 — RV-35 · Auditoria da versão 38 e correções em validação
+
+A versão 38 foi publicada no teste interno em 20/12. Os ajustes abaixo são posteriores a esse pacote. A evidência por estado e tema está na matriz de 308 verificações e no histórico da frente Trofia-UIUX.
+
+| Escopo | Arquivos | Referência |
+| --- | --- | --- |
+| Exclusão de pesagem e seleção dos cinco gráficos | autosave-scheduler.js, metrics-screen.js, body-metrics-charts.js | RV-35.01 e .06 |
+| Erros de foto, verificação de e-mail e abertura preventiva sem alterar a animação | image-meal-screen.js, image-meal-analysis-screen.js, verify-email-screen.js | RV-35.02 a .04 |
+| Água com lápis e exclusão confirmada na linha de hoje, sugestões com ingredientes e porções primeiro | diary-screen.js, ga-result-card.js, nutrition-tracker-controller.js | RV-35.05 e .07 |
+| Temas, traduções, 36 passos de ajuda, doses, refeições e revisão da porção | one-ui.css, tutorial-overlay.js, pantry-screen.js, add-screen.js | RV-35.08 e .09 |
+| Busca externa explícita, erro distinto de ausência de resultados e estado da IA | open-food-facts.js, settings-panel.js, pantry-screen.js, add-screen.js | RV-35.10 |
+| Integração da Despensa e proteção contra reutilização do código anterior | nutrition-tracker-controller.js, tests/unit/nutrition-tracker-controller.test.js | RV-35.11, dbb18e1 e 86b27ea |
+
+A persistência autenticada 5/5 precedeu a integração. Em 86b27ea foram confirmados 1.766 unitários, build Vite e verificações locais de busca e porção. Os checks de 593e2ae não cobrem esses commits.
+
+## 2026-12-20 — RV-34 · Entrada numérica em validação local
+
+| Escopo | Arquivos | Referência |
+| --- | --- | --- |
+| Teclado unificado do perfil, da composição e dos nutrientes, unidades, sinais e modo automático | metrics-screen.js, nutrition-tracker-controller.js, one-ui.css | MetricsScreen.dc.html, FLOW §4.2 e §5.5, telas 22 a 24 |
+| Limites e preservação do valor ao cancelar | tests/unit/metrics-screen.test.js e Chromium local | Sete larguras nos dois temas. Reabertura autenticada e Galaxy pendentes. |
+
+## 2026-12-20 — RV-33 · Metas de nutrientes em validação local
+
+| Escopo | Arquivos | Referência |
+| --- | --- | --- |
+| Lista, origem, unidades, edição isolada e retorno ao automático | metrics-screen.js, nutrition-tracker-controller.js, one-ui.css | MetricsScreen.dc.html, FLOW §4.3 e tela 19 nos dois temas |
+| Estado local e preservação das demais metas | tests/unit/metrics-screen.test.js, tests/unit/nutrition-tracker-controller.test.js | Chromium em sete larguras e três idiomas. Persistência autenticada pendente. |
+
+## 2026-12-20 — RV-32 · Seletores de Metas em validação local
+
+| Escopo | Arquivos | Referência |
+| --- | --- | --- |
+| Seleção de atividade e objetivo, foco e confirmação | choice-field.js, metrics-screen.js, nutrition-tracker-controller.js, one-ui.css | MetricsScreen.dc.html, FLOW §5.4 e imagens 20 e 21 em claro e escuro |
+| Testes de seleção e geometria | tests/unit/metrics-screen.test.js, tests/smoke/metrics-choice-field.visual.spec.js | Sete larguras no Chromium local. Prova autenticada pendente. |
+
+## 2026-12-20 — RV-31 · Metas e perfil em validação local
+
+| Escopo | Arquivos | Referência |
+| --- | --- | --- |
+| Metas por tipo de dia, lista condicional e edição com confirmação | metrics-screen.js, choice-field.js, one-ui.css, tutorial-overlay.js | MetricsScreen.dc.html e 18-goals-top nos dois temas |
+| Comparação com o Diário e contrato dos seletores | tests/unit/metrics-screen.test.js, tests/smoke/metrics-choice-field.visual.spec.js | Chromium local em sete larguras. Validação autenticada pendente. |
+
+## 2026-12-20 — Auditoria 37 · Abertura e Métricas
+
+| Item | Ajuste local | Arquivos principais | Referência |
+|---:|---|---|---|
+| 1 | Estabilidade do centro antes da pulsação no Android | index.html e fixture legada | H2 e gravações do Galaxy |
+| 2 | Confirmação flutuante, contraste de relatórios e edição com mudança válida | app-header-navigation.js, nutrition-tracker-controller.js, metrics-screen.js e one-ui.css | Metrics Journey 05, 11 e 12 |
+| 3 | Preferência de idioma na sessão restaurada | i18n.js e entradas Vite e legada | Auditoria 37 |
+
+## 2026-12-20 — RV-28 a RV-30 · Histórico e pesagens
+
+| Item | Mudança aprovada | Arquivos principais | Referência |
+|---:|---|---|---|
+| 1 | Histórico compacto, variação conforme a meta, paginação e disponibilidade de relatórios | `metrics-screen.js`, `one-ui.css` | Metrics Journey 05–06 |
+| 2 | Teclado integrado, rascunho com quatro campos, data e validação | `temporal-field.js`, `metrics-screen.js`, `one-ui.css` | 07–10 |
+| 3 | Edição preenchida, preservação da altura, proteção do último registro e desfazer | `nutrition-tracker-controller.js`, `metrics-screen.js` | 11–12 e FLOW |
+
+## 2026-12-20 — MARCA-J-MOV · Abertura e entrada no Diário
+
+| Item | Mudança aprovada | Arquivos principais | Referência |
+|---:|---|---|---|
+| 1 | T pulsante, expansão até a H2, pingo âmbar e entrada suave da tela. Assinatura estática para quem reduz movimento. | `index.html`, `one-ui.css`, fixture legada e testes de abertura | Vídeos aprovados nos temas claro e escuro |
+
+## 2026-12-20 — MARCA-J · Identidade Trofia no Android e na web
+
+| Item | Mudança aprovada | Arquivos principais | Referência |
+|---:|---|---|---|
+| 1 | Ícone I4 em degradê, variante temática monocromática e abertura nativa com superfícies diurna e noturna. | `android/app/src/main/res`, `assets/brand`, `scripts/generate-brand-icons.mjs`, `manifest.json` | Rodada J, pacote oficial I4 |
+| 2 | Assinatura H2 em curvas nos dois temas da abertura, entrada e cabeçalho com nome do app. | `index.html`, `one-ui.css`, `login-screen.js`, `app-header-navigation.js` | H2 aprovada, biblioteca I8 Livre |
 
 ## 2026-10-12 — I4-B antecipada em paralelo
 

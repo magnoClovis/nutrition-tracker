@@ -270,20 +270,22 @@
           "aria-atomic": "true",
           "data-image-meal-analysis-status": "true"
         },
+        React.createElement("div", { "aria-hidden": "true", "data-image-meal-analysis-ring": "true" }),
+        React.createElement("div", null,
+          React.createElement("h2", null, text(
+            "Analisando a refeição",
+            "Analyzing the meal",
+            "Analizando la comida"
+          )),
+          React.createElement("p", null, secondaryMessages[messageIndex])),
         React.createElement("div", {
           "aria-hidden": "true",
           "data-image-meal-analysis-progress": "true"
         },
         React.createElement("span", null),
         React.createElement("span", null),
-        React.createElement("span", null)),
-        React.createElement("h2", null, text(
-          "Analisando a refeição",
-          "Analyzing the meal",
-          "Analizando la comida"
-        )),
-        React.createElement("p", null, secondaryMessages[messageIndex])),
-        React.createElement("button", {
+        React.createElement("span", null))),
+        !failure && React.createElement("button", {
           type: "button",
           onClick: onCancel,
           "data-image-meal-cancel": "true"

@@ -90,7 +90,7 @@
       const granularRecords = await Promise.all(granularLogKeys.map(async key => {
         const date = key.slice("log_v2_".length);
         const dailyState = await storage.readDailyStateCompatible(date);
-        return [key, {value: JSON.stringify(dailyState.log || {})}];
+        return [key, {value: JSON.stringify(dailyState.log || {}), water: dailyState.waterIntake}];
       }));
       return {...records, ...Object.fromEntries(granularRecords)};
     }
@@ -178,9 +178,12 @@
      * @param {Object} input.goalContext Historical-goal snapshot captured by the host.
      * @returns {Promise<Array<Object>>} Eight weekly rows from the injected pure aggregator.
      */
-    async function loadWeekRows({ today, todayLog, trainingByDate, goalContext }) {
+    async function loadWeekRows({ today, todayLog, todayWater, waterGoal, trainingByDate, goalContext }) {
       const dates = historicalDates(today, 8, true).reverse();
-      const records = await readMany(dates.filter(date => date !== today).map(date => "log_v2_" + date));
+      const past = dates.filter(date => date !== today);
+      const keys = past.map(date => "log_v2_" + date);
+      if (todayWater && !storage.readDailyStateCompatible) keys.push(...past.map(date => "waterIntake_" + date));
+      const records = await readMany(keys);
       const dayDescriptors = [];
       const logsByDate = {};
       dates.forEach(date => {
@@ -192,12 +195,25 @@
         dayDescriptors.push({ date, day: Number(date.slice(8, 10)) });
         logsByDate[date] = dayLog;
       });
-      return aggregateWeekRows({
+      const rows = aggregateWeekRows({
         dayDescriptors,
         logsByDate,
         today,
         trainingByDate,
         goalContext
+      });
+      if (!todayWater) return rows;
+      return rows.map(row => {
+        let water = row.isToday ? todayWater : records["log_v2_" + row.date]?.water;
+        if (!water && records["waterIntake_" + row.date]) {
+          try { water = JSON.parse(records["waterIntake_" + row.date].value); } catch { water = null; }
+        }
+        const valid = Array.isArray(water) && water.every(e => Number.isFinite(e?.ml) && e.ml >= 0);
+        const log = logsByDate[row.date] || {};
+        return {...row, isTraining:trainingByDate[row.date] ?? true,
+          mealNames:Object.keys(log).filter(key => Array.isArray(log[key]) && log[key].length),
+          water:valid && water.length ? water.reduce((total,e) => total + e.ml,0)/1000 : null,
+          waterGoal:row.waterGoal ?? (waterGoal > 0 ? waterGoal/1000 : null)};
       });
     }
 

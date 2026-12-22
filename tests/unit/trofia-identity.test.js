@@ -78,9 +78,14 @@ test('installed identity derives from the approved T and leaf master mark', () =
   const monochrome = read('android/app/src/main/res/drawable/ic_launcher_monochrome.xml');
 
   assert.match(masterMark, /<title id="title">Trofia<\/title>/);
-  assert.match(masterMark, /<rect[^>]+rx="116"[^>]+fill="url\(#bg\)"/);
-  assert.match(masterMark, /M151 180h164v35h-63v148h-38V215h-63z/);
-  assert.match(foregroundMark, /Letra T branca com folha/);
+  assert.match(masterMark, /<rect[^>]+rx="16\.56"[^>]+fill="url\(#/);
+  assert.match(masterMark, /M36 50C59 40 88 43 122 45/);
+  assert.match(masterMark, /M118 74C121 49 137 40 173 44/);
+  assert.match(foregroundMark, /translate\(54 54\) scale\(1\.016\)/);
+  assert.match(read('assets/brand/trofia-mark-square.svg'), /rx="0"/);
+  for (const color of ['#124434', '#327c50', '#fff9de', '#bcec80']) {
+    assert.ok(masterMark.includes(color));
+  }
   assert.match(generator, /trofia-icon-192\.png/);
   assert.match(generator, /trofia-icon-512\.png/);
   assert.match(generator, /ic_launcher_round\.png/);
@@ -88,8 +93,31 @@ test('installed identity derives from the approved T and leaf master mark', () =
 
   for (const xml of [adaptiveIcon, roundAdaptiveIcon]) {
     assert.match(xml, /@drawable\/ic_launcher_foreground/);
-    assert.match(xml, /@drawable\/ic_launcher_monochrome/);
+    assert.match(xml, /@drawable\/ic_launcher_background/);
   }
-  assert.match(vectorForeground, /android:fillColor="#FFFFFFFF"/);
-  assert.match(monochrome, /android:fillColor="#FF000000"/);
+  for (const name of ['ic_launcher', 'ic_launcher_round']) {
+    const xml = read('android/app/src/main/res/mipmap-anydpi-v33/' + name + '.xml');
+    assert.match(xml, /@drawable\/ic_launcher_monochrome/);
+    assert.match(xml, /@drawable\/ic_launcher_foreground/);
+    assert.match(xml, /@drawable\/ic_launcher_background/);
+  }
+  assert.match(vectorForeground, /android:fillColor="#fff9de"/);
+  assert.match(vectorForeground, /android:fillColor="#bcec80"/);
+  assert.match(monochrome, /android:fillColor="#171717"/);
+  const paths = xml => xml.match(/android:pathData="[^"]+"/g);
+  assert.equal(paths(vectorForeground).length, 2);
+  assert.deepEqual(paths(monochrome), paths(vectorForeground));
+});
+
+test('H2 keeps the approved spacing, paths and amber dot across themes', () => {
+  const light = read('assets/brand/trofia-wordmark-claro.svg');
+  const dark = read('assets/brand/trofia-wordmark-escuro.svg');
+  const contours = s => s.replace(/fill="#[a-f0-9]+"/gi, '');
+  assert.equal(contours(light), contours(dark));
+  assert.match(light, /translate\(133 0\)/);
+  assert.match(light, /fill="#174b37"/);
+  assert.match(dark, /fill="#fff9de"/);
+  assert.match(light, /<circle[^>]*fill="#ae6510"/);
+  assert.match(dark, /<circle[^>]*fill="#d99a3b"/);
+  assert.doesNotMatch(light, /<text/);
 });
