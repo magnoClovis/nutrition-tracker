@@ -42,7 +42,8 @@ async function measure(browser, name, width, combine) {
       ]), ['pt', 'pt', '1', String(theme === 'dark'), '2', name === 'temporal' ? null : '1']);
     }
     assert.equal(sessions, name === 'metrics' ? 1 : 0);
-    assert.equal(loads - 1, themes.length + Number(!combine));
+    const combined = combine ?? ((process.env.TROFIA_CI_FIELD_PREP ?? 'combined') === 'combined');
+    assert.equal(loads - 1, themes.length + Number(!combined));
     return loads - 1;
   } finally {
     await page.close();
@@ -56,6 +57,8 @@ async function main() {
       for (const name of ['search', 'quantity', 'temporal', 'metrics']) {
         const original = await measure(browser, name, width, false);
         const combined = await measure(browser, name, width, true);
+        const selected = await measure(browser, name, width, undefined);
+        assert.equal(selected, (process.env.TROFIA_CI_FIELD_PREP ?? 'combined') === 'combined' ? combined : original);
         console.log(width, name, original, combined);
       }
     }

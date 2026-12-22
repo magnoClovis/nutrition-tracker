@@ -7,7 +7,7 @@ const { dismissTutorialIfVisible, setAppLanguage } = require('./test-helpers');
 module.exports = async function prepareThemes(page, {
   defaultDarkFlag = true,
   session,
-  combine = process.env.TROFIA_CI_FIELD_PREP === 'combined',
+  combine = (process.env.TROFIA_CI_FIELD_PREP ?? 'combined') === 'combined',
 } = {}) {
   async function preparePortuguese() {
     await setAppLanguage(page, 'pt');

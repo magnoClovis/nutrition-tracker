@@ -2,6 +2,8 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- **22/12/2026:** em 074fe44, comparação serial autenticada baseline/combined: Vite 353,801 → 322,493 s, legado 349,617 → 319,585 s. Quatro execuções de 14 cenários + preparação, todas verdes. Busca por prepareThemes e TROFIA_CI_FIELD_PREP confirmou os três specs Numeric, Metrics e Temporal e o verificador offline. Preparação combinada habilitada na branch; rollback por baseline. Sem alteração em runtime, limites ou cenários de idioma. Resultados locais e limites em CI_OPT_UI_CAMPOS.md.
+
 Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa projetos e cenários por identificadores opacos. Soma das durações das tentativas não equivale a tempo de relógio. Não emite títulos, URLs, anexos ou mensagens brutas. Apenas dados sintéticos validados até agora.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

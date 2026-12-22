@@ -16,7 +16,20 @@ Executar `node scripts/check-ui-field-preparation.cjs` com Chromium do Playwrigh
 
 Somando as larguras iniciais de 1280 e 390 px, foram 36 recargas no modo original e 28 no combinado. As matrizes PT/EN/ES ficam fora dessa conta e continuam com todas as trocas. Os quatro cenários nos dois projetos e nas duas configurações representam potencial de 16 recargas evitadas por execução integral. Nenhum ganho em minutos confirmado.
 
-## Antes de ativar
+## Validação autenticada do Principal — 22/12/2026
+
+Após o piloto, a branch CI-OPT passou a usar combined por padrão. Para restaurar o comportamento anterior, definir TROFIA_CI_FIELD_PREP=baseline no processo. A configuração só altera a preparação de quatro testes; não muda o aplicativo, as trocas de idioma, os limites nem as asserções.
+
+Em 074fe44, quatro execuções seriais com o coordenador, em ordem Vite baseline/combined, legado baseline/combined. Cada uma passou 14 cenários (7 em desktop e móvel) e uma preparação, sem skips, instabilidade reportada ou falhas. Baseline explícito selecionava o mesmo ramo da variável ausente no piloto.
+
+| Configuração | Baseline | Combined | Redução observada |
+|---|---:|---:|---:|
+| Vite | 353,801 s | 322,493 s | 8,85% |
+| Legado | 349,617 s | 319,585 s | 8,59% |
+
+Na soma dos oito casos diretamente alterados: 206,388 → 179,111 s no Vite; 204,830 → 177,072 s no legado. Uma amostra por modo, ordem fixa; rede, sessão e cache podem variar. Sem extrapolar para a CI integral ou afirmar equivalência de gravações não observadas. O contrato offline confere gravações e a seleção padrão. Ainda é necessário o gate remoto integrado.
+
+## Protocolo original do piloto
 
 1. Coordenar a conta e executar em série na mesma árvore com o mesmo ambiente. Comparar a variável TROFIA_CI_FIELD_PREP ausente com o valor combined. Manter a variável restrita ao processo de teste.
 2. Em legado e Vite, verificar os sete cenários dos três specs em desktop e mobile. Comparar duração, erros críticos, restauração de sessão, alternância de temas, idioma, escrita e estado da fixture. Não contabilizar preparação compartilhada como um caso funcional.

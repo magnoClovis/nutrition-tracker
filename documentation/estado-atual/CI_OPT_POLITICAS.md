@@ -8,7 +8,7 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 
 | Frente | Feito | Em progresso | Não iniciado |
 |---|---|---|---|
-| A | A1, A2, A3 | A4, A5, A6, A7 | A8 |
+| A | A1, A2, A3 | A4, A5, A6, A7, A8 | — |
 | B | B1, B2, B3 | B4 | B5 |
 | C | C1, C2, C3, C4, C7 | C5, C6, C8 | C9 |
 | D | D1, D2 | — | D3, D4, D5 |
@@ -18,9 +18,9 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | H | H1, H2 | — | H3 |
 | I | I1 | — | I2 |
 | J | J1 | J2, J3, J4, J5 | J6 |
-| Total | 23 | 16 | 14 |
+| Total | 23 | 17 | 13 |
 
-CI-OPT-C/E: 46 testes unitários de CI verdes no primeiro recorte. Piloto de campos: no Chromium simulado, 36 → 28 carregamentos. Ainda requer comparação autenticada. Para reverter a concorrência pública, retirar --workers=2 preservando --no-deps e a exclusão de credenciais.
+CI-OPT-C/E: 46 testes unitários de CI verdes no primeiro recorte. Piloto de campos: no Chromium simulado, 36 → 28 recargas. Para reverter a concorrência pública, retirar --workers=2 preservando --no-deps e a exclusão de credenciais.
 
 ### Primeira comparação local E4/J4 — 22/12/2026
 
@@ -34,6 +34,8 @@ CI-OPT-C/E: 46 testes unitários de CI verdes no primeiro recorte. Piloto de cam
 Soma de stats.duration: 222392,068 → 127314,828 ms (95,077 s a menos, arredondado). Uma observação por configuração, ordem fixa, possível aquecimento. Não extrapolar para jobs remotos, suíte integral, conta compartilhada ou cobrança. J4 segue parcial.
 
 B4/J2: repeatCost em ci-smoke-report.cjs separa casos obrigatórios (incluindo preparação e grupos seriais) dos extras observados em repetição. Soma duração dos casos, não tempo de relógio. Extras não limpos ficam visíveis. Ausência de caso obrigatório, divergência de projeto, erro global ou provas incompatíveis invalidam a medição. O consumidor reconcile continua rejeitando extras; nenhuma liberação de gate. Faltam fonte confiável e avaliação remota.
+
+O comparativo autenticado dos campos em 074fe44 passou nas quatro execuções (56 casos e quatro preparações). Combined agora é padrão local para os quatro cenários de tema; ver [medição e reversão](CI_OPT_UI_CAMPOS.md). A8 parcial: faltam outros fluxos e medidas no GitHub.
 
 ## Preparação, reutilização e segurança (A–D)
 
