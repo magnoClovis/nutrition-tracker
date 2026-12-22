@@ -3656,3 +3656,14 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **Correções locais de 20/12/2026:** No Android, o gradiente aparece imediatamente e o T só é revelado após 100 ms de geometria estável, com limite de 300 ms dentro dos 900 ms existentes. O teste simula os dois deslocamentos medidos. Abertura H2, curvas, ordem e saída preservadas. O aviso exclusivo de pesagem agora flutua acima do conteúdo, com superfície inversa, topo de 14 mais recuo seguro conforme MetricsScreen.dc.html, laterais de 16, altura mínima 52 e raio 18. Desfazer mantém os 3 segundos e o controle de versão do registro.
 - **Ajustes secundários:** Edição preenchida, com salvamento inativo até alteração válida de data ou medida normalizada. Contraste e contorno da indicação de relatórios desativados reforçados intencionalmente em relação ao PNG. A reabertura privilegia o idioma local válido e consulta a conta como alternativa. Login explícito mantém a preferência da conta. A divergência física de idioma ocorreu uma vez e sua origem exata não foi isolada.
 - **Verificação local:** 1.735/1.735 unitários, 12/12 casos públicos de abertura Vite no Chromium, build 852 módulos e 16 arquivos permitidos, CSP aprovado. Em 320, 384, 396 e 1280 px nos dois temas, o aviso deslocou o botão em 0 px. Edição, restauração, cintura, composição com meta, previsão e ajuda conferidas com dados isolados. Evidência local em UI_visuals/auditoria-device/2026-12-20-RV37-Chromium com 56 imagens e duas pranchas. Pendentes prova autenticada após liberação da CI concorrente e nova partida física em futura versão Android. RV-31 iniciado depois, em frente isolada.
+
+### [CI-OPT-UI] - Preparação dos campos em dois temas
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 22/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar uma recarga redundante na preparação visual dos campos sem perder validações.
+- **O que se planeja fazer:** comparar a preparação original e a combinada em NumericField, TemporalField e Métricas, conferir localmente as duas sequências e depois medir com autenticação em janela coordenada. Integração e CI integral pendentes.
+- **Recursos/arquivos principais envolvidos:** três specs de campos, Playwright, Chromium e preparação local de idioma e tema.
+- **O que foi feito:** piloto local opcional em quatro cenários. No Chromium com página simulada, 36 recargas na preparação original e 28 na combinada somando duas larguras. Sem medição de tempo autenticado e sem ativação na CI. Ver [protocolo](CI_OPT_UI_CAMPOS.md).
+- **Dupla conferência de 22/12:** listas de 221 casos idênticas entre base e piloto em cada configuração, segunda simulação de 36 para 28 recargas e inventário estático de 28 specs em CI_OPT_UI_CAMPOS.md. Ainda faltam comparação autenticada, medição de tempo e integração coordenada.

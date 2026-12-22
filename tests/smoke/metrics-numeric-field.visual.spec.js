@@ -6,7 +6,6 @@ const {
 } = require('./test-credentials');
 const {
   clickByTutorialKeyOrText,
-  dismissTutorialIfVisible,
   expectNoCriticalErrors,
   interceptOptionalExternalApis,
   openApp,
@@ -61,18 +60,7 @@ test.describe('authenticated Metrics weigh-in visual contract', () => {
     ));
   }
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appThemeDefaultDarkV1', '1');
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
+  const prepareThemes = require('./ui-field-preparation.cjs');
 
   async function openTracking(page, metricsLabel = /M.tricas/i) {
     await waitForMetricsSession(page);
@@ -87,8 +75,7 @@ test.describe('authenticated Metrics weigh-in visual contract', () => {
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
     await waitForMetricsSession(page);
-    await setAppLanguage(page, 'pt');
-    await waitForMetricsSession(page);
+    const setTheme = await prepareThemes(page, { session: waitForMetricsSession });
 
     const cases = [
       [{ width: 1280, height: 850 }, 'light'],
@@ -99,7 +86,7 @@ test.describe('authenticated Metrics weigh-in visual contract', () => {
 
     for (const [viewport, theme] of cases) {
       await page.setViewportSize(viewport);
-      await setTheme(page, theme);
+      await setTheme(theme);
       const { logWeighIn, measures } = await openTracking(page);
       await logWeighIn.click();
       await expect(measures).toBeVisible();
