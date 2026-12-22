@@ -9,8 +9,8 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | Frente | Feito | Em progresso | Não iniciado |
 |---|---|---|---|
 | A | A1, A2, A3, A5 | A4, A6, A7, A8 | — |
-| B | B1, B2, B3 | B4 | B5 |
-| C | C1, C2, C3, C4, C7 | C5, C6, C8 | C9 |
+| B | B1, B2, B3 | B4, B5 | — |
+| C | C1, C2, C3, C4, C7 | C5, C6, C8, C9 | — |
 | D | D1, D2 | — | D3, D4, D5 |
 | E | E2, E4, E6 | E1, E3, E8 | E5, E7, E9 |
 | F | — | F1 | F2 |
@@ -18,7 +18,11 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | H | H1, H2 | — | H3 |
 | I | I1 | — | I2 |
 | J | J1 | J2, J3, J4, J5 | J6 |
-| Total | 24 | 16 | 13 |
+| Total | 24 | 18 | 11 |
+
+22/12/2026 — Piloto local sobre 7c166a3, sem ativação. B5: retrySelection pede a um adaptador independente current (reserva e evidência), list (descoberta JSON), execute (argv sem shell) e receipt (prova da repetição). Divergência antes de executar exige integral; depois de iniciar fica pendente, sem segunda execução automática. Resultado review nunca aprova merge. Faltam adaptador confiável, persistência de evidência e prova remota.
+
+C8/C9: ci-merge-evidence.cjs compara dois commits pelo GitHub, árvore e pais ordenados, além da prova externa de jobs e ambiente. Ausência ou divergência exige integral. Pages local aceita publicação automática apenas após CI verde de push na main do próprio repositório. Mantém acionamento manual e grupo por SHA para publicações; execuções inelegíveis usam o ID do run. Validar em CI antes de adotar. Nenhum job integral suprimido. Reversão: manter fluxo vigente e reverter a guarda de Pages juntamente com qualquer gatilho periódico dependente.
 
 CI-OPT-C/E: 46 testes unitários de CI verdes no primeiro recorte. Piloto de campos: no Chromium simulado, 36 → 28 recargas. Para reverter a concorrência pública, retirar --workers=2 preservando --no-deps e a exclusão de credenciais.
 

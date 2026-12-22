@@ -27,6 +27,21 @@ test('only an equivalent verified integral run can suggest a shorter post-merge 
   const receipt = {...target,event:'pull_request',verified:true,integral:true,conclusion:'success'};
   const lookup = () => ({...target,receipt});
   assert.deepEqual(postMerge(target,lookup),{mode:'integration-candidate',publish:false});
+  const {assess} = require('../../scripts/ci-merge-evidence.cjs');
+  const checkout = 'a'.repeat(40);
+  const jobs = ['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP',
+    'Trofia - integral'].map(name=>({name,conclusion:'success'}));
+  const proof = () => ({...target,receipt:{...receipt,checkout,jobs}});
+  const read = (_,id)=>[id,target.tree,target.base,target.head];
+  assert.deepEqual(assess(target,proof,read),{mode:'integration-candidate',publish:false});
+  for (const invalid of [()=>{throw Error('offline');},(_,id)=>[id,target.tree,target.head,target.base],
+    (_,id)=>[id,target.tree,target.head],(_,id)=>[id,id===checkout?checkout:target.tree,target.base,target.head]]) {
+    assert.deepEqual(assess(target,proof,invalid),{mode:'full',publish:false});
+  }
+  for (const bad of [jobs.slice(1),[...jobs,jobs[0]],[...jobs,{name:'extra',conclusion:'failure'}],
+    jobs.map(j=>({...j,conclusion:'skipped'}))]) {
+    assert.equal(assess(target,()=>({...target,receipt:{...receipt,checkout,jobs:bad}}),read).mode,'full');
+  }
   for (const invalid of [receipt,null,()=>{throw Error('offline');},()=>({...lookup(),repository:'fork/repo'}),
     ()=>({...lookup(),tree:'1'.repeat(40)}),()=>({...lookup(),merge:target.head})])
     assert.equal(postMerge(target,invalid).mode,'full');

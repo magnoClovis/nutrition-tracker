@@ -22,6 +22,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **22/12/2026 — piloto local sobre 7c166a3:** controlador de repetição com dupla descoberta, reserva, tentativa consecutiva e reconciliação. Adaptador simulado, sem suíte autenticada, sem push. Ainda faltam origem confiável dos comprovantes e integração remota.
+
 - **22/12/2026 — evidência real:** artefato 17483467170 do run 50892827732 conferido em memória, 209/209 IDs reconhecidos. Os quatro IDs sugeridos coincidem com o recorte local (três falhas e preparação). reconcile exige obrigações completas e preserva incidentes; apenas consultivo, sem combinar aprovações locais e remotas.
 
 - **22/12/2026 — seleção local:** filtro conferido por segunda listagem Playwright em legado e Vite de 5e2da51. Em cada matriz de 209 entradas, três falhas simuladas selecionaram três casos e a preparação. Sem executar cenários ou reduzir a CI real.
@@ -36,6 +38,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Recursos/arquivos principais envolvidos:** relatórios Playwright, GitHub Actions.
 
 ### [CI-OPT-C] - Impacto e integração
+
+- **22/12/2026 — piloto local:** ci-merge-evidence.cjs confirmou por leitura GitHub a mesma árvore 1b98f1d e pais 73d696b/0e98220 para 8d8442e e 35c2d29 (#367). Não comprova equivalência de ambiente. Proteção local de Pages contra gatilho periódico e cancelamento indevido. Busca por postMerge, ci-smoke-selection, pages.yml e workflow_run.conclusion em scripts, testes e workflows: atualizados consumidores unitários e contrato de Pages; sem alteração no app Web/Android. 62/62 unitários de CI, workflows e App Check após disponibilizar @playwright/test pelo NODE_PATH do processo (dois erros iniciais de resolução); preflight sem avisos. CI remota e integração pendentes.
 
 - **22/12/2026:** integração local da main 35c2d29 e piloto 7f8bb4f. Revisados scripts/ci-incremental.js, ci-focused.js, testes e guia CI_INCREMENTAL. Seleção de draft agora considera todo o PR mesmo em synchronize; teste cobre alteração estrutural seguida por documentação. Sem alterar o gate final.
 

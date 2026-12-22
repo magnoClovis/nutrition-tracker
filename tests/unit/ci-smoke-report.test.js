@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const {analyze, propose, reconcile, repeatCost} = require('../../scripts/ci-smoke-report.cjs');
-const {preview} = require('../../scripts/ci-smoke-selection.cjs');
+const {preview,retrySelection} = require('../../scripts/ci-smoke-selection.cjs');
 
 const fingerprint = 'a'.repeat(64);
 function scenario(projectId, status, ...results) {
@@ -100,6 +100,59 @@ function pair() {
     next:{...attest(repeat),run:11,attempt:2}});
   return {report,target,repeat,lookup};
 }
+
+function retryFixture() {
+  const {report,target,repeat,lookup} = pair();
+  const {list} = discovery();
+  const request = {suite:'vite',run:11,attempt:2};
+  const state = {lease:true,first:{...lookup().first,suite:'vite'},target:{...target,suite:'vite'}};
+  const calls = [];
+  const adapter = {
+    current:()=>state,
+    list(args) {
+      const copy = structuredClone(list);
+      if (args.includes('--grep')) copy.suites[0].specs.length = 4;
+      return copy;
+    },
+    execute(args) { calls.push(args); return {code:0,report:repeat}; },
+    receipt:()=>({...lookup().next,suite:'vite'})
+  };
+  return {state,adapter,calls,run:()=>retrySelection(report,request,adapter)};
+}
+
+test('retry runs exactly the discovered filter and retains incident history', async () => {
+  const f = retryFixture();
+  const result = await f.run();
+  assert.equal(result.mode,'review');
+  assert.equal(result.repeated,4);
+  assert.equal(result.carried,3);
+  assert.equal(result.recovered.length,1);
+  assert.equal(f.calls.length,1);
+  assert.deepEqual(f.calls[0].slice(0,-1),['test','--config','playwright.vite.config.js','--reporter=json','--grep']);
+  assert.ok(new RegExp(f.calls[0].at(-1)).test('mobile example.spec.js case [2] (PT|EN) + .*'));
+});
+
+test('stale attempt, lost lease or drift during discovery never start a retry', async () => {
+  for (const change of [f=>f.state.first.run++,f=>f.state.first.attempt++,f=>f.state.lease=false,
+    f=>f.state.first.suite='legacy',f=>f.state.target.fingerprint='b'.repeat(64),
+    f=>{const list=f.adapter.list; f.adapter.list=args=>{f.state.lease=false;return list(args);};}]) {
+    const f = retryFixture();
+    change(f);
+    assert.equal((await f.run()).mode,'full');
+    assert.equal(f.calls.length,0);
+  }
+});
+
+test('execution failure or missing proof stays unresolved without a second run', async () => {
+  for (const change of [r=>r.code=1,r=>r.report.suites[0].specs.pop(),
+    (r,f)=>f.state.lease=false,(r,f)=>f.adapter.receipt=()=>null,()=>{throw Error('offline');}]) {
+    const f = retryFixture();
+    const execute=f.adapter.execute;
+    f.adapter.execute=args=>{const result=execute(args);change(result,f);return result;};
+    assert.equal((await f.run()).mode,'unresolved');
+    assert.equal(f.calls.length,1);
+  }
+});
 
 test('extra cases are measured without bypassing strict reconciliation', () => {
   const {report,target,repeat,lookup} = pair();

@@ -51,8 +51,13 @@ test('reserves the authenticated CI concurrency group for a bounded local lease'
 test('deploys Pages only after successful main CI and checks out its exact SHA', () => {
   assert.match(pages, /workflow_run:[\s\S]*workflows: \[CI\][\s\S]*branches: \[main\]/);
   assert.match(pages, /github\.event\.workflow_run\.conclusion == 'success'/);
+  const guard = pages.split('if: >-')[1].split('runs-on:')[0].trim().replace(/\s+/g,' ');
+  assert.equal(guard, "github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && " +
+    "github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && " +
+    "github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success')");
   assert.match(pages, /ref: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/);
   assert.doesNotMatch(pages, /^\s+quality:/m);
+  assert.ok(pages.includes("group: pages-${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha || github.run_id }}"));
 });
 
 test('skips heavy CI only when every changed file is documentation-only', () => {
