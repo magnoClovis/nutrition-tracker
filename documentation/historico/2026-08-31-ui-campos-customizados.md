@@ -2104,7 +2104,7 @@ O Pages publicou o acumulado RV-00 a RV-10 em 18/12/2026 pelo run 50209935632 (2
 
 #### Evidência local desktop · 18/12/2026
 
-O PR #362 foi mesclado e publicado na web, com o registro documental do #364 na main (b0a6e4e). A revisão desktop em codex/rv-desktop-00-10 está separada, sem publicação. A prova autenticada da base (2/2) não valida as alterações desktop.
+O PR #362 foi mesclado e publicado na web, com o registro documental do #364 na main (b0a6e4e). A revisão desktop foi integrada pelo PR #365. A validação física desta revisão continua pendente. A prova autenticada da base (2/2) não valida as alterações desktop.
 
 - RV-00 a RV-04 · Em Chromium com componentes isolados e dados simulados, conferidos 1024, 1280, 1440 e 1920 px nos dois temas. A regra anterior de 17 px prevalecia sobre o título. Ajustados título para 24 px, data para 16 px e perfil para 48 px. Em 1440 px, D2 e aplicação têm treino de 117 px, navegação de 58 px e cartões de 121 px. Largura do cartão de 336,5 para 337 px sem a moldura do protótipo. Marcador semanal de 42 × 61 px com raio de 16 px e contraste próprio por tema. Verificação de transição também em 390 e 1023 px.
 - RV-05 a RV-08.4 · Linhas de refeição de 72 px, expansão e horário, água, notas, calendário, nutrientes e dose. O resumo agrupa as ações de 48 px e o anel de 82 px. A regra de alinhamento comprimia os botões preenchidos a 179 px em vez de 384 px no recorte de 1440 px. Corrigido e medido novamente. O anel usa o percentual energético real e limita apenas o preenchimento visual.
@@ -2119,63 +2119,66 @@ O PR #362 foi mesclado e publicado na web, com o registro documental do #364 na 
 - RV-09 e RV-10 · O acesso à inclusão parte das refeições. Preservar seleção e retorno da busca, gravação e reabertura em nova sessão. A prova integrada inclui o retorno de foco à data e a posição das duas colunas.
 - Validação local após integrar a main · 1.662/1.662 unitários, build Vite de 852 módulos e allowlist de 16 arquivos. Após a execução 50241198811, a prova Vite autenticada de fa6f64a passou em 10/10, incluindo o Diário e a navegação nos dois temas, o registro em sessão independente e a busca. Lock e quatro portas livres ao final.
 - RV-08.2 · O selo móvel arredondava 2,05 para 2,0 com toFixed, enquanto a formatação localizada esperava 2,1. Reproduzido nos formatos UMD e ESM antes da correção. A nota agora usa a localidade do app com uma casa visível e duas no nome acessível, preservando o valor gravado. Passaram os 84 contratos unitários do Diário, incluindo PT, EN e ES. Prova complementar Vite em série aprovada em 15/15 (11 casos desktop, 3 móveis e preparação). Incluiu os campos nos dois temas, repetição e desfazer, edição e reabertura da avaliação em PT, EN e ES. Lock e portas liberados.
-- RV-04 e RV-05 · A execução 50252347990 do #365 em 1df575c registrou 198 aprovações, 10 casos pulados e uma falha no legado. Ao abrir a configuração de água, generic-dialog.visual.spec.js:117 detectou que toda a grade de métricas recebia cliques. Em one-ui.css, a grade volta a ignorá-los e apenas os cartões recebem eventos. Sem alteração no teste. Passaram os 3 contratos de layout desktop e os 32 cliques nos quatro cartões em 1024, 1280, 1440 e 1920 px, nos dois temas do Chromium isolado. Prova autenticada focalizada no legado desktop aprovada em 2/2 (preparação e diálogos nos dois temas). Lock e portas liberados. A nova CI do #365 ainda precisa confirmar a correção. Tempo até o merge e minutos de CI desta revisão ainda sem medição. Sem publicação ou validação física desta revisão.
+- RV-04 e RV-05 · A execução 50252347990 do #365 em 1df575c registrou 198 aprovações, 10 casos pulados e uma falha no legado. Ao abrir a configuração de água, generic-dialog.visual.spec.js:117 detectou que toda a grade de métricas recebia cliques. Em one-ui.css, a grade volta a ignorá-los e apenas os cartões recebem eventos. Sem alteração no teste. Passaram os 3 contratos de layout desktop e os 32 cliques nos quatro cartões em 1024, 1280, 1440 e 1920 px, nos dois temas do Chromium isolado. Prova autenticada focalizada no legado desktop aprovada em 2/2 (preparação e diálogos nos dois temas). Lock e portas liberados. A execução 50260459703 confirmou a correção.
 
-#### RV-WEB · Entrega desktop do #365
+#### RV-WEB · Desktop RV-00 a RV-10 · PR #365
 
-- **Chat:** Trofia-UIUX. Merge de 594d55e em 5e4bdf5 em 18/12/2026 às 09:58:25 UTC. Métricas exclusivas do #365, sem somar #362 ou main.
+- **Chat:** Trofia-UIUX. Merge técnico em 18/12/2026 às 09:58:25 UTC, de 24426ea a 594d55e, integrado em 5e4bdf5. O tempo e a CI abaixo pertencem apenas ao #365, separados do #362 e da main.
 - **Tempo decorrido:** 10 h 21 min 11 s
 - **Minutos de CI:** 1 h 31 min 00 s (59 s leve + 1 h 30 min 01 s pesado)
-- **Evidência:** preflights 50252347975 e 50260459672, runs 50252347990 e 50260459703. No SHA final, 1.662 unitários, 199 aprovados e 10 pulados no legado, Vite 209/209 e CSP aprovado. Na main, preflight 50271326409 aprovado e CI 50271326569 com falha em Métricas, 208/209 Vite. A prova posterior do RV-MET não encerra a pendência na main.
+- **CI do PR:** preflights 50252347975 e 50260459672, execuções 50252347990 e 50260459703. No SHA final, 1.662 unitários aprovados, 199 aprovações e 10 pulados no legado, Vite 209/209 e CSP aprovado.
+- **Após o merge:** preflight 50271326409 aprovado. CI da main 50271326569 em 5e4bdf5 falhou na primeira tentativa com 208/209 Vite. No projeto móvel, metrics-numeric-field.visual.spec.js:56 tentou abrir Métricas antes do teclado. O artefato mostra a tela de login em português, sem a aba. A causa da sessão ausente não foi demonstrada. A validação posterior ocorreu na main `ca19c17` com RV-MET integrado, conforme RV-35.11. O resultado de `5e4bdf5` permanece registrado como falha.
 
-#### Pendências desktop por bloco
+#### Acompanhamento desktop por bloco
 
-O estado desta tabela se refere à nova conferência desktop. Os registros móveis abaixo mantêm seus próprios resultados.
+A tabela distingue integração técnica e validação física. Os blocos RV-00 a RV-10 entraram pelo #362 e a revisão desktop pelo #365. O #368 integrou RV-MET, RV-11 a RV-34 e as correções do RV-35. Os resultados de cada rodada local, inclusive indicações de que ainda não havia PR naquela data, permanecem como histórico. A integração não comprova paridade visual no Galaxy.
+
+Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementação, os ajustes e a verificação de persistência. A rodada de 20/12 cobriu 360, 384, 396 e 1280 px em claro e escuro. O período mantém sete dias anteriores e hoje parcial. O dia em curso fica fora do saldo e das médias até a virada.
 
 | Bloco | Escopo compartilhado | Referência e verificação específica no desktop | Estado |
 |---|---|---|---|
-| RV-00 | Preservar a versão auditada | D1–D7 · guardar capturas por largura | em andamento |
-| RV-01 | Navegação inferior e botão + | D1/D2 · navegação horizontal e ação de adicionar sem sobreposição | em andamento |
-| RV-02 | Conteúdo próprio de cada aba | D1 · aba ativa, foco e conteúdo isolado | em andamento |
-| RV-03 | Diário · Cabeçalho e semana | D2 · DiaryTimeline, título, semana e seleção | em andamento |
-| RV-04 | Diário · Resumo e treino | D2 · alinhamento de metas e treino | em andamento |
-| RV-05 | Diário · Água e linha do tempo | D2 · água, cartões e linha do tempo | em andamento |
-| RV-06 | Calendário e primeira folha inferior | D6 · calendário ancorado e foco de retorno | em andamento |
-| RV-07 | Nutrientes do dia | D6 · nutrientes e rolagem interna | em andamento |
-| RV-08 | Dose de suplemento | D6 · DiaryTimelineV3, dose e confirmação | em andamento |
-| RV-08.1 | Resumo do Diário | D2 · quebra de texto e altura do resumo | em andamento |
-| RV-08.2 | Refeição aberta | D2 · itens e ações coletivas da refeição | em andamento |
-| RV-08.3 | Água e notas | D2 · edição e salvamento de notas e água | em andamento |
-| RV-08.4 | Rolagem dos nutrientes | D6 · rodapé acessível ao rolar nutrientes | em andamento |
-| RV-09 | Adicionar · Menu inicial | D6 · LogSheet, hierarquia e fechamento | em andamento |
-| RV-10 | Adicionar · Busca e bandeja | D6 · LogSheet e SearchScreen, resultados e bandeja | em andamento |
-| RV-11 | Descrição livre | D6 · LogSheet, campo e envio | em andamento |
-| RV-12 | Teclado de quantidade | D6 · teclado físico e quantidade | em andamento |
-| RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | em andamento |
-| RV-14 | Câmera · Enquadramento | D6 · CameraScreen, enquadramento e alternativa sem câmera | em andamento |
-| RV-15 | Câmera · Disparo e análise | D6 · CameraScreen, foto e análise | em andamento |
-| RV-15 Android | Segunda rodada física | AAB 34 auditada · contraprova na AAB 35 após Alimentos | em andamento |
-| RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | em andamento |
-| RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | em andamento |
-| RV-18 | Alimentos · Busca | D3 · FoodsScreen, filtros e resultados | em andamento |
-| RV-19 | Alimentos · Refeições salvas | D3 · FoodsScreen, ações por refeição | em andamento |
-| RV-20 | Alimentos · Suplementos | D3 · FoodsScreen, dose e lista | em andamento |
-| RV-21 | Alimentos · Categorias | D3 · FoodsScreen, seleção e categorias | em andamento |
-| RV-21 Android | Teste interno 35 | Persistência, integração, assinatura e entrega interna | em andamento |
-| RV-22 | Semana · Visão geral | D5 · WeekScreen, período e cartões | não iniciado |
-| RV-23 | Semana · Gráficos | D5 · WeekScreen, eixos e legendas | não iniciado |
-| RV-24 | Semana · Comparações e refeições | D5 · WeekScreen, comparação e detalhe | não iniciado |
-| RV-25 | Métricas · Progresso | D4 · MetricsScreen, progresso e cartões | em andamento |
-| RV-26 | Métricas · Composição | D4 · MetricsScreen, distribuição e unidades | em andamento |
-| RV-27 | Métricas · Previsão | D4 · MetricsScreen, projeção e legenda | em andamento |
-| RV-28 | Métricas · Histórico e relatórios | D4 · MetricsScreen, histórico e exportação | em andamento |
-| RV-29 | Pesagem · Inclusão e erro | D4/D6 · entrada, erro e foco | em andamento |
-| RV-30 | Pesagem · Medidas e edição | D4/D6 · unidades e edição | em andamento |
-| RV-31 | Metas · Perfil | D7 · perfil e campos | em andamento |
-| RV-32 | Metas · Seletores | D7/D6 · seletores e teclado | em andamento |
-| RV-33 | Metas · Nutrientes | D7 · distribuição e totais | em andamento |
-| RV-34 | Metas · Entrada numérica | D7/D6 · precisão e confirmação | em andamento |
-| RV-35 | Revisão integrada | D1–D7 · regressão cruzada e conferência da publicação | em andamento |
+| RV-00 | Preservar a versão auditada | D1–D7 · guardar capturas por largura | integrado no #365 |
+| RV-01 | Navegação inferior e botão + | D1/D2 · navegação horizontal e ação de adicionar sem sobreposição | integrado no #365 |
+| RV-02 | Conteúdo próprio de cada aba | D1 · aba ativa, foco e conteúdo isolado | integrado no #365 |
+| RV-03 | Diário · Cabeçalho e semana | D2 · DiaryTimeline, título, semana e seleção | integrado no #365 |
+| RV-04 | Diário · Resumo e treino | D2 · alinhamento de metas e treino | integrado no #365 |
+| RV-05 | Diário · Água e linha do tempo | D2 · água, cartões e linha do tempo | integrado no #365 |
+| RV-06 | Calendário e primeira folha inferior | D6 · calendário ancorado e foco de retorno | integrado no #365 |
+| RV-07 | Nutrientes do dia | D6 · nutrientes e rolagem interna | integrado no #365 |
+| RV-08 | Dose de suplemento | D6 · DiaryTimelineV3, dose e confirmação | integrado no #365 |
+| RV-08.1 | Resumo do Diário | D2 · quebra de texto e altura do resumo | integrado no #365 |
+| RV-08.2 | Refeição aberta | D2 · itens e ações coletivas da refeição | integrado no #365 |
+| RV-08.3 | Água e notas | D2 · edição e salvamento de notas e água | integrado no #365 |
+| RV-08.4 | Rolagem dos nutrientes | D6 · rodapé acessível ao rolar nutrientes | integrado no #365 |
+| RV-09 | Adicionar · Menu inicial | D6 · LogSheet, hierarquia e fechamento | integrado no #365 |
+| RV-10 | Adicionar · Busca e bandeja | D6 · LogSheet e SearchScreen, resultados e bandeja | integrado no #365 |
+| RV-11 | Descrição livre | D6 · LogSheet, campo e envio | integrado no #368 |
+| RV-12 | Teclado de quantidade | D6 · teclado físico e quantidade | integrado no #368 |
+| RV-13 | Resultado e porção | D6 · ResultCard, porção e confirmação | integrado no #368 |
+| RV-14 | Câmera · Enquadramento | D6 · CameraScreen, enquadramento e alternativa sem câmera | integrado no #368 |
+| RV-15 | Câmera · Disparo e análise | D6 · CameraScreen, foto e análise | integrado no #368 |
+| RV-15 Android | Segunda rodada física | AAB 34 e acompanhamento na versão 35 após Alimentos | ver RV-15.34 e RV-21.35 |
+| RV-16 | Alimentos · Estrutura | D3 · FoodsScreen, abas e colunas | integrado no #368 |
+| RV-17 | Alimentos · Lista e favoritos | D3 · FoodsScreen, densidade e favoritos | integrado no #368 |
+| RV-18 | Alimentos · Busca | D3 · FoodsScreen, filtros e resultados | integrado no #368 |
+| RV-19 | Alimentos · Refeições salvas | D3 · FoodsScreen, ações por refeição | integrado no #368 |
+| RV-20 | Alimentos · Suplementos | D3 · FoodsScreen, dose e lista | integrado no #368 |
+| RV-21 | Alimentos · Categorias | D3 · FoodsScreen, seleção e categorias | integrado no #368 |
+| RV-21 Android | Teste interno 35 | Persistência, integração, assinatura e entrega interna | versão 35 entregue em 20/12/2026 |
+| RV-22 | Semana · Visão geral | D5 · WeekScreen, período e cartões | integrado no #368 |
+| RV-23 | Semana · Gráficos | D5 · WeekScreen, eixos e legendas | integrado no #368 |
+| RV-24 | Semana · Comparações e refeições | D5 · WeekScreen, comparação e detalhe | integrado no #368 |
+| RV-25 | Métricas · Progresso | D4 · MetricsScreen, progresso e cartões | integrado no #368 |
+| RV-26 | Métricas · Composição | D4 · MetricsScreen, distribuição e unidades | integrado no #368 |
+| RV-27 | Métricas · Previsão | D4 · MetricsScreen, projeção e legenda | integrado no #368 |
+| RV-28 | Métricas · Histórico e relatórios | D4 · MetricsScreen, histórico e exportação | integrado no #368 |
+| RV-29 | Pesagem · Inclusão e erro | D4/D6 · entrada, erro e foco | integrado no #368 |
+| RV-30 | Pesagem · Medidas e edição | D4/D6 · unidades e edição | integrado no #368 |
+| RV-31 | Metas · Perfil | D7 · perfil e campos | integrado no #368 |
+| RV-32 | Metas · Seletores | D7/D6 · seletores e teclado | integrado no #368 |
+| RV-33 | Metas · Nutrientes | D7 · distribuição e totais | integrado no #368 |
+| RV-34 | Metas · Entrada numérica | D7/D6 · precisão e confirmação | integrado no #368 |
+| RV-35 | Revisão integrada | D1–D7 · regressão cruzada e conferência da publicação | correções integradas no #368, auditoria física da versão 39 suspensa |
 
 ### [RV-00] - Preservar a versão auditada
 
@@ -2186,8 +2189,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que se planeja fazer:** Isolar o commit auditado, conferir a árvore e verificar referências e inventário.
 - **Recursos/arquivos principais envolvidos:** Inventario.csv, Matriz-blocos.csv, Trofia-auditoria-integral.pdf, Git e Android.
 - **O que foi feito:** Árvore isolada em codex/uiux-revisao-00-01 a partir de 6a3b0f6, sete commits após d087019. Conferidos os hashes das 102 entradas e 90 pares únicos. Reprodução isolada em Chromium a 396 px nos dois temas com o botão em x = 336 px em vez de 198 px no Diário, sem ícones e sem botão nas outras três abas. Dispositivo ausente no ADB, versão instalada não reconfirmada. Plano registrado em d79f045.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **Prova de saída:** Validar os hashes de cada par, a cobertura documental e a reprodução da navegação antes da edição.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 
@@ -2200,8 +2203,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que se planeja fazer:** Recompor a barra com quatro ícones e legendas, seleção, centro e área de gesto. Tirar o + de cima do conteúdo.
 - **Recursos/arquivos principais envolvidos:** app-header-navigation.js, nutrition-tracker-controller.js, one-ui.css, DiaryTimeline.dc.html e PNGs dos dois temas.
 - **O que foi feito:** A barra de 72 px usa quatro ícones de 20 px, legenda e ação central de 58 px. O botão deixou de herdar a posição fixa global. O menu foi compartilhado entre abas. Duas falhas iniciais de contrato de desktop foram resolvidas incorporando a regra à seção existente. Validação final com 165 testes focados aprovados, 48 combinações móveis em Chromium isolado e checagem de desktop a 1024 px. Centro em 198 px na largura de 396 px. Faltam prova física no Android e validação integrada. Comparativos locais em Auditoria-integral/RV-01. O Capacitor usa dist e o versionCode versionado é 2, inferior ao 31 auditado. Rever a numeração antes de empacotar.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **Prova de saída:** Abrir as quatro abas, tocar no centro e rolar até o fim. Nenhuma seta, ação ou campo coberto. Fechar a folha e voltar à aba de origem.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 
@@ -2214,8 +2217,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que se planeja fazer:** Isolar o resumo e a saudação do Diário. Definir o início da rolagem em Alimentos, Semana e Métricas sem refazer seus cartões.
 - **Recursos/arquivos principais envolvidos:** app-header-navigation.js, nutrition-tracker-controller.js, pantry-screen.js, week-screen.js, metrics-screen.js, one-ui.css, referências DiaryTimeline, FoodsScreen, WeekScreen e MetricsScreen em HTML e PNG nos dois temas.
 - **O que foi feito:** No layout móvel, Alimentos, Semana e Métricas abrem com título próprio, sem data, saudação, progresso ou resumo do Diário. O limite inicial passou a coincidir com o de redimensionamento abaixo de 1024 px. Ajuda e configurações permanecem ao lado do título como adaptação funcional. Corrigidos o parâmetro ausente em Métricas e a margem anulada pela cascata na Semana (14 px entre topo e conteúdo). Passaram 222/222 testes focados e 64 cenários no Chromium isolado (4 abas × 2 temas × 8 larguras de 320 a 1024 px), com remontagem, troca, retorno e restauração simulada de rolagem. Regressão RV-01 aprovada nas 48 combinações móveis e em desktop. Comparativos locais em Auditoria-integral/RV-02 com dados sintéticos e área superior simulada de 28 px. A posição de + Novo, o período semanal e os cartões seguem em RV-16, RV-22 e RV-25. Validação integrada pendente, prova física após RV-08.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **Prova de saída:** Abrir cada aba a frio, sair e voltar. Distinguir rolagem preservada de conteúdo indevido. Conferir título, barra de sistema e ajuda.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 
@@ -2231,8 +2234,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Comparação visual:** 16 apontamentos em 4a e 4b. Fundo plano, título de 30 px, avatar de 50 px, marcador com raio de 16 px e ponto de 5 px. Inter Latin variável local de @fontsource-variable/inter 5.3.2 com licença OFL no CSS. A 396 px com 40 px de área superior simulada, o marcador do dia 10 começa em y=133 px e ocupa 42 × 61 px rasterizados, como no PNG. Há diferenças subpixel nas letras. Texto e ponto usam #fff sobre #639922 no claro e #0c1a12 sobre #78ab3c no escuro.
 - **Implementação:** o seletor móvel não duplica o controle de desktop. O carregador existente lê apenas datas passadas da semana visível para calcular pontos sem abrir o mês. Respostas históricas obsoletas não substituem o dia atual. Dois testes sinalizaram a expansão dos hooks. Contrato ajustado para a semana, os marcadores, o gesto e o efeito de leitura. Os dois percursos de smoke passaram a escolher datas civis, sem alterar esperas ou tentativas.
 - **Evidência local:** 301/301 testes focados. Chromium isolado com dados sintéticos e CSS e fonte do build, 168 combinações de 7 larguras entre 320 e 1023 px, 3 idiomas, 2 temas e 4 datas. Validados toque, setas, gesto, dias futuros, calendário, Hoje, avatar, treino e ampliação. No ensaio do gesto, o toque imediato após o deslocamento sintético instantâneo nem sempre abriu o calendário. Com o movimento distribuído por quadros a sequência passou em duas execuções. Revalidar o gesto rápido no aparelho. Auxiliar de seleção histórica exercitado em 396 e 1024 px. Regressão dos 48 cenários móveis de RV-01 e 64 de RV-02. Build Vite com 852 módulos e 16 arquivos permitidos. Não equivale à validação do aplicativo autenticado.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **Prova de saída:** Conferir hoje, dia anterior, futuro e dia de dois dígitos. Sete dias e duas setas visíveis. Mudar data por toque e gesto. O treino continua acessível uma vez.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 
@@ -2249,8 +2252,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Evidência local:** UI_visuals/auditoria-device/2026-12-16-atual/Auditoria-integral/RV-04 contém antes, depois, pares e medidas.csv. No recorte de 736 × 356 pixels, coincidência RGB de 94,114% e 93,874% para hoje e de 95,157% e 94,993% para o passado, na ordem claro e escuro. Restam diferenças de rasterização em letras e contornos. Nenhum pixel alterado na área comparada do topo RV-03 nas quatro cenas.
 - **Implementação:** o seletor de treino usa a ação existente. O peso continua em Métricas. A leitura diária recupera a água da data selecionada e separa carregamento, indisponibilidade e zero. As barras saturam sem limitar os totais. Corrigidos o encaixe da meta calórica e do treino em espanhol em larguras estreitas e a exibição indevida do resumo ao adicionar alimento.
 - **Validação:** Chromium com componentes isolados, CSS e fonte do build e dados sintéticos. Seis larguras de 320 a 768 px, dois temas, três idiomas, fonte de 16 e 20 px, valores zerados, parciais, acima da meta e água indisponível. Conferidos toque e espaço no treino, alteração da meta, detalhes, histórico e volta a Hoje. Regressão de 48 cenários de RV-01, 64 de RV-02 e 168 de RV-03. Build Vite com 852 módulos e 16 arquivos permitidos. Contrato do smoke móvel atualizado, sem executar suíte autenticada ou validação física.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **Prova de saída:** Comparar zero, parcial e excesso. Trocar treino e data, validar totais e conferir que o bloco 03 não se moveu.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 
@@ -2266,8 +2269,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Referências e medidas:** páginas 8, 26, 297 e 306 da auditoria. Comparação direta da região visível de 4a em 396 × 878 px, escala 2. Água em x=14 e y=418 px, 368 × 112 px, raio de 24 px, gota de 16 px e volumes de 40 px de altura com 6 px de intervalo. Eixo centrado em x=66 px. Primeira refeição em x=84 e y=579 px, 298 × 64 px com raio de 20 px. V3 orientou as ações de sugestão, análise, suplemento e notas. A captura 04-log-supplement-dose mostra uma folha sobreposta e não comprova o rodapé. A folha não foi refeita neste bloco.
 - **Resultado:** UI_visuals/auditoria-device/2026-12-16-atual/Auditoria-integral/RV-05 contém antes, depois, pares e medidas.csv. Coincidência RGB no claro e no escuro de 95,117% e 94,921% para água, 89,207% e 93,763% na linha do tempo. Diferenças residuais de tons, rasterização, texto e reticências. Nenhum pixel alterado acima de y=406 px nos dois pares. A garrafa padrão de 750 ml respeita a preferência salva. Não se cria o jantar fictício do protótipo. Notas sem hora aparecem junto à ação. Refeições usam o primeiro horário válido da categoria. Horários ausentes ficam no fim. O histórico móvel recebe registros da data selecionada sem permitir excluir suplementos passados. Dois testes identificaram uma alteração indevida no desktop, revertida antes da validação final.
 - **Validação:** Chromium com React isolado, CSS e fonte do build e dados sintéticos. Sete larguras de 320 até 1023 px, três idiomas, fonte de 16 e 20 px, dois temas, dia preenchido, vazio, nomes longos com suplemento e histórico. Conferidos fim da rolagem, alvos de toque, 26 px de área inferior, volumes, detalhes da água, nota da refeição, expansão por teclado, notas, suplemento e análise. Regressão dos blocos 01 a 04. Vite com 852 módulos e 16 arquivos permitidos. Smoke ajustado para expandir a refeição e conferir precisão da nota. Suíte autenticada e aparelho não executados.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **Prova de saída:** Verificar dia vazio e preenchido, nomes longos e último comando. Comprovar que o + não cobre suplemento ou análise.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 
@@ -2283,8 +2286,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Comparação visual:** páginas 73–75 e 83–85 da auditoria. Antes, a folha mensal tinha 654 px. Em 396 × 878 px, escala 2, com áreas simuladas de 40 e 26 px, a nova folha começa em y=366 px e mede 512 px incluindo a área inferior. Raio superior de 28 px, alça de 38 × 4 px, setas de 44 px, células de 46 px de altura com raio de 14 px e pontos de 5 px. A seleção de mês começa em y=380 px e usa três colunas de cartões de 66 px de altura.
 - **Evidência local:** UI_visuals/auditoria-device/2026-12-16-atual/Auditoria-integral/RV-06 contém antes, depois, pares e medidas.csv. Nos recortes das folhas sem a área de sistema, coincidência RGB no claro e no escuro de 97,085% e 96,816% em 4c e 95,309% e 95,029% em 4d. Restam diferenças de texto e rasterização. Em 4d, o rodapé identifica dias com registros. O mês inicial do exemplo não é uma data comprovada do usuário. Meses sem dados carregados mostram traço. Nenhuma consulta anual acrescentada.
 - **Validação:** Chromium isolado, dados sintéticos e CSS do build. Três vistas (mês de cinco linhas, seletor e mês de seis linhas) em sete larguras de 320 a 1023 px, três idiomas, dois temas e fontes de 16 e 20 px. Corrigidos o excesso de largura da legenda em português a 320 px e os estilos globais que alteravam células e setas. Testados 31 de agosto na sexta linha, Hoje, ano anterior, virada de dezembro para janeiro, bloqueio futuro, fundo inerte, toque externo, Escape, Tab, Shift+Tab e restauração de foco. Regressão dos blocos 01 a 05. Vite com 852 módulos e 16 arquivos permitidos. Sem suíte autenticada nem validação física.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **Prova de saída:** Abrir mês de seis linhas, selecionar dia anterior e voltar a hoje. Fundo sem interação, foco restaurado e nenhuma aba sobreposta.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 
@@ -2300,8 +2303,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Comparação visual:** páginas 276–278 e 285–287. Chromium em 396 × 878 px, escala 2, áreas de 40 e 26 px. Folha em y=105, cartões em y=183 e 491 com 364 px de largura, recuo de 14 px nos subtipos, barras de 5 px e fechamento de 40 px. Corrigidas alturas herdadas dos botões e das linhas. Em Auditoria-integral/RV-07, coincidência RGB no recorte da folha até y=852 de 92,497% no claro e 94,494% no escuro. Permanecem diferenças subpixel, fonte e nota ampliada.
 - **Dados:** amostra com metas do desenho apenas na comparação. Sem meta de açúcar, o app mostra a quantidade sem proporção. Saturadas conservam o limite existente. Referências de rotulagem para adultos do [anexo XIII, Regulamento UE 1169/2011](https://eur-lex.europa.eu/legal-content/PT/TXT/?uri=CELEX:32011R1169), sem gravar metas pessoais. O realce abaixo de 50% segue o protótipo. Toque no percentual alterna quantidades. Niacina e fósforo aparecem se informados.
 - **Validação:** claro e escuro, três idiomas, sete larguras de 320 a 1023 px, fontes 16 e 20 px, dados completos, vazios e parciais. Testados zero, ausência, 112%, data histórica, Escape, Tab, Shift+Tab, toque externo, foco e retorno. Regressão do resumo e calendário. Vite 852 módulos e 16 arquivos permitidos. Sem autenticação nem aparelho físico.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **Prova de saída:** Abrir com dia vazio e com dados. Verificar legibilidade no escuro, recuos e diferença entre zero e desconhecido.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 
@@ -2319,8 +2322,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Comparação visual:** páginas 295–296 e 304–305. Chromium em 396 × 878 px, escala 2, áreas de 40 e 26 px. Folha em y=338, hora com 38 px, linhas de 72 px separadas por 6 px, ícone de 34 px e ação de 44 px. Auditoria-integral/RV-08 contém antes, depois, pares e medidas. Coincidência RGB no recorte y=339–852 de 97,108% no claro e 96,797% no escuro. Restam pequenas diferenças de rasterização e da borda superior. O fundo preserva a rolagem da pessoa.
 - **Comportamento:** tocar no nome permite alterar a dose sem mudar o padrão. O botão de dose registra uma vez. Último horário por nome e unidade nos registros diários sem identificador do cadastro. Suplementos homônimos com a mesma unidade são indistinguíveis nesses registros. Cadastro separado abre Alimentos mesmo com busca anterior e permite preencher a dose antes oculta. Adicionada UI, exibida como IU em inglês. Busca a partir de sete itens. A gravação gera apenas os cinco campos aceitos para a entrada diária, sem alterar regras ou persistência.
 - **Validação:** claro e escuro, três idiomas, sete larguras de 320 a 1023 px, fontes 16 e 20 px, lista curta, vazia, extensa e nomes longos. Conferidos horário, g, mg, UI, dose decimal, zero bloqueado, toque duplo, cancelamento, notas, histórico e busca. Teste do cadastro em três larguras com salvamento simulado. Corrigidas a referência redundante no controlador e a prioridade de voltar com notas abertas. Regressão dos blocos 04–07. Vite 852 módulos e 16 arquivos permitidos. A instalação compartilhada não tinha jose do Worker nem o patch da câmera. Cópia isolada com as dependências dos arquivos de lock passou a suíte unitária integral. Sem smoke autenticado, gravação remota ou aparelho físico.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **Prova de saída:** Cancelar sem alteração e registrar uma vez em dados de teste. Conferir g, mg e UI, retorno e notas.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 
@@ -2329,8 +2332,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 17/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge
-- **Minutos de CI:** 0 min; não iniciado
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **Propósito:** corrigir divergências da prova física sem antecipar RV-09.
 - **O que se planeja fazer:** validar cada passo em Chromium claro e escuro, antes do próximo. 1. Isolar avisos por data. 2. Resguardar as áreas do sistema. 3. Reposicionar ajuda e ajustar semana e resumo. 4. Rever refeição, água e notas. 5. Refinar calendário, nutrientes e dose. 6. Conferir regressões e separar os blocos futuros. 7. Ajustar tipografia, depois espaçamentos e em seguida horário, movimentação, salvamento e exclusão da refeição inteira com prova por tema.
 - **Recursos/arquivos principais envolvidos:** auditoria Android v32 p. 76, DiaryTimeline e DiaryTimelineV3, capturas originais, nutrition-tracker-controller.js, app-header-navigation.js, diary-screen.js, one-ui.css, Playwright e testes unitários.
@@ -2359,8 +2362,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Recursos/arquivos principais envolvidos:** DiaryTimeline 4a e 4b, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
 - **O que foi feito:** Resumo com mensagens em português mais curtas. Em 396 × 878, o cartão passou de 199 para 178 px, como na referência. Texto de 42 para 21 px, sem reduzir a fonte. Chromium em 16 cenários com duas datas e quatro larguras.
 - **Evidência local:** `UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Revisao-Chromium-RV08-09/RV-08.1` nos dois temas. Validação física pendente.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, sem execução remota nesta revisão.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 
 ### [RV-08.2] - Refeição aberta
@@ -2373,8 +2376,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Recursos/arquivos principais envolvidos:** DiaryTimelineV3 e 02-meal-detail-expanded, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
 - **O que foi feito:** Nota compacta com decimal localizado. A avaliação aberta passou de 202,22 para 160,11 px. O modelo de 132 px mostra quatro barras. A implementação preserva as seis disponíveis na amostra. Conferidos abertura da nota e ajuste de quantidade no Chromium.
 - **Evidência local:** `UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Revisao-Chromium-RV08-09/RV-08.2` nos dois temas. Validação física pendente.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, sem execução remota nesta revisão.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 
 ### [RV-08.3] - Água e notas
@@ -2387,8 +2390,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Recursos/arquivos principais envolvidos:** DiaryTimelineV3 e estados 07 e 08 da auditoria, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
 - **O que foi feito:** Ao expandir Água, rolar apenas o necessário para exibir as ações acima da navegação. Folga de 11,7 a 12,1 px em seis cenários. Campo de Notas com 130 px, raio de 18 px e borda verde de 1,5 px no CSS, conforme DiaryTimelineV3. Chromium computou 1 px de borda. A referência de Notas é o código, sem PNG idêntico.
 - **Evidência local:** `UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Revisao-Chromium-RV08-09/RV-08.3` nos dois temas. Validação física pendente.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, sem execução remota nesta revisão.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 
 ### [RV-08.4] - Rolagem dos nutrientes
@@ -2401,8 +2404,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Recursos/arquivos principais envolvidos:** 03-all-nutrients, diary-screen.js, one-ui.css, Playwright e prova física da versão 33.
 - **O que foi feito:** Fixar o título de cada grupo enquanto o conteúdo rola. Em oito cenários, o texto permanece visível inclusive com 22 px de deslocamento. Regressão no Chromium com 252 combinações de Nutrientes e 336 de suplementos, incluindo interações de retorno.
 - **Evidência local:** `UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Revisao-Chromium-RV08-09/RV-08.4` nos dois temas. Validação física pendente.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, sem execução remota nesta revisão.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 
 ### [RV-09] - Adicionar · Menu inicial
@@ -2417,8 +2420,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que foi feito:** Menu móvel reorganizado conforme LogSheet.dc.html e 05-add-sheet.png. Contexto de refeição e hora, foto, busca, código de barras, descrição, recentes e entrada manual. Salvas via busca. O editor existente da Despensa permite cadastrar antes de ajustar a porção. Corrigida a interferência de bordas globais. Em 396 × 878, início em 303,44 contra 304 px, foto 364 × 76 e atalhos 116 × 84 px. Testados 72 cenários em PT, EN e ES com e sem recentes. Retorno de cinco rotas, mudança de dia e salvamento com dependências simuladas no Chromium. Permissão negada coberta em unitários.
 - **Integração:** nutrition-tracker-controller.js, pantry-screen.js e testes do Diário, controlador, Despensa e menu I4. Validação local de b54a2f5 em claro e escuro, com dados de demonstração. Preflight sem avisos, 1.648/1.648 unitários após aplicar o postinstall da câmera, Vite 852 módulos e 16 arquivos permitidos. Avisos de anotação e tamanho de pacote no build. Pendentes prova autenticada, câmera, teclado e Android físico. Sem nova AAB, push ou CI.
 - **Evidência local:** `UI_visuals/auditoria-device/2026-12-17-v33-RV00-08/Revisao-Chromium-RV08-09/RV-09` nos dois temas. Validação física pendente.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, sem execução remota nesta revisão.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **PRs/commits relacionados:** f383b35, b54a2f5. Sem PR desta revisão.
 - **Persistência autenticada RV-09 em 17/12/2026.** Após liberação da CI, 2/2 no Vite móvel (autenticação e prova). Repetição pelo menu com destino Almoço e 12h35, leitura em outro contexto com quantidade, calorias e identificador novo. Restauração dos dois dias conferida em contexto independente. Lock e quatro portas livres. Lista de recentes sem corte adicional de oito cartões. 72 cenários locais do menu passaram. A prova de repetição não cobre câmera, aparelho físico ou demais rotas.
 
@@ -2427,12 +2430,12 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** separar restauração de sessão da abertura de Métricas. A execução 50271326569 de main passou 208/209 Vite. O snapshot da falha mostra Entrar em português, sem navegação autenticada. Não comprova por que a sessão estava ausente.
 - **Recursos e validação:** tests/smoke/metrics-numeric-field.visual.spec.js. Verificar a sessão exposta antes das preferências e antes da navegação após recargas. Manter asserções, limites, Auth e dados intactos. Prova Vite proporcional em série após liberação da CI e dos recursos locais.
-- **Evidência local:** em Chromium com sessão simulada inicialmente ausente, o openTracking anterior chamou a navegação com zero abas de Métricas e o corrigido aguardou a restauração e encontrou uma. A prova isola a ordem das ações, sem identificar o motivo da tela de login da CI. Sintaxe válida e preflight sem avisos. Em 18/12/2026, a prova Vite de metrics-numeric-field no commit 2e24cb6 passou 5/5 incluindo configuração, nos projetos móvel e desktop em série. Lock e portas liberados. Preflight sem avisos. Prova original sobre 5e4bdf5. A correção integra a linha do #368 via 9566018, ainda fora da main 354981c.
-- **O que se planeja fazer:** confirmar a espera pela sessão na main após incorporar a correção, sem repetir o teste enquanto a integração estiver pendente.
+- **Evidência local:** em Chromium com sessão simulada inicialmente ausente, o openTracking anterior chamou a navegação com zero abas de Métricas e o corrigido aguardou a restauração e encontrou uma. A prova isola a ordem das ações, sem identificar o motivo da tela de login da CI. Sintaxe válida e preflight sem avisos. Em 18/12/2026, a prova Vite de metrics-numeric-field no commit 2e24cb6 passou 5/5 incluindo configuração, nos projetos móvel e desktop em série. Lock e portas liberados. Preflight sem avisos. Prova original sobre 5e4bdf5. Ausente na main 354981c, a correção entrou via 9566018 e foi integrada pelo #368 em ca19c17.
+- **Validação posterior:** a [segunda tentativa da CI da main](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50945767729/attempts/2) em `ca19c17`, descendente de `2e24cb6`, passou em 221/221 casos Vite em 22/12/2026. A espera pela sessão foi validada sem atribuir causa retroativa à falha do #365.
 - **PRs/commits relacionados:** #365, 5e4bdf5, 2e24cb6, 9566018 e #368.
 
 ### [RV-10] - Adicionar · Busca e bandeja
@@ -2444,8 +2447,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **O que se planeja fazer:** Priorizar busca, filtros, resultados, seleção múltipla e revisão. Eliminar seletor repetido.
 - **Recursos/arquivos principais envolvidos:** diary-screen.js, add-screen.js, one-ui.css, LogSheet.dc.html e PNGs dos dois temas.
 - **Prova de saída:** Passar de zero para dois itens e voltar a zero. Verificar totais e teclado aberto sem registrar por engano.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, sem execução remota desta revisão.
+- **Tempo decorrido:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
+- **Minutos de CI:** ver #362 para a entrega inicial e #365 para o desktop, sem soma por etapa.
 - **O que foi feito:** busca móvel, filtros Todos, Salvas e Base de dados, seleção sem gravação, revisão com um seletor de destino e retorno preservando a consulta. O toque no nome abre a porção. O botão de seleção alterna a presença na bandeja. A consulta ao Open Food Facts usa o adaptador existente sem escrever na Despensa.
 - **Integração:** nutrition-tracker-controller.js, add-screen.js, one-ui.css, testes unitários e contratos Playwright das rotas de Adicionar. Referências LogSheet.dc.html, 06-add-search-meal-tray.png e 5b-search-tray.png.
 - **Comparação local:** em 396 × 878, busca 312 × 48 px, filtros com 34 px de altura, primeira linha em y 211 com 364 × 78 px, ação de revisão com 50 px de altura. Corrigido alinhamento dos nomes à esquerda. Medidas caseiras sem equivalente cadastrado aparecem em gramas. As cores dos marcadores usam os nutrientes disponíveis quando não há categoria definida.
@@ -2458,13 +2461,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Preservar o rascunho e deixar clara a ação principal.
 - **O que se planeja fazer:** Folha própria, retorno, exemplo, sugestões e ação de estimativa.
 - **Recursos/arquivos principais envolvidos:** add-screen.js, nutrition-tracker-controller.js, one-ui.css, LogSheet.dc.html, 07-add-describe.png e 5c-describe.png. As duas cópias de LogSheet são idênticas. FlowScreen não contém o formulário de descrição. No desktop aplicar a moldura central do RV-10.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Testar vazio, preenchido, texto longo e retorno sem perder o rascunho. Conferir os dois temas no Chromium, teclado, sugestões, envio e revisão antes do registro.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **O que foi feito:** folha de descrição separada do formulário de registro. A seta e Escape devolvem ao menu com o rascunho mantido na sessão. Sugestões acrescentam porção, preparo ou molho. A estimativa abre a revisão, com edição da descrição e sem registro automático. A resposta de um pedido anterior é ignorada após sair. Testes de destino, horário e escolha mantêm as verificações na revisão, com estimativa simulada.
@@ -2477,13 +2478,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, sem execução própria.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Distinguir confirmação do campo e confirmação do registro.
 - **O que se planeja fazer:** Acertar visor, formatos das teclas, decimal, apagar e confirmar. Resolver o empilhamento de duas folhas no fluxo de porção.
 - **Recursos/arquivos principais envolvidos:** temporal-field.js, meal-result-sheet.js, add-screen.js, nutrition-tracker-controller.js, one-ui.css, tests/smoke/numeric-field.visual.spec.js, SearchScreen.dc.html, ResultCard.dc.html e 5e-quantity-keypad.png nos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Digitar 2,5, apagar e cancelar. Voltar fecha apenas o teclado. Não alterar ainda os campos de Métricas.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Plano de validação:** medir o teclado no Chromium em celular e desktop, conferir entrada física e por toque, cancelamento e retorno à porção sem registrar a refeição.
@@ -2497,13 +2496,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Manter origem, porção, ingredientes e totais legíveis na revisão.
 - **O que se planeja fazer:** Conferir origem, miniatura, selo, quantidade, quatro nutrientes, ingredientes e destino. Testar separadamente resultado salvo e por foto.
 - **Recursos/arquivos principais envolvidos:** meal-result-sheet.js, add-screen.js, image-meal-screen.js, nutrition-tracker-controller.js, temporal-field.js, one-ui.css, ResultCard.dc.html, SearchScreen.dc.html, FlowScreen.dc.html e 5d-portion-review.png e 6e-photo-result.png nos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Conferir três ingredientes, refeição longa e valores ausentes. Validar o recálculo e comparar as duas origens sem trocar os selos.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **O que foi feito:** revisão de alimento salvo e resultado por foto com cabeçalho fixo, miniatura, selo, origem, porção, quatro cartões, nutrientes adicionais, ingredientes e destino. Alturas compactas de 70% e 68% respectivamente. Área interna rolável, ações secundárias preservadas e confirmação de 48 px. O botão de adicionar alimento salvo leva a porção à bandeja com o destino escolhido. Para foto, o novo ingrediente só entra após nome, peso, kcal e proteína. As hipóteses vêm da estimativa. O teclado RV-12 atende também à foto. Toque e arrasto da alça foram separados após detectar alternância indevida em tela baixa.
@@ -2516,13 +2513,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Evitar obstruir a cena e recuperar acessos laterais.
 - **O que se planeja fazer:** Prévia, foco, fechar, flash, galeria, obturador e leitor. Distinguir guias de interface das anotações do protótipo.
 - **Recursos/arquivos principais envolvidos:** image-meal-screen.js, nutrition-tracker-controller.js, one-ui.css, CameraScreen.dc.html, LogSheet.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** No Android real, alternar flash, cancelar e voltar. Conferir fundos claros e escuros, com e sem permissão.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Implementação local:** moldura transparente com raio de 30 px, duas saídas distintas, flash de 46 px de altura, atalhos laterais de 54 px e obturador de 80 px com centro de 56 px. A galeria aguarda a parada da prévia. O leitor aguarda o encerramento do reconhecimento. Tab e Shift+Tab circulam no diálogo e Escape cancela a câmera. Entrada e recuperação reutilizam o seletor do sistema na web e o desenho do ícone de LogSheet.
@@ -2535,13 +2530,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Dar retorno de processamento correspondente ao estado real.
 - **O que se planeja fazer:** Separar feedback de toque, captura, processamento e cancelamento. Preservar a imagem e a informação de progresso verdadeira.
 - **Recursos/arquivos principais envolvidos:** image-meal-screen.js, image-meal-analysis-screen.js, one-ui.css, FlowScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Comparar antes, durante e depois do toque. Cancelar sem resultado tardio. Conferir novamente o resultado do bloco 13.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Implementação local:** CameraScreen 6c mantém a moldura, reduz a prévia para 95,5%, sobrepõe branco a 28% e reduz o obturador para 72 px com centro de 36 px. A imagem congelada mantém o mesmo retângulo. FlowScreen 6d usa foto sem desfoque, anel de 60 px, três barras de 22 × 4 px e Cancelar a 34 px da base útil. Botão visível de 46 px com área de toque ampliada. O movimento reduzido mantém a indicação sem animação. Texto e barras não representam progresso mensurado do servidor.
@@ -2554,8 +2547,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** conferir no Android real as correções posteriores à versão 33 e todo o fluxo de inclusão na rodada física.
 - **O que se planeja fazer:** após RV-15 e validações integradas, gerar AAB assinada de teste interno, confirmar versão instalada e commit, repetir a conferência do Diário com RV-08.1 a RV-08.4 e capturar os estados RV-09 a RV-15 em claro e escuro. Verificar teclado, gestos, gravação e reabertura, câmera com e sem permissão, flash, cancelamento, galeria, leitor e resultado. Organizar por tela, estado e tema. Registrar impedimentos e restaurar e conferir as configurações originais do aparelho ao terminar.
 - **Recursos/arquivos principais envolvidos:** Android USB, ADB, Play Console interno, referências originais, auditoria da versão 33, capturas e novo relatório comparativo com medidas, causas e correções.
@@ -2573,8 +2566,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Impedir resíduos no Diário.
 - **O que se planeja fazer:** Isolar a matriz de idiomas e provar restauração inclusive em falha.
 - **Recursos/arquivos principais envolvidos:** authenticated-flows, Playwright.
@@ -2586,8 +2579,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Impedir encerramento do app.
 - **O que se planeja fazer:** Proteger abertura nativa e trazer aviso e saídas para a área visível.
 - **Recursos/arquivos principais envolvidos:** plugin camera-preview, image-meal-screen.
@@ -2599,8 +2592,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Evitar formulário intermediário.
 - **O que se planeja fazer:** Ir ao visor por toque explícito e validar retorno.
 - **Recursos/arquivos principais envolvidos:** Diário, controlador e câmera.
@@ -2612,8 +2605,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 18/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Evitar caminhos de edição divergentes.
 - **O que se planeja fazer:** Conferir porção individual e lote, quantidade, espaços e ações nos dois temas.
 - **Recursos/arquivos principais envolvidos:** add-screen, meal-result-sheet, Diário e referências.
@@ -2629,8 +2622,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** não iniciado — **Chat:** Trofia-UIUX.
 - **Data de início:** não iniciado.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min, não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Validar o caminho integrado na AAB 35.
 - **O que se planeja fazer:** Conferir bloqueio, cancelamento e resultado com alimento autorizado no Galaxy.
 - **Recursos/arquivos principais envolvidos:** Chromium, Android e Play interno.
@@ -2641,11 +2634,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 19/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Manter acessíveis todas as categorias de navegação em português.
 - **O que se planeja fazer:** Ajustar título, contagens, Novo, lupa, leitor, abas e filtros. Preservar espaço dos nomes em português. Comparar com os originais claros e escuros no Chromium móvel e desktop.
 - **Recursos/arquivos principais envolvidos:** app-header-navigation.js, nutrition-tracker-controller.js, pantry-screen.js, one-ui.css, FoodsScreen.dc.html, PNGs dos dois temas e d3-alimentos-desktop.html.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Percorrer abas e filtros até o último. Testar contagens grandes e ampliação de texto sem perder o filtro.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **O que foi feito:** estrutura móvel com título, contagens, Novo, lupa, leitor, quatro abas e filtros. Desktop D3 com resumo, navegação, barra de ações e colunas de prévias reais. Preservados tutorial, configurações e acesso às quatro abas. O filtro oculto deixa de restringir a busca e volta selecionado ao limpar.
@@ -2663,11 +2656,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 19/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Recuperar densidade e separar consulta de edição destrutiva.
 - **O que se planeja fazer:** Densidade, estrela, macros, expansão, porção, estado vazio e separação das ações destrutivas. Validar o registro e a opção de desfazer, com comparação no Chromium móvel e desktop nos temas claro e escuro.
 - **Recursos/arquivos principais envolvidos:** pantry-screen.js, nutrition-tracker-controller.js, one-ui.css, FoodsScreen.dc.html, FLOW.md, PNGs dos dois temas e D3 desktop.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Favoritar, abrir, alterar porção e cancelar sem mudar o cadastro. Conferir antes e depois com lista preenchida.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Implementação local.** Lista com uma expansão por vez, favoritos, origem, porção temporária e macros. Fechar descarta a porção. Exclusão confirmada com opção de desfazer. Registro no dia exibido pelo serviço do Diário, com desfazer por ID. O aviso mantém os 8 s do Diário para permitir a ação. A ordenação considera apenas dias em memória e desempata pelo nome. Cadastros sem porção usam 100 g, 100 ml ou 1 unidade.
@@ -2680,11 +2673,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 19/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Distinguir dados próprios, externos e falha de consulta.
 - **O que se planeja fazer:** Busca local imediata de alimentos e refeições, base externa, expansão, salvar, limpar, distinguir espera, vazio e falha. Comparar no Chromium móvel e desktop nos dois temas.
 - **Recursos/arquivos principais envolvidos:** pantry-screen.js, nutrition-tracker-controller.js, open-food-facts.js, one-ui.css, FoodsScreen.dc.html, FLOW.md, PNGs 11–13 e D3.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Comparar resultado local e externo, zero real e erro de rede. Não confundir indisponibilidade com lista vazia.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **O que foi feito:** Busca imediata em alimentos e refeições, sem distinção de acentos, priorizando nome exato, prefixo e trecho. Consulta separada ao Open Food Facts após 250 ms e a partir de dois caracteres. Respostas antigas são descartadas. Limpar mantém a aba e o filtro. Expansão da base com porção, registro e cópia única por ID externo, sem editar ou excluir a origem. A estrela de um resultado externo ainda não salvo vale para a consulta e passa à biblioteca ao salvar. Falha de rede ou resposta inválida permite nova consulta manual e não informa zero resultados.
@@ -2696,11 +2689,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Recalcular múltiplas porções sem modificar a receita salva.
 - **O que se planeja fazer:** Resumo, selo de quantidade, expansão, multiplicador, ingredientes, edição, registro e cancelamento. Validar no Chromium móvel e desktop nos dois temas.
 - **Recursos/arquivos principais envolvidos:** pantry-screen.js, saved-meal-card.js, nutrition-tracker-controller.js, food-entry.js, one-ui.css, FoodsScreen.dc.html, FLOW.md, PNGs 05–06 e D3.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Duplicar porção, cancelar e conferir valores originais. Testar nome longo e comandos de edição.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **O que foi feito:** Cartões na aba e na busca, selo de itens, favorito preservado na edição, multiplicador inteiro e recálculo antes do arredondamento. Fechar descarta o multiplicador. Registro pelos ingredientes com desfazer por ID e exclusão confirmada com restauração. O editor trabalha com a receita de uma porção, bloqueia quantidade inválida e recalcula valores antigos sem fotografia nutricional usando a quantidade original.
@@ -2712,11 +2705,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Distinguir dose prevista de dose tomada.
 - **O que se planeja fazer:** Cartão por item, dose, unidade, última tomada e acesso ao detalhe e registro pelo fluxo do Diário. Validar no Chromium móvel e desktop nos dois temas.
 - **Recursos/arquivos principais envolvidos:** pantry-screen.js, nutrition-tracker-controller.js, one-ui.css, FoodsScreen.dc.html, FLOW.md, PNGs 07–08 e D3.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Conferir nunca tomado, hoje e ontem. Cruzar com a informação de registro do bloco 08.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação b15eee0.
@@ -2729,11 +2722,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Organizar famílias sem ocultar nomes e quantidades.
 - **O que se planeja fazer:** Grade, cores por família, retorno com foco e rolagem, total, lista por uso, cadastro e edição de categoria. Conferir no Chromium móvel e desktop nos dois temas.
 - **Recursos/arquivos principais envolvidos:** pantry-screen.js, nutrition-tracker-controller.js, one-ui.css, FoodsScreen.dc.html, FLOW.md, PNGs 09–10 e D3.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Conferir uma, duas e sete categorias. Verificar alinhamento e restauração da rolagem.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 0f77f12.
 - **O que foi feito:** Grade em três colunas com cores por família e contagem localizada. Cartões por frequência de uso, expansão, edição e registro pela mesma lista de Alimentos. A volta restaura foco e rolagem. Cadastro manual, leitura de código de barras e edição oferecem a categoria. Nomes personalizados continuam disponíveis e itens antigos sem metadados aparecem em Sem categoria.
@@ -2764,13 +2757,13 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** separar as falhas críticas do Galaxy das diferenças leves antes de Semana.
 - **O que se planeja fazer:** comparar os dois temas no PDF, registrar os achados, corrigir os críticos e validar no Chromium móvel e desktop. Leves na abertura do RV-22. Manter a validação de disparo e análise pendente de alimento e autorização.
 - **Recursos/arquivos principais envolvidos:** Galaxy USB, UI_visuals/auditoria-device/2026-12-20-v35-RV00-21, protótipos, Chromium e Playwright.
 - **O que foi feito:** 119 imagens, 59 pares mais uma confirmação de remoção no escuro. Item de prova e registro retirados. Controle passado ao Principal com instrução de devolver sem restaurar. UIUX responsável pela restauração ao final.
 - **PRs/commits relacionados:** versão 35 em f1014c7.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** sem execução.
 - **Registro local (20/12/2026):** PDF de 242 páginas. Ajustados retorno da foto ao menu, fundo da busca, limite para quebra do título Alimentos e orientação sem categorias. 200 testes unitários verdes e 36 capturas de cabeçalho no Chromium. Revalidação física pendente.
 
 ### [RV-24 Android] - AAB 36 e revisão física da Semana
@@ -2794,8 +2787,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** resolver os achados da auditoria física 36 por prioridade.
 - **O que se planeja fazer:** Recompor resumo, padrões, leitura integral e ações sem marcação literal. Comparar claro e escuro no Chromium móvel e desktop.
 - **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, PDF 36, referências originais e Chromium.
@@ -2807,8 +2800,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** resolver os achados da auditoria física 36 por prioridade.
 - **O que se planeja fazer:** Alinhar água histórica, cobertura de nutrientes, alvos e contraste. Investigar falha de refeição salva sem presumir sua causa. Comparar claro e escuro no Chromium móvel e desktop.
 - **Recursos/arquivos principais envolvidos:** history-loaders.js, week-aggregator.js, week-screen.js, nutrition-tracker-controller.js, PDF 36, referências originais e Chromium.
@@ -2821,8 +2814,8 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** resolver os achados da auditoria física 36 por prioridade.
 - **O que se planeja fazer:** Conferir contador, seletor, vazio, detalhe, ícone e filtros de Alimentos. Comparar claro e escuro no Chromium móvel e desktop.
 - **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, PDF 36, referências originais e Chromium.
@@ -2834,11 +2827,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Explicitar a base de dias usados no saldo.
 - **O que se planeja fazer:** Completar o saldo e o selo identificados no bloco 02, médias, cumprimento e acesso diário.
 - **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, WeekScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Comparar semana vazia, parcial e completa. Conferir dias sem dado e dias com zero. Não presumir regra de saldo.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Registro local (20/12/2026):** Decisão do usuário para RV-22 a RV-24. Mostrar sete dias anteriores e hoje parcial em oito colunas. Saldo, médias e cumprimento usam apenas os sete anteriores com registro. Hoje entra após a mudança de data. Manter as barras, com 45% de opacidade para hoje. Validar também a virada de dia.
@@ -2849,11 +2842,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Distinguir falta de registro, zero e progresso parcial.
 - **O que se planeja fazer:** Barras, metas, cores, iniciais, médias e espaço para o quadro seguinte.
 - **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, WeekScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Conferir sete dias, um vazio e um zero real. Ver uma e duas séries e o acesso ao detalhe.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Registro local (20/12/2026):** Oito colunas conforme decisão do usuário. Leitura de água junto ao histórico da semana e preferência local por usuário, sem mudança das regras remotas.
@@ -2864,11 +2857,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Permitir comparar tipos de dia e contribuição das refeições.
 - **O que se planeja fazer:** Treino e descanso, participação por refeição e ação de análise no fim da rolagem.
 - **Recursos/arquivos principais envolvidos:** week-screen.js, one-ui.css, WeekScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Testar apenas treino, apenas descanso e semana mista. Conferir o último cartão sem duplicar a ação existente.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Registro local (20/12/2026):** Treino e descanso somente em dias fechados, médias de refeições de 30 dias e análise conjunta. Gráficos validados em Chromium nas larguras 360, 384, 396 e 1280 nos dois temas.
@@ -2879,11 +2872,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Exibir evolução e entrada de peso sem competir com o resumo diário.
 - **O que se planeja fazer:** Completar o topo do bloco 02, peso, progresso, ação de pesagem, indicadores e períodos do gráfico.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Testar ganho, perda e tendência insuficiente. Alternar períodos sem mudar a última medição.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Registro local (20/12/2026):** Início do ajuste do Progresso e dos gráficos conforme FLOW, protótipo e telas 01, 02 e 13–16 nos dois temas, após a prova autenticada da refeição.
@@ -2896,11 +2889,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Relacionar composição e alvo corporal sem inventar medidas.
 - **O que se planeja fazer:** Ordem dos blocos, grade de composição, alvo e meta de gordura.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Comparar com e sem dados e histórico longo. Obter evidência própria da composição expandida no escuro.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **O que foi feito:** Gráficos, composição, previsão e histórico em sequência. Grade de quatro medidas, contagem de registros de gordura, barra desde a primeira medição, estimativa com e sem tendência, entrada direta de gordura na pesagem e teclado de meta de 3 a 60%. O título expande os detalhes anteriores. No desktop a composição ocupa a coluna do peso. O modelo conserva o peso da última medição de gordura mesmo após uma entrada apenas de cintura. A interface avisa quando reduzir a meta muda o objetivo nutricional.
@@ -2912,11 +2905,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Distinguir tendência, aderência e explicação.
 - **O que se planeja fazer:** Entrada, quatro indicadores, aderência, escala e texto de ajuda.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Capturar previsão separada da composição. Conferir ajuda aberta e fechada, 0%, dentro e acima da faixa.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **O que foi feito:** Cartão de previsão em PT, EN e ES com meta semanal assinada, déficit, superávit, tendência, aderência e ajuda expansível. Estimativa pelo peso restante, sem prazo inventado se não houver tendência compatível. Manutenção sem meta semanal nem aderência. Sem dias completos, orientação para registrar. Escala limitada visualmente a 150% com valor real preservado. A faixa de 80–120% segue FLOW.md e começa a 53,33% da largura, corrigindo o início a 66,7% do protótipo.
@@ -2927,11 +2920,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Dar acesso cronológico a medidas e identificar indisponibilidade.
 - **O que se planeja fazer:** Sequência, lista completa, datas, variações, expansão e indisponibilidade dos relatórios.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, body-metrics-charts.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Abrir lista longa e voltar. Conferir linhas com e sem medidas. Relatório indisponível não pode parecer acionável.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **O que foi feito:** Cartão com cinco registros recentes, comparação com o anterior por direção da meta, medidas ou IMC, lista expansível e lotes de 30 acima de 60. A linha abre edição. Relatórios desativados ficam indisponíveis e os ativos usam o callback existente.
@@ -2942,11 +2935,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Preservar rascunho e validar o campo certo antes de salvar.
 - **O que se planeja fazer:** Data, rascunho, peso, teclado, unidade, valor anterior e ação de salvar. Reutilizar somente a grade validada em 12.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, temporal-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Distinguir vazio, válido e inválido. Testar peso zero e gordura em 75% separadamente. Confirmar campo não deve gravar o registro.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **O que foi feito:** Painel de pesagem com seletor de data, quatro campos e grade numérica compartilhada em modo de rascunho. A seleção de campo não grava. O peso válido é obrigatório. A inclusão usa apenas o registro da mesma data para preservar medidas, evitando copiar valores de outro dia.
@@ -2957,11 +2950,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Evitar sobrescrever medidas ou excluir o registro errado.
 - **O que se planeja fazer:** Medidas opcionais, altura existente, edição histórica, cancelar, salvar e exclusão protegida.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, temporal-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **Prova de saída:** Conferir valores parciais e data antiga. Cancelar edição e exclusão. Verificar que nenhum dado estranho à edição foi sobrescrito.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **O que foi feito:** A edição abre o painel com valores do registro e preserva a altura. A última pesagem não pode ser excluída. O desfazer se limita à alteração indicada e preserva mudanças posteriores. A troca para outra data já ocupada é bloqueada para evitar perda de dados.
@@ -2973,11 +2966,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Mostrar efeitos do perfil nos dois tipos de dia.
 - **O que se planeja fazer:** Separar metas de treino e descanso e resumir campos de perfil, mantendo regras condicionais.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min de CI própria até esta validação local.
 - **Prova de saída:** Conferir ganho, manutenção e perda, comparando os totais com o Diário do mesmo perfil.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Execução aprovada:** rodada isolada em codex/rv31-perfil sobre 401b01f. Conferir os dois temas no Chromium com dados locais, preservando a faixa autenticada da auditoria 37.
@@ -2991,11 +2984,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Tornar a escolha única visível e acessível.
 - **O que se planeja fazer:** Atividade e objetivo em folhas inferiores, rádio, recuos e fechamento.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, choice-field.js, nutrition-tracker-controller.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min de CI própria nesta rodada local.
 - **Prova de saída:** Testar todas as opções e a última linha com fonte maior. Confirmar seleção única, retorno e posição do fundo.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Validação prevista:** Chromium local interativo em claro e escuro, celular e desktop. Capturar menu aberto, foco, seleção e rolagem antes de fechar, pois o fechamento remove a evidência do DOM. Comparar com as telas 20 e 21 sem usar a conta autenticada.
@@ -3008,11 +3001,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Tornar explícita a origem de cada meta.
 - **O que se planeja fazer:** Sete linhas com unidade, estado automático ou personalizado, ajuda e semântica de salvar.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, nutrition-tracker-controller.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min de CI própria nesta rodada local.
 - **Prova de saída:** Conferir valores ausentes, zero e manual. Checar quando cada alteração é persistida.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Execução autorizada:** validar localmente a referência 19, nos dois temas e em larguras de telefone e desktop, com dados isolados. A prova interativa deve capturar estado anterior, confirmação, cancelamento e retorno ao automático antes de mudar de linha. Teclado definitivo no RV-34.
@@ -3026,11 +3019,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Evitar troca de unidades e teclados simultâneos.
 - **O que se planeja fazer:** Multiplicador e meta individual, unidade, teclado e retorno ao automático.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js, nutrition-tracker-controller.js, NumericKeypad de temporal-field.js, one-ui.css, MetricsScreen.dc.html e PNGs dos dois temas.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min de CI própria nesta rodada local.
 - **Prova de saída:** Alternar proteína por kg, proteína diária, energia e água. Validar decimal e cancelamento sem teclado duplicado.
 - **PRs/commits relacionados:** sem PR desta etapa. Base de comparação 6a3b0f6.
 - **Execução autorizada:** comparar os teclados com as referências 22 a 24 nos dois temas, celular e desktop. Prova interativa local em Chromium para inspecionar foco, valor, unidade e erro antes de confirmar ou cancelar, pois cada fechamento desfaz o rascunho. Preservar a faixa autenticada.
@@ -3055,11 +3048,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Detectar regressões entre fluxos e temas antes de qualquer recomendação.
 - **O que se planeja fazer:** Repassar as 90 comparações e os percursos completos no dispositivo. Reabrir divergências na origem.
 - **Recursos/arquivos principais envolvidos:** Inventario.csv, Matriz-blocos.csv, Trofia-auditoria-integral.pdf, Git e Android.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendente de consolidação após merge do #368.
 - **Prova de saída:** Conferir os 308 apontamentos, as adaptações aprovadas e as lacunas de captura separadamente antes de recomendar versão de teste.
 - **PRs/commits relacionados:** #368 em draft, SHA 593e2ae, CI 50682940604 e preflight 50682940588 verdes. Evidência anterior às novas correções.
 
@@ -3072,13 +3065,13 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Evitar reaparecimento de registros.
 - **O que se planeja fazer:** Reproduzir a reabertura e verificar sincronização antes de corrigir. Usar só entrada temporária autorizada e comparar os originais.
 - **Recursos/arquivos principais envolvidos:** metrics-screen.js e nutrition-tracker-controller.js.
 - **O que foi feito em 21/12/2026:** Pesagem passa a aguardar a gravação ao excluir. Antes, reabrir após 120 ms recuperava a linha nas quatro combinações. Com armazenamento simulado foram conferidas falha, exclusão e reabertura com 9 de 10 registros.
 - **Validação complementar:** Recorte Vite autenticado aprovado em desktop e móvel. Inclusão, recarga, exclusão e comparação do histórico original aprovadas na conta de testes. A primeira exclusão física continua como caso para rechecagem.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.02] - Erros de reconhecimento
@@ -3086,12 +3079,12 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Separar comandos concorrentes.
 - **O que se planeja fazer:** Retirar Cancelar residual em seis erros, unificar fechamento e testar foco e toque, preservando cancelamento durante o processamento.
 - **Recursos/arquivos principais envolvidos:** image-meal-analysis-screen.js e image-meal-screen.js.
 - **O que foi feito em 21/12/2026:** Removidos controles concorrentes nos erros de foto. Verificados seis erros simulados e processamento por combinação, com destinos de clique distintos. Sem envio de imagem.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.03] - Verificação de e-mail
@@ -3099,12 +3092,12 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Garantir leitura da saudação.
 - **O que se planeja fazer:** Confirmar contraste na montagem integrada e garantir que texto e fundo tenham cores distintas.
 - **Recursos/arquivos principais envolvidos:** verify-email-screen.js.
 - **O que foi feito em 21/12/2026:** Corrigidas as cores do aviso de e-mail e a quebra de texto. Conferidos texto #1C1C1A sobre #FFFFFF e #F1EFE8 sobre #1C1C1A.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.04] - Abertura (verificação preventiva)
@@ -3112,12 +3105,12 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Verificar se o T permanece estável após 401b01f, integrado à AAB 38.
 - **O que se planeja fazer:** O usuário não observa mais a tremida. Manter a abertura e conferir a frio nos dois temas. Só reabrir a correção mediante reprodução. Preservar a evidência histórica.
 - **Recursos/arquivos principais envolvidos:** Android, WebView e identidade I4/H2.
 - **O que foi feito em 21/12/2026:** Verificação preventiva, sem mudança na animação. Dez quadros por combinação com recuos simulados e deslocamento vertical máximo de 0,008 px CSS. Falta partida física.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.05] - Registros de água
@@ -3125,14 +3118,14 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Editar ou remover cada registro de água no Diário sem aumentar a linha.
 - **O que se planeja fazer:** Manter o registro compacto com lápis para hora e/ou volume e × para exclusão confirmada. Conferir total, cronologia e reabertura com volumes repetidos.
 - **Recursos/arquivos principais envolvidos:** diary-screen.js, one-ui.css e nutrition-tracker-controller.js.
 - **O que foi feito em 21/12/2026:** Lápis e × no fim da linha de hoje, na linha do tempo móvel e na área de água desktop. Sem painel adicional. Lápis abre a edição de hora e volume, × exige confirmação com hora e volume. Testadas alterações separadas e conjuntas, cancelamento e remoção seletiva entre dois registros de mesmo volume. Histórico somente leitura.
 - **Validação complementar:** Recorte Vite autenticado aprovado nos dois projetos. Registro temporário de 150 ml alterado para 173 ml às 08h23, recarregado, preservado ao cancelar e excluído após confirmação. Nova leitura após recarga idêntica ao conjunto original.
 - **Diagnóstico inicial:** diagnóstico pela captura AguaDetalhe/Claro.png e pelo código. O painel recolhido omite os registros. O × de 14 px sem preenchimento próprio chama removeWater pelo identificador.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.06] - Seleção dos gráficos
@@ -3140,14 +3133,14 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Manter a leitura depois do gesto.
 - **O que se planeja fazer:** Fixar ponto, data e valor após toque ou arraste. Separar passagem do mouse de seleção. Preservar rolagem vertical, teclado e independência das cinco séries. Reavaliar a seleção ao mudar período ou dados.
 - **Recursos/arquivos principais envolvidos:** body-metrics-charts.js e metrics-screen.js.
 - **O que foi feito em 21/12/2026:** Seleção por data separada da passagem do ponteiro. Testados arraste, soltura, saída e teclado no gráfico de peso. Pendente conferir todas as séries no Galaxy.
 - **Validação complementar:** Cinco séries com toque ou mouse e teclado em quatro combinações de tela e tema. Com o gráfico centralizado antes do gesto, todos preservaram a seleção.
 - **Diagnóstico inicial:** Chromium local, largura 384, cinco valores de exemplo no componente real. Índices 4 → 2 → 1 → 4 ao soltar. pointerleave limpa cursor após pointerup e apaga a leitura. Mouse também volta ao último índice ao sair. Sem alteração funcional.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.07] - Sugestão de refeições
@@ -3155,13 +3148,13 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Destacar os ingredientes antes dos indicadores.
 - **O que se planeja fazer:** Adotar Lista com porções. Alternar opções com nomes e quantidades primeiro, proteína e kcal menores por item, totais, impacto e saldo após a refeição visíveis. Manter avaliação e percentuais em detalhes e adicionar a opção escolhida ao Diário sem mudar o algoritmo.
 - **Recursos/arquivos principais envolvidos:** ga-result-card.js e diary-screen.js.
 - **O que foi feito em 21/12/2026:** Proposta 1 aplicada. Lista com porções antes do impacto e do saldo. Cenário local de uma sugestão com alimentos de exemplo, detalhes e inclusão.
 - **Validação complementar:** Cenário sintético com limites de 800 kcal e 40 g de proteína produziu cinco opções no algoritmo real. Alternância para a segunda opção, detalhes e adição simulada passaram nas quatro combinações.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.08] - Temas e idioma
@@ -3169,13 +3162,13 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Uniformizar superfícies e comandos.
 - **O que se planeja fazer:** Revisar configurações, privacidade, senha, exclusão, IA, avisos e 36 passos de ajuda. Conferir realce dos alvos, textos e decimais em PT, EN e ES, sem mudar o código de confirmação.
 - **Recursos/arquivos principais envolvidos:** settings-panel.js, privacy-panel.js, tutorial-overlay.js, meal-review-modal.js e one-ui.css.
 - **O que foi feito em 21/12/2026:** Painéis usam as cores do tema. Corrigidos comandos em espanhol e notas localizadas. Conferidas configurações, privacidade, avisos e início do tutorial em PT, EN e ES. DELETE preservado em espanhol.
 - **Validação complementar:** Corrigidos os destinos de ajuda para controles visíveis de Adicionar, Alimentos e Metas. Na Semana e em Composição, destaque limitado ao alvo específico. Percorridos 36 passos em português × 4 configurações no Chromium. Os quatro passos sem alvo por desenho permaneceram sem destaque. Não houve sobreposição medida nos demais.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.09] - Formulários e refeições
@@ -3183,13 +3176,13 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Evitar campos difíceis de ler e ações encobertas.
 - **O que se planeja fazer:** Corrigir contraste dos nutrientes, alinhamento e edição de dose, teclado, revisão de porção, ingredientes expandidos e controles da câmera. Verificar nomes extensos e última ação acessível.
 - **Recursos/arquivos principais envolvidos:** pantry-screen.js, diary-screen.js, add-screen.js e one-ui.css.
 - **O que foi feito em 21/12/2026:** Rótulos de nutrientes, dose e unidade alinhadas a 50 px, registro junto à dose, composição explícita na expansão e ação primária em linha inteira na revisão. Conferidas expansão e dose, inclusive altura móvel reduzida a 470 px.
 - **Validação complementar:** Revisão de porção simulada nos quatro cenários, com registro ocupando a linha antes da avaliação. Teclado nativo e câmera física pendentes.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.10] - Busca e estados da IA
@@ -3197,13 +3190,13 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 21/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Distinguir indisponibilidade, ausência de resultados e estado da sessão.
 - **O que se planeja fazer:** Reproduzir a busca intermitente, separar configuração de IA de verificação da sessão e corrigir somente causas confirmadas.
 - **Recursos/arquivos principais envolvidos:** pantry-screen.js e settings-panel.js.
 - **O que foi feito em 21/12/2026:** Configuração da IA diferenciada da verificação da sessão. Simulações de HTTP 503 e resposta vazia mostraram mensagens distintas. Causa da intermitência externa ainda não comprovada.
 - **Validação complementar:** A consulta real por avena recebeu HTTP 503. Sem prova de que a causa no aparelho foi a mesma. O serviço desaconselha busca por digitação (https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/). Filtro local imediato, envio externo explícito via botão ou Enter na Despensa e na bandeja. Simulações de 503, 429 e vazio passaram nas quatro combinações por tela, sem consulta ao digitar. Disponibilidade externa não garantida.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 
 ### [RV-35.11] - Regressão do conjunto
@@ -3218,8 +3211,6 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Recursos/arquivos principais envolvidos:** Chromium, Galaxy e matriz da auditoria 38.
 - **Antes da integração em 21/12/2026:** Chromium local com dados sintéticos, 384 × 832 e 1366 × 900 em claro e escuro. 1.752 testes unitários aprovados, zero pulos. Build Vite com 852 módulos e 16 arquivos permitidos. Evidências locais em UI_visuals/auditoria-device/2026-12-20-v38-RV35/RV35-Fixes.
 - **Validação complementar anterior à integração:** recorte autenticado 5/5 (preparação e quatro casos). Lease 50763795694 encerrado, lock e quatro portas livres. PR #368 em 593e2ae ainda não inclui esta rodada. Não gerar AAB 39 nem instalar no aparelho antes das correções. Integração e CI do novo código pendentes.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** pendentes de CI própria.
 - **PRs/commits relacionados:** base 593e2ae do #368, correções locais dbb18e1 e integração 86b27ea. Não atribuir os checks da base a estes commits.
 - **Validação do integrado 86b27ea em 21/12:** 1.766 unitários, preflight sem avisos, build Vite com 852 módulos e 16 arquivos permitidos. Busca explícita e revisão da porção no Chromium em 384 e 1366 px, claro e escuro, com respostas simuladas. A prova autenticada 5/5 precede esta integração. Permanecem pendentes o recorte autenticado integrado, a CI do novo SHA, a AAB 39 e a nova prova física.
 - **21/12/2026 • Retorno ao Diário.** Na tentativa 1 da main 354981c (run 50764278973, Vite 208/209), o Chromium desktop em inglês encontrou a aba Diário fora da área visível após Escape. O teste de idiomas agora exige que o seletor feche e devolva o foco ao campo de ingrediente. A navegação confere o nome acessível da aba e usa clique normal. Sem mudança no aplicativo. Passaram 40/40 unitários relacionados e 12/12 transições em Chromium isolado com dados simulados (PT, EN, ES, claro e escuro, 384 × 832 e 1280 × 720, com rolagem longa). Falta confirmar o fluxo autenticado e a CI do novo SHA.
@@ -3232,17 +3223,27 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **21/12/2026 • Recorte após #375.** A main efa6656 foi integrada em 0b0f697. Com os ajustes dos três testes, passaram 7/7 no Vite e 7/7 no legado em série, cada execução com preparação e três cenários em Chromium móvel e desktop. Métricas verificou as preferências após recarga, RV-36 confirmou a persistência da refeição mista em data anterior e I4-B verificou a troca de 390 para 1280 px. Ambas as execuções terminaram com código 0, lock e portas 8765, 8766, 8775 e 8776 livres. Sem alteração no aplicativo ou limites. A CI integral do novo SHA e a conferência física da versão 39 permanecem pendentes.
 - **21/12/2026 • CI 50873814555 em 120c80a.** Legado e preflight 50873814564 aprovados. Vite 219/221. Artefato 17475494688, Chromium desktop, metrics-numeric-field.visual.spec.js. O elemento #loading permaneceu no DOM na segunda troca de tema (15.004 ms) e na abertura do cenário de idiomas (15.007 ms). Neste último, o documento estava completo e o aplicativo montado na fase splash-hide. Não houve falha de asserção do teclado. O relatório não distingue hidratação tardia de animação interrompida. Preparado diagnóstico de tempos e visibilidade apenas nos testes, sem ampliar esperas. Unitários de abertura e Métricas 42/42. Reprodução autenticada pendente após #367.
 - **21/12/2026 • Recorte de Métricas às 22h51 de Madrid.** Vite desktop autenticado 3/3 em 1,6 min incluindo preparação. Teclado e temas em 29,0 s, idiomas em 20,2 s. Ambos chegaram às verificações do teclado. O tempo de cada teste não mede isoladamente a abertura do app. A falha do run 50873814555 não se reproduziu e o diagnóstico condicionado à falha não foi acionado. Causa em investigação. Lease 50907367765 encerrado, lock e quatro portas livres. A CI integral permanece pendente.
+- **22/12/2026 • [PR #368](https://github.com/magnoClovis/nutrition-tracker/pull/368) integrado.** Primeiro commit `86e43cb`. Merge `ca19c17` às 01h33min43s UTC, com árvore idêntica à de `c0502d4`. Preflight 50908320581 aprovado. Na [CI 50908320637](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50908320637/attempts/2), 1.766 unitários, Worker (48 Node e etapa complementar), 77 Functions, legado com 211 aprovados e 10 pulados. A segunda tentativa executou apenas Vite/CSP no mesmo SHA, com 221/221 e CSP aprovado.
+- **Evidência da primeira tentativa.** Vite 217/221. Em Métricas mobile, o limite interno de hidratação de 12 s foi atingido e a animação ainda estava no atraso previsto ao fim da espera. NumericField chegou à saída da abertura. Os dois casos TemporalField ficaram na fase de preferências. Sem causa única comprovada. Recorte local mobile 5/5 com preparação em 2,1 min. O diagnóstico adicional por leitura ficou apenas local.
+- **Tempo decorrido:** 87 h 12 min 57 s
+- **Minutos de CI:** 681 min 37 s (leve: 3 min 07 s; pesado: 678 min 30 s)
+- **Contagem do #368.** Sete preflights e oito execuções pesadas, sem duplicar o legado nem incluir intervalos, CI da main ou Pages. A primeira tentativa usa o registro individual e a última usa o encerramento do run. As métricas são do PR inteiro, incluindo RV-MET, RV-11 a RV-35 e identidade visual, sem atribuir a duração total a uma etapa isolada.
+- **22/12/2026 • Primeira tentativa pós-merge em `ca19c17`.** Preflight 50945767793 e etapa do legado aprovados. Na [CI da main 50945767729](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50945767729/attempts/1), o [job Vite/CSP](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50945767729/job/157295087280) falhou com 215 aprovações, seis falhas móveis, zero pulos e zero casos instáveis no relatório Vite. [Pages 50962274204](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50962274204) ignorado. Sem confirmação de publicação deste SHA.
+- **Diagnóstico do artefato 17507411305.** O caso `searchable-choice-field.visual.spec.js:152` excedeu a espera em `setTheme` na linha 87. O caso da linha 226, `selection-controls.visual.spec.js:58/144` e `temporal-field.visual.spec.js:50/126` ficaram em `preferences`, sem a tela principal montada e sem solicitação de saída da abertura. A leitura específica e a causa comum não foram demonstradas. Recorte encaminhado ao Principal.
+- **22/12/2026 • Contraprova local do Principal.** No código original de `ca19c17`, os seis cenários Vite mobile e a preparação passaram (7/7 em 160,142 s, sem pulos nem casos instáveis). Reserva 50963491846 encerrada. A falha remota não se reproduziu e a causa permanece em investigação. O Principal iniciou a [segunda tentativa de Vite/CSP](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50945767729/job/157333820673) sem repetir o legado.
+- **22/12/2026 • Validação da main e publicação web.** A [CI 50945767729](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50945767729/attempts/2) passou em `ca19c17`. Preflight documental 50945767793 aprovado. Foram 1.766 unitários, 48 testes Node do Worker, 77 de Functions e 211 aprovações no legado com 10 pulos, preservados da primeira tentativa. Na segunda, Vite 221/221, build com 852 módulos e CSP aprovado. O [Pages 50972380325](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50972380325) confirmou build, implantação e verificação do site. As execuções da main e do Pages ficam fora das métricas dos PRs.
+- **Limite da validação.** A auditoria física da AAB 39 permanece suspensa até o fim da otimização da CI. A publicação web não substitui a conferência visual no Galaxy.
 
 ### [MARCA-J] - Trofia · Ícone I4 e assinatura H2
 
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Unificar a identidade aprovada da web e do Android sem alterar a navegação.
 - **O que se planeja fazer:** Aplicar o I4 aos ícones, ao lançamento e à abertura, usar a H2 em claro e escuro, verificar os recursos Android e a apresentação em Chromium móvel e desktop.
 - **Recursos/arquivos principais envolvidos:** Rodada J, assets/brand, gerador de ícones, HTML, one-ui.css, telas de entrada e cabeçalho, manifest.json e recursos nativos Android.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **PRs/commits relacionados:** sem PR nesta etapa.
 - **O que foi feito:** O ícone I4 passou a identificar o launcher Android, a abertura, o favicon e a instalação web. As camadas adaptativas preservam o ajuste aprovado de 1,6%. A assinatura H2 em curvas usa as variantes clara e escura da biblioteca I8 na abertura, na entrada e onde o cabeçalho exibe Trofia. Os títulos das seções permanecem intactos. A abertura fica acima do login e o formulário permite rolagem em telas baixas.
 - **Validação local (20/12/2026):** 1.728 unitários aprovados, Vite com 852 módulos e 16 arquivos na allowlist, CSP aprovada no navegador e recursos Android compilados com processDebugResources. O setup global exigiu App Check antes de iniciar os testes. A execução pública isolada do mesmo spec em Chromium passou em 6/6 cenários Vite e 6/6 legados, em desktop e celular. Abertura e login conferidos em 320, 396 e 1280 px nos dois temas, com troca de tema e cabeçalho desktop verificado isoladamente.
@@ -3253,11 +3254,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Reproduzir a simulação aprovada da assinatura H2 na abertura da web e do Android.
 - **O que se planeja fazer:** Pulsar o T durante a espera, revelar a, i, f, o, r e o pingo âmbar após o sinal de prontidão, dissolver a assinatura e mostrar a tela real com deslocamento curto. Conferir os dois temas, movimento reduzido, falha e remoção. Revisar a sequência de UI/UX para a próxima AAB.
 - **Recursos/arquivos principais envolvidos:** Curvas H2, vídeos aprovados, index.html, fixture legada, CSS, Chromium e Capacitor.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **PRs/commits relacionados:** sem PR nesta etapa.
 - **O que foi feito:** As curvas da H2 compõem um SVG na camada inicial. A pulsação aguarda o sinal real de prontidão. O recorte libera as letras da direita para a esquerda, seguido do pingo e da dissolução sobre a tela carregada. Movimento reduzido mostra a assinatura estática. Uma falha cancela a saída e mantém o erro disponível.
 - **Validação local (20/12/2026):** 1.728 unitários, 8 cenários públicos no Vite e 8 no legado, sem falhas. Build de 852 módulos, allowlist 16, CSP no Chromium, cópia Capacitor e processDebugResources aprovados. Revisão a 320, 396 e 1280 px em claro e escuro revelou contato transitório do f com a folha, removido ao retardar o crescimento do f. Abertura pública conferida quadro a quadro. A sessão autenticada foi restaurada nos testes de pesagens. A transição visual até o Diário no aparelho aguarda auditoria.
@@ -3267,11 +3268,11 @@ O estado desta tabela se refere à nova conferência desktop. Os registros móve
 - **Status:** em andamento — **Chat:** Trofia-UIUX.
 - **Data de início:** 20/12/2026.
 - **Data de conclusão:** não concluído.
+- **Tempo decorrido:** contabilizado no #368 em RV-35.11.
+- **Minutos de CI:** incluídos no total do #368 em RV-35.11, sem soma por etapa.
 - **Propósito:** Reunir a nova abertura e as revisões visuais até as pesagens para conferência física.
 - **O que se planeja fazer:** Validar o pacote web e a persistência na conta de testes, preparar versionCode 37 em árvore de release separada, compilar o bundle e verificar assinatura e recursos. Após aprovação, publicar somente no teste interno do Google Play e conferir a disponibilidade da versão 37.
 - **Recursos/arquivos principais envolvidos:** Vite, Chromium, Capacitor, Gradle, android/app/build.gradle e verificador de segurança Android.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
 - **PRs/commits relacionados:** sem PR nesta etapa.
 - **O que foi feito (20/12/2026):** AAB 37, versão 0.11.0-beta, gerada em 45 s a partir de 0121a54 com versionCode isolado no commit 79fabb8. Inclui I4, abertura H2 (53ee6f4) e RV-28 a RV-30. Preflight sem avisos, 1.731 unitários, CSP, persistência autenticada e duas verificações de segurança Android aprovadas. Conferidos certificado igual ao da 36, integridade do arquivo, animação, Métricas e 16 arquivos idênticos ao build Vite. Cópia verificada em Downloads, trofia-0.11.0-beta-v37-RV00-30.aab, 17.988.235 bytes.
 - **SHA-256:** `D5064123695D0F046CEE4EE274137F7CE3550CA0EFC8ADA82C5410CEC379A5AB`.
