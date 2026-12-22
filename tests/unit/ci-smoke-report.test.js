@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
-const {analyze, propose} = require('../../scripts/ci-smoke-report.cjs');
+const {analyze, propose, reconcile} = require('../../scripts/ci-smoke-report.cjs');
 const {preview} = require('../../scripts/ci-smoke-selection.cjs');
 
 const fingerprint = 'a'.repeat(64);
@@ -90,6 +90,44 @@ function discovery() {
   const run = discover => preview(report,attest(report),target,list,discover);
   return {list,target,run};
 }
+
+function pair() {
+  const {report,target} = graph();
+  const repeat = structuredClone(report);
+  repeat.suites[0].specs.length = 4;
+  repeat.suites[0].specs[2].tests = [scenario('mobile','expected','passed')];
+  const lookup = () => ({first:{...attest(report),run:11,attempt:1},
+    next:{...attest(repeat),run:11,attempt:2}});
+  return {report,target,repeat,lookup};
+}
+
+test('complete repeat retains initial incidents and counts setup only once', () => {
+  const {report,target,repeat,lookup} = pair();
+  assert.deepEqual(reconcile(report,repeat,target,lookup),
+    {mode:'review',repeated:4,absent:0,recovered:[target.ids[2]],carried:3});
+  report.suites[0].specs.splice(2,1);
+  assert.deepEqual(reconcile(report,repeat,target,lookup),
+    {mode:'review',repeated:4,absent:1,recovered:[],carried:3});
+});
+
+test('refuse stale, foreign or user-provided receipts and tampered repeats', () => {
+  const {report,target,repeat,lookup} = pair();
+  const proof = lookup();
+  for (const patch of [{run:12},{attempt:1},{attempt:3},{fingerprint:'b'.repeat(64)},{trusted:false}])
+    assert.deepEqual(reconcile(report,repeat,target,()=>({...proof,next:{...proof.next,...patch}})),{mode:'full'});
+  assert.deepEqual(reconcile(report,repeat,target,proof),{mode:'full'});
+  repeat.suites[0].specs[0].tests[0].results[0].duration++;
+  assert.deepEqual(reconcile(report,repeat,target,()=>proof),{mode:'full'});
+});
+
+test('partial repeats, retries, foreign IDs and global errors never close obligations', () => {
+  for (const mutate of [s=>s.pop(), s=>s[1].id='other', s=>s[2].tests[0].results.push({duration:2,status:'passed'}),
+    s=>s[2].tests[0].results[0].status='skipped', (s,r)=>r.errors.push('private')]) {
+    const {report,target,repeat,lookup} = pair();
+    mutate(repeat.suites[0].specs,repeat);
+    assert.deepEqual(reconcile(report,repeat,target,lookup),{mode:'full'});
+  }
+});
 
 test('discovery selects exact project, dependencies and serial siblings with literal punctuation', () => {
   const {list,target,run} = discovery();

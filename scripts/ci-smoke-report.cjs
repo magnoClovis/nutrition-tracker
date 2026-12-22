@@ -108,15 +108,18 @@ function expand(target, rows, pending) {
   }
 }
 
+function matches(report, evidence, target) {
+  return evidence?.trusted === true && typeof target?.fingerprint === 'string' &&
+    /^[a-f0-9]{64}$/.test(target.fingerprint) && evidence.fingerprint === target.fingerprint &&
+    evidence.reportDigest === createHash('sha256').update(JSON.stringify(report)).digest('hex');
+}
+
 // Advisory only. The caller must independently verify provenance, the complete
 // expected inventory, and fingerprints covering tree, base, runtime and gates.
 function propose(report, evidence, target) {
   const full = {mode:'full'};
   try {
-    if (evidence?.trusted !== true ||
-        evidence.reportDigest !== createHash('sha256').update(JSON.stringify(report)).digest('hex') ||
-        typeof target?.fingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(target.fingerprint) ||
-        evidence.fingerprint !== target.fingerprint || !Array.isArray(target.ids) ||
+    if (!matches(report,evidence,target) || !Array.isArray(target.ids) ||
         !target.ids.length || target.ids.some(id => typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id))) return full;
     const pending = new Set(target.ids);
     if (pending.size !== target.ids.length) return full;
@@ -135,6 +138,33 @@ function propose(report, evidence, target) {
   }
 }
 
+// Recompute obligations instead of trusting a submitted list of selected cases.
+// Never authorize a merge, even when every pending case passed on the next run.
+function reconcile(original, repeat, target, lookup) {
+  const fallback = {mode:'full'};
+  try {
+    const proof = lookup(target.fingerprint);
+    check(Number.isSafeInteger(proof.first.attempt) && proof.first.attempt > 0 &&
+      Number.isSafeInteger(proof.next.attempt) && proof.next.attempt === proof.first.attempt+1);
+    check(Number.isSafeInteger(proof.first.run) && proof.first.run > 0 &&
+      proof.first.run === proof.next.run && matches(repeat,proof.next,target));
+    const plan = propose(original,proof.first,target);
+    check(plan.mode === 'candidate');
+    const expected = new Set(plan.ids);
+    const second = analyze(repeat);
+    check(!second.globalErrors && second.rows.length === expected.size);
+    for (const row of second.rows) check(row.clean && expected.delete(row.id));
+    check(!expected.size);
+    const first = analyze(original).rows;
+    const recovered = first.filter(r => !r.clean).map(r => r.id);
+    const absent = target.ids.length - first.length;
+    return {mode:'review',repeated:second.rows.length,absent,recovered,
+      carried:target.ids.length-second.rows.length};
+  } catch {
+    return fallback;
+  }
+}
+
 if (require.main === module) {
   try {
     console.log(JSON.stringify(analyze(JSON.parse(readFileSync(process.argv[2], 'utf8')))));
@@ -143,4 +173,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = {analyze, propose};
+module.exports = {analyze, propose, reconcile};

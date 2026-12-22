@@ -19,6 +19,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **22/12/2026 — evidência real:** artefato 17483467170 do run 50892827732 conferido em memória, 209/209 IDs reconhecidos. Os quatro IDs sugeridos coincidem com o recorte local (três falhas e preparação). reconcile exige obrigações completas e preserva incidentes; apenas consultivo, sem combinar aprovações locais e remotas.
+
 - **22/12/2026:** ci-smoke-selection.cjs cruza inventário e descoberta independente antes de recomendar repetição. Duas configurações de 5e2da51, falhas simuladas nos casos de Diário, Métricas e Despensa do run 50892827732: 4/209 listados em cada, incluindo preparação. Sem navegador, conta ou CI. 25/25 unitários CI-OPT. Testes cobrem grupos seriais, pontuação, omissões, extras e erros da descoberta. Execução e verificação de origem ainda pendentes.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
@@ -130,6 +132,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **PRs/commits relacionados:** separado do #367, sem PR próprio.
 
 ### [CI-OPT-J] - Eficiência da CI
+
+- **22/12/2026:** ci-run-timing.cjs separa tempo ativo, soma de jobs, atraso inicial e intervalo entre tentativas. Ensaios de leitura nos runs 50892827732 e 50908320637: repetições de 40 min 15 s e 58 min 07 s. 30/30 testes locais CI-OPT. Sem extrapolar economia nem alterar a CI.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 21/12/2026.

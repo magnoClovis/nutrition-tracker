@@ -36,6 +36,19 @@ No #361 a árvore 4078072 coincide em 6918d99 e no merge 354981c, com primeiro p
 
 ## Validação e reversão
 
+22/12/2026 — CI-OPT-B: leitura em memória do JSON do artefato 17483467170 da tentativa 1 de 50892827732. Conferidos SHA e digest do arquivo com metadados do provedor. Playwright 1.61.1, Vite em 5e2da51: 209 IDs coincidem com a descoberta; três falhas e preparação selecionadas, mesmos quatro IDs do recorte local verde. A soma de duração original desses casos foi 62.612 ms de 2.407.638 ms, não uma estimativa de economia. O ensaio simulou a confirmação de ambiente, portanto não atesta equivalência entre CI e máquina local.
+
+reconcile só propõe revisão após recalcular obrigações e conferir dois relatórios de tentativas consecutivas do mesmo run pelo adaptador externo. Ausência, extra, retry, skip ou erro global na repetição exigem integral. Mudança de código invalida esse caminho. A evidência de falha anterior permanece. Ainda falta fornecer inventário, impressão do ambiente e recibos de fonte confiável na CI; nenhum artefato de PR pode liberar checks.
+
+22/12/2026 — CI-OPT-J: timing recebe pares run/jobs completos por tentativa em ordem. A primeira começa em created_at; as seguintes em run_started_at. Intervalos anteriores copiados com novos IDs só são descartados se houver sucesso idêntico já observado. Skips não contam como execução. beforeFirstJobMs é atraso inicial, não necessariamente espera pelo lock. activeMs mede união de intervalos; jobMs é soma bruta, não faturamento. Em dados inconsistentes, não publicar métricas.
+
+| Run | Primeira | Repetição | Jobs executados / reaproveitados na segunda | Intervalo excluído |
+|---|---:|---:|---:|---:|
+| 50892827732 | 1h09min30s | 40min15s | 2 / 2 | 2h06min56s |
+| 50908320637 | 1h46min50s | 58min07s | 1 / 1 | 51min35s |
+
+30 testes locais CI-OPT aprovados. Ativação e comparação controlada pendentes. Remover o uso dos módulos consultivos não altera os gates.
+
 22/12/2026 — CI-OPT-B: preview em scripts/ci-smoke-selection.cjs recebe uma listagem JSON independente, relatório, evidência, inventário e adaptador de descoberta. Constrói um filtro literal com projeto, arquivo, hierarquia e título; passar como argumentos sem shell. Só recomenda os IDs quando uma segunda listagem devolve exatamente os mesmos IDs e títulos esperados, incluindo dependências. Erros, divergência, resultados já executados na listagem ou expressão acima de 7000 caracteres exigem integral. Não registrar filtros ou listas brutas. Não usar como autorização de merge.
 
 Ensaio de seleção, não de tempo: Playwright --list --reporter=json em 5e2da51, legado e Vite separadamente. Inventário real, resultados sintéticos: desktop I4-A:34 e Metrics ChoiceField:38, mobile I8-A:106 marcados como falha; demais simulados verdes, dependência auth-setup explícita. Em cada matriz, 4 IDs selecionados de 209. Não é replay dos skips reais do legado. O recorte não pressupõe equivalência entre plataformas. 25 testes locais verdes. Antes de ativar, validar procedência externa, capturar grafo independente e skips reais, isolar artefatos e comprovar equivalência da execução final. Nenhuma mudança nos workflows.
