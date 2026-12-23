@@ -1,6 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {observe}=require('../../scripts/ci-smoke-observation.cjs');
+const {compareAttempts}=require('../../scripts/ci-smoke-observation.cjs');
 const env=Object.fromEntries(('GITHUB_REPOSITORY GITHUB_RUN_ID GITHUB_RUN_ATTEMPT GITHUB_JOB RUNNER_OS RUNNER_ARCH ImageOS ImageVersion VITE_FIREBASE_WEB_APP_ID VITE_RECAPTCHA_ENTERPRISE_SITE_KEY').split(' ').map(k=>[k,'PRIVATE']));
 env.GITHUB_SHA='a'.repeat(40);
 const report={config:{metadata:{trofiaRuntime:'vite'}},errors:[],suites:[{specs:[{id:'PRIVATE',tests:[
@@ -9,6 +10,28 @@ const report={config:{metadata:{trofiaRuntime:'vite'}},errors:[],suites:[{specs:
 const list=structuredClone(report);
 list.suites[0].specs[0].tests[0].results=[];
 const run=(input=env,read=()=> 'PRIVATE')=>observe('vite',report,input,read,()=>env.GITHUB_SHA,list);
+test('attempt observations only permit further inspection, never reuse',()=>{
+  const config={...env,GITHUB_REPOSITORY:'owner/repo',GITHUB_RUN_ID:'5',GITHUB_JOB:'vite-smoke'};
+  const context={repository:'owner/repo',run:5,attempt:2,job:'vite-smoke',runtime:'vite',
+    checkout:env.GITHUB_SHA,tree:env.GITHUB_SHA};
+  const full=structuredClone(list);
+  full.suites[0].specs.push({...full.suites[0].specs[0],id:'other'});
+  const actual=structuredClone(report);
+  const t=actual.suites[0].specs[0].tests[0];
+  t.status='expected';
+  t.results[0].status='passed';
+  const capture=n=>observe('vite',actual,{...config,GITHUB_RUN_ATTEMPT:String(n)},()=>'',()=>env.GITHUB_SHA,full);
+  const a=capture(1);
+  actual.suites[0].specs[0].id='other';
+  const b=capture(2);
+  assert.deepEqual(compareAttempts(a,b,context),{mode:'compare-reports',reuse:false});
+  for(const key of Object.keys(b))
+    assert.equal(compareAttempts(a,{...b,[key]:null},context).mode,'full',key);
+  for(const key of ['environment','dependencies','workflow','buildInputs','inventoryDigest','job'])
+    assert.equal(compareAttempts(a,{...b,[key]:'b'.repeat(64)},context).mode,'full',key);
+  for(const patch of [{run:6},{attempt:3},{job:'legacy'},{runtime:'legacy'},{repository:'fork/repo'}])
+    assert.equal(compareAttempts(a,b,{...context,...patch}).mode,'full');
+});
 test('discovery distinguishes omitted, failed, foreign and clean cases',()=>{
   const {coverage}=require('../../scripts/ci-smoke-observation.cjs');
   const extra=structuredClone(list);

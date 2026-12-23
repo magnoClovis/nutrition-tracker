@@ -60,4 +60,32 @@ if(require.main===module){
     console.log('CI_OPT_OBSERVATION '+JSON.stringify(observe(runtime,report,process.env,readFileSync,git,discover(runtime))));
   } catch {console.log('CI_OPT_OBSERVATION unavailable; retain all checks'); process.exitCode=1;}
 }
-module.exports={observe,discover,coverage};
+// Compare two observations against independently supplied run and checkout data.
+// Matching inputs do not prove the provenance of the artifacts or authorize reuse.
+function compareAttempts(first,next,context) {
+  const fallback={mode:'full',reuse:false};
+  try {
+    const {repository,run,attempt,job,runtime,checkout,tree}=context;
+    if(!['legacy','vite'].includes(runtime) || !/^[\w-]+\/[\w.-]+$/.test(repository) ||
+       ![run,attempt].every(n=>Number.isSafeInteger(n)&&n>0) || attempt<2 ||
+       job!==(runtime==='vite'?'vite-smoke':'test') ||
+       ![checkout,tree].every(v=>typeof v==='string' && /^[a-f0-9]{40}$/.test(v))) return fallback;
+    const shared=['workflow','dependencies','environment','buildInputs','inventoryDigest'];
+    for(const [item,number] of [[first,attempt-1],[next,attempt]]) {
+      const expectedJob=digest(JSON.stringify([['GITHUB_REPOSITORY',repository],['GITHUB_RUN_ID',String(run)],
+        ['GITHUB_RUN_ATTEMPT',String(number)],['GITHUB_JOB',job]]));
+      if(item.version!==2 || item.trusted!==false || item.runtime!==runtime || item.job!==expectedJob ||
+         item.checkout!==checkout || item.tree!==tree || item.globalErrors!==0 ||
+         ![...shared,'observedIds','reportDigest'].every(k=>typeof item[k]==='string' && /^[a-f0-9]{64}$/.test(item[k])) ||
+         ![item.expected,item.observed,item.clean].every(n=>Number.isSafeInteger(n)&&n>=0) ||
+         !item.observed || item.observed>item.expected || item.clean>item.observed ||
+         item.missing!==item.expected-item.observed || item.pending!==item.expected-item.clean ||
+         item.allClean!==(item.pending===0) ||
+         (item.missing===0)!==(item.inventoryDigest===item.observedIds)) return fallback;
+    }
+    if(shared.some(k=>first[k]!==next[k]) || first.expected!==next.expected ||
+       !first.pending || !first.clean || next.clean!==next.observed || next.observed<first.pending) return fallback;
+    return {mode:'compare-reports',reuse:false};
+  } catch {return fallback;}
+}
+module.exports={observe,discover,coverage,compareAttempts};
