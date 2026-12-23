@@ -3,10 +3,25 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {select, plan, isPublic} = require('../../scripts/ci-incremental');
 const {argumentsFor} = require('../../scripts/ci-focused');
+const {shadow} = require('../../scripts/ci-incremental');
 const smoke = 'tests/smoke/app.smoke.spec.js';
 const splash = 'tests/smoke/initial-loading.visual.spec.js';
 const event = {action: 'synchronize', before: 'a'.repeat(40),
   pull_request: {draft: true, base: {sha: 'b'.repeat(40)}, head: {sha: 'c'.repeat(40)}}};
+
+test('shadow compares cumulative scope and cannot reduce checks or expose paths',()=>{
+  const current=Object.freeze({mode:'focused',specs:Object.freeze(['old','kept'])});
+  const result=shadow(event,current,(base,head)=>{
+    assert.equal(base,event.pull_request.base.sha);
+    assert.equal(head,event.pull_request.head.sha);
+    return {mode:'advisory',risk:'R3',specs:['kept','private','extra']};
+  });
+  assert.match(result.join(' '),/R3.*\+2 \/ -1/);
+  assert.doesNotMatch(result.join(' '),/private/);
+  assert.deepEqual(shadow({},current),[]);
+  assert.match(shadow(event,current,()=>{throw Error('offline');})[0],/indisponível/);
+  assert.match(shadow(event,current,()=>({risk:'R5',mode:'full',specs:[]}))[1],/integral/);
+});
 
 test('main and review require full even on a previously focused SHA', () => {
   assert.equal(plan({}).mode, 'full');
@@ -39,8 +54,15 @@ test('only allowlisted public selections get two workers and omit authentication
   for (const suite of ['vite','legacy']) {
     const args = argumentsFor(suite,[splash,'tests/smoke/registration-progressive.visual.spec.js']);
     assert.ok(args.includes('--workers=2') && args.includes('--no-deps'));
+    const both = [splash,'tests/smoke/registration-progressive.visual.spec.js'];
+    assert.ok(argumentsFor(suite,both,undefined,4).includes('--workers=4'));
+    assert.ok(argumentsFor(suite,both,'desktop-chromium',4).includes('--workers=2'));
+    assert.ok(argumentsFor(suite,[splash],undefined,4).includes('--workers=2'));
+    assert.ok(argumentsFor(suite,both,undefined,1).includes('--workers=1'));
+    assert.throws(()=>argumentsFor(suite,both,undefined,5));
     for (const specs of [[smoke],[splash,smoke]]) {
       assert.ok(!argumentsFor(suite,specs).some(arg=>arg.startsWith('--workers') || arg==='--no-deps'));
+      assert.ok(!argumentsFor(suite,specs,undefined,4).some(arg=>arg.startsWith('--workers') || arg==='--no-deps'));
     }
   }
 });

@@ -1,6 +1,7 @@
 'use strict';
 
-const {analyze, propose} = require('./ci-smoke-report.cjs');
+const {analyze, propose, reconcile} = require('./ci-smoke-report.cjs');
+const {isDeepStrictEqual} = require('node:util');
 
 // Use only the independently collected --list report to build a filter.
 // Never interpolate failure logs, attachments or user-controlled shell commands.
@@ -49,4 +50,41 @@ function preview(report, evidence, target, list, discover) {
   }
 }
 
-module.exports = {preview};
+// The coordinator owns the lease, provenance and runner. A failed execution
+// must not silently launch another suite or count as an approval.
+async function retrySelection(original, request, adapter) {
+  const full = {mode:'full'};
+  const failed = {mode:'unresolved'};
+  let started = false;
+  try {
+    const {suite,run,attempt} = structuredClone(request);
+    if (!['legacy','vite'].includes(suite) || !Number.isSafeInteger(run) || run <= 0 ||
+        !Number.isSafeInteger(attempt) || attempt < 2) return full;
+    const config = suite === 'vite' ? 'playwright.vite.config.js' : 'playwright.config.js';
+    const args = ['test','--config',config];
+    const report = structuredClone(original);
+    const snapshot = () => structuredClone(adapter.current({suite,run,attempt}));
+    const state = snapshot();
+    const {first,target} = state;
+    if (state.lease !== true || first.run !== run || first.attempt !== attempt-1 ||
+        first.suite !== suite || target.suite !== suite) return full;
+    const list = adapter.list([...args,'--list','--reporter=json']);
+    let filter;
+    const plan = preview(report,first,target,list, flags => {
+      filter = flags.slice(1);
+      return adapter.list([...args,...flags]);
+    });
+    if (plan.mode !== 'candidate' || !isDeepStrictEqual(state,snapshot())) return full;
+    started = true;
+    const result = structuredClone(await adapter.execute([...args,...filter]));
+    if (result.code !== 0 || !isDeepStrictEqual(state,snapshot())) return failed;
+    const next = await adapter.receipt({suite,run,attempt});
+    if (next?.suite !== suite || !isDeepStrictEqual(state,snapshot())) return failed;
+    const outcome = reconcile(report,result.report,target,()=>({first,next}));
+    return outcome.mode === 'review' ? outcome : failed;
+  } catch {
+    return started ? failed : full;
+  }
+}
+
+module.exports = {preview,retrySelection};

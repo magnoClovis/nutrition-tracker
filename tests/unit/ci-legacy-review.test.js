@@ -1,7 +1,60 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {audit} = require('../../scripts/ci-legacy-review.cjs');
+const {audit,retirementTrial} = require('../../scripts/ci-legacy-review.cjs');
+const {analyze} = require('../../scripts/ci-smoke-report.cjs');
+const {parity} = require('../../scripts/ci-public-parity.cjs');
+
+test('public parity binds runtime, discovery and execution without approving retirement',()=>{
+  function report(suite,listOnly) {
+    const file='initial-loading.visual.spec.js';
+    const specs=Array.from({length:26},(_,i)=>({file,line:i+1,id:String(i),title:String(i),
+      tests:[{projectId:'mobile',expectedStatus:'passed',status:listOnly?'skipped':'expected',
+        annotations:[],results:listOnly?[]:[{status:'passed',duration:1}]}]}));
+    return {config:{metadata:{trofiaRuntime:suite},workers:4},stats:{duration:20},
+      errors:[],suites:[{title:file,specs}]};
+  }
+  const result=parity(report);
+  assert.equal(result.retire,false);
+  assert.equal(result.savingsMs,null);
+  for (const change of [r=>r.config.workers=2,r=>r.config.metadata.trofiaRuntime='legacy',
+    r=>r.suites[0].specs[0].id='other',r=>r.errors.push('private')]) {
+    assert.throws(()=>parity((suite,listOnly)=>{
+      const r=report(suite,listOnly);
+      if (suite==='vite' && !listOnly) change(r);
+      return r;
+    }));
+  }
+});
 const {waves} = require('../../scripts/ci-operations.cjs');
+const {requireModular} = require('../smoke/runtime-contract.cjs');
+
+test('only legacy may skip a missing modular capability',()=>{
+  const config = trofiaRuntime=>({config:{metadata:{trofiaRuntime}}});
+  assert.equal(requireModular(config('legacy'),false),false);
+  assert.equal(requireModular(config('legacy'),true),true);
+  assert.equal(requireModular(config('vite'),true),true);
+  assert.throws(()=>requireModular(config('vite'),false),/Vite/);
+  assert.throws(()=>requireModular(config('unknown'),true));
+  assert.throws(()=>requireModular(config('vite'),undefined));
+});
+
+test('legacy bootstrap still loads local scripts in order before mounting the app',()=>{
+  const fs = require('node:fs'), path = require('node:path');
+  const root = path.join(__dirname,'../..');
+  const html = fs.readFileSync(path.join(root,'tests/fixtures/index.legacy.html'),'utf8');
+  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"?]+)[^"]*"[^>]*>/gi)]
+    .filter(m=>!m[1].includes('://'));
+  const names = scripts.map(m=>m[1]);
+  assert.deepEqual(names.slice(-3),['app-header-navigation.js','nutrition-tracker-controller.js','app.js']);
+  assert.equal(new Set(names).size,names.length);
+  for (const [tag,file] of scripts) {
+    assert.ok(fs.existsSync(path.join(root,file)),file);
+    assert.doesNotMatch(tag,/\s(?:async|defer)\b/);
+  }
+  const app = fs.readFileSync(path.join(root,'app.js'),'utf8');
+  assert.match(app,/ReactDOM\.createRoot\(document\.getElementById\('root'\)\)/);
+  assert.match(app,/_root\.render\(React\.createElement\(App\)\)/);
+});
 function list() {
   return {errors:[],suites:[{title:'demo.spec.js',specs:[],suites:[{
     title:'PRIVATE',specs:[{file:'demo.spec.js',line:3,id:'same',title:'test',
@@ -9,6 +62,22 @@ function list() {
   }]}]};
 }
 const source = () => 'test.skip(!hasCredentials);\ntest.skip(flag);\nif (!usesFrozenLegacyLoader) expect(x);';
+test('legacy rehearsal retains both suites on unreviewed skips, drift or unstable Vite',()=>{
+  const discovery = audit(list(),list(),source);
+  const legacy=list(), vite=list();
+  const one=vite.suites[0].suites[0].specs[0].tests[0];
+  one.status='expected';
+  one.results=[{status:'passed',duration:1}];
+  const skips=analyze(legacy).rows.map(r=>r.id);
+  assert.equal(retirementTrial(discovery,legacy,vite,skips).mode,'manual-review');
+  assert.equal(retirementTrial({...discovery,expectedIds:['different']},legacy,vite,skips).mode,'retain-both');
+  assert.equal(retirementTrial(discovery,legacy,vite,[]).mode,'retain-both');
+  assert.equal(retirementTrial({...discovery,changed:1},legacy,vite,skips).mode,'retain-both');
+  assert.equal(retirementTrial(discovery,vite,vite,skips).mode,'retain-both');
+  one.results.unshift({status:'failed',duration:3});
+  assert.equal(retirementTrial(discovery,legacy,vite,skips).mode,'retain-both');
+});
+
 test('discovery is not execution or evidence of equivalent assertions',()=>{
   const result = audit(list(),list(),source);
   assert.equal(result.common,1);

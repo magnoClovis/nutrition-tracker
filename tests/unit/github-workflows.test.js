@@ -27,6 +27,11 @@ function heavyCiIsSkipped(changedPaths) {
   return changedPaths.length > 0 && changedPaths.every(matchesDocumentationOnlyPattern);
 }
 
+test('only the isolated public selection can request four workers',()=>{
+  assert.equal(ci.split('TROFIA_PUBLIC_WORKERS:').length,2);
+  assert.match(ci,/if: needs\.plan\.outputs\.mode == 'public'\s+env:\s+TROFIA_PUBLIC_WORKERS: '4'\s+SELECTED_SPECS:[^\n]+\s+run: node scripts\/ci-focused\.js/);
+});
+
 test('runs authenticated verification only in CI for each SHA', () => {
   assert.match(ci, /^    timeout-minutes:\s*90$/m);
   assert.match(ci, /NUTRITION_TEST_EMAIL:\s*\$\{\{ secrets\.NUTRITION_TEST_EMAIL \}\}/);
@@ -51,8 +56,20 @@ test('reserves the authenticated CI concurrency group for a bounded local lease'
 test('deploys Pages only after successful main CI and checks out its exact SHA', () => {
   assert.match(pages, /workflow_run:[\s\S]*workflows: \[CI\][\s\S]*branches: \[main\]/);
   assert.match(pages, /github\.event\.workflow_run\.conclusion == 'success'/);
+  const guard = pages.split('if: >-')[1].split('runs-on:')[0].trim().replace(/\s+/g,' ');
+  assert.equal(guard, "github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && " +
+    "github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && " +
+    "github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success' && " +
+    "github.event.workflow_run.head_sha != '')");
   assert.match(pages, /ref: \$\{\{ github\.event\.workflow_run\.head_sha \|\| github\.sha \}\}/);
   assert.doesNotMatch(pages, /^\s+quality:/m);
+  assert.ok(pages.includes("group: pages-${{ github.event_name == 'workflow_dispatch' && github.sha || github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha || github.run_id }}"));
+  for (const [job,required] of [['deploy','build'],['verify-deployment','deploy']]) {
+    const section = pages.split('  '+job+':')[1];
+    assert.ok(section);
+    assert.ok(section.split('steps:')[0].includes('needs: '+required));
+    assert.doesNotMatch(section.split('steps:')[0],/always\(|failure\(/);
+  }
 });
 
 test('skips heavy CI only when every changed file is documentation-only', () => {

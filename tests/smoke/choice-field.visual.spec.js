@@ -142,7 +142,8 @@ test.describe('authenticated ChoiceField visual contract', () => {
       await expect(sheet).toHaveCount(0);
 
       const usesFrozenLegacyLoader = await page.locator('script[src*="app.js"]').count() > 0;
-      if (!usesFrozenLegacyLoader) {
+      const {requireModular} = require('./runtime-contract.cjs');
+      if (requireModular(test.info(),!usesFrozenLegacyLoader)) {
         await page.locator('[data-add-mode="image"]').click();
         const imageScreen = page.locator('[data-image-meal-screen="true"]');
         await expect(imageScreen.locator('[data-image-meal-state="empty"]')).toBeVisible();

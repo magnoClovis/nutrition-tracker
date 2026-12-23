@@ -2,6 +2,7 @@ const baseConfig = require('./playwright.config.js');
 
 module.exports = {
   ...baseConfig,
+  metadata: {trofiaRuntime:'vite'},
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report/vite' }],

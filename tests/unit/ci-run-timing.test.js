@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {timing} = require('../../scripts/ci-run-timing.cjs');
+const {timing,readRun,consolidate} = require('../../scripts/ci-run-timing.cjs');
 const iso = n => new Date(n*1000).toISOString();
 function fixture() {
   const job = (name,a,b,conclusion='success') => ({name,run_id:42,run_attempt:1,
@@ -24,6 +24,41 @@ test('parallel job time, pre-job delay, previous successes and idle gaps remain 
     betweenAttemptsMs:25000,activeMs:9000,jobMs:9000,carried:1,skipped:1,executed:1});
   assert.equal(result.savingsMs,null);
   assert.ok(!JSON.stringify(result).includes('private'));
+});
+
+test('reader accounts for every completed attempt once and excludes idle time',()=>{
+  const data=fixture();
+  const top={...data[1].run};
+  data[1].run.created_at=iso(42); // attempt creation can differ from original creation
+  const read=url=>{
+    if(url==='actions/runs/42') return top;
+    const index=url.includes('/attempts/1')?0:1;
+    return url.includes('/jobs?')?data[index].jobs:data[index].run;
+  };
+  const result=readRun(42,read);
+  assert.equal(result.jobMs,25000);
+  assert.equal(result.activeMs,21000);
+  assert.equal(result.beforeFirstJobMs,4000);
+  assert.equal(result.betweenAttemptsMs,25000);
+  assert.equal(result.repeatedAttemptMs,12000);
+  assert.throws(()=>readRun(43,read));
+  data[0].run.path='other';
+  assert.throws(()=>readRun(42,read));
+});
+
+test('summary excludes retry gaps and counts concurrent workflows once',()=>{
+  const read=url=>{
+    const id=Number(url.split('/')[2]);
+    const data=fixture();
+    const row=data[url.includes('/attempts/1')?0:1];
+    row.run.id=id;
+    for (const j of row.jobs.jobs) j.run_id=id;
+    return url.includes('/jobs?')?row.jobs:row.run;
+  };
+  assert.deepEqual(consolidate([42,43],read),{runs:2,attempts:4,spanMs:52000,
+    unionMs:27000,overlapMs:27000,attemptMs:54000,repeatedAttemptMs:24000,
+    jobMs:50000,carried:2,savingsMs:null});
+  assert.throws(()=>consolidate([42,42],read));
 });
 
 test('reject truncated, foreign, unfinished, duplicated or unexplained job history',()=>{

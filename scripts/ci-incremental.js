@@ -65,12 +65,32 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
   }
 }
 
+// Compare the cumulative analysis with the active gate. Do not promote a
+// smaller test set or emit paths from the GitHub event into the summary.
+function shadow(event,current,inspect=require('./ci-impact.cjs').fromGit) {
+  const pr=event.pull_request;
+  if (!pr) return [];
+  try {
+    const result=inspect(pr.base?.sha,pr.head?.sha);
+    if (!/^R[0-5]$/.test(result.risk) || !Array.isArray(result.specs) ||
+        !['full','advisory','preflight'].includes(result.mode)) throw Error('Invalid impact');
+    const selected=new Set(current.specs);
+    const proposed=new Set(result.specs);
+    const additional=[...proposed].filter(s=>!selected.has(s)).length;
+    const omitted=[...selected].filter(s=>!proposed.has(s)).length;
+    return ['Impacto consultivo: '+result.risk+' / '+result.mode+'; sem substituir o gate.',
+      current.mode==='full' || result.mode==='full' ? 'Matriz integral em pelo menos um plano; listas não equivalentes.' :
+        'Recorte sugerido: +'+additional+' / -'+omitted+' specs frente ao plano vigente.'];
+  } catch { return ['Impacto consultivo indisponível; sem alteração no gate.']; }
+}
+
 if (require.main === module) {
   const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
   const {mode, reason, specs} = plan(event);
   const summary = ['### CI: ' + mode, reason, ...specs.map(file => '- ' + file)];
+  summary.push(...shadow(event,{mode,specs}));
   if (mode !== 'full') summary.push('Parcial: não autoriza merge. Marque pronto para revisão para executar a matriz integral.');
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
   fs.appendFileSync(process.env.GITHUB_OUTPUT, 'mode=' + mode + '\nspecs=' + JSON.stringify(specs) + '\n');
 }
-module.exports = {select, plan, isPublic};
+module.exports = {select, plan, isPublic,shadow};

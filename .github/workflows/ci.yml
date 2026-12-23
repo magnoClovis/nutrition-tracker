@@ -60,6 +60,7 @@ jobs:
         run: npm run build:vite
       - if: needs.plan.outputs.mode == 'public'
         env:
+          TROFIA_PUBLIC_WORKERS: '4'
           SELECTED_SPECS: ${{ needs.plan.outputs.specs }}
         run: node scripts/ci-focused.js
 
@@ -190,6 +191,11 @@ jobs:
           if (!$env:NUTRITION_TEST_EMAIL -or !$env:NUTRITION_TEST_PASSWORD) { throw 'Missing authenticated test account' }
           npm run test:smoke:legacy
 
+      - name: Observe legacy smoke evidence (advisory)
+        if: ${{ !cancelled() && steps.smoke.outcome != 'skipped' }}
+        continue-on-error: true
+        run: node scripts/ci-smoke-observation.cjs legacy
+
       - name: Write test summary
         if: always()
         env:
@@ -259,6 +265,7 @@ jobs:
         run: npx playwright install chromium
 
       - name: Run Vite Playwright smoke tests and CSP
+        id: vite_smoke
         env:
           NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
           NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
@@ -267,6 +274,11 @@ jobs:
         run: |
           if (!$env:NUTRITION_TEST_EMAIL -or !$env:NUTRITION_TEST_PASSWORD) { throw 'Missing authenticated test account' }
           npm run test:smoke:vite
+
+      - name: Observe Vite smoke evidence (advisory)
+        if: ${{ !cancelled() && steps.vite_smoke.outcome != 'skipped' }}
+        continue-on-error: true
+        run: node scripts/ci-smoke-observation.cjs vite
 
       - name: Upload Vite failure diagnostics
         if: ${{ failure() }}

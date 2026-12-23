@@ -1,0 +1,115 @@
+'use strict';
+// Diagnostic only. Neither a report nor a PR job can attest its own trust.
+const {createHash}=require('node:crypto');
+const {readFileSync,statSync}=require('node:fs');
+const {execFileSync}=require('node:child_process');
+const {analyze}=require('./ci-smoke-report.cjs');
+const digest=value=>createHash('sha256').update(value).digest('hex');
+function discover(runtime) {
+  if (!['legacy','vite'].includes(runtime)) throw Error('runtime');
+  const config=runtime==='vite'?'playwright.vite.config.js':'playwright.config.js';
+  const env={...process.env};
+  for(const key of Object.keys(env))
+    if (/^PLAYWRIGHT_JSON|^NUTRITION_TEST_|APPCHECK|APP_CHECK/.test(key)) delete env[key];
+  return JSON.parse(execFileSync(process.execPath,[require.resolve('@playwright/test/cli'),
+    'test','--config',config,'--list','--reporter=json'],
+    {env,timeout:30000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
+}
+function coverage(runtime,list,report) {
+  if (!['legacy','vite'].includes(runtime) ||
+      [list,report].some(item=>item.config.metadata.trofiaRuntime!==runtime)) throw Error('runtime');
+  const expected=analyze(list), actual=analyze(report);
+  if(expected.globalErrors || expected.rows.some(r=>r.outcomes.length)) throw Error('discovery');
+  const ids=expected.rows.map(r=>r.id).sort();
+  const pending=new Set(ids);
+  for(const row of actual.rows) if(!pending.delete(row.id)) throw Error('foreign case');
+  const clean=actual.rows.filter(r=>r.clean).length;
+  return {inventoryDigest:digest(JSON.stringify(ids)),expected:ids.length,missing:pending.size,
+    pending:ids.length-clean,allClean:!actual.globalErrors && clean===ids.length};
+}
+function observe(runtime,report,env,read,git,list) {
+  if (!['legacy','vite'].includes(runtime) || report.config.metadata.trofiaRuntime!==runtime)
+    throw Error('runtime');
+  const values=keys=>keys.map(k=>{
+    const v=env[k];
+    if(typeof v!=='string'||!v.trim()) throw Error('missing input');
+    return [k,v];
+  });
+  const checkout=git('HEAD'),tree=git('HEAD^{tree}');
+  if (![checkout,tree].every(x=>/^[0-9a-f]{40}$/.test(x)) || checkout!==env.GITHUB_SHA)
+    throw Error('checkout');
+  const {rows,globalErrors}=analyze(report);
+  const files=paths=>digest(JSON.stringify(paths.map(path=>[path,digest(read(path))])));
+  const inventory=rows.map(r=>r.id).sort();
+  return {version:2,runtime,checkout,tree,trusted:false,...coverage(runtime,list,report),
+    job:digest(JSON.stringify(values(['GITHUB_REPOSITORY','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_JOB']))),
+    workflow:files(['.github/workflows/ci.yml']),
+    dependencies:files(['package-lock.json','worker/package-lock.json','functions/package-lock.json']),
+    environment:digest(JSON.stringify([process.version,values(['RUNNER_OS','RUNNER_ARCH','ImageOS','ImageVersion'])])),
+    buildInputs:digest(JSON.stringify(values(['VITE_FIREBASE_WEB_APP_ID','VITE_RECAPTCHA_ENTERPRISE_SITE_KEY']))),
+    observedIds:digest(JSON.stringify(inventory)),reportDigest:digest(JSON.stringify(report)),
+    observed:rows.length,clean:rows.filter(r=>r.clean).length,globalErrors};
+}
+if(require.main===module){
+  try {
+    const runtime=process.argv[2];
+    const path=runtime==='vite'?'test-results/vite-playwright-results.json':'test-results/playwright-results.json';
+    if(statSync(path).size>32000000) throw Error('size');
+    const report=JSON.parse(readFileSync(path,'utf8'));
+    const git=ref=>execFileSync('git',['rev-parse','--verify',ref],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+    console.log('CI_OPT_OBSERVATION '+JSON.stringify(observe(runtime,report,process.env,readFileSync,git,discover(runtime))));
+  } catch {console.log('CI_OPT_OBSERVATION unavailable; retain all checks'); process.exitCode=1;}
+}
+// Compare two observations against independently supplied run and checkout data.
+// Matching inputs do not prove the provenance of the artifacts or authorize reuse.
+function compareAttempts(first,next,context) {
+  const fallback={mode:'full',reuse:false};
+  try {
+    const {repository,run,attempt,job,runtime,checkout,tree}=context;
+    if(!['legacy','vite'].includes(runtime) || !/^[\w-]+\/[\w.-]+$/.test(repository) ||
+       ![run,attempt].every(n=>Number.isSafeInteger(n)&&n>0) || attempt<2 ||
+       job!==(runtime==='vite'?'vite-smoke':'test') ||
+       ![checkout,tree].every(v=>typeof v==='string' && /^[a-f0-9]{40}$/.test(v))) return fallback;
+    const shared=['workflow','dependencies','environment','buildInputs','inventoryDigest'];
+    for(const [item,number] of [[first,attempt-1],[next,attempt]]) {
+      const expectedJob=digest(JSON.stringify([['GITHUB_REPOSITORY',repository],['GITHUB_RUN_ID',String(run)],
+        ['GITHUB_RUN_ATTEMPT',String(number)],['GITHUB_JOB',job]]));
+      if(item.version!==2 || item.trusted!==false || item.runtime!==runtime || item.job!==expectedJob ||
+         item.checkout!==checkout || item.tree!==tree || item.globalErrors!==0 ||
+         ![...shared,'observedIds','reportDigest'].every(k=>typeof item[k]==='string' && /^[a-f0-9]{64}$/.test(item[k])) ||
+         ![item.expected,item.observed,item.clean].every(n=>Number.isSafeInteger(n)&&n>=0) ||
+         !item.observed || item.observed>item.expected || item.clean>item.observed ||
+         item.missing!==item.expected-item.observed || item.pending!==item.expected-item.clean ||
+         item.allClean!==(item.pending===0) ||
+         (item.missing===0)!==(item.inventoryDigest===item.observedIds)) return fallback;
+    }
+    if(shared.some(k=>first[k]!==next[k]) || first.expected!==next.expected ||
+       !first.pending || !first.clean || next.clean!==next.observed || next.observed<first.pending) return fallback;
+    return {mode:'compare-reports',reuse:false};
+  } catch {return fallback;}
+}
+// Reject a passing subset with the right count but the wrong IDs. The independent
+// receipts and dependency graph are still mandatory, even for matching reports.
+function reviewAttempts(context,target,list,first,next,original,repeat,lookup) {
+  const full={mode:'full'};
+  try {
+    if(compareAttempts(first,next,context).mode!=='compare-reports' ||
+       target.suite!==context.runtime || typeof lookup!=='function') return full;
+    const ids=digest(JSON.stringify([...target.ids].sort()));
+    if(ids!==first.inventoryDigest) return full;
+    const proof=structuredClone(lookup(target.fingerprint));
+    for(const [item,report,receipt,number] of [
+      [first,original,proof.first,context.attempt-1],[next,repeat,proof.next,context.attempt]
+    ]) {
+      if(receipt.run!==context.run || receipt.attempt!==number || receipt.suite!==target.suite ||
+         receipt.reportDigest!==item.reportDigest || digest(JSON.stringify(report))!==item.reportDigest)
+        return full;
+      const observed=coverage(context.runtime,list,report);
+      if(Object.keys(observed).some(k=>observed[k]!==item[k])) return full;
+      const {rows}=analyze(report);
+      if(digest(JSON.stringify(rows.map(r=>r.id).sort()))!==item.observedIds) return full;
+    }
+    return require('./ci-smoke-report.cjs').reconcile(original,repeat,target,()=>proof);
+  } catch {return full;}
+}
+module.exports={observe,discover,coverage,compareAttempts,reviewAttempts};

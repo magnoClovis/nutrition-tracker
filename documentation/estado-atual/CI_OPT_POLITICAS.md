@@ -4,23 +4,94 @@
 
 Branch local codex/ci-opt-1221 iniciada sobre a0d15f7 e sincronizada com 35c2d29 (#367) e piloto UIUX 7f8bb4f. Não substitui AGENTS ou o gate integral. Os protótipos não são uma autoridade para aprovar PRs.
 
-## Controle de 53 entregas — 22/12/2026
+## Controle de 53 entregas — 23/12/2026
+
+Atualização: a tabela agora inclui o piloto local sobre 0a920e1, posterior ao #379. O fechamento documental #380 entrou em 8ef96de e o preflight 51199880241 passou.
 
 Feito inclui implementação local verificada, não necessariamente ativada. C2 integrado na main; C4 e E4 validados localmente. Nenhum ganho de tempo extrapolado. Códigos conforme a tabela do Principal.
 
 | Frente | Feito | Em progresso | Não iniciado |
 |---|---|---|---|
 | A | A1, A2, A3, A5 | A4, A6, A7, A8 | — |
-| B | B1, B2, B3 | B4 | B5 |
-| C | C1, C2, C3, C4, C7 | C5, C6, C8 | C9 |
-| D | D1, D2 | — | D3, D4, D5 |
-| E | E2, E4, E6 | E1, E3, E8 | E5, E7, E9 |
-| F | — | F1 | F2 |
-| G | G1, G2, G3 | — | G4 |
-| H | H1, H2 | — | H3 |
-| I | I1 | — | I2 |
-| J | J1 | J2, J3, J4, J5 | J6 |
-| Total | 24 | 16 | 13 |
+| B | B1, B2, B3 | B4, B5 | — |
+| C | C1, C2, C3, C4, C7, C9 | C5, C6, C8 | — |
+| D | D1, D2 | D3, D4, D5 | — |
+| E | E2, E4, E6, E7 | E1, E3, E5, E8, E9 | — |
+| F | F1 | F2 | — |
+| G | G1, G2, G3 | G4 | — |
+| H | H1, H2 | H3 | — |
+| I | I1 | I2 | — |
+| J | J1, J3, J4 | J2, J5, J6 | — |
+| Total | 29 | 24 | 0 |
+
+### Quatro ensaios locais — 23/12/2026, base 6b9ca96
+
+- 23/12/2026 — comparativo de backup em 58aa096. Primeira preparação sem variáveis App Check (51203363417); com variáveis só no processo de testes, auth-sign-in-stalled (51205008574). O bundle não continha VITE_FIREBASE_WEB_APP_ID, exigido em src/firebase/firebase-app-client.js. Novo build:vite com as duas chaves públicas VITE_FIREBASE_WEB_APP_ID e VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, presença de ambas confirmada em dist. Token de debug exclusivo do processo de testes. Sem mudança de runtime, credenciais ou serviços. Não computar falhas de preparação como tempos de backup; comparativo concluído.
+- Preparação Vite em ms (baseline → normal → reduced): desktop 7197 → 4080 → 1625; móvel 7741 → 4137 → 1566. Recargas 1 → 0 → 0. Prévia em ms: desktop 2212 → 1913 → 2001; móvel 1937 → 2506 → 1954. Seis prévias visíveis sem importar. Uma amostra por combinação, sem inferir ganho na exportação ou na CI integral. Reservas 51268721053, 51269242626, 51269586288 e 51269812964 encerradas, conta devolvida.
+- Padrão local reduced apenas no diagnóstico Vite; reverter com TROFIA_BACKUP_PREPARATION=baseline. Busca por prepareBackup e TROFIA_BACKUP_PREPARATION conferiu spec, helper, piloto e testes. 78/78 focados, descoberta Vite linha 23 preservada. Sem mudança no aplicativo. Sem promoção remota.
+
+- Preparação do backup: ci-backup-probe.cjs usa Chromium, HTML real, duas abas Diário (oculta e visível), preferências simuladas e rede bloqueada. Em PT concordante não recarregou. Ensaio anterior ao comparativo autenticado.
+- Movimento: normal → reduced apenas durante a abertura; preferência de mídia devolvida antes da prévia. Uma amostra por modo, 390 px 3423 → 1412 ms; 1280 px 3457 → 1364 ms. Não é medição de exportação ou da CI. Reverter com TROFIA_BACKUP_PREPARATION=baseline.
+- Repetição: node scripts/ci-retry-demo/run.cjs, Playwright local com falha induzida, 3 iniciais, 1 repetido, 2 transportados. Não aprova o resultado. Perda de reserva durante a leitura da prova impede seleção. Falta integrar com artefatos confiáveis no Actions.
+- Pós-merge: ci-merge-evidence.cjs, #379, run 51062742854 tentativa 2 e checkout b2bc8b2, mesma árvore 0f6b1d50 e pais 0a33a84 e 7c166a3. Não substitui prova confiável do ambiente e dos jobs. Sem suprimir CI nem acionar Pages.
+- 75/75 focados em CI, workflows e App Check. Manter a bateria vigente fora dos pilotos. Nenhum resultado simulado habilita aprovação ou alteração no produto.
+
+### Consolidação parcial — 23/12/2026
+
+- ci-incremental.js compara o plano vigente com o impacto acumulado no resumo, sem promover recortes. Replay 0a33a84 → 7c166a3: R5 integral. Aguardando comparação remota.
+- D5 iniciada: ci-public-parity.cjs exige descoberta e resultados pelos mesmos IDs. 26/26 em cada ambiente; escopo público não justifica desligar a suíte.
+- J6 iniciada: ci-run-timing.cjs --summary consolidou quatro runs do #379 em seis tentativas. União de intervalos 18.470 s; 55 s sobrepostos. Economia não comprovada.
+
+node scripts/ci-run-timing.cjs --summary 51023761152 51023761227 51062742885 51062742854: janela 22.086 s, soma 18.525 s, união 18.470 s, jobs novos 18.426 s, três jobs transportados, tentativas posteriores 9.636 s. União inclui tempo antes do primeiro job de cada tentativa, exclui intervalos ociosos. Não deduzir economia de uma repetição parcial nem somar duração de casos paralelos como relógio. J6 requer medição integrada posterior. Busca de retirementTrial, ci-legacy-review, ci-run-timing e ci-incremental nos scripts, workflows e testes; 72/72 focados. Sem mudança no produto, publicação ou conta. Reversão: omitir --summary, manter ambas as matrizes e remover apenas a mensagem consultiva.
+
+### Verificação local de 22/12/2026 sobre 2a01bdb
+
+- C9 local: Pages só aceita CI automática de push verde na main interna com SHA, preserva a opção manual e separa grupos inelegíveis. Conferida cadeia build → deploy → verify-deployment. Sem publicação.
+- E7 local: duas specs públicas juntas, quatro workers. 26/26 por amostra em Vite e legado com três workers e duas vezes com quatro, zero skips e flaky. Padrão anterior mantido fora da seleção dupla do workflow local.
+- F1 local: obsoleteDrafts identifica candidatos de mesma origem com prova externa de cobertura. Cenários simulados; F2 continua pendente, nenhum cancelamento.
+- G4 parcial: CLI --alerts gera avisos sem títulos com histórico comparável e rejeita erro global. Ainda não consome histórico automaticamente no Actions.
+- J3/J4 locais: extração real por tentativa do #379 e comparação de concorrência pública. Repetições somam 9.636 s de execução, não economia. Conferir metodologia em CI_OPT_POLITICAS.
+
+E7/J4: initial-loading e registration-progressive, Chromium em desktop e móvel, sem credenciais, --no-deps, mesmo código de produto. Playwright stats.duration (segundos, arredondados):
+
+| Configuração | 3 workers | 4 workers | 4 workers repetição |
+|---|---:|---:|---:|
+| Legado | 59,825 | 51,132 | 51,295 |
+| Vite | 58,850 | 51,609 | 51,182 |
+
+Contraprova adicional com argumentos produzidos por argumentsFor no candidato: Vite 26/26, config.workers=4, 51,369 s, zero erros, skips ou flaky. Preflight sem avisos e git diff --check limpo.
+
+Ordem: legado 3 e 4 antes da marcação explícita do runtime, Vite 4 e 3, depois Vite e legado com 4. São seis execuções de 26, não 156 casos distintos. Não mede autenticação ou o runner Windows remoto. Apenas o job público pode pedir quatro, sem mudança do limite integral. Reverter removendo TROFIA_PUBLIC_WORKERS do job. Busca de workers=2, ci-focused, superseded, ci-efficiency, ci-run-timing e workflow_run.conclusion nos workflows, testes e scripts. 69/69 testes focados. Sem modificação de produto Web/Android.
+
+J3: node scripts/ci-run-timing.cjs 51023761152 51023761227 51062742885 51062742854. Leitura de metadados concluídos do repositório corrente, sem logs. O created_at de uma repetição pode mudar; usa-se run_started_at dela e updated_at de cada tentativa. Sem contagem de jobs pulados ou transportados. Históricos truncados invalidam o total.
+
+| Run | Tentativas (s) | Soma de jobs novos (s) | Espera entre tentativas (s) | Jobs reaproveitados |
+|---|---:|---:|---:|---:|
+| 51023761152 | 27 | 23 | 0 | 0 |
+| 51023761227 | 6333 + 3683 | 9977 | 612 | 2 |
+| 51062742885 | 28 | 24 | 0 | 0 |
+| 51062742854 | 2501 + 5953 | 8402 | 1659 | 1 |
+
+Não confundir tempo de tentativas com faturamento ou caminho crítico; houve sobreposição entre workflows. O run 51062742885 apresenta 27 s pelo registro global e 28 s pelo endpoint da tentativa. Dados para análise, não fechamento documental do PR. Reversão dos relatórios: manter a CLI sem --alerts e omitir o leitor de runs. Nenhum alerta de desempenho modifica o resultado do gate.
+
+### Ensaios locais de 22/12/2026 — sem promoção
+
+Base 531a689. Busca em scripts, configurações, testes e fixtures pelos consumidores de legacy runtime, usesFrozenLegacyLoader, test.skip, cacheKey, fullDue, waves, superseded e summarize. Sem alteração em código de produto Web/Android. O recorte de CI, workflows e App Check passou 67/67. Scripts consultivos sem integração ao Actions. Reversão: manter os controles de 7c166a3; retirar helper e seus consumidores juntos.
+
+- D3/D4: prova estática de inicialização clássica e proteção de cinco desvios modulares e do ramo de imagem. retirementTrial só sugere revisão manual. Descoberta pública 221/221 comuns, 118 skips declarados sem credenciais. Sem retirada de suíte.
+- E5/E7/E9: isolamento simulado por conta, porta, diretório e fixture. Legado público 26/26 com três processos (59,825 s) e quatro (51,132 s), sem skips ou instabilidade. Periodicidade de 15/30 dias simulada, sem agendamento novo.
+- F2: dupla leitura de rascunhos públicos elegíveis. Mudança de estado ou reserva impede recomendação; não cancela execuções.
+- G4: formatação de alertas sanitizados a partir da mediana comparável. Testes sintéticos, sem envio de mensagens.
+- H3: ensaio de custo do Chromium inclui restauração e verificação. Sem restauração real; ainda faltam amostras confiáveis.
+- I2: executor local por prioridade com travas simuladas. Aguarda todos os grupos do lote e exige liberação comprovada antes do próximo. Sem execução autenticada.
+
+E7: stats.duration em ms 59824,977 e 51132,184 (arredondado); uma amostra sequencial por configuração com --no-deps e TROFIA_PUBLIC_SMOKE=1 em initial-loading e registration-progressive. Não comparar com outra árvore como prova de ganho causal. Repetir em Vite e medir estabilidade antes de alterar o padrão de dois workers públicos.
+
+scripts/ci-pilot.cjs: adaptador de dispatch deve declarar autenticação, reservar atomicamente recursos opacos e confirmar limpeza. Não existe provisionamento nem acesso a contas. periodic requer histórico completo verificado; agenda simulada não publica. replacement é apenas revisão: a fila pode mudar após a leitura. alerts não imprime títulos. cacheTrial usa três ou mais pares de execuções distintas de origem confiável, mesma chave; não salva executáveis. Pendentes integração segura, validação real e reversão controlada.
+
+22/12/2026 — Piloto local sobre 7c166a3, sem ativação. B5: retrySelection pede a um adaptador independente current (reserva e evidência), list (descoberta JSON), execute (argv sem shell) e receipt (prova da repetição). Divergência antes de executar exige integral; depois de iniciar fica pendente, sem segunda execução automática. Resultado review nunca aprova merge. Faltam adaptador confiável, persistência de evidência e prova remota.
+
+C8/C9: ci-merge-evidence.cjs compara dois commits pelo GitHub, árvore e pais ordenados, além da prova externa de jobs e ambiente. Ausência ou divergência exige integral. Pages local aceita publicação automática apenas após CI verde de push na main do próprio repositório. Mantém acionamento manual e grupo por SHA para publicações; execuções inelegíveis usam o ID do run. Validar em CI antes de adotar. Nenhum job integral suprimido. Reversão: manter fluxo vigente e reverter a guarda de Pages juntamente com qualquer gatilho periódico dependente.
 
 CI-OPT-C/E: 46 testes unitários de CI verdes no primeiro recorte. Piloto de campos: no Chromium simulado, 36 → 28 recargas. Para reverter a concorrência pública, retirar --workers=2 preservando --no-deps e a exclusão de credenciais.
 
@@ -41,6 +112,17 @@ O comparativo autenticado dos campos em 074fe44 passou nas quatro execuções (5
 
 ## Preparação, reutilização e segurança (A–D)
 
+- **23/12/2026 — B4/B5 local sobre b5ddb50:** reviewAttempts liga observações, inventário, relatórios originais e repetidos e recibos do adaptador a reconcile. Controle Playwright isolado (node scripts/ci-retry-demo/run.cjs): três casos iniciais, um repetido, dois preservados. Rejeitados caso verde errado de mesma contagem, observação trocada e IDs adulterados. Procedência simulada, sem autorização de gate. Consumidores revisados: ci-smoke-observation, ci-smoke-report e ci-retry-demo. Reversão: remover a ponte e manter integral.
+
+- **23/12/2026 — B4/B5 sobre e34208c:** compareAttempts cruza duas observações com contexto externo (repositório, run, tentativas consecutivas, job test ou vite-smoke, árvore e checkout), imagem, insumos, inventário e contagens. Compatibilidade só permite comparar relatórios completos; não prova os IDs repetidos nem autoriza reaproveitamento. Incompatibilidade exige integral. Revisados consumidores de CI_OPT_OBSERVATION em ci.yml, scripts e testes. Piloto local, sem uso de conta. Reverter removendo a comparação e seu teste.
+
+- **23/12/2026 — B4/B5 local sobre f74ca69:** ci-smoke-observation versão 2 compara o relatório com descoberta separada por configuração (--list, sem login). Distingue ausentes de não aprovados, rejeita IDs externos e erros na descoberta. Legado e Vite listaram 221 IDs iguais; controle negativo com a própria lista como relatório deixa os 221 pendentes em cada matriz. Não equivale a execução nem prova de paridade funcional. Consumidores: etapas consultivas de ci.yml e teste unitário. 81/81 focados. Sem promoção de confiança, dispensa de gates ou alteração no app. Reversão: restaurar observador anterior e seu teste.
+
+- 23/12/2026 — observação local em CI integral: ci-smoke-observation.cjs identifica checkout, árvore, execução, imagem, Node, três locks, workflow, parâmetros públicos e relatório. Só contagens e identificadores opacos; trusted=false. A lista observada não substitui descoberta independente nem prova de procedência. Se ausente ou inválida, mantém todos os gates. Sem armazenamento de sessão, publicação ou aprovação automática. Revisados ci.yml, reporters Playwright e consumidores de smoke e de artifacts. 80/80 focados. Reverter retirando as duas etapas consultivas. Falta execução remota.
+
+- **23/12/2026 — local sobre 3169c26:** B4/B5 — Reconstituição explícita da cobertura por ID e projeto, sem aprovar por diferença de contagens. Rejeita aprovação com erro anexado ou retry isolado. Controle Playwright local: 3 iniciais, 1 repetido, 2 preservados, sem autorizar merge.
+- **23/12/2026 — local sobre 3169c26:** C8 — Recibo por job exige identidade única, run, tentativa, origem, checkout e insumos compatíveis. Não inferir estes campos do GitHub sem atestação independente. Divergência mantém integral e impede publicação. 79/79 focados. Busca por assess, reconcile e retrySelection confirmou consumidores em scripts e testes. Sem mudança nos workflows. Reversão: manter validação integral e descartar candidatos locais.
+
 ### A5/A6 — navegação em três idiomas, 22/12/2026
 
 A5 validada localmente nesta matriz: Vite móvel 13/13, Vite desktop 13/13 (saída do processo, 1,5 min arredondado; o JSON anterior não permaneceu no diretório compartilhado), legado desktop e móvel 25/25 em 133,231 s. São 48 casos e três preparações, sem somar a medição de referência. A6 continua parcial para outros fluxos. Não confundir recortes com o gate integral.
@@ -49,7 +131,7 @@ No #379, execução 51023761227, tentativa 2, 220/221 Vite: a aba Semana em port
 
 Vite móvel, mesma árvore de produto: em 69a727a e depois da alteração local, 12 casos + preparação passaram em cada execução, sem skips ou instabilidade reportada. Duração total 153533,057 → 98491,300 ms (−35,85%); soma dos 12 casos 110859 → 55378 ms (−50,05%). Uma amostra por modo, não representa a CI inteira. Foram eliminadas 12 chamadas de recarga por projeto e configuração nessa matriz. A comprovação remota continua pendente.
 
-- No diagnóstico de backup, sem TROFIA_BACKUP_PREPARATION mantém-se abertura e recarga. Com normal, só se pula a recarga quando appLang, idioma da conta e aba Diário visível concordam em PT. Com reduced aplica-se a mesma regra mais movimento reduzido antes da abertura. Erros de leitura não são ocultados. Medir preparationMs e preparationReloads separadamente do tempo de prévia. Conservar storageState isolado por contexto, IndexedDB da preparação já existente e o gate de erros. Não compartilhar contexto gravável, não copiar sessões entre contas ou ambientes. Não usar em troca de idioma, restauração, transições, inicialização real ou provas de movimento. A/B autenticado pendente, em série, mesma árvore, conta de teste e dispositivo, exportação sem importar.
+- No diagnóstico de backup, sem TROFIA_BACKUP_PREPARATION o Vite usa reduced e o legado mantém abertura e recarga. Com normal, só se pula a recarga quando appLang, idioma da conta e aba Diário visível concordam em PT. Com reduced aplica-se a mesma regra mais movimento reduzido antes da abertura. Erros de leitura não são ocultados. Medir preparationMs e preparationReloads separadamente do tempo de prévia. Conservar storageState isolado por contexto, IndexedDB da preparação já existente e o gate de erros. Não compartilhar contexto gravável, não copiar sessões entre contas ou ambientes. Não usar em troca de idioma, restauração, transições, inicialização real ou provas de movimento. A/B autenticado concluído, em série, mesma árvore, conta de teste e dispositivo, exportação sem importar.
 - Repetição: ver ci-smoke-report.cjs. Requer inventário independente completo, vínculo ao relatório, ambiente e dependências. Nunca aceitar trusted ou verified de código do PR. Falhas, ausências, skips e repetições permanecem pendentes. Mudanças de SHA exigem nova análise; não há reaproveitamento automático de um resultado vermelho.
 - Simulação: node scripts/ci-impact.cjs BASE_SHA HEAD_SHA (40 caracteres). Diff acumulado do ancestral comum. R0 Markdown documental reconhecido; R1 título isolado de index.html em formato estrito; R2 spec conhecida; R3 módulo mapeado; R4 componente compartilhado, com expansão transitiva e validação integral conservadora; R5 desconhecido, caminho novo, removido ou renomeado, contrato crítico ou erro de leitura. As sugestões não cobrem todos os consumidores. Antes de ativar R1, comprovar título, acessibilidade e tradução nas três línguas. Avaliar também mudanças de permissões e dependências, comparar seleção com gates integrais em modo sombra.
 - postMerge compara origem, PR, árvore, base, head, ambiente, dependências, workflow, suíte e entradas do build. Mesmo quando elegível, exige prova de integração; publish sempre falso. Faltam verificador independente, proteção contra reuso de atestado e separação explícita do gatilho de Pages em workflow_run. Nunca publicar por agendamento.

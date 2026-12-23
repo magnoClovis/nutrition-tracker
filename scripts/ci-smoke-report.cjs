@@ -28,6 +28,8 @@ function analyze(report) {
         seen.add(id);
         let durationMs = 0;
         const outcomes = test.results.map(result => {
+          check(result.errors === undefined || Array.isArray(result.errors));
+          if (result.status === 'passed') check(!result.error && !result.errors?.length);
           check(['passed','failed','skipped','timedOut','interrupted'].includes(result.status));
           check(Number.isSafeInteger(result.duration) && result.duration >= 0);
           durationMs += result.duration;
@@ -36,7 +38,8 @@ function analyze(report) {
         });
         check(['expected','unexpected','flaky','skipped'].includes(test.status));
         const clean = test.expectedStatus === 'passed' && test.status === 'expected' &&
-          outcomes.length === 1 && outcomes[0] === 'passed';
+          outcomes.length === 1 && outcomes[0] === 'passed' &&
+          (test.results[0].retry === undefined || test.results[0].retry === 0);
         rows.push({project, id, durationMs, outcomes, status:test.status,
           retries:Math.max(0, outcomes.length - 1), clean});
       }
@@ -180,10 +183,20 @@ function reconcile(original, repeat, target, lookup) {
     for (const row of second.rows) check(row.clean && expected.delete(row.id));
     check(!expected.size);
     const first = analyze(original).rows;
+    // Reconstruct the union explicitly; no untested item may be counted by subtraction.
+    const coverage = new Map(second.rows.map(row=>[row.id,row.project]));
+    const repeated = coverage.size;
+    for (const row of first) {
+      if (coverage.has(row.id)) continue;
+      check(row.clean);
+      coverage.set(row.id,row.project);
+    }
+    check(coverage.size === target.ids.length &&
+      target.inventory.every(row=>coverage.get(row.id)===row.project));
     const recovered = first.filter(r => !r.clean).map(r => r.id);
     const absent = target.ids.length - first.length;
     return {mode:'review',repeated:second.rows.length,absent,recovered,
-      carried:target.ids.length-second.rows.length};
+      carried:coverage.size-repeated};
   } catch {
     return fallback;
   }

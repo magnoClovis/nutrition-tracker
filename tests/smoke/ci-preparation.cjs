@@ -1,16 +1,30 @@
 'use strict';
 
-// Opt-in A/B experiment. Never use for tests of locale changes or persistence.
+// Only the Vite backup diagnostic has authenticated A/B evidence.
+function backupMode(runtime, requested) {
+  if (requested === undefined) return runtime === 'vite' ? 'reduced' : 'baseline';
+  if (!['baseline','normal','reduced'].includes(requested)) throw Error('Invalid backup preparation mode');
+  return requested;
+}
+
+// Never use for tests of locale changes or persistence.
 async function prepareBackup(page, helpers, mode) {
   const started = Date.now();
   if (mode === 'reduced') await page.emulateMedia({reducedMotion:'reduce'});
-  const errors = await helpers.openApp(page);
+  let errors;
+  try {
+    errors = await helpers.openApp(page);
+  } finally {
+    // The preview itself must exercise the normal media preference.
+    if (mode === 'reduced') await page.emulateMedia({reducedMotion:null});
+  }
   let reuse = false;
   if (mode === 'reduced' || mode === 'normal') {
     reuse = await page.evaluate(async () => {
       if (localStorage.getItem('appLang') !== 'pt') return false;
-      const link = document.querySelector('[data-tutorial="tab-diario"]');
-      if (!link || !link.getClientRects().length || !/Diário/i.test(link.textContent)) return false;
+      const link = Array.from(document.querySelectorAll('[data-tutorial="tab-diario"]'))
+        .find(node=>node.getClientRects().length && getComputedStyle(node).visibility==='visible');
+      if (!link || !/\bDiário\b/i.test(link.textContent)) return false;
       return (await window.storage.get('language'))?.value === 'pt';
     });
   }
@@ -18,4 +32,4 @@ async function prepareBackup(page, helpers, mode) {
   await helpers.dismissTutorialIfVisible(page);
   return {errors, durationMs:Date.now()-started, reloads:reuse ? 0 : 1};
 }
-module.exports = {prepareBackup};
+module.exports = {prepareBackup,backupMode};
