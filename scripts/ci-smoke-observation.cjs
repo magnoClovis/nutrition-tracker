@@ -41,7 +41,12 @@ function observe(runtime,report,env,read,git,list) {
   const {rows,globalErrors}=analyze(report);
   const files=paths=>digest(JSON.stringify(paths.map(path=>[path,digest(read(path))])));
   const inventory=rows.map(r=>r.id).sort();
+  // IDs can remain identical when assertions, fixtures or shared setup change.
+  const sources=['tests','scripts','playwright.config.js','playwright.vite.config.js','package.json']
+    .map(path=>git('HEAD:'+path));
+  if(!sources.every(id=>typeof id==='string' && /^[a-f0-9]{40}$/.test(id))) throw Error('sources');
   return {version:2,runtime,checkout,tree,trusted:false,...coverage(runtime,list,report),
+    suiteSources:digest(JSON.stringify(sources)),
     job:digest(JSON.stringify(values(['GITHUB_REPOSITORY','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_JOB']))),
     workflow:files(['.github/workflows/ci.yml']),
     dependencies:files(['package-lock.json','worker/package-lock.json','functions/package-lock.json']),
@@ -70,7 +75,7 @@ function compareAttempts(first,next,context) {
        ![run,attempt].every(n=>Number.isSafeInteger(n)&&n>0) || attempt<2 ||
        job!==(runtime==='vite'?'vite-smoke':'test') ||
        ![checkout,tree].every(v=>typeof v==='string' && /^[a-f0-9]{40}$/.test(v))) return fallback;
-    const shared=['workflow','dependencies','environment','buildInputs','inventoryDigest'];
+    const shared=['workflow','dependencies','environment','buildInputs','inventoryDigest','suiteSources'];
     for(const [item,number] of [[first,attempt-1],[next,attempt]]) {
       const expectedJob=digest(JSON.stringify([['GITHUB_REPOSITORY',repository],['GITHUB_RUN_ID',String(run)],
         ['GITHUB_RUN_ATTEMPT',String(number)],['GITHUB_JOB',job]]));

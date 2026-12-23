@@ -26,12 +26,12 @@ function fromObservation(item,report,timing) {
      item.missing!==0 || item.expected!==rows.length || item.observed!==rows.length ||
      item.clean!==rows.filter(r=>r.clean).length || item.pending!==rows.length-item.clean ||
      item.allClean!==(item.pending===0) ||
-     ![item.environment,item.dependencies,item.workflow,item.buildInputs].every(digest))
+     ![item.environment,item.dependencies,item.workflow,item.buildInputs,item.suiteSources].every(digest))
     throw Error('Incomplete observation');
   const {queuedAt,startedAt,endedAt,runId}=timing;
   const run={queuedAt,startedAt,endedAt,runId,report,
     environment:hash([item.environment,item.dependencies,item.buildInputs]),
-    suiteDigest:hash([item.runtime,item.workflow,ids])};
+    suiteDigest:hash([item.runtime,item.workflow,item.suiteSources,ids])};
   inspect(run);
   return run;
 }

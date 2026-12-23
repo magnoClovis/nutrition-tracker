@@ -18,6 +18,8 @@ test('duration alerts never pool Vite and legacy IDs or accept incomplete observ
   assert.equal(alerts(sample('legacy',6,3000),past).length,1);
   assert.deepEqual(alerts(sample('vite',6,3000),past),[]);
   assert.deepEqual(alerts(sample('legacy',6,3000,{dependencies:'a'.repeat(64)}),past),[]);
+  assert.deepEqual(alerts(sample('legacy',6,3000,{suiteSources:'b'.repeat(64)}),past),[]);
+  assert.throws(()=>sample('legacy',6,3000,{suiteSources:undefined}));
   for(const patch of [{missing:1},{reportDigest:'a'.repeat(64)},{expected:2},{clean:0}])
     assert.throws(()=>sample('vite',6,3000,patch));
 });
@@ -46,7 +48,7 @@ test('attempt observations only permit further inspection, never reuse',()=>{
   assert.deepEqual(compareAttempts(a,b,context),{mode:'compare-reports',reuse:false});
   for(const key of Object.keys(b))
     assert.equal(compareAttempts(a,{...b,[key]:null},context).mode,'full',key);
-  for(const key of ['environment','dependencies','workflow','buildInputs','inventoryDigest','job'])
+  for(const key of ['environment','dependencies','workflow','buildInputs','inventoryDigest','job','suiteSources'])
     assert.equal(compareAttempts(a,{...b,[key]:'b'.repeat(64)},context).mode,'full',key);
   for(const patch of [{run:6},{attempt:3},{job:'legacy'},{runtime:'legacy'},{repository:'fork/repo'}])
     assert.equal(compareAttempts(a,b,{...context,...patch}).mode,'full');
@@ -80,6 +82,10 @@ test('advisory evidence is scoped to the job, checkout, inputs and runtime, with
   for(const key of Object.keys(env)) assert.throws(()=>run({...env,[key]:undefined}));
   assert.throws(()=>run({...env,GITHUB_SHA:'b'.repeat(40)}));
   assert.throws(()=>observe('legacy',report,env));
+  const changed=observe('vite',report,env,()=> 'PRIVATE',ref=>
+    ref==='HEAD:tests'?'b'.repeat(40):env.GITHUB_SHA,list);
+  assert.equal(changed.inventoryDigest,result.inventoryDigest);
+  assert.notEqual(changed.suiteSources,result.suiteSources);
   assert.deepEqual(run({...env,FIREBASE_APPCHECK_DEBUG_TOKEN:'changed'}),result);
   for(const [key,field] of [['ImageVersion','environment'],['GITHUB_RUN_ATTEMPT','job'],['VITE_FIREBASE_WEB_APP_ID','buildInputs']])
     assert.notEqual(run({...env,[key]:'changed'})[field],result[field]);
