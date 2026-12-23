@@ -88,4 +88,28 @@ function compareAttempts(first,next,context) {
     return {mode:'compare-reports',reuse:false};
   } catch {return fallback;}
 }
-module.exports={observe,discover,coverage,compareAttempts};
+// Reject a passing subset with the right count but the wrong IDs. The independent
+// receipts and dependency graph are still mandatory, even for matching reports.
+function reviewAttempts(context,target,list,first,next,original,repeat,lookup) {
+  const full={mode:'full'};
+  try {
+    if(compareAttempts(first,next,context).mode!=='compare-reports' ||
+       target.suite!==context.runtime || typeof lookup!=='function') return full;
+    const ids=digest(JSON.stringify([...target.ids].sort()));
+    if(ids!==first.inventoryDigest) return full;
+    const proof=structuredClone(lookup(target.fingerprint));
+    for(const [item,report,receipt,number] of [
+      [first,original,proof.first,context.attempt-1],[next,repeat,proof.next,context.attempt]
+    ]) {
+      if(receipt.run!==context.run || receipt.attempt!==number || receipt.suite!==target.suite ||
+         receipt.reportDigest!==item.reportDigest || digest(JSON.stringify(report))!==item.reportDigest)
+        return full;
+      const observed=coverage(context.runtime,list,report);
+      if(Object.keys(observed).some(k=>observed[k]!==item[k])) return full;
+      const {rows}=analyze(report);
+      if(digest(JSON.stringify(rows.map(r=>r.id).sort()))!==item.observedIds) return full;
+    }
+    return require('./ci-smoke-report.cjs').reconcile(original,repeat,target,()=>proof);
+  } catch {return full;}
+}
+module.exports={observe,discover,coverage,compareAttempts,reviewAttempts};
