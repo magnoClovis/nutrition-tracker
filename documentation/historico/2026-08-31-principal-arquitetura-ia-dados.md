@@ -74,6 +74,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-C] - Impacto e integração
 
+- **23/12/2026 — C8 sobre b5af7e9:** structuralProof distingue jobs verdes terminados antes da tentativa atual mesmo com ID novo (carried); rejeita IDs duplicados, ausentes ou intervalos impossíveis. Revisados ci-run-timing e consumidores de structuralProof. Prova estrutural continua sem liberar reaproveitamento ou publicação. 84/84 focados, sem consulta remota. Reversão: manter integral e desconsiderar classificação.
+
 - 23/12/2026 — C8: observação de insumos nos dois jobs de smoke conforme CI-OPT-B. Não usar como recibo independente nem dispensar CI.
 
 - **23/12/2026 — local sobre 3169c26:** C8 — Recibo por job exige identidade única, run, tentativa, origem, checkout e insumos compatíveis. Não inferir estes campos do GitHub sem atestação independente. Divergência mantém integral e impede publicação. 79/79 focados. Busca por assess, reconcile e retrySelection confirmou consumidores em scripts e testes. Sem mudança nos workflows. Reversão: manter validação integral e descartar candidatos locais.
