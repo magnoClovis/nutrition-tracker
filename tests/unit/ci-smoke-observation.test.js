@@ -2,6 +2,25 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {observe}=require('../../scripts/ci-smoke-observation.cjs');
 const {compareAttempts}=require('../../scripts/ci-smoke-observation.cjs');
+test('duration alerts never pool Vite and legacy IDs or accept incomplete observations',()=>{
+  const {fromObservation,snapshot,alerts}=require('../../scripts/ci-efficiency.cjs');
+  function sample(runtime,n,ms,patch={}) {
+    const data=structuredClone(report), discovery=structuredClone(list);
+    data.config.metadata.trofiaRuntime=discovery.config.metadata.trofiaRuntime=runtime;
+    const t=data.suites[0].specs[0].tests[0];
+    t.status='expected';
+    t.results=[{status:'passed',duration:ms}];
+    const item=observe(runtime,data,env,()=>'',()=>env.GITHUB_SHA,discovery);
+    return fromObservation({...item,...patch},data,{runId:n,queuedAt:n*10000,
+      startedAt:n*10000,endedAt:n*10000+ms});
+  }
+  const past=[1,2,3,4,5].map(i=>snapshot(sample('legacy',i,1000)));
+  assert.equal(alerts(sample('legacy',6,3000),past).length,1);
+  assert.deepEqual(alerts(sample('vite',6,3000),past),[]);
+  assert.deepEqual(alerts(sample('legacy',6,3000,{dependencies:'a'.repeat(64)}),past),[]);
+  for(const patch of [{missing:1},{reportDigest:'a'.repeat(64)},{expected:2},{clean:0}])
+    assert.throws(()=>sample('vite',6,3000,patch));
+});
 const env=Object.fromEntries(('GITHUB_REPOSITORY GITHUB_RUN_ID GITHUB_RUN_ATTEMPT GITHUB_JOB RUNNER_OS RUNNER_ARCH ImageOS ImageVersion VITE_FIREBASE_WEB_APP_ID VITE_RECAPTCHA_ENTERPRISE_SITE_KEY').split(' ').map(k=>[k,'PRIVATE']));
 env.GITHUB_SHA='a'.repeat(40);
 const report={config:{metadata:{trofiaRuntime:'vite'}},errors:[],suites:[{specs:[{id:'PRIVATE',tests:[

@@ -15,6 +15,27 @@ function inspect(run) {
   return analyze(report);
 }
 
+// Legacy and Vite share case IDs. Never mix their baselines, even on one runner.
+function fromObservation(item,report,timing) {
+  const hash=v=>require('node:crypto').createHash('sha256').update(JSON.stringify(v)).digest('hex');
+  const {rows,globalErrors}=analyze(report);
+  const ids=hash(rows.map(r=>r.id).sort());
+  if(item?.version!==2 || item.trusted!==false || !['legacy','vite'].includes(item.runtime) ||
+     report.config?.metadata?.trofiaRuntime!==item.runtime || globalErrors || item.globalErrors!==0 ||
+     item.reportDigest!==hash(report) || item.inventoryDigest!==ids || item.observedIds!==ids ||
+     item.missing!==0 || item.expected!==rows.length || item.observed!==rows.length ||
+     item.clean!==rows.filter(r=>r.clean).length || item.pending!==rows.length-item.clean ||
+     item.allClean!==(item.pending===0) ||
+     ![item.environment,item.dependencies,item.workflow,item.buildInputs].every(digest))
+    throw Error('Incomplete observation');
+  const {queuedAt,startedAt,endedAt,runId}=timing;
+  const run={queuedAt,startedAt,endedAt,runId,report,
+    environment:hash([item.environment,item.dependencies,item.buildInputs]),
+    suiteDigest:hash([item.runtime,item.workflow,ids])};
+  inspect(run);
+  return run;
+}
+
 function snapshot(run) {
   const {rows,globalErrors} = inspect(run);
   if (globalErrors) throw new Error('Incomplete run');
@@ -109,4 +130,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = {summarize,review,snapshot,alerts};
+module.exports = {summarize,review,snapshot,alerts,fromObservation};

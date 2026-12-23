@@ -161,6 +161,8 @@ No #361 a árvore 4078072 coincide em 6918d99 e no merge 354981c, com primeiro p
 
 ## Operação (E–J)
 
+- **23/12/2026 — G4 sobre dfd75a7:** fromObservation separa históricos por runtime, workflow, inventário, dependências, ambiente e parâmetros do build. Recusa relatórios incompletos. Controle sintético com cinco amostras do legado: a regressão sinaliza no legado, não no Vite com o mesmo ID. Busca por ci-efficiency em ci-pilot e unitários; 85/85 focados. Adaptador local sem persistência automática, não aprova gates. Reversão: não consumir o adaptador.
+
 CI-OPT-C, 22/12: busca de Criar conta, Create account, Crear cuenta, registration-birth-date-trigger, campo de email e backup nos smoke de ca19c17 e na base local. O seletor de data de nascimento e app-orchestration complementam os três consumidores de login do #367. Backup-modal também aciona restauração (restoreFullAccountBackup), portanto não é só apresentação. Nos caminhos críticos mapeados a lista serve exclusivamente para priorizar diagnóstico. O modo full prevalece inclusive quando há outros arquivos no diff; a matriz cutover é separada. 31 testes CI-OPT aprovados.
 
 - fullDue: milissegundos UTC desde a última integral verde aplicável, 30 dias ou 15 quando houver ao menos 10 merges técnicos nos 15 dias anteriores (limiar piloto). Incidente, release, risco crítico ou evidência ausente exigem integral. Não há agendamento ativo. Checar histórico confiável e não contar tentativas vermelhas.
