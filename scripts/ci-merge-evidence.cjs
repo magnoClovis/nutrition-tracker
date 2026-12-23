@@ -31,8 +31,17 @@ function assess(target, lookup, read=githubCommit) {
     const proof = structuredClone(lookup(target.merge));
     const candidate = postMerge(target,()=>proof);
     if (candidate.mode !== 'integration-candidate') return full;
-    const {checkout,jobs} = proof.receipt;
-    if (!completeJobs(jobs)) return full;
+    const {checkout,jobs,run,attempt} = proof.receipt;
+    if (!completeJobs(jobs) || ![run,attempt].every(n=>Number.isSafeInteger(n)&&n>0) ||
+        new Set(jobs.map(j=>j.id)).size!==jobs.length ||
+        jobs.some(j=>!Number.isSafeInteger(j.id) || j.id<=0 || j.run_id!==run ||
+          j.run_attempt!==attempt || j.head_sha!==target.head || j.status!=='completed')) return full;
+    for (const job of jobs) {
+      if (job.conclusion!=='success') continue;
+      if (job.checkout!==checkout || job.repository!==target.repository ||
+          ['environment','workflow','dependencies','suite','buildInputs']
+            .some(field=>job[field]!==target[field])) return full;
+    }
     const evidence = compare(target.repository,target.merge,checkout,read);
     return evidence && Object.keys(evidence).every(key=>target[key] === evidence[key]) ? candidate : full;
   } catch { return full; }

@@ -31,8 +31,9 @@ test('only an equivalent verified integral run can suggest a shorter post-merge 
   const {assess} = require('../../scripts/ci-merge-evidence.cjs');
   const checkout = 'a'.repeat(40);
   const jobs = ['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP',
-    'Trofia - integral'].map(name=>({name,conclusion:'success'}));
-  const proof = () => ({...target,receipt:{...receipt,checkout,jobs}});
+    'Trofia - integral'].map((name,i)=>({...target,name,conclusion:'success',checkout,
+      id:i+1,run_id:42,run_attempt:2,head_sha:target.head,status:'completed'}));
+  const proof = () => ({...target,receipt:{...receipt,checkout,jobs,run:42,attempt:2}});
   const read = (_,id)=>[id,target.tree,target.base,target.head];
   assert.deepEqual(assess(target,proof,read),{mode:'integration-candidate',publish:false});
   for (const invalid of [()=>{throw Error('offline');},(_,id)=>[id,target.tree,target.head,target.base],
@@ -41,7 +42,14 @@ test('only an equivalent verified integral run can suggest a shorter post-merge 
   }
   for (const bad of [jobs.slice(1),[...jobs,jobs[0]],[...jobs,{name:'extra',conclusion:'failure'}],
     jobs.map(j=>({...j,conclusion:'skipped'}))]) {
-    assert.equal(assess(target,()=>({...target,receipt:{...receipt,checkout,jobs:bad}}),read).mode,'full');
+    assert.equal(assess(target,()=>({...target,receipt:{...proof().receipt,jobs:bad}}),read).mode,'full');
+  }
+  for (const patch of [{id:1},{run_id:43},{run_attempt:1},{status:'queued'},{head_sha:checkout},
+    {checkout:target.head},{repository:'fork/repo'},{environment:hash('e')},{workflow:null},
+    {dependencies:undefined},{suite:hash('a')},{buildInputs:hash('b')}]) {
+    const altered=structuredClone(proof());
+    Object.assign(altered.receipt.jobs[1],patch);
+    assert.deepEqual(assess(target,()=>altered,read),{mode:'full',publish:false});
   }
   for (const invalid of [receipt,null,()=>{throw Error('offline');},()=>({...lookup(),repository:'fork/repo'}),
     ()=>({...lookup(),tree:'1'.repeat(40)}),()=>({...lookup(),merge:target.head})])

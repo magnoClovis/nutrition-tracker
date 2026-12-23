@@ -38,6 +38,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **23/12/2026 — local sobre 3169c26:** B4/B5 — Reconstituição explícita da cobertura por ID e projeto, sem aprovar por diferença de contagens. Rejeita aprovação com erro anexado ou retry isolado. Controle Playwright local: 3 iniciais, 1 repetido, 2 preservados, sem autorizar merge.
+
 - **23/12/2026 — ensaio isolado sobre 6b9ca96:** Playwright isolado: três casos, um falhou e só ele repetiu. Dois resultados preservados sem aprovação. Guarda de reserva revalidada.
 
 - **22/12/2026 — piloto local sobre 7c166a3:** controlador de repetição com dupla descoberta, reserva, tentativa consecutiva e reconciliação. Adaptador simulado, sem suíte autenticada, sem push. Ainda faltam origem confiável dos comprovantes e integração remota.
@@ -59,6 +61,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
 
 ### [CI-OPT-C] - Impacto e integração
+
+- **23/12/2026 — local sobre 3169c26:** C8 — Recibo por job exige identidade única, run, tentativa, origem, checkout e insumos compatíveis. Não inferir estes campos do GitHub sem atestação independente. Divergência mantém integral e impede publicação. 79/79 focados. Busca por assess, reconcile e retrySelection confirmou consumidores em scripts e testes. Sem mudança nos workflows. Reversão: manter validação integral e descartar candidatos locais.
 
 - **23/12/2026 — ensaio isolado sobre 6b9ca96:** Prova estrutural #379, tentativa 2 do run 51062742854, árvore 0f6b1d50. Sem dispensa de CI ou publicação.
 

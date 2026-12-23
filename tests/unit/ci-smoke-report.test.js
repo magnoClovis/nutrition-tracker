@@ -189,6 +189,14 @@ test('reject foreign attempts, invalid case totals and mismatched project on mis
   assert.throws(()=>analyze(bad));
 });
 
+test('a passed label cannot conceal a retry or attached failure',()=>{
+  for (const patch of [{retry:1},{error:{}},{errors:[{}]},{errors:'invalid'}]) {
+    const {report,target,repeat,lookup}=pair();
+    Object.assign(repeat.suites[0].specs[0].tests[0].results[0],patch);
+    assert.deepEqual(reconcile(report,repeat,target,lookup),{mode:'full'});
+  }
+});
+
 test('complete repeat retains initial incidents and counts setup only once', () => {
   const {report,target,repeat,lookup} = pair();
   assert.deepEqual(reconcile(report,repeat,target,lookup),
