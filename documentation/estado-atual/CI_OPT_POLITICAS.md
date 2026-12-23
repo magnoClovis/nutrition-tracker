@@ -161,6 +161,8 @@ No #361 a árvore 4078072 coincide em 6918d99 e no merge 354981c, com primeiro p
 
 ## Operação (E–J)
 
+- **23/12/2026 — G4, controle negativo em 6411716:** --list real de cada configuração identificou 221 pendentes e zero limpos, mas permitia criar histórico sem execução. fromObservation agora rejeita linha sem tentativa; descoberta permanece disponível para o inventário. Busca por fromObservation e suiteSources em scripts e testes. Sem uso de conta ou mudança na CI em curso.
+
 - **23/12/2026 — G4/B4 sobre 480f1c4:** suiteSources diferencia alterações versionadas de asserções, fixtures, scripts, configurações Playwright e package.json mesmo com IDs idênticos. Comparação conservadora: sem esse campo (inclusive observações do #381) não combinar históricos nem tentativas; leitura de contagens continua disponível. Não atesta alterações locais fora do Git. Busca por fromObservation, suiteDigest e ci-smoke-observation; 85/85 focados. Sem alterar o PR. Reversão segura: manter validação integral e não agregar históricos.
 
 - **23/12/2026 — G4 sobre dfd75a7:** fromObservation separa históricos por runtime, workflow, inventário, dependências, ambiente e parâmetros do build. Recusa relatórios incompletos. Controle sintético com cinco amostras do legado: a regressão sinaliza no legado, não no Vite com o mesmo ID. Busca por ci-efficiency em ci-pilot e unitários; 85/85 focados. Adaptador local sem persistência automática, não aprova gates. Reversão: não consumir o adaptador.

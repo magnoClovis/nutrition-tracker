@@ -20,7 +20,8 @@ function fromObservation(item,report,timing) {
   const hash=v=>require('node:crypto').createHash('sha256').update(JSON.stringify(v)).digest('hex');
   const {rows,globalErrors}=analyze(report);
   const ids=hash(rows.map(r=>r.id).sort());
-  if(item?.version!==2 || item.trusted!==false || !['legacy','vite'].includes(item.runtime) ||
+  if(rows.some(row=>!row.outcomes.length) ||
+     item?.version!==2 || item.trusted!==false || !['legacy','vite'].includes(item.runtime) ||
      report.config?.metadata?.trofiaRuntime!==item.runtime || globalErrors || item.globalErrors!==0 ||
      item.reportDigest!==hash(report) || item.inventoryDigest!==ids || item.observedIds!==ids ||
      item.missing!==0 || item.expected!==rows.length || item.observed!==rows.length ||

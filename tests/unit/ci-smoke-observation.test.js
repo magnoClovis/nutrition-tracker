@@ -4,6 +4,9 @@ const {observe}=require('../../scripts/ci-smoke-observation.cjs');
 const {compareAttempts}=require('../../scripts/ci-smoke-observation.cjs');
 test('duration alerts never pool Vite and legacy IDs or accept incomplete observations',()=>{
   const {fromObservation,snapshot,alerts}=require('../../scripts/ci-efficiency.cjs');
+  const discoveryOnly=observe('vite',list,env,()=>'',()=>env.GITHUB_SHA,list);
+  assert.throws(()=>fromObservation(discoveryOnly,list,{runId:1,queuedAt:0,startedAt:1,endedAt:2}),
+    /Incomplete observation/);
   function sample(runtime,n,ms,patch={}) {
     const data=structuredClone(report), discovery=structuredClone(list);
     data.config.metadata.trofiaRuntime=discovery.config.metadata.trofiaRuntime=runtime;
