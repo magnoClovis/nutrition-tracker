@@ -30,6 +30,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **23/12/2026 — B4/B5 local sobre f74ca69:** ci-smoke-observation versão 2 compara o relatório com descoberta separada por configuração (--list, sem login). Distingue ausentes de não aprovados, rejeita IDs externos e erros na descoberta. Legado e Vite listaram 221 IDs iguais; controle negativo com a própria lista como relatório deixa os 221 pendentes em cada matriz. Não equivale a execução nem prova de paridade funcional. Consumidores: etapas consultivas de ci.yml e teste unitário. 81/81 focados. Sem promoção de confiança, dispensa de gates ou alteração no app. Reversão: restaurar observador anterior e seu teste.
+
 - 23/12/2026 — observação local em CI integral: ci-smoke-observation.cjs identifica checkout, árvore, execução, imagem, Node, três locks, workflow, parâmetros públicos e relatório. Só contagens e identificadores opacos; trusted=false. A lista observada não substitui descoberta independente nem prova de procedência. Se ausente ou inválida, mantém todos os gates. Sem armazenamento de sessão, publicação ou aprovação automática. Revisados ci.yml, reporters Playwright e consumidores de smoke e de artifacts. 80/80 focados. Reverter retirando as duas etapas consultivas. Falta execução remota.
 
 - **23/12/2026 — local sobre 3169c26:** B4/B5 — Reconstituição explícita da cobertura por ID e projeto, sem aprovar por diferença de contagens. Rejeita aprovação com erro anexado ou retry isolado. Controle Playwright local: 3 iniciais, 1 repetido, 2 preservados, sem autorizar merge.

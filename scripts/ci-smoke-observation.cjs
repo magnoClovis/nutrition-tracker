@@ -5,7 +5,29 @@ const {readFileSync,statSync}=require('node:fs');
 const {execFileSync}=require('node:child_process');
 const {analyze}=require('./ci-smoke-report.cjs');
 const digest=value=>createHash('sha256').update(value).digest('hex');
-function observe(runtime,report,env,read,git) {
+function discover(runtime) {
+  if (!['legacy','vite'].includes(runtime)) throw Error('runtime');
+  const config=runtime==='vite'?'playwright.vite.config.js':'playwright.config.js';
+  const env={...process.env};
+  for(const key of Object.keys(env))
+    if (/^PLAYWRIGHT_JSON|^NUTRITION_TEST_|APPCHECK|APP_CHECK/.test(key)) delete env[key];
+  return JSON.parse(execFileSync(process.execPath,[require.resolve('@playwright/test/cli'),
+    'test','--config',config,'--list','--reporter=json'],
+    {env,timeout:30000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
+}
+function coverage(runtime,list,report) {
+  if (!['legacy','vite'].includes(runtime) ||
+      [list,report].some(item=>item.config.metadata.trofiaRuntime!==runtime)) throw Error('runtime');
+  const expected=analyze(list), actual=analyze(report);
+  if(expected.globalErrors || expected.rows.some(r=>r.outcomes.length)) throw Error('discovery');
+  const ids=expected.rows.map(r=>r.id).sort();
+  const pending=new Set(ids);
+  for(const row of actual.rows) if(!pending.delete(row.id)) throw Error('foreign case');
+  const clean=actual.rows.filter(r=>r.clean).length;
+  return {inventoryDigest:digest(JSON.stringify(ids)),expected:ids.length,missing:pending.size,
+    pending:ids.length-clean,allClean:!actual.globalErrors && clean===ids.length};
+}
+function observe(runtime,report,env,read,git,list) {
   if (!['legacy','vite'].includes(runtime) || report.config.metadata.trofiaRuntime!==runtime)
     throw Error('runtime');
   const values=keys=>keys.map(k=>{
@@ -19,7 +41,7 @@ function observe(runtime,report,env,read,git) {
   const {rows,globalErrors}=analyze(report);
   const files=paths=>digest(JSON.stringify(paths.map(path=>[path,digest(read(path))])));
   const inventory=rows.map(r=>r.id).sort();
-  return {version:1,runtime,checkout,tree,trusted:false,
+  return {version:2,runtime,checkout,tree,trusted:false,...coverage(runtime,list,report),
     job:digest(JSON.stringify(values(['GITHUB_REPOSITORY','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_JOB']))),
     workflow:files(['.github/workflows/ci.yml']),
     dependencies:files(['package-lock.json','worker/package-lock.json','functions/package-lock.json']),
@@ -35,7 +57,7 @@ if(require.main===module){
     if(statSync(path).size>32000000) throw Error('size');
     const report=JSON.parse(readFileSync(path,'utf8'));
     const git=ref=>execFileSync('git',['rev-parse','--verify',ref],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
-    console.log('CI_OPT_OBSERVATION '+JSON.stringify(observe(runtime,report,process.env,readFileSync,git)));
+    console.log('CI_OPT_OBSERVATION '+JSON.stringify(observe(runtime,report,process.env,readFileSync,git,discover(runtime))));
   } catch {console.log('CI_OPT_OBSERVATION unavailable; retain all checks'); process.exitCode=1;}
 }
-module.exports={observe};
+module.exports={observe,discover,coverage};
