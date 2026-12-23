@@ -38,6 +38,10 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **23/12/2026 — consulta de evidência:** node scripts/ci-observation-summary.cjs ID_DO_JOB legacy ou vite após conclusão. Filtra nome do job e da etapa, recusa ambiguidade e não imprime logs. 2/2 controles locais e preflight sem avisos. Reversão: omitir consulta. Não autoriza reutilização.
+
+- **23/12/2026 — paralelo ao #381:** sobre 6b4d9f8, ci-observation-summary.cjs extrai apenas contagens de uma etapa isolada CI_OPT_OBSERVATION. Contrato conferido em ci.yml e ci-smoke-observation.cjs; teste local cobre duplicidade, matriz incorreta, contagens inconsistentes e campos privados. Sem uso de conta, autorização de gate ou alteração no PR. Pendente conferir saída remota.
+
 - **23/12/2026 — B4/B5 local sobre b5ddb50:** reviewAttempts liga observações, inventário, relatórios originais e repetidos e recibos do adaptador a reconcile. Controle Playwright isolado (node scripts/ci-retry-demo/run.cjs): três casos iniciais, um repetido, dois preservados. Rejeitados caso verde errado de mesma contagem, observação trocada e IDs adulterados. Procedência simulada, sem autorização de gate. Consumidores revisados: ci-smoke-observation, ci-smoke-report e ci-retry-demo. Reversão: remover a ponte e manter integral.
 
 - **23/12/2026 — B4/B5 sobre e34208c:** compareAttempts cruza duas observações com contexto externo (repositório, run, tentativas consecutivas, job test ou vite-smoke, árvore e checkout), imagem, insumos, inventário e contagens. Compatibilidade só permite comparar relatórios completos; não prova os IDs repetidos nem autoriza reaproveitamento. Incompatibilidade exige integral. Revisados consumidores de CI_OPT_OBSERVATION em ci.yml, scripts e testes. Piloto local, sem uso de conta. Reverter removendo a comparação e seu teste.
