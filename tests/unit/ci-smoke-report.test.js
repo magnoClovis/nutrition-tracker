@@ -91,6 +91,29 @@ function discovery() {
   return {list,target,run};
 }
 
+test('diagnostic filter expands setup, accounts for missing cases and never grants reuse',()=>{
+  const {rehearsal}=require('../../scripts/ci-retry-preview.cjs');
+  const {report}=graph(), {list}=discovery();
+  const config={metadata:{trofiaRuntime:'vite'},projects:['setup','auth','mobile','desktop','other']
+    .map(name=>({name,dependencies:name==='mobile'?['auth']:name==='auth'?['setup']:[]}))};
+  report.config=list.config=config;
+  const attempt=(file='',wrong=false)=>rehearsal('vite',report,config,flags=>{
+    assert.equal(flags[0],'--list');
+    const filtered=structuredClone(list);
+    if(flags.length>2 && !wrong) filtered.suites[0].specs=filtered.suites[0].specs.filter(s=>
+      new RegExp(flags[3]).test([s.tests[0].projectId,'example.spec.js',s.title].join(' ')));
+    return filtered;
+  },()=>file);
+  assert.deepEqual(attempt(),{mode:'diagnostic',reuse:false,expected:7,selected:3,
+    missing:0,notClean:1,cleanIncluded:2,outsideFilter:4,outsideCaseMs:100,savingsMs:null});
+  for(const result of [attempt('test.describe.serial'),attempt('',true)])assert.equal(result.mode,'full');
+  report.suites[0].specs.pop();
+  assert.equal(attempt().selected,4);
+  assert.equal(attempt().missing,1);
+  report.errors.push({});
+  assert.equal(attempt().mode,'full');
+});
+
 function pair() {
   const {report,target} = graph();
   const repeat = structuredClone(report);

@@ -27,6 +27,30 @@ function heavyCiIsSkipped(changedPaths) {
   return changedPaths.length > 0 && changedPaths.every(matchesDocumentationOnlyPattern);
 }
 
+test('CI installs the headless shell for each Chromium job and keys quick npm by all lockfiles',()=>{
+  assert.equal(ci.match(/run: npx playwright install chromium --only-shell\s*$/gm)?.length,4);
+  const quick=ci.split('  quick:')[1].split('  focused:')[0];
+  for(const prefix of ['', 'worker/', 'functions/']){
+    assert.ok(quick.includes('            '+prefix+'package-lock.json\n') ||
+      quick.includes('            '+prefix+'package-lock.json\r\n'));
+  }
+  for(const config of ['playwright.config.js','playwright.vite.config.js']){
+    const source=fs.readFileSync(path.join(root,config),'utf8');
+    assert.doesNotMatch(source,/\b(channel|executablePath)\s*:|headless\s*:\s*false/);
+  }
+  assert.doesNotMatch(ci,/--headed\b/);
+});
+
+test('duration uploads stay separate from raw failure reports and never grant approval',()=>{
+  for(const runtime of ['legacy','vite']){
+    const block=ci.split('id: '+runtime+'_observation')[1].split('retention-days: 30')[0];
+    assert.ok(block.includes("steps."+runtime+"_observation.outputs.durations == 'ready'"));
+    assert.ok(block.includes('name: ci-duration-'+runtime+'-${{ github.run_id }}-${{ github.run_attempt }}'));
+    assert.equal(block.split('path: ')[1].trim(),'ci-duration-'+runtime+'.json');
+    assert.doesNotMatch(block,/secrets\.|playwright-report|test-results/);
+  }
+});
+
 test('only the isolated public selection can request four workers',()=>{
   assert.equal(ci.split('TROFIA_PUBLIC_WORKERS:').length,2);
   assert.match(ci,/if: needs\.plan\.outputs\.mode == 'public'\s+env:\s+TROFIA_PUBLIC_WORKERS: '4'\s+SELECTED_SPECS:[^\n]+\s+run: node scripts\/ci-focused\.js/);

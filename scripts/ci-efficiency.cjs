@@ -37,6 +37,15 @@ function fromObservation(item,report,timing) {
   return run;
 }
 
+// Persist only opaque identifiers and durations. Runner timestamps are not
+// available here; the collector must independently check the run metadata.
+function diagnosticSnapshot(item,report,runId,endedAt) {
+  const startedAt=Date.parse(report.stats?.startTime);
+  // The snapshot discards queue data; use only the Playwright start as lower bound.
+  const run=fromObservation(item,report,{runId,endedAt,startedAt,queuedAt:startedAt});
+  return snapshot(run);
+}
+
 function snapshot(run) {
   const {rows,globalErrors} = inspect(run);
   if (globalErrors) throw new Error('Incomplete run');
@@ -131,4 +140,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = {summarize,review,snapshot,alerts,fromObservation};
+module.exports = {summarize,review,snapshot,alerts,fromObservation,diagnosticSnapshot};

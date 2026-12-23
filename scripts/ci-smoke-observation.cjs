@@ -62,7 +62,19 @@ if(require.main===module){
     if(statSync(path).size>32000000) throw Error('size');
     const report=JSON.parse(readFileSync(path,'utf8'));
     const git=ref=>execFileSync('git',['rev-parse','--verify',ref],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
-    console.log('CI_OPT_OBSERVATION '+JSON.stringify(observe(runtime,report,process.env,readFileSync,git,discover(runtime))));
+    const list=discover(runtime);
+    const item=observe(runtime,report,process.env,readFileSync,git,list);
+    console.log('CI_OPT_OBSERVATION '+JSON.stringify(item));
+    if(process.env.GITHUB_OUTPUT && !item.globalErrors && !item.missing){
+      const {diagnosticSnapshot}=require('./ci-efficiency.cjs');
+      const data=diagnosticSnapshot(item,report,Number(process.env.GITHUB_RUN_ID),Date.now());
+      require('node:fs').writeFileSync('ci-duration-'+runtime+'.json',JSON.stringify(data),{flag:'wx'});
+      require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT,'durations=ready\n');
+    }
+    if(!item.globalErrors && analyze(report).rows.some(row=>row.status==='unexpected')){
+      const preview=require('./ci-retry-preview.cjs').previewLocal(runtime,report,list);
+      console.log('CI_OPT_PREVIEW '+JSON.stringify(preview));
+    }
   } catch {console.log('CI_OPT_OBSERVATION unavailable; retain all checks'); process.exitCode=1;}
 }
 // Compare two observations against independently supplied run and checkout data.

@@ -30,6 +30,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **23/12/2026 — local após e0329dd:** B4/B5: prévia local com descoberta Playwright sobre o relatório Vite do #381, tentativa 1 (artefato 17653733112). Dos 221 casos, confirmou três não limpos e uma preparação. Não executa nem dispensa testes.
+
 - **23/12/2026 — consulta de evidência:** node scripts/ci-observation-summary.cjs ID_DO_JOB legacy ou vite após conclusão. Filtra nome do job e da etapa, recusa ambiguidade e não imprime logs. 2/2 controles locais e preflight sem avisos. Reversão: omitir consulta. Não autoriza reutilização.
 
 - **23/12/2026 — paralelo ao #381:** sobre 6b4d9f8, ci-observation-summary.cjs extrai apenas contagens de uma etapa isolada CI_OPT_OBSERVATION. Contrato conferido em ci.yml e ci-smoke-observation.cjs; teste local cobre duplicidade, matriz incorreta, contagens inconsistentes e campos privados. Sem uso de conta, autorização de gate ou alteração no PR. Pendente conferir saída remota.
@@ -152,6 +154,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-G] - Regressões de duração
 
+- **23/12/2026 — local após e0329dd:** G4: geração de histórico diagnóstico por matriz e tentativa, sem títulos nem anexos. Coleta no Actions e alertas com cinco amostras equivalentes ainda pendentes.
+
 - **23/12/2026 — G4, controle negativo em 6411716:** --list real de cada configuração identificou 221 pendentes e zero limpos, mas permitia criar histórico sem execução. fromObservation agora rejeita linha sem tentativa; descoberta permanece disponível para o inventário. Busca por fromObservation e suiteSources em scripts e testes. Sem uso de conta ou mudança na CI em curso.
 
 - **23/12/2026 — G4/B4 sobre 480f1c4:** suiteSources diferencia alterações versionadas de asserções, fixtures, scripts, configurações Playwright e package.json mesmo com IDs idênticos. Comparação conservadora: sem esse campo (inclusive observações do #381) não combinar históricos nem tentativas; leitura de contagens continua disponível. Não atesta alterações locais fora do Git. Busca por fromObservation, suiteDigest e ci-smoke-observation; 85/85 focados. Sem alterar o PR. Reversão segura: manter validação integral e não agregar históricos.
@@ -173,6 +177,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** summarize compara duração com mediana de casos limpos equivalentes. Sem limiar bloqueante. 19/19 testes do conjunto CI-OPT; integração pendente.
 
 ### [CI-OPT-H] - Cache de ferramentas
+
+- **23/12/2026 — local após e0329dd:** H3: instalação somente do shell sem interface nos quatro caminhos da CI e chave npm do quick pelos três locks. Sem cache de executáveis nem ganho remoto declarado.
 
 - **22/12/2026 — piloto local sobre 531a689:** H3: ensaio de custo do Chromium inclui restauração e verificação. Sem restauração real; ainda faltam amostras confiáveis.
 
@@ -199,6 +205,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** batch ordena grupos prontos por impacto e histórico, com uma única conta compartilhada por lote. 19/19 testes do conjunto CI-OPT; integração pendente.
 
 ### [CI-OPT-J] - Eficiência da CI
+
+- **23/12/2026 — local após e0329dd:** J2/J6: --steps separa instalação do Chromium e smoke sem recontar jobs transportados. No #381, 217 casos fora do filtro somaram 3.552.349 ms de casos na primeira tentativa, não economia de relógio.
 
 - **23/12/2026 — piloto local após #380:** J6 iniciada: ci-run-timing.cjs --summary consolidou quatro runs do #379 em seis tentativas. União de intervalos 18.470 s; 55 s sobrepostos. Economia não comprovada.
 

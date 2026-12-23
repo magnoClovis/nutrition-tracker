@@ -6,6 +6,13 @@ Branch local codex/ci-opt-1221 iniciada sobre a0d15f7 e sincronizada com 35c2d29
 
 ## Controle de 53 entregas — 23/12/2026
 
+### Continuação local após e0329dd — 23/12/2026
+
+- B4/B5 e J2: node scripts/ci-retry-preview.cjs vite recebe o JSON do Playwright pela entrada padrão. A prévia usa dependências do config, recusa indícios de serialização e reconfere o filtro via --list. O relatório do #381 (51293329131, tentativa 1, artefato 17653733112) foi lido em memória sem executar testes: 221 esperados, 0 ausentes, 3 não limpos, 1 preparação, 217 fora do filtro (3.552.349 ms acumulados na tentativa inicial). Sem prova de equivalência do ambiente; não estima economia nem autoriza reaproveitamento. Na observação de falhas inesperadas, CI_OPT_PREVIEW exibe somente agregados. O executor continua exigindo evidências independentes.
+- G4: ci-efficiency.diagnosticSnapshot e ci-smoke-observation produzem série sem relatório bruto, títulos ou anexos, somente com inventário completo, nenhuma falha global e tentativas presentes. Upload consultivo por matriz/run/tentativa por 30 dias, apenas após escrita exclusiva. Não confiar no artefato como recibo. Validar procedência e equivalência antes de consumir; faltam amostras e ativação automática dos alertas.
+- H3 e J6: node scripts/ci-run-timing.cjs --steps sobre 51100874336, 51062742854 e 51023761227: oito instalações de 11 a 18 s, sem recontar jobs transportados. Vite inclui build e CSP. Playwright 1.61.1, comparação --dry-run com/sem --only-shell: remove Chrome for Testing, mantém Headless Shell, FFmpeg e Winldd. Página em memória com HeadlessChrome 149.0.7827.55. Sem medida de economia remota. Quick usa os três locks para cache npm. Sem alteração em Pages.
+- Busca em workflows, scripts, configurações, specs e unitários: playwright install, channel, executablePath, headless, test:smoke, propose, preview, retrySelection, observe, snapshot, readRun e timing. Adaptados observador e testes de contrato. 92/92 focados, demo isolada 3 iniciais/1 repetido/2 preservados sem aprovação. Sem conta, produto Web/Android ou trabalho da UIUX; iOS não aplicável. Reverter removendo a prévia e uploads consultivos e restaurando a instalação anterior. Permanecem pendentes integração, CI integral e confirmação remota; sem reclassificar as 53 entregas.
+
 Atualização: a tabela agora inclui o piloto local sobre 0a920e1, posterior ao #379. O fechamento documental #380 entrou em 8ef96de e o preflight 51199880241 passou.
 
 Feito inclui implementação local verificada, não necessariamente ativada. C2 integrado na main; C4 e E4 validados localmente. Nenhum ganho de tempo extrapolado. Códigos conforme a tabela do Principal.

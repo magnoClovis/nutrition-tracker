@@ -26,6 +26,30 @@ test('parallel job time, pre-job delay, previous successes and idle gaps remain 
   assert.ok(!JSON.stringify(result).includes('private'));
 });
 
+test('browser installation and smoke costs exclude carried jobs and reject ambiguous timings',()=>{
+  const {stepBudget}=require('../../scripts/ci-run-timing.cjs');
+  const data=fixture();
+  for(const {jobs} of data)for(const job of jobs.jobs.slice(0,2)){
+    const legacy=job.name==='private';
+    const start=Date.parse(job.started_at)/1000;
+    job.name=legacy?'Preflight, unit and legacy Playwright':'Vite Playwright and CSP';
+    job.steps=['Install Playwright Chromium',legacy?'Run legacy Playwright smoke tests':
+      'Run Vite Playwright smoke tests and CSP'].map((name,i)=>({name,status:'completed',
+        conclusion:i?job.conclusion:'success',started_at:iso(start+2*i),completed_at:iso(start+2*i+1+i)}));
+  }
+  const samples=stepBudget(data);
+  assert.deepEqual(samples.map(s=>s.runtime),['legacy','vite','vite']);
+  assert.ok(samples.every(s=>s.chromiumInstallMs===1000&&s.smokeStepMs===2000));
+  const steps=data[1].jobs.jobs[1].steps;
+  steps.push(steps[0]);
+  assert.throws(()=>stepBudget(data));
+  steps.pop();
+  steps[1].started_at=steps[0].started_at;
+  assert.throws(()=>stepBudget(data));
+  steps.pop();
+  assert.throws(()=>stepBudget(data));
+});
+
 test('reader accounts for every completed attempt once and excludes idle time',()=>{
   const data=fixture();
   const top={...data[1].run};

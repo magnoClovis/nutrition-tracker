@@ -28,12 +28,24 @@ test('duration alerts never pool Vite and legacy IDs or accept incomplete observ
 });
 const env=Object.fromEntries(('GITHUB_REPOSITORY GITHUB_RUN_ID GITHUB_RUN_ATTEMPT GITHUB_JOB RUNNER_OS RUNNER_ARCH ImageOS ImageVersion VITE_FIREBASE_WEB_APP_ID VITE_RECAPTCHA_ENTERPRISE_SITE_KEY').split(' ').map(k=>[k,'PRIVATE']));
 env.GITHUB_SHA='a'.repeat(40);
-const report={config:{metadata:{trofiaRuntime:'vite'}},errors:[],suites:[{specs:[{id:'PRIVATE',tests:[
+const report={stats:{startTime:new Date(1).toISOString()},config:{metadata:{trofiaRuntime:'vite'}},errors:[],suites:[{specs:[{id:'PRIVATE',tests:[
   {projectId:'PRIVATE',expectedStatus:'passed',status:'unexpected',results:[{status:'failed',duration:2}]}
 ]}]}]};
 const list=structuredClone(report);
 list.suites[0].specs[0].tests[0].results=[];
 const run=(input=env,read=()=> 'PRIVATE')=>observe('vite',report,input,read,()=>env.GITHUB_SHA,list);
+test('duration exports omit private input, raw reports and unrelated metadata',()=>{
+  const {diagnosticSnapshot}=require('../../scripts/ci-efficiency.cjs');
+  const data=diagnosticSnapshot(run(),report,7,100);
+  assert.deepEqual(Object.keys(data).sort(),['cases','endedAt','environment','runId','suiteDigest','version']);
+  assert.deepEqual(Object.keys(data.cases[0]).sort(),['durationMs','id','kind']);
+  assert.equal(data.cases[0].kind,'failure');
+  assert.equal(data.cases[0].durationMs,2);
+  assert.ok(!JSON.stringify(data).includes('PRIVATE'));
+  assert.throws(()=>diagnosticSnapshot(run(),report,NaN,100));
+  assert.throws(()=>diagnosticSnapshot(run(),list,7,100));
+});
+
 test('attempt observations only permit further inspection, never reuse',()=>{
   const config={...env,GITHUB_REPOSITORY:'owner/repo',GITHUB_RUN_ID:'5',GITHUB_JOB:'vite-smoke'};
   const context={repository:'owner/repo',run:5,attempt:2,job:'vite-smoke',runtime:'vite',
