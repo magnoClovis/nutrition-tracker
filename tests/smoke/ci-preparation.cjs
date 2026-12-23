@@ -1,6 +1,13 @@
 'use strict';
 
-// Opt-in A/B experiment. Never use for tests of locale changes or persistence.
+// Only the Vite backup diagnostic has authenticated A/B evidence.
+function backupMode(runtime, requested) {
+  if (requested === undefined) return runtime === 'vite' ? 'reduced' : 'baseline';
+  if (!['baseline','normal','reduced'].includes(requested)) throw Error('Invalid backup preparation mode');
+  return requested;
+}
+
+// Never use for tests of locale changes or persistence.
 async function prepareBackup(page, helpers, mode) {
   const started = Date.now();
   if (mode === 'reduced') await page.emulateMedia({reducedMotion:'reduce'});
@@ -25,4 +32,4 @@ async function prepareBackup(page, helpers, mode) {
   await helpers.dismissTutorialIfVisible(page);
   return {errors, durationMs:Date.now()-started, reloads:reuse ? 0 : 1};
 }
-module.exports = {prepareBackup};
+module.exports = {prepareBackup,backupMode};

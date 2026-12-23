@@ -2,6 +2,10 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- 23/12/2026 — comparativo de backup em 58aa096. Primeira preparação sem variáveis App Check (51203363417); com variáveis só no processo de testes, auth-sign-in-stalled (51205008574). O bundle não continha VITE_FIREBASE_WEB_APP_ID, exigido em src/firebase/firebase-app-client.js. Novo build:vite com as duas chaves públicas VITE_FIREBASE_WEB_APP_ID e VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, presença de ambas confirmada em dist. Token de debug exclusivo do processo de testes. Sem mudança de runtime, credenciais ou serviços. Não computar falhas de preparação como tempos de backup; comparativo concluído.
+- Preparação Vite em ms (baseline → normal → reduced): desktop 7197 → 4080 → 1625; móvel 7741 → 4137 → 1566. Recargas 1 → 0 → 0. Prévia em ms: desktop 2212 → 1913 → 2001; móvel 1937 → 2506 → 1954. Seis prévias visíveis sem importar. Uma amostra por combinação, sem inferir ganho na exportação ou na CI integral. Reservas 51268721053, 51269242626, 51269586288 e 51269812964 encerradas, conta devolvida.
+- Padrão local reduced apenas no diagnóstico Vite; reverter com TROFIA_BACKUP_PREPARATION=baseline. Busca por prepareBackup e TROFIA_BACKUP_PREPARATION conferiu spec, helper, piloto e testes. 78/78 focados, descoberta Vite linha 23 preservada. Sem mudança no aplicativo. Sem promoção remota.
+
 - **23/12/2026 — ensaio isolado sobre 6b9ca96:** Backup: Chromium offline com abertura real e preferências simuladas, sem recarga em PT; movimento reduzido apenas na abertura. A/B autenticado ainda necessário.
 
 - **22/12/2026 — resultado posterior:** Primeira integração #379 em 35585cc sobre 0a33a84: diff acumulado no draft, dois workers públicos, preparação de temas e idiomas. Main 51100874336, preflight 51100874397 e Pages 51122376900 aprovados. Não ativa reaproveitamento, repetição seletiva nem remoção do legado. A validação pendente nos registros locais anteriores foi atendida para esse recorte, não para o plano A–J completo.
@@ -84,6 +88,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
 
 ### [CI-OPT-D] - Cobertura do legado
+
+- 23/12/2026 — 58aa096: 13 IDs pareados em memória, Vite 13 aprovados, legado 3 aprovados e 10 skips pelos motivos previstos, sem retries. Não autoriza retirar o legado.
 
 - **23/12/2026:** D3/D5 em 6b9ca96: Vite 13 aprovados (174,212 s); legado 3 aprovados e 10 skips conferidos (121,886 s). Sem falhas ou flaky. JSON Vite removido ao iniciar legado, comparação de IDs pendente. Coleta em memória preparada; manter ambas as matrizes.
 

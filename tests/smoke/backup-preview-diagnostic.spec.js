@@ -1,5 +1,5 @@
 const fs = require('node:fs');
-const {prepareBackup} = require('./ci-preparation.cjs');
+const {prepareBackup,backupMode} = require('./ci-preparation.cjs');
 const { test, expect } = require('./app-check-fixture');
 const {
   AUTH_STATE_PATH,
@@ -24,7 +24,7 @@ test.describe('Vite backup preview diagnostics', () => {
     test.setTimeout(90000);
     await interceptOptionalExternalApis(page);
     const preparation = await prepareBackup(page, {openApp, setAppLanguage, dismissTutorialIfVisible},
-      process.env.TROFIA_BACKUP_PREPARATION);
+      backupMode(testInfo.config.metadata.trofiaRuntime, process.env.TROFIA_BACKUP_PREPARATION));
 
     const diagnosticsAvailable = await page.evaluate(
       () => typeof window.debugFirestoreReadMetrics === 'function'

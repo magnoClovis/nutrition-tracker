@@ -1,6 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {prepareBackup} = require('../smoke/ci-preparation.cjs');
+const {prepareBackup,backupMode} = require('../smoke/ci-preparation.cjs');
+
+test('only Vite backup uses measured preparation by default and permits rollback',async()=>{
+  assert.deepEqual(await run(backupMode('vite')),['reduce','open',null,'dismiss']);
+  for (const runtime of ['legacy',undefined])
+    assert.deepEqual(await run(backupMode(runtime)),['open','pt','dismiss']);
+  for (const mode of ['normal','baseline','reduced']) assert.equal(backupMode('vite',mode),mode);
+  assert.throws(()=>backupMode('vite','other'));
+});
 
 async function run(mode, local='pt', saved='pt', label='Diário', visible=true) {
   const calls = [];
