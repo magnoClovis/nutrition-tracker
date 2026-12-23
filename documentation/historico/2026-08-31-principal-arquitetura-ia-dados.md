@@ -38,6 +38,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- 23/12/2026 — observação local em CI integral: ci-smoke-observation.cjs identifica checkout, árvore, execução, imagem, Node, três locks, workflow, parâmetros públicos e relatório. Só contagens e identificadores opacos; trusted=false. A lista observada não substitui descoberta independente nem prova de procedência. Se ausente ou inválida, mantém todos os gates. Sem armazenamento de sessão, publicação ou aprovação automática. Revisados ci.yml, reporters Playwright e consumidores de smoke e de artifacts. 80/80 focados. Reverter retirando as duas etapas consultivas. Falta execução remota.
+
 - **23/12/2026 — local sobre 3169c26:** B4/B5 — Reconstituição explícita da cobertura por ID e projeto, sem aprovar por diferença de contagens. Rejeita aprovação com erro anexado ou retry isolado. Controle Playwright local: 3 iniciais, 1 repetido, 2 preservados, sem autorizar merge.
 
 - **23/12/2026 — ensaio isolado sobre 6b9ca96:** Playwright isolado: três casos, um falhou e só ele repetiu. Dois resultados preservados sem aprovação. Guarda de reserva revalidada.
@@ -61,6 +63,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
 
 ### [CI-OPT-C] - Impacto e integração
+
+- 23/12/2026 — C8: observação de insumos nos dois jobs de smoke conforme CI-OPT-B. Não usar como recibo independente nem dispensar CI.
 
 - **23/12/2026 — local sobre 3169c26:** C8 — Recibo por job exige identidade única, run, tentativa, origem, checkout e insumos compatíveis. Não inferir estes campos do GitHub sem atestação independente. Divergência mantém integral e impede publicação. 79/79 focados. Busca por assess, reconcile e retrySelection confirmou consumidores em scripts e testes. Sem mudança nos workflows. Reversão: manter validação integral e descartar candidatos locais.
 

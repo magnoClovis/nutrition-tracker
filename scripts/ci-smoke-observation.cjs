@@ -1,0 +1,41 @@
+'use strict';
+// Diagnostic only. Neither a report nor a PR job can attest its own trust.
+const {createHash}=require('node:crypto');
+const {readFileSync,statSync}=require('node:fs');
+const {execFileSync}=require('node:child_process');
+const {analyze}=require('./ci-smoke-report.cjs');
+const digest=value=>createHash('sha256').update(value).digest('hex');
+function observe(runtime,report,env,read,git) {
+  if (!['legacy','vite'].includes(runtime) || report.config.metadata.trofiaRuntime!==runtime)
+    throw Error('runtime');
+  const values=keys=>keys.map(k=>{
+    const v=env[k];
+    if(typeof v!=='string'||!v.trim()) throw Error('missing input');
+    return [k,v];
+  });
+  const checkout=git('HEAD'),tree=git('HEAD^{tree}');
+  if (![checkout,tree].every(x=>/^[0-9a-f]{40}$/.test(x)) || checkout!==env.GITHUB_SHA)
+    throw Error('checkout');
+  const {rows,globalErrors}=analyze(report);
+  const files=paths=>digest(JSON.stringify(paths.map(path=>[path,digest(read(path))])));
+  const inventory=rows.map(r=>r.id).sort();
+  return {version:1,runtime,checkout,tree,trusted:false,
+    job:digest(JSON.stringify(values(['GITHUB_REPOSITORY','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_JOB']))),
+    workflow:files(['.github/workflows/ci.yml']),
+    dependencies:files(['package-lock.json','worker/package-lock.json','functions/package-lock.json']),
+    environment:digest(JSON.stringify([process.version,values(['RUNNER_OS','RUNNER_ARCH','ImageOS','ImageVersion'])])),
+    buildInputs:digest(JSON.stringify(values(['VITE_FIREBASE_WEB_APP_ID','VITE_RECAPTCHA_ENTERPRISE_SITE_KEY']))),
+    observedIds:digest(JSON.stringify(inventory)),reportDigest:digest(JSON.stringify(report)),
+    observed:rows.length,clean:rows.filter(r=>r.clean).length,globalErrors};
+}
+if(require.main===module){
+  try {
+    const runtime=process.argv[2];
+    const path=runtime==='vite'?'test-results/vite-playwright-results.json':'test-results/playwright-results.json';
+    if(statSync(path).size>32000000) throw Error('size');
+    const report=JSON.parse(readFileSync(path,'utf8'));
+    const git=ref=>execFileSync('git',['rev-parse','--verify',ref],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+    console.log('CI_OPT_OBSERVATION '+JSON.stringify(observe(runtime,report,process.env,readFileSync,git)));
+  } catch {console.log('CI_OPT_OBSERVATION unavailable; retain all checks'); process.exitCode=1;}
+}
+module.exports={observe};
