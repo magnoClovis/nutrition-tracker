@@ -1,5 +1,9 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+23/12/2026 — Segunda integração #381 (6b4d9f8 → 935d8bd): preparação reduzida no diagnóstico de backup Vite e verificações consultivas de cobertura e equivalência. Main 51355947751 verde (legado 211 aprovados, 10 pulados; Vite/CSP 221/221), preflight 51355947817 e Pages 51375640092 verdes. Não ativa repetição seletiva nem dispensa a integral. Plano A–J em andamento.
+
+O resultado remoto supera os estados locais anteriores só para o recorte do #381. Draft 51293329131 aprovado após repetir Vite/CSP; revisão integral 51335034204 aprovada. Os dois workers adicionais são exclusivos do recorte público permitido. Manter a conta autenticada em série e a reversão da preparação por TROFIA_BACKUP_PREPARATION=baseline.
+
 22/12/2026 — Primeira integração #379 em 35585cc sobre 0a33a84: diff acumulado no draft, dois workers públicos, preparação de temas e idiomas. Main 51100874336, preflight 51100874397 e Pages 51122376900 aprovados. Não ativa reaproveitamento, repetição seletiva nem remoção do legado. A tabela abaixo retrata o recorte integrado, não experimentos posteriores. Métricas do PR no histórico Principal.
 
 Branch local codex/ci-opt-1221 iniciada sobre a0d15f7 e sincronizada com 35c2d29 (#367) e piloto UIUX 7f8bb4f. Não substitui AGENTS ou o gate integral. Os protótipos não são uma autoridade para aprovar PRs.
