@@ -161,6 +161,8 @@ No #361 a árvore 4078072 coincide em 6918d99 e no merge 354981c, com primeiro p
 
 ## Operação (E–J)
 
+- **23/12/2026 — paralelo ao #381, sobre 7d7a5dc:** app-check-global-setup verifica presença do identificador e token antes de reservar a conta, em resposta à reserva sem configuração 51203363417. Troca de token permanece após a reserva, com liberação se falhar. Busca por coordinateAuthenticatedSuite, readCiAppCheckConfig e app-check-global-setup nos testes, helpers e scripts; conferidos Playwright legado, Vite e cutover. 100/100 focados incluindo coordenador e cenários isolados sem rede (público, configuração incompleta, sucesso e erro). Sem alteração nos serviços ou app. Reversão: restaurar ordem anterior no setup.
+
 - **23/12/2026 — G4, controle negativo em 6411716:** --list real de cada configuração identificou 221 pendentes e zero limpos, mas permitia criar histórico sem execução. fromObservation agora rejeita linha sem tentativa; descoberta permanece disponível para o inventário. Busca por fromObservation e suiteSources em scripts e testes. Sem uso de conta ou mudança na CI em curso.
 
 - **23/12/2026 — G4/B4 sobre 480f1c4:** suiteSources diferencia alterações versionadas de asserções, fixtures, scripts, configurações Playwright e package.json mesmo com IDs idênticos. Comparação conservadora: sem esse campo (inclusive observações do #381) não combinar históricos nem tentativas; leitura de contagens continua disponível. Não atesta alterações locais fora do Git. Busca por fromObservation, suiteDigest e ci-smoke-observation; 85/85 focados. Sem alterar o PR. Reversão segura: manter validação integral e não agregar históricos.
