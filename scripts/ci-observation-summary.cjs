@@ -25,17 +25,40 @@ function fromJob(log,runtime){
   const lines=log.split(/\r?\n/).filter(line=>line.startsWith(prefix));
   return summarize(lines.map(line=>line.slice(prefix.length)).join('\n'),runtime);
 }
+// gh sometimes labels the entire job UNKNOWN STEP. Scope the raw log by
+// the completed step's UTC interval and reject ambiguous matches.
+function fromInterval(log,runtime,job){
+  const unavailable={mode:'unavailable',reuse:false};
+  if(typeof log!=='string'||log.length>32000000||!Array.isArray(job?.steps)||
+     job.name!==(runtime==='vite'?'Vite Playwright and CSP':'Preflight, unit and legacy Playwright'))return unavailable;
+  const name='Observe '+(runtime==='vite'?'Vite':'legacy')+' smoke evidence (advisory)';
+  const matches=job.steps.filter(s=>s.name===name);
+  if(matches.length!==1||matches[0].conclusion!=='success')return unavailable;
+  const start=Date.parse(matches[0].started_at),end=Date.parse(matches[0].completed_at);
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)return unavailable;
+  const lines=log.split(/\r?\n/).filter(line=>/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z CI_OPT_OBSERVATION /.test(line));
+  if(lines.length!==1)return unavailable;
+  const at=Date.parse(lines[0].split(' ')[0]);
+  return at>=start&&at<end+1000?summarize(lines[0],runtime):unavailable;
+}
 if(require.main===module){
   const [id,runtime]=process.argv.slice(2);
   let result={mode:'unavailable',reuse:false};
   try{
     if(/^[1-9]\d{0,15}$/.test(id)&&['legacy','vite'].includes(runtime)){
-      const log=require('node:child_process').execFileSync('gh',['run','view','--job',id,'--log'],
+      const read=args=>require('node:child_process').execFileSync('gh',args,
         {encoding:'utf8',timeout:30000,maxBuffer:32000000,stdio:['ignore','pipe','pipe']});
+      let log='';
+      try{log=read(['run','view','--job',id,'--log']);}catch{ /* cache unavailable */ }
       result=fromJob(log,runtime);
+      if(!log||(!log.includes('\tObserve ')&&log.includes('\tUNKNOWN STEP\t'))){
+        const path='repos/{owner}/{repo}/actions/jobs/'+id;
+        const job=JSON.parse(read(['api',path]));
+        if(String(job.id)===id)result=fromInterval(read(['api',path+'/logs']),runtime,job);
+      }
     }
   }catch{ /* no raw diagnostics */ }
   console.log(JSON.stringify(result));
   if(result.mode==='unavailable')process.exitCode=1;
 }
-module.exports={summarize,fromJob};
+module.exports={summarize,fromJob,fromInterval};

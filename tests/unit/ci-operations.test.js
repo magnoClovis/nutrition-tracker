@@ -309,6 +309,38 @@ const run = (duration,end=20) => ({runId:end,suiteDigest:hash('b'),environment:h
     report:{errors:[],suites:[{specs:[{id:'secret',tests:[{projectId:'secret',expectedStatus:'passed',
       status:'expected',results:[{status:'passed',duration}]}]}]}]}});
 
+test('duration ranking requires five clean independent runs with the same case set',()=>{
+  const {rankSnapshots}=require('../../scripts/ci-efficiency.cjs');
+  const recent=snapshot(run(2100));
+  const prior=[3,4,5,6,7].map(n=>snapshot(run(1000,n)));
+  const invalid=prior.map((p,i)=>({...p,runId:30+i,endedAt:10+i,
+    cases:[{...p.cases[0],id:hash('c')}]}));
+  const partial=rankSnapshots(recent,[...invalid,...prior.slice(1),prior[1],recent,
+    {...prior[0],environment:hash('d')},{...prior[0],endedAt:21}]);
+  assert.equal(partial.comparableRuns,4);
+  assert.equal(partial.withBaseline,0);
+  const result=rankSnapshots(recent,prior);
+  assert.equal(result.withBaseline,1);
+  assert.deepEqual(result.regressions,[recent.cases[0].id]);
+  assert.equal(result.reuse,false);
+  assert.equal(result.savingsMs,null);
+  assert.ok(!JSON.stringify(result).includes('secret'));
+  assert.throws(()=>rankSnapshots({...recent,cases:[]}));
+  assert.throws(()=>rankSnapshots({...recent,cases:[...recent.cases,...recent.cases]}));
+  assert.throws(()=>rankSnapshots({...recent,raw:'secret'}));
+});
+
+test('ranking does not turn skips or failures into slow successful cases',()=>{
+  const {rankSnapshots}=require('../../scripts/ci-efficiency.cjs');
+  const recent=snapshot(run(1500));
+  recent.cases.push({id:hash('e'),durationMs:9000,kind:'failure'},
+    {id:hash('f'),durationMs:8000,kind:'other'});
+  const result=rankSnapshots(recent);
+  assert.equal(result.cleanCaseMs,1500);
+  assert.equal(result.other,2);
+  assert.equal(result.slowest.length,1);
+});
+
 test('report isolates environments, ignores outlier and avoids claiming savings', () => {
   const history = [1000,1000,1000,1000,20000].map((n,i) => snapshot(run(n,i+3)));
   const result = summarize(run(2100),history);

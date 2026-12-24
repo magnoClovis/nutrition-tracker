@@ -280,17 +280,18 @@ test.describe('D2 desktop Diary composition', () => {
       const { page, errors } = visualContext;
       await setAppLanguage(page, 'pt');
 
-      for (const width of [1280, 1440, 1920]) {
+      const {diaryLayouts}=require('./ci-preparation.cjs');
+      const layouts=diaryLayouts(process.env.TROFIA_DIARY_LAYOUT_MODE);
+      for (const {width,theme,reload} of layouts) {
         await page.setViewportSize({ width, height: 1000 });
-        for (const theme of ['light', 'dark']) {
-          await setTheme(page, theme);
-          for (const state of ['filled', 'empty']) {
-            await showControlledDiaryState(page, state, {
-              filled: filledDate,
-              empty: emptyDate,
-            });
-            await expectDesktopGeometry(page, state);
-          }
+        if (reload) await setTheme(page, theme);
+        else await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        for (const state of ['filled', 'empty']) {
+          await showControlledDiaryState(page, state, {
+            filled: filledDate,
+            empty: emptyDate,
+          });
+          await expectDesktopGeometry(page, state);
         }
       }
 

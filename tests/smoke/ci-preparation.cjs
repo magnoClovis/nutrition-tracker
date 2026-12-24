@@ -32,4 +32,11 @@ async function prepareBackup(page, helpers, mode) {
   await helpers.dismissTutorialIfVisible(page);
   return {errors, durationMs:Date.now()-started, reloads:reuse ? 0 : 1};
 }
-module.exports = {prepareBackup,backupMode};
+// Keep the original order by default until the authenticated A/B comparison.
+function diaryLayouts(mode='baseline') {
+  const widths=[1280,1440,1920], themes=['light','dark'];
+  if(mode==='baseline')return widths.flatMap(width=>themes.map(theme=>({width,theme,reload:true})));
+  if(mode!=='by-theme')throw Error('Invalid Diary layout mode');
+  return themes.flatMap(theme=>widths.map((width,i)=>({width,theme,reload:i===0})));
+}
+module.exports = {prepareBackup,backupMode,diaryLayouts};

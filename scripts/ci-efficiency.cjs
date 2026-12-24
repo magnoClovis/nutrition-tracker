@@ -69,9 +69,7 @@ function comparable(prior,run) {
   return true;
 }
 
-function summarize(run, history = []) {
-  const {queuedAt,startedAt,endedAt} = run;
-  const current = inspect(run);
+function compareRows(run,current,history) {
   const samples = new Map(), dates = new Set(), runs = new Set([run.runId]);
   for (const prior of history) {
     if (!comparable(prior,run) || runs.has(prior.runId) || dates.has(prior.endedAt)) continue;
@@ -91,6 +89,33 @@ function summarize(run, history = []) {
       priorFailures:past.filter(r => r.kind === 'failure').length,
       regression:!current.globalErrors && row.clean && baselineMs !== null && delta >= Math.max(1000,baselineMs*0.5)};
   });
+  return cases;
+}
+
+// Offline triage of the compact CI artifacts. No trust, no gate decisions.
+function rankSnapshots(latest,history=[]) {
+  const context={...latest,queuedAt:latest?.endedAt};
+  if(!digest(context.environment)||!digest(context.suiteDigest)||!comparable(latest,context)||
+     !Array.isArray(history))throw Error('Invalid duration input');
+  const ids=new Set(latest.cases.map(r=>r.id));
+  const current={rows:latest.cases.map(r=>({...r,clean:r.kind==='clean'})),globalErrors:0};
+  const valid=history.filter(h=>comparable(h,context)&&h.cases.length===ids.size&&
+    h.cases.every(row=>ids.has(row.id))&&h.endedAt<latest.endedAt);
+  const rows=compareRows(context,current,valid);
+  const clean=rows.filter(r=>r.clean).sort((a,b)=>b.durationMs-a.durationMs||a.id.localeCompare(b.id));
+  const caseMs=clean.reduce((total,row)=>total+row.durationMs,0);
+  if(!natural(caseMs))throw Error('Invalid duration total');
+  return {clean:clean.length,other:rows.length-clean.length,cleanCaseMs:caseMs,
+    comparableRuns:rows[0].historyCount,withBaseline:clean.filter(r=>r.baselineMs!==null).length,
+    regressions:clean.filter(r=>r.regression).map(r=>r.id),
+    slowest:clean.slice(0,10).map(({id,durationMs,baselineMs})=>({id,durationMs,baselineMs})),
+    reuse:false,savingsMs:null};
+}
+
+function summarize(run, history = []) {
+  const {queuedAt,startedAt,endedAt} = run;
+  const current = inspect(run);
+  const cases=compareRows(run,current,history);
   return {queueMs:startedAt-queuedAt,elapsedMs:endedAt-startedAt,globalErrors:current.globalErrors,
     caseMs:cases.reduce((sum,r) => sum+r.durationMs,0),
     retries:cases.reduce((sum,r) => sum+r.retries,0),
@@ -128,8 +153,10 @@ if (require.main === module) {
     const compact = args[0] === '--snapshot';
     if (compact && args.length !== 2) throw new Error('Expected one run');
     const warn = args[0] === '--alerts';
-    const [current,...previous] = args.slice(compact || warn ? 1 : 0).map(read);
-    if (warn) {
+    const rank=args[0]==='--rank';
+    const [current,...previous] = args.slice(compact || warn || rank ? 1 : 0).map(read);
+    if(rank)console.log(JSON.stringify(rankSnapshots(current,previous)));
+    else if (warn) {
       const warnings = alerts(current,previous);
       if (!warnings) throw Error('Partial run');
       for (const warning of warnings) console.log(warning);
@@ -140,4 +167,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = {summarize,review,snapshot,alerts,fromObservation,diagnosticSnapshot};
+module.exports = {summarize,review,snapshot,alerts,fromObservation,diagnosticSnapshot,rankSnapshots};

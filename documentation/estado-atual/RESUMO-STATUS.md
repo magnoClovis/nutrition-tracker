@@ -2,6 +2,8 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- 24/12/2026 — Agrupamento de larguras do Diário por tema somente em piloto local; comparação autenticada pendente.
+
 - 23/12/2026 — #382: revisão 51401926403 falhou na leitura dos cartões móveis. Ajuste do preparo e da sincronização no teste do Diário validado nos recortes legado 3/3 e Vite 3/3; CI integral pendente; ver CI_OPT_POLITICAS.
 
 - 23/12/2026 — Segunda integração #381 (6b4d9f8 → 935d8bd): preparação reduzida no diagnóstico de backup Vite e verificações consultivas de cobertura e equivalência. Main 51355947751 verde (legado 211 aprovados, 10 pulados; Vite/CSP 221/221), preflight 51355947817 e Pages 51375640092 verdes. Não ativa repetição seletiva nem dispensa a integral. Plano A–J em andamento.
@@ -158,6 +160,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-G] - Regressões de duração
 
+- 24/12/2026 — Classificação local por duração com dados reais de #382; sem amostras suficientes para declarar regressão.
+
 - **23/12/2026 — local após e0329dd:** G4: geração de histórico diagnóstico por matriz e tentativa, sem títulos nem anexos. Coleta no Actions e alertas com cinco amostras equivalentes ainda pendentes.
 
 - **23/12/2026 — G4, controle negativo em 6411716:** --list real de cada configuração identificou 221 pendentes e zero limpos, mas permitia criar histórico sem execução. fromObservation agora rejeita linha sem tentativa; descoberta permanece disponível para o inventário. Busca por fromObservation e suiteSources em scripts e testes. Sem uso de conta ou mudança na CI em curso.
@@ -209,6 +213,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** batch ordena grupos prontos por impacto e histórico, com uma única conta compartilhada por lote. 19/19 testes do conjunto CI-OPT; integração pendente.
 
 ### [CI-OPT-J] - Eficiência da CI
+
+- 24/12/2026 — J: após #382, diagnóstico local de logs sem identificação de etapa no gh. Leitura alternativa da API limitada ao job e intervalo de uma etapa de observação bem-sucedida, uma linha válida e apenas contagens, sem aprovar CI. Três testes passaram. Jobs 159007424338 e 159033263304: legado 211 limpos e 10 pendentes; Vite 221 limpos, zero ausentes. Não registra logs brutos no repositório. Integração pendente.
 
 - **23/12/2026 — local após e0329dd:** J2/J6: --steps separa instalação do Chromium e smoke sem recontar jobs transportados. No #381, 217 casos fora do filtro somaram 3.552.349 ms de casos na primeira tentativa, não economia de relógio.
 

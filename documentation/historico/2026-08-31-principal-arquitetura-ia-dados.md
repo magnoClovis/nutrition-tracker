@@ -2,6 +2,8 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- 24/12/2026 — Diário: teste offline scripts/ci-device-probe/playwright.config.js confirmou em três larguras que os perfis preservam ponteiro, identificação e escala distintos (1 e 2,75); maxTouchPoints isolado não discrimina. Manter ambos. TROFIA_DIARY_LAYOUT_MODE=by-theme opcional em ci-preparation.cjs reduz chamadas de setTheme de seis para duas por execução, preservando larguras, temas e estados. Padrão baseline até comparação autenticada em série nos dois ambientes, inclusive restauração dos dados e estabilidade após redimensionar.
+
 - 23/12/2026 — #382 revisão [51401926403](https://github.com/magnoClovis/nutrition-tracker/actions/runs/51401926403), artefato 17694053861: legado 210 aprovados, 10 pulados, 1 falha móvel em desktop-diary.visual.spec.js:314; Vite não executado. Prévia consultiva: 12 selecionados (1 falha, 10 pulados, preparação), sem aprovação. A leitura imediata retornou zero cartões após recarga. Em 5447062 o recorte legado original passou 2/2 com preparação; causa da ausência remota não comprovada. Base #383 incorporada em 69c3ad6. No cenário de composição, preparar PT antes da navegação e esperar a aba Diário, o resumo e três cartões visíveis; manter ordem, switch, ausência de ícones e erros críticos. Sem alterar limites, app ou testes de troca de idioma. 178 testes focados verdes, build Vite com 16 arquivos permitidos e preflight sem avisos. Recorte alterado (linha 306, setup + desktop + mobile) sobre 69c3ad6: legado 3/3 em 48,3 s (saída da sessão 25854; JSON não preservado após Vite) e Vite 3/3 em 49,8 s (JSON sem skips ou instabilidade). Reservas 51454849695 e 51454990502 encerradas. CI integral pendente. Busca por data-metric-category, data-mobile-summary e setAppLanguage em diary-screen.js, specs e unitários; nenhum contrato do produto modificado.
 
 - 23/12/2026 — Segunda integração #381 (6b4d9f8 → 935d8bd): preparação reduzida no diagnóstico de backup Vite e verificações consultivas de cobertura e equivalência. Main 51355947751 verde (legado 211 aprovados, 10 pulados; Vite/CSP 221/221), preflight 51355947817 e Pages 51375640092 verdes. Não ativa repetição seletiva nem dispensa a integral. Plano A–J em andamento.
@@ -185,6 +187,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-G] - Regressões de duração
 
+- 24/12/2026 — Piloto local sobre b78306f. ci-efficiency.cjs --rank recebe um snapshot atual e históricos opcionais; IDs opacos, sem aprovação, comparação somente com inventário equivalente e cinco amostras limpas distintas para a mediana. Em 51455436224, artefatos 17717177604 e 17720278363: 221 IDs por configuração reconciliados com --list, 211 limpos no legado e 221 no Vite. desktop-diary.visual.spec.js:236 somou 318.693 ms de casos (não tempo de relógio ou economia). Sem série suficiente para declarar regressão. Revisados summarize, snapshot, ci-preparation, setTheme, configuração de dispositivos, ci-impact e ci-incremental. 182 focados e 2 sondas offline verdes; inventário 221 por configuração. Sem alteração de produto.
+
 - **23/12/2026 — local após e0329dd:** G4: geração de histórico diagnóstico por matriz e tentativa, sem títulos nem anexos. Coleta no Actions e alertas com cinco amostras equivalentes ainda pendentes. Evidências, consumidores e reversão em CI_OPT_POLITICAS.md; sem push ou nova CI.
 
 - **23/12/2026 — G4, controle negativo em 6411716:** --list real de cada configuração identificou 221 pendentes e zero limpos, mas permitia criar histórico sem execução. fromObservation agora rejeita linha sem tentativa; descoberta permanece disponível para o inventário. Busca por fromObservation e suiteSources em scripts e testes. Sem uso de conta ou mudança na CI em curso.
@@ -245,6 +249,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **PRs/commits relacionados:** separado do #367, sem PR próprio.
 
 ### [CI-OPT-J] - Eficiência da CI
+
+- 24/12/2026 — J: após #382, diagnóstico local de logs sem identificação de etapa no gh. Leitura alternativa da API limitada ao job e intervalo de uma etapa de observação bem-sucedida, uma linha válida e apenas contagens, sem aprovar CI. Três testes passaram. Jobs 159007424338 e 159033263304: legado 211 limpos e 10 pendentes; Vite 221 limpos, zero ausentes. Não registra logs brutos no repositório. Integração pendente.
 
 - **23/12/2026 — local após e0329dd:** J2/J6: --steps separa instalação do Chromium e smoke sem recontar jobs transportados. No #381, 217 casos fora do filtro somaram 3.552.349 ms de casos na primeira tentativa, não economia de relógio. Evidências, consumidores e reversão em CI_OPT_POLITICAS.md; sem push ou nova CI.
 
