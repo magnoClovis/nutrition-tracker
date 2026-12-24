@@ -2,6 +2,19 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {prepareBackup,backupMode} = require('../smoke/ci-preparation.cjs');
 
+test('Diary layout pilot keeps all widths and themes, reloading on each theme change',()=>{
+  const {diaryLayouts}=require('../smoke/ci-preparation.cjs');
+  const baseline=diaryLayouts(), grouped=diaryLayouts('by-theme');
+  assert.deepEqual(baseline.map(r=>r.width),[1280,1280,1440,1440,1920,1920]);
+  assert.deepEqual(baseline.map(r=>r.theme),['light','dark','light','dark','light','dark']);
+  const pairs=rows=>rows.map(r=>r.width+':'+r.theme).sort();
+  assert.deepEqual(pairs(grouped),pairs(baseline));
+  assert.equal(baseline.filter(r=>r.reload).length,6);
+  assert.equal(grouped.filter(r=>r.reload).length,2);
+  grouped.forEach((r,i)=>assert.equal(r.reload,r.theme!==grouped[i-1]?.theme));
+  assert.throws(()=>diaryLayouts('unknown'));
+});
+
 test('only Vite backup uses measured preparation by default and permits rollback',async()=>{
   assert.deepEqual(await run(backupMode('vite')),['reduce','open',null,'dismiss']);
   for (const runtime of ['legacy',undefined])

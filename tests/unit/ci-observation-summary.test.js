@@ -17,6 +17,24 @@ test('filter gh job output to the named observation step without disclosing adja
       assert.equal(fromJob(log,runtime).mode,'unavailable');
   }
 });
+test('raw job fallback needs a unique observation in the correct step interval',()=>{
+  const {fromInterval}=require('../../scripts/ci-observation-summary.cjs');
+  const step={name:'Observe Vite smoke evidence (advisory)',conclusion:'success',
+    started_at:'2026-12-24T00:22:30Z',completed_at:'2026-12-24T00:22:33Z'};
+  const job={name:'Vite Playwright and CSP',steps:[step]};
+  const row={version:2,runtime:'vite',trusted:false,expected:3,observed:3,clean:3,missing:0,
+    pending:0,globalErrors:0,allClean:true,ignored:'PRIVATE'};
+  const line='2026-12-24T00:22:33.3976022Z CI_OPT_OBSERVATION '+JSON.stringify(row);
+  const result=fromInterval(line,'vite',job);
+  assert.equal(result.clean,3);
+  assert.equal(result.reuse,false);
+  assert.ok(!JSON.stringify(result).includes('PRIVATE'));
+  for(const log of [line+'\n'+line,line.replace('33.','34.'),line.replace('33.','29.')])
+    assert.equal(fromInterval(log,'vite',job).mode,'unavailable');
+  for(const steps of [[],[step,step],[{...step,conclusion:'failure'}]])
+    assert.equal(fromInterval(line,'vite',{...job,steps}).mode,'unavailable');
+});
+
 test('one advisory line per job, no raw fields and no gate authority',()=>{
   const row={version:2,runtime:'vite',trusted:false,expected:5,observed:4,clean:3,
     missing:1,pending:2,globalErrors:0,allClean:false,unexpectedField:'PRIVATE'};
