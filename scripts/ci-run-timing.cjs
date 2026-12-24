@@ -56,8 +56,46 @@ function timing(attempts) {
     repeatedAttemptMs:rows.slice(1).reduce((n,r)=>n+r.elapsedMs,0),savingsMs:null};
 }
 
+// Measure only the named steps of full jobs, excluding carried jobs.
+// Vite includes build and CSP. Missing steps must not become zero-cost samples.
+function stepBudget(attempts) {
+  timing(attempts);
+  const stages=new Map([
+    ['Preflight, unit and legacy Playwright',['legacy','Run legacy Playwright smoke tests']],
+    ['Vite Playwright and CSP',['vite','Run Vite Playwright smoke tests and CSP']]
+  ]);
+  const samples=[];
+  for(const {run,jobs} of attempts){
+    const start=time(run.run_attempt===1?run.created_at:run.run_started_at);
+    const seen=new Set();
+    for(const job of jobs.jobs){
+      if(!stages.has(job.name)||job.conclusion==='skipped'||time(job.started_at)<start)continue;
+      const [runtime,smoke]=stages.get(job.name);
+      requireValid(!seen.has(runtime)&&Array.isArray(job.steps));
+      seen.add(runtime);
+      let end=time(job.started_at);
+      const duration=(name,success)=>{
+        const matches=job.steps.filter(s=>s.name===name);
+        requireValid(matches.length===1);
+        const step=matches[0];
+        requireValid(step.status==='completed' && (step.conclusion==='success' ||
+          (!success && step.conclusion==='failure')));
+        const a=time(step.started_at),b=time(step.completed_at);
+        requireValid(a>=end&&b>=a&&b<=time(job.completed_at));
+        end=b;
+        return b-a;
+      };
+      samples.push({runtime,attempt:run.run_attempt,conclusion:job.conclusion,
+        chromiumInstallMs:duration('Install Playwright Chromium',true),
+        smokeStepMs:duration(smoke,false)});
+    }
+  }
+  requireValid(samples.length>0);
+  return samples;
+}
+
 // Read completed runs only. Never fetch logs, credentials or test artifacts.
-function readRun(id,read) {
+function readRun(id,read,withSteps=false) {
   requireValid(Number.isSafeInteger(id) && id>0);
   const root='actions/runs/'+id;
   const top=read(root);
@@ -73,7 +111,8 @@ function readRun(id,read) {
   }
   const result=timing(attempts);
   const sum=key=>result.rows.reduce((total,row)=>total+row[key],0);
-  return {id,sha:top.head_sha,...result,jobMs:sum('jobMs'),activeMs:sum('activeMs'),
+  return {id,sha:top.head_sha,...result,...(withSteps?{steps:stepBudget(attempts)}:{}),
+    jobMs:sum('jobMs'),activeMs:sum('activeMs'),
     beforeFirstJobMs:sum('beforeFirstJobMs'),betweenAttemptsMs:sum('betweenAttemptsMs')};
 }
 
@@ -105,14 +144,15 @@ if (require.main===module) {
   try {
     const {execFileSync}=require('node:child_process');
     const summary=process.argv[2]==='--summary';
-    const ids=process.argv.slice(summary?3:2).map(Number);
+    const steps=process.argv[2]==='--steps';
+    const ids=process.argv.slice(summary||steps?3:2).map(Number);
     requireValid(ids.length>0 && ids.length<=20 && new Set(ids).size===ids.length);
     const read=path=>JSON.parse(execFileSync('gh',['api','repos/{owner}/{repo}/'+path],
       {encoding:'utf8',timeout:20000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
-    console.log(JSON.stringify(summary?consolidate(ids,read):ids.map(id=>readRun(id,read))));
+    console.log(JSON.stringify(summary?consolidate(ids,read):ids.map(id=>readRun(id,read,steps))));
   } catch {
     console.error('Incomplete run metadata; no timing totals emitted.');
     process.exitCode=1;
   }
 }
-module.exports = {timing,readRun,consolidate};
+module.exports = {timing,readRun,consolidate,stepBudget};

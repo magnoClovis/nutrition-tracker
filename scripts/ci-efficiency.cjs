@@ -15,6 +15,37 @@ function inspect(run) {
   return analyze(report);
 }
 
+// Legacy and Vite share case IDs. Never mix their baselines, even on one runner.
+function fromObservation(item,report,timing) {
+  const hash=v=>require('node:crypto').createHash('sha256').update(JSON.stringify(v)).digest('hex');
+  const {rows,globalErrors}=analyze(report);
+  const ids=hash(rows.map(r=>r.id).sort());
+  if(rows.some(row=>!row.outcomes.length) ||
+     item?.version!==2 || item.trusted!==false || !['legacy','vite'].includes(item.runtime) ||
+     report.config?.metadata?.trofiaRuntime!==item.runtime || globalErrors || item.globalErrors!==0 ||
+     item.reportDigest!==hash(report) || item.inventoryDigest!==ids || item.observedIds!==ids ||
+     item.missing!==0 || item.expected!==rows.length || item.observed!==rows.length ||
+     item.clean!==rows.filter(r=>r.clean).length || item.pending!==rows.length-item.clean ||
+     item.allClean!==(item.pending===0) ||
+     ![item.environment,item.dependencies,item.workflow,item.buildInputs,item.suiteSources].every(digest))
+    throw Error('Incomplete observation');
+  const {queuedAt,startedAt,endedAt,runId}=timing;
+  const run={queuedAt,startedAt,endedAt,runId,report,
+    environment:hash([item.environment,item.dependencies,item.buildInputs]),
+    suiteDigest:hash([item.runtime,item.workflow,item.suiteSources,ids])};
+  inspect(run);
+  return run;
+}
+
+// Persist only opaque identifiers and durations. Runner timestamps are not
+// available here; the collector must independently check the run metadata.
+function diagnosticSnapshot(item,report,runId,endedAt) {
+  const startedAt=Date.parse(report.stats?.startTime);
+  // The snapshot discards queue data; use only the Playwright start as lower bound.
+  const run=fromObservation(item,report,{runId,endedAt,startedAt,queuedAt:startedAt});
+  return snapshot(run);
+}
+
 function snapshot(run) {
   const {rows,globalErrors} = inspect(run);
   if (globalErrors) throw new Error('Incomplete run');
@@ -109,4 +140,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = {summarize,review,snapshot,alerts};
+module.exports = {summarize,review,snapshot,alerts,fromObservation,diagnosticSnapshot};

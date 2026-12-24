@@ -49,13 +49,17 @@ jobs:
         with:
           node-version: 24.18.0
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            worker/package-lock.json
+            functions/package-lock.json
       - run: npm ci
       - run: npm --prefix worker ci
       - run: npm --prefix functions ci
       - run: npm run preflight
       - run: npm run test:unit
       - if: needs.plan.outputs.mode == 'public'
-        run: npx playwright install chromium
+        run: npx playwright install chromium --only-shell
       - if: needs.plan.outputs.mode == 'public'
         run: npm run build:vite
       - if: needs.plan.outputs.mode == 'public'
@@ -86,7 +90,7 @@ jobs:
           node-version: 24.18.0
           cache: npm
       - run: npm ci
-      - run: npx playwright install chromium
+      - run: npx playwright install chromium --only-shell
       - run: npm run build:vite
       - name: Run selected legacy and Vite specs
         env:
@@ -149,7 +153,7 @@ jobs:
         run: npm --prefix functions ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium
+        run: npx playwright install chromium --only-shell
 
       - name: Prepare result directory
         shell: pwsh
@@ -192,9 +196,19 @@ jobs:
           npm run test:smoke:legacy
 
       - name: Observe legacy smoke evidence (advisory)
+        id: legacy_observation
         if: ${{ !cancelled() && steps.smoke.outcome != 'skipped' }}
         continue-on-error: true
         run: node scripts/ci-smoke-observation.cjs legacy
+
+      - name: Save anonymous legacy durations (advisory)
+        if: ${{ !cancelled() && steps.legacy_observation.outputs.durations == 'ready' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ci-duration-legacy-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-duration-legacy.json
+          retention-days: 30
 
       - name: Write test summary
         if: always()
@@ -262,7 +276,7 @@ jobs:
         run: npm ci
 
       - name: Install Playwright Chromium
-        run: npx playwright install chromium
+        run: npx playwright install chromium --only-shell
 
       - name: Run Vite Playwright smoke tests and CSP
         id: vite_smoke
@@ -276,9 +290,19 @@ jobs:
           npm run test:smoke:vite
 
       - name: Observe Vite smoke evidence (advisory)
+        id: vite_observation
         if: ${{ !cancelled() && steps.vite_smoke.outcome != 'skipped' }}
         continue-on-error: true
         run: node scripts/ci-smoke-observation.cjs vite
+
+      - name: Save anonymous Vite durations (advisory)
+        if: ${{ !cancelled() && steps.vite_observation.outputs.durations == 'ready' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ci-duration-vite-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-duration-vite.json
+          retention-days: 30
 
       - name: Upload Vite failure diagnostics
         if: ${{ failure() }}

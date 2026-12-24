@@ -121,9 +121,17 @@ function matches(report, evidence, target) {
 // Advisory only. The caller must independently verify provenance, the complete
 // expected inventory, and fingerprints covering tree, base, runtime and gates.
 function propose(report, evidence, target) {
+  try {
+    if (matches(report,evidence,target)) return diagnosticPlan(report,target);
+  } catch { /* malformed evidence */ }
+  return {mode:'full'};
+}
+
+// No evidence check here. Only for discovery diagnostics, never execution.
+function diagnosticPlan(report,target) {
   const full = {mode:'full'};
   try {
-    if (!matches(report,evidence,target) || !Array.isArray(target.ids) ||
+    if (!Array.isArray(target.ids) ||
         !target.ids.length || target.ids.some(id => typeof id !== 'string' || !/^[a-f0-9]{64}$/.test(id))) return full;
     const pending = new Set(target.ids);
     if (pending.size !== target.ids.length) return full;
@@ -210,4 +218,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = {analyze, propose, reconcile, repeatCost};
+module.exports = {analyze, propose, diagnosticPlan, reconcile, repeatCost};

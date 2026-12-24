@@ -306,8 +306,18 @@ test.describe('D2 desktop Diary composition', () => {
   test('keeps the three mobile targets and one training switch', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await interceptOptionalExternalApis(page);
+    // This checks the mobile composition, not switching languages. Prepare
+    // the local preference before navigation, without writing the shared account.
+    await page.addInitScript(() => {
+      if (window === window.top && location.pathname.endsWith('/index.html')) {
+        localStorage.setItem('appLang', 'pt');
+      }
+    });
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    await dismissTutorialIfVisible(page);
+    await expect(page.locator('[data-tutorial="tab-diario"]:visible')).toHaveText('Diário');
+    await expect(page.locator('[data-mobile-summary]:visible')).toHaveCount(1);
+    await expect(page.locator('[data-metric-category]:visible')).toHaveCount(3);
     const keys = await page.locator('[data-metric-category]:visible').evaluateAll(nodes =>
       nodes.map(node => node.getAttribute('data-metric-category'))
     );

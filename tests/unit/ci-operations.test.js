@@ -69,14 +69,22 @@ test('structural confirmation never authorizes reuse; reject incomplete jobs, fo
     merge_commit_sha:'c'.repeat(40),merged_at:'2026-12-22T13:00:00Z'};
   const run={id:2,repository:repo,head_repository:repo,event:'pull_request',status:'completed',
     conclusion:'success',path:'.github/workflows/ci.yml',head_sha:head,head_branch:'topic',
-    run_attempt:2,updated_at:'2026-12-22T12:00:00Z'};
+    run_attempt:2,run_started_at:'2026-12-22T11:00:00Z',updated_at:'2026-12-22T12:00:00Z'};
   const jobs=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']
-    .map(name=>({name,conclusion:'success',run_id:2,head_sha:head,run_attempt:2,status:'completed'}));
+    .map((name,i)=>({name,id:i+1,started_at:run.run_started_at,completed_at:run.updated_at,
+      conclusion:'success',run_id:2,head_sha:head,run_attempt:2,status:'completed'}));
   const check=(patch={},data={jobs,total_count:4})=>structuralProof(repo.full_name,1,2,'d'.repeat(40),
     path=>path==='pulls/1'?pr:path==='actions/runs/2'?{...run,...patch}:data,
     (_,id)=>[id,'e'.repeat(40),base,head]);
   assert.equal(check().mode,'structural-match');
   assert.equal(check().reuse,false);
+  assert.equal(check().carried,0);
+  const withFirst=patch=>check({},{jobs:[{...jobs[0],...patch},...jobs.slice(1)],total_count:4});
+  const earlier='2026-12-22T10:00:00Z';
+  assert.equal(withFirst({started_at:earlier,completed_at:run.run_started_at}).carried,1);
+  for(const patch of [{id:2},{id:0},{started_at:earlier},{completed_at:earlier},
+    {started_at:null},{completed_at:pr.merged_at}])assert.equal(withFirst(patch).mode,'full');
+  assert.equal(check({run_started_at:null}).mode,'full');
   for (const patch of [{head_repository:{full_name:'other/repo'}},{run_attempt:1},
     {updated_at:'2026-12-22T13:00:01Z'},{head_sha:base},{event:'push'},{conclusion:'failure'}])
     assert.equal(check(patch).mode,'full');

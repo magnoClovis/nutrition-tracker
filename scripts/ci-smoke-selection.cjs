@@ -33,9 +33,12 @@ function sameIds(entries, ids) {
 // Shadow mode: verify the exact Playwright discovery result, including setup.
 // Caller supplies a trusted inventory and a --list-only adapter; no execution here.
 function preview(report, evidence, target, list, discover) {
+  return verifyFilter(propose(report,evidence,target),target,list,discover);
+}
+
+function verifyFilter(plan,target,list,discover) {
   const full = {mode:'full'};
   try {
-    const plan = propose(report, evidence, target);
     if (plan.mode !== 'candidate') return full;
     const entries = indexList(list);
     if (!sameIds(entries, target.ids)) return full;
@@ -87,4 +90,4 @@ async function retrySelection(original, request, adapter) {
   }
 }
 
-module.exports = {preview,retrySelection};
+module.exports = {preview,retrySelection,verifyFilter};

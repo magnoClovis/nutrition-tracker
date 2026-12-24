@@ -41,7 +41,12 @@ function observe(runtime,report,env,read,git,list) {
   const {rows,globalErrors}=analyze(report);
   const files=paths=>digest(JSON.stringify(paths.map(path=>[path,digest(read(path))])));
   const inventory=rows.map(r=>r.id).sort();
+  // IDs can remain identical when assertions, fixtures or shared setup change.
+  const sources=['tests','scripts','playwright.config.js','playwright.vite.config.js','package.json']
+    .map(path=>git('HEAD:'+path));
+  if(!sources.every(id=>typeof id==='string' && /^[a-f0-9]{40}$/.test(id))) throw Error('sources');
   return {version:2,runtime,checkout,tree,trusted:false,...coverage(runtime,list,report),
+    suiteSources:digest(JSON.stringify(sources)),
     job:digest(JSON.stringify(values(['GITHUB_REPOSITORY','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_JOB']))),
     workflow:files(['.github/workflows/ci.yml']),
     dependencies:files(['package-lock.json','worker/package-lock.json','functions/package-lock.json']),
@@ -57,7 +62,19 @@ if(require.main===module){
     if(statSync(path).size>32000000) throw Error('size');
     const report=JSON.parse(readFileSync(path,'utf8'));
     const git=ref=>execFileSync('git',['rev-parse','--verify',ref],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
-    console.log('CI_OPT_OBSERVATION '+JSON.stringify(observe(runtime,report,process.env,readFileSync,git,discover(runtime))));
+    const list=discover(runtime);
+    const item=observe(runtime,report,process.env,readFileSync,git,list);
+    console.log('CI_OPT_OBSERVATION '+JSON.stringify(item));
+    if(process.env.GITHUB_OUTPUT && !item.globalErrors && !item.missing){
+      const {diagnosticSnapshot}=require('./ci-efficiency.cjs');
+      const data=diagnosticSnapshot(item,report,Number(process.env.GITHUB_RUN_ID),Date.now());
+      require('node:fs').writeFileSync('ci-duration-'+runtime+'.json',JSON.stringify(data),{flag:'wx'});
+      require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT,'durations=ready\n');
+    }
+    if(!item.globalErrors && analyze(report).rows.some(row=>row.status==='unexpected')){
+      const preview=require('./ci-retry-preview.cjs').previewLocal(runtime,report,list);
+      console.log('CI_OPT_PREVIEW '+JSON.stringify(preview));
+    }
   } catch {console.log('CI_OPT_OBSERVATION unavailable; retain all checks'); process.exitCode=1;}
 }
 // Compare two observations against independently supplied run and checkout data.
@@ -70,7 +87,7 @@ function compareAttempts(first,next,context) {
        ![run,attempt].every(n=>Number.isSafeInteger(n)&&n>0) || attempt<2 ||
        job!==(runtime==='vite'?'vite-smoke':'test') ||
        ![checkout,tree].every(v=>typeof v==='string' && /^[a-f0-9]{40}$/.test(v))) return fallback;
-    const shared=['workflow','dependencies','environment','buildInputs','inventoryDigest'];
+    const shared=['workflow','dependencies','environment','buildInputs','inventoryDigest','suiteSources'];
     for(const [item,number] of [[first,attempt-1],[next,attempt]]) {
       const expectedJob=digest(JSON.stringify([['GITHUB_REPOSITORY',repository],['GITHUB_RUN_ID',String(run)],
         ['GITHUB_RUN_ATTEMPT',String(number)],['GITHUB_JOB',job]]));

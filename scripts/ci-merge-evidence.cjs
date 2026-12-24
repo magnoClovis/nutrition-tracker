@@ -72,11 +72,26 @@ function structuralProof(repo,prId,runId,checkout,api,read=githubCommit) {
     const data=api('actions/runs/'+runId+'/attempts/'+run.run_attempt+'/jobs?per_page=100');
     const jobs=data.jobs;
     if (!completeJobs(jobs) || jobs.length!==data.total_count ||
+        new Set(jobs.map(j=>j.id)).size!==jobs.length ||
+        jobs.some(j=>!Number.isSafeInteger(j.id)||j.id<=0) ||
         jobs.some(j=>j.run_id!==runId || j.head_sha!==run.head_sha ||
           j.run_attempt!==run.run_attempt || j.status!=='completed')) return full;
     const evidence=compare(repo,pr.merge_commit_sha,checkout,read);
     if (!evidence || evidence.base!==pr.base.sha || evidence.head!==pr.head.sha) return full;
-    return {mode:'structural-match',attempt:run.run_attempt,...evidence,reuse:false,publish:false};
+    // Reruns can present earlier successful jobs under new IDs. Require separate
+    // provenance for those jobs instead of treating them as freshly executed.
+    const start=Date.parse(run.run_started_at), end=Date.parse(run.updated_at);
+    if (!(start<=end)) return full;
+    let carried=0;
+    for (const job of jobs.filter(j=>j.conclusion==='success')) {
+      const from=Date.parse(job.started_at),to=Date.parse(job.completed_at);
+      if (!(from<=to && to<=end)) return full;
+      if (from<start) {
+        if (run.run_attempt===1 || to>start) return full;
+        carried++;
+      }
+    }
+    return {mode:'structural-match',attempt:run.run_attempt,carried,...evidence,reuse:false,publish:false};
   } catch {return full;}
 }
 
