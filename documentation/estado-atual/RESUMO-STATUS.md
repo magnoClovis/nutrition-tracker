@@ -2,7 +2,9 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
-- 23/12/2026 — #382: revisão 51401926403 falhou na leitura dos cartões móveis. Ajuste do preparo e da sincronização no teste do Diário validado nos recortes legado 3/3 e Vite 3/3; CI integral pendente; ver CI_OPT_POLITICAS.
+- 24/12/2026 — #382 integrado em b78306f. Revisão 51455436224 e main 51555406919 verdes: legado 211 aprovados e 10 pulados, Vite 221 aprovados e CSP verde em ambas. Prévia seletiva consultiva; CI-OPT segue em andamento. [Pages 51571180873](https://github.com/magnoClovis/nutrition-tracker/actions/runs/51571180873) aprovado em b78306f.
+
+- 23/12/2026 — #382: revisão 51401926403 falhou na leitura dos cartões móveis. Ajuste do preparo e da sincronização no teste do Diário validado nos recortes legado 3/3 e Vite 3/3; CI integral então pendente; ver CI_OPT_POLITICAS.
 
 - 23/12/2026 — Segunda integração #381 (6b4d9f8 → 935d8bd): preparação reduzida no diagnóstico de backup Vite e verificações consultivas de cobertura e equivalência. Main 51355947751 verde (legado 211 aprovados, 10 pulados; Vite/CSP 221/221), preflight 51355947817 e Pages 51375640092 verdes. Não ativa repetição seletiva nem dispensa a integral. Plano A–J em andamento.
 
