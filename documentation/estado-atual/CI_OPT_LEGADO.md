@@ -1,5 +1,7 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+24/12/2026 — D5: comparação compacta de 51555406919 na árvore b78306f, descoberta independente sem sessão. 221 IDs pareados, 211 limpos nas duas matrizes, 10 exclusivos do Vite nas posições modulares previstas. A classe other não prova o motivo do skip. Manter as duas suítes. Usar node scripts/ci-duration-history.cjs ID --pair com GITHUB_REPOSITORY e checkout limpo da árvore do run. Confere IDs, projeto e localização, rejeita ausências e divergências. Não substitui a leitura das asserções nem o recorte com motivos completos.
+
 Auditoria estática de 21/12/2026 na árvore local `b4b9331`, anterior à integração de #367 e #368. Não mede tempo nem prova equivalência funcional. Nenhuma suíte foi removida.
 
 ## Evidências e destino proposto

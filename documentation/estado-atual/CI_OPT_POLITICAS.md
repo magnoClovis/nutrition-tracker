@@ -15,7 +15,19 @@ O resultado remoto supera os estados locais anteriores só para o recorte do #38
 
 Branch local codex/ci-opt-1221 iniciada sobre a0d15f7 e sincronizada com 35c2d29 (#367) e piloto UIUX 7f8bb4f. Não substitui AGENTS ou o gate integral. Os protótipos não são uma autoridade para aprovar PRs.
 
-## Controle de 53 entregas — 23/12/2026
+## Controle de 53 entregas — 24/12/2026
+
+Base f180767. Duas entregas locais verificadas (G4 e medição integrada J6), sem promoção remota nem alegação de economia. H3 e D5 seguem parciais.
+
+D5: comparação compacta de 51555406919 na árvore b78306f, descoberta independente sem sessão. 221 IDs pareados, 211 limpos nas duas matrizes, 10 exclusivos do Vite nas posições modulares previstas. A classe other não prova o motivo do skip. Manter as duas suítes.
+
+G4 implementado e verificado localmente: fluxo consultivo separado após CI verde de push interno na main, sem credenciais de teste, publicação ou aprovação. Leitor de artefatos anônimos conferido no run 51555406919, ambas as matrizes sem histórico suficiente. Controles de alerta e rejeição de entradas inválidas; execução hospedada e cinco amostras limpas comparáveis por caso ainda pendentes.
+
+H3: nas quatro integrais recentes com --only-shell, oito instalações entre 6 e 9 s. Manter instalação enxuta; não ativar cache de executáveis sem pares reais de restauração e verificação.
+
+J6: medição integrada por etapa com node scripts/ci-run-timing.cjs --budget 51100874336 51355947751 51455436224 51555406919 51576553901 51593403670. Seis integrais de tentativa única: 124 s instalando Chromium (mediana 8,5 s), 33.221 s de etapas smoke incluindo build e CSP no Vite. #385: 14 s de instalação em cada integral; 5.463 e 5.679 s de smoke no mesmo SHA. Não é cobrança, economia causal nem autorização de reuso.
+
+Executar com GITHUB_REPOSITORY definido: node scripts/ci-duration-history.cjs ID. Somente push verde de primeira tentativa da main no mesmo repositório, até dez anteriores entre os vinte recentes. Conferir SHA, digest e tamanho dos ZIPs, um JSON por matriz em memória, sem extrair arquivos. Alertas informativos com IDs opacos, sem misturar insumos, no máximo dez por matriz. Sem cinco amostras válidas não inferir estabilidade. Reverter removendo ci-duration.yml e leitores associados. Busca por ci-efficiency, rankSnapshots, ci-run-timing, ci-auth-parity, workflow_run e ci-duration nos scripts, workflows e testes. Sem mudança em Pages, limites ou produto.
 
 ### Continuação local após e0329dd — 23/12/2026
 
@@ -36,11 +48,11 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | D | D1, D2 | D3, D4, D5 | — |
 | E | E2, E4, E6, E7 | E1, E3, E5, E8, E9 | — |
 | F | F1 | F2 | — |
-| G | G1, G2, G3 | G4 | — |
+| G | G1, G2, G3, G4 | — | — |
 | H | H1, H2 | H3 | — |
 | I | I1 | I2 | — |
-| J | J1, J3, J4 | J2, J5, J6 | — |
-| Total | 29 | 24 | 0 |
+| J | J1, J3, J4, J6 | J2, J5 | — |
+| Total | 31 | 22 | 0 |
 
 ### Quatro ensaios locais — 23/12/2026, base 6b9ca96
 

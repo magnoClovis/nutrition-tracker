@@ -140,19 +140,40 @@ function consolidate(ids,read) {
     carried:runs.flatMap(r=>r.rows).reduce((n,r)=>n+r.carried,0),savingsMs:null};
 }
 
+// Compare completed, single-attempt integral runs. These are counts of
+// step-seconds, not wall-clock savings or evidence of equivalent inputs.
+function budget(runs) {
+  requireValid(Array.isArray(runs) && runs.length && new Set(runs.map(r=>r.id)).size===runs.length);
+  const rows=runs.map(run=>{
+    requireValid(run.rows.length===1 && run.steps.length===2 && run.steps.every(s=>
+      s.attempt===1 && s.conclusion==='success' && [s.chromiumInstallMs,s.smokeStepMs]
+        .every(n=>Number.isSafeInteger(n)&&n>0)));
+    const pair=['legacy','vite'].map(name=>run.steps.find(s=>s.runtime===name));
+    requireValid(pair.every(Boolean));
+    return {id:run.id,sha:run.sha,elapsedMs:run.elapsedMs,beforeFirstJobMs:run.beforeFirstJobMs,
+      installMs:pair.map(s=>s.chromiumInstallMs),smokeMs:pair.map(s=>s.smokeStepMs)};
+  });
+  const installs=rows.flatMap(row=>row.installMs).sort((a,b)=>a-b);
+  return {rows,medianInstallMs:(installs[rows.length-1]+installs[rows.length])/2,
+    totalInstallMs:installs.reduce((a,b)=>a+b,0),
+    totalSmokeMs:rows.flatMap(row=>row.smokeMs).reduce((a,b)=>a+b,0),savingsMs:null};
+}
+
 if (require.main===module) {
   try {
     const {execFileSync}=require('node:child_process');
     const summary=process.argv[2]==='--summary';
     const steps=process.argv[2]==='--steps';
-    const ids=process.argv.slice(summary||steps?3:2).map(Number);
+    const compare=process.argv[2]==='--budget';
+    const ids=process.argv.slice(summary||steps||compare?3:2).map(Number);
     requireValid(ids.length>0 && ids.length<=20 && new Set(ids).size===ids.length);
     const read=path=>JSON.parse(execFileSync('gh',['api','repos/{owner}/{repo}/'+path],
       {encoding:'utf8',timeout:20000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
-    console.log(JSON.stringify(summary?consolidate(ids,read):ids.map(id=>readRun(id,read,steps))));
+    const result=summary?consolidate(ids,read):ids.map(id=>readRun(id,read,steps||compare));
+    console.log(JSON.stringify(compare?budget(result):result));
   } catch {
     console.error('Incomplete run metadata; no timing totals emitted.');
     process.exitCode=1;
   }
 }
-module.exports = {timing,readRun,consolidate,stepBudget};
+module.exports = {timing,readRun,consolidate,stepBudget,budget};
