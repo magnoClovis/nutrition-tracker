@@ -2,6 +2,21 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {timing,readRun,consolidate} = require('../../scripts/ci-run-timing.cjs');
 const iso = n => new Date(n*1000).toISOString();
+test('budget separates browser cost, smoke and elapsed time without claiming savings',()=>{
+  const {budget}=require('../../scripts/ci-run-timing.cjs');
+  const row={id:1,rows:[{}],steps:['vite','legacy'].map((runtime,i)=>({
+    runtime,attempt:1,conclusion:'success',chromiumInstallMs:9000-i*2000,smokeStepMs:100000
+  }))};
+  const result=budget([row]);
+  assert.deepEqual(result.rows[0].installMs,[7000,9000]);
+  assert.equal(result.medianInstallMs,8000);
+  assert.equal(result.totalSmokeMs,200000);
+  assert.equal(result.savingsMs,null);
+  for(const input of [[],[row,row],[{...row,rows:[{},{}]}],[{...row,steps:row.steps.slice(1)}],
+    ...[{runtime:'legacy'},{attempt:2},{conclusion:'failure'},{smokeStepMs:0}]
+      .map(change=>[{...row,steps:[{...row.steps[0],...change},row.steps[1]]}])])
+    assert.throws(()=>budget(input));
+});
 function fixture() {
   const job = (name,a,b,conclusion='success') => ({name,run_id:42,run_attempt:1,
     status:'completed',started_at:iso(a),completed_at:iso(b),conclusion});

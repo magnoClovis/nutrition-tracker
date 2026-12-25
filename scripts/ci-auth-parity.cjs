@@ -77,4 +77,45 @@ if (require.main===module) {
     process.exitCode=1;
   }
 }
-module.exports={compare,collect};
+// Compact artifacts lack skip reasons. Match reviewed locations, but never
+// mistake an "other" result for proof of the reason or equivalent assertions.
+function compareCompact(pair,left,right){
+  check(pair.legacy.runId===pair.vite.runId);
+  const index=(report,runtime)=>{
+    const {rows,globalErrors}=analyze(report);
+    check(!globalErrors&&report.config.metadata.trofiaRuntime===runtime);
+    const cases=new Map(pair[runtime].cases.map(c=>[c.id,c.kind]));
+    check(cases.size===pair[runtime].cases.length&&cases.size===rows.length);
+    const map=new Map();
+    function visit(s){
+      for(const spec of s.specs)for(const test of spec.tests){
+        const row=rows[map.size];
+        check(!row.outcomes.length&&cases.has(row.id));
+        map.set(row.id,{kind:cases.get(row.id),project:test.projectId,location:spec.file+':'+spec.line});
+      }
+      for(const child of s.suites||[])visit(child);
+    }
+    report.suites.forEach(visit);
+    return map;
+  };
+  const a=index(left,'legacy'),b=index(right,'vite');
+  check(a.size===b.size);
+  const reviewed=new Set();
+  for(const [location,reason] of reasons)if(reason)
+    for(const project of ['desktop-chromium','mobile-chromium'])reviewed.add(project+':'+location);
+  let commonClean=0,modularOnly=0;
+  for(const [id,x] of a){
+    const y=b.get(id);
+    check(y?.kind==='clean'&&x.project===y.project&&x.location===y.location);
+    if(reviewed.delete(x.project+':'+x.location)){
+      check(x.kind==='other');
+      modularOnly++;
+    }else{
+      check(x.kind==='clean');
+      commonClean++;
+    }
+  }
+  check(!reviewed.size);
+  return {matched:a.size,commonClean,modularOnly,skipReasonsVerified:false,retire:false};
+}
+module.exports={compare,collect,compareCompact};

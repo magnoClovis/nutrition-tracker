@@ -110,6 +110,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-D] - Cobertura do legado
 
+- 24/12/2026 — Local sobre f180767. D5: comparação compacta de 51555406919 na árvore b78306f, descoberta independente sem sessão. 221 IDs pareados, 211 limpos nas duas matrizes, 10 exclusivos do Vite nas posições modulares previstas. A classe other não prova o motivo do skip. Manter as duas suítes.
+
 - 23/12/2026 — 58aa096: 13 IDs pareados em memória, Vite 13 aprovados, legado 3 aprovados e 10 skips pelos motivos previstos, sem retries. Não autoriza retirar o legado.
 
 - **23/12/2026:** D3/D5 em 6b9ca96: Vite 13 aprovados (174,212 s); legado 3 aprovados e 10 skips conferidos (121,886 s). Sem falhas ou flaky. JSON Vite removido ao iniciar legado, comparação de IDs pendente. Coleta em memória preparada; manter ambas as matrizes.
@@ -167,6 +169,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-G] - Regressões de duração
 
+- 24/12/2026 — Local sobre f180767. G4 implementado e verificado localmente: fluxo consultivo separado após CI verde de push interno na main, sem credenciais de teste, publicação ou aprovação. Leitor de artefatos anônimos conferido no run 51555406919, ambas as matrizes sem histórico suficiente. Controles de alerta e rejeição de entradas inválidas; execução hospedada e cinco amostras limpas comparáveis por caso ainda pendentes.
+
 - 24/12/2026 — Classificação local por duração com dados reais de #382; sem amostras suficientes para declarar regressão.
 
 - **23/12/2026 — local após e0329dd:** G4: geração de histórico diagnóstico por matriz e tentativa, sem títulos nem anexos. Coleta no Actions e alertas com cinco amostras equivalentes ainda pendentes.
@@ -192,6 +196,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** summarize compara duração com mediana de casos limpos equivalentes. Sem limiar bloqueante. 19/19 testes do conjunto CI-OPT; integração pendente.
 
 ### [CI-OPT-H] - Cache de ferramentas
+
+- 24/12/2026 — Local sobre f180767. H3: nas quatro integrais recentes com --only-shell, oito instalações entre 6 e 9 s. Manter instalação enxuta; não ativar cache de executáveis sem pares reais de restauração e verificação.
 
 - **23/12/2026 — local após e0329dd:** H3: instalação somente do shell sem interface nos quatro caminhos da CI e chave npm do quick pelos três locks. Sem cache de executáveis nem ganho remoto declarado.
 
@@ -220,6 +226,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** batch ordena grupos prontos por impacto e histórico, com uma única conta compartilhada por lote. 19/19 testes do conjunto CI-OPT; integração pendente.
 
 ### [CI-OPT-J] - Eficiência da CI
+
+- 24/12/2026 — Local sobre f180767. J6: medição integrada por etapa com node scripts/ci-run-timing.cjs --budget 51100874336 51355947751 51455436224 51555406919 51576553901 51593403670. Seis integrais de tentativa única: 124 s instalando Chromium (mediana 8,5 s), 33.221 s de etapas smoke incluindo build e CSP no Vite. #385: 14 s de instalação em cada integral; 5.463 e 5.679 s de smoke no mesmo SHA. Não é cobrança, economia causal nem autorização de reuso.
 
 - 24/12/2026 — J: após #382, diagnóstico local de logs sem identificação de etapa no gh. Leitura alternativa da API limitada ao job e intervalo de uma etapa de observação bem-sucedida, uma linha válida e apenas contagens, sem aprovar CI. Três testes passaram. Jobs 159007424338 e 159033263304: legado 211 limpos e 10 pendentes; Vite 221 limpos, zero ausentes. Não registra logs brutos no repositório. Integração pendente.
 

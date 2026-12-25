@@ -3,6 +3,25 @@ const assert=require('node:assert/strict');
 const {compare}=require('../../scripts/ci-auth-parity.cjs');
 const {collect}=require('../../scripts/ci-auth-parity.cjs');
 
+test('compact parity requires exact inventories and never claims skip reasons',()=>{
+  const {compareCompact}=require('../../scripts/ci-auth-parity.cjs');
+  const {analyze}=require('../../scripts/ci-smoke-report.cjs');
+  const pair={};
+  const lists=['legacy','vite'].map(runtime=>{
+    const report=fixture(runtime);
+    pair[runtime]={runId:123,cases:analyze(report).rows.map(r=>({id:r.id,kind:r.clean?'clean':'other'}))};
+    for(const spec of report.suites[0].specs)spec.tests[0].results=[];
+    return report;
+  });
+  assert.deepEqual(compareCompact(pair,...lists),{matched:13,commonClean:3,modularOnly:10,
+    skipReasonsVerified:false,retire:false});
+  for(const mutate of [p=>p.vite.runId++,p=>p.legacy.cases.pop(),p=>p.vite.cases[2].id='other',
+    p=>p.legacy.cases[0].kind='other',p=>p.legacy.cases[1].kind='failure']){
+    const copy=structuredClone(pair);mutate(copy);
+    assert.throws(()=>compareCompact(copy,...lists));
+  }
+});
+
 test('capture Vite in memory before legacy clears the shared directory',()=>{
   const calls=[];
   let output;
