@@ -5,7 +5,7 @@ const {createHash}=require('node:crypto');
 const {analyze,diagnosticPlan}=require('./ci-smoke-report.cjs');
 const {verifyFilter}=require('./ci-smoke-selection.cjs');
 const hash=project=>createHash('sha256').update(JSON.stringify([project])).digest('hex');
-function rehearsal(runtime,report,config,discover,source) {
+function rehearsal(runtime,report,config,discover,source,onVerified) {
   const fallback={mode:'full',reuse:false};
   try {
     const list=discover(['--list','--reporter=json']);
@@ -25,20 +25,25 @@ function rehearsal(runtime,report,config,discover,source) {
       id,project,requires:projects.get(project),serial:null
     }));
     const target={inventory,ids:inventory.map(i=>i.id)};
-    const plan=verifyFilter(diagnosticPlan(report,target),target,list,discover);
+    let filter;
+    const plan=verifyFilter(diagnosticPlan(report,target),target,list,flags=>{
+      filter=flags.slice(2);
+      return discover(flags);
+    });
     if(plan.mode!=='candidate') return fallback;
     const selected=new Set(plan.ids);
     const rows=analyze(report).rows;
     const outside=rows.filter(r=>!selected.has(r.id));
     const outsideCaseMs=outside.reduce((n,r)=>n+r.durationMs,0);
     if(!Number.isSafeInteger(outsideCaseMs))return fallback;
+    if(onVerified)onVerified({filter,ids:plan.ids});
     return {mode:'diagnostic',reuse:false,expected:inventory.length,selected:selected.size,
       missing:inventory.length-rows.length,notClean:rows.filter(r=>!r.clean).length,
       cleanIncluded:rows.filter(r=>r.clean&&selected.has(r.id)).length,
       outsideFilter:outside.length,outsideCaseMs,savingsMs:null};
   } catch {return fallback;}
 }
-function previewLocal(runtime,report,list){
+function previewLocal(runtime,report,list,onVerified){
     if(!['vite','legacy'].includes(runtime))return {mode:'full',reuse:false};
     const {readFileSync}=require('node:fs');
     const {execFileSync}=require('node:child_process');
@@ -49,8 +54,8 @@ function previewLocal(runtime,report,list){
     const discover=flags=>list&&flags.length===2?list:JSON.parse(execFileSync(process.execPath,
       [require.resolve('@playwright/test/cli'),'test','--config',file,...flags],
       {env,encoding:'utf8',timeout:30000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
-    return rehearsal(runtime,report,require('../'+file),
-      discover,name=>readFileSync('tests/smoke/'+name,'utf8'));
+    return rehearsal(runtime,report,require(require('node:path').resolve(file)),
+      discover,name=>readFileSync('tests/smoke/'+name,'utf8'),onVerified);
 }
 if(require.main===module){
   try {

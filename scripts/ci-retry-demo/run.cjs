@@ -24,6 +24,17 @@ async function demo(){
     .map(name=>hash(readFileSync(require.resolve('./'+name))))]));
   const original=run(args,true);
   assert.equal(original.stats.unexpected,1);
+  const {replay}=require('../ci-retry-local.cjs');
+  const {rehearsal}=require('../ci-retry-preview.cjs');
+  const local=replay('legacy',original,{
+    tree:()=> 'a'.repeat(40),
+    preview:(runtime,report,unused,verified)=>rehearsal(runtime,report,require('./playwright.config.js'),
+      flags=>run(args.slice(0,3).concat(flags)),name=>readFileSync(require.resolve('./'+name),'utf8'),verified),
+    execute:argv=>({code:0,report:run(argv)})
+  });
+  assert.equal(local.mode,'checked');
+  assert.equal(local.selected,1);
+  assert.equal(local.approved,false);
   const target={fingerprint,inventory,ids:inventory.map(i=>i.id),suite:'legacy'};
   const receipt=(report,attempt)=>({trusted:true,fingerprint,suite:target.suite,run:1,attempt,
     reportDigest:hash(JSON.stringify(report))});

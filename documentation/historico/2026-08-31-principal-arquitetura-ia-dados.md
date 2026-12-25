@@ -61,6 +61,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- 25/12/2026 — B4/B5 em progresso local sobre 503a699. Validador de recorte em scripts/ci-retry-local.cjs: artefato 17846622497 da tentativa 1 de 51767546094 comparado à contraprova local já existente. Dois IDs limpos (preparação + Temporal móvel) de 221, 28.059 ms somados na contraprova. Demo isolada repetiu um caso de três; 100/100 testes CI/workflows. Não substitui CI, CSP ou aprovação. Procedimento, limites e reversão em CI_OPT_POLITICAS.md.
+
 - **23/12/2026 — local após e0329dd:** B4/B5: prévia local com descoberta Playwright sobre o relatório Vite do #381, tentativa 1 (artefato 17653733112). Dos 221 casos, confirmou três não limpos e uma preparação. Não executa nem dispensa testes. Evidências, consumidores e reversão em CI_OPT_POLITICAS.md; sem push ou nova CI.
 
 - **23/12/2026 — consulta de evidência:** node scripts/ci-observation-summary.cjs ID_DO_JOB legacy ou vite após conclusão. Filtra nome do job e da etapa, recusa ambiguidade e não imprime logs. 2/2 controles locais e preflight sem avisos. Reversão: omitir consulta. Não autoriza reutilização.
@@ -268,6 +270,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **PRs/commits relacionados:** separado do #367, sem PR próprio.
 
 ### [CI-OPT-J] - Eficiência da CI
+
+- 25/12/2026 — J2 parcial: comparação local de duas tentativas por matriz, com validação sintética. Os 219 casos fora do filtro somaram 3.562.248 ms na primeira tentativa de 51767546094, não são economia observada. Pendente medição remota comparável. Placar local mantido 31/22/0.
 
 - 24/12/2026 — Local sobre f180767. J6: medição integrada por etapa com node scripts/ci-run-timing.cjs --budget 51100874336 51355947751 51455436224 51555406919 51576553901 51593403670. Seis integrais de tentativa única: 124 s instalando Chromium (mediana 8,5 s), 33.221 s de etapas smoke incluindo build e CSP no Vite. #385: 14 s de instalação em cada integral; 5.463 e 5.679 s de smoke no mesmo SHA. Não é cobrança, economia causal nem autorização de reuso.
 

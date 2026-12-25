@@ -4,6 +4,12 @@
 
 ## Procedimento
 
+Piloto local consultivo de 25/12/2026 (B4/B5/J2): na raiz de uma worktree limpa do SHA de um push falho da main, com gh autenticado, Python 3 e dependências instaladas, usar `node scripts/ci-retry-local.cjs vite ID_ARTEFATO_FALHA N_TENTATIVA --preview` (ou legacy). Omitir o modo também só calcula a seleção. O script pode ser chamado por caminho absoluto de outra worktree para análise histórica, não para executar.
+
+- `--compare caminho.json`: comparar os IDs da contraprova local; não comprova a origem do JSON.
+- `--cost`: só após terminar a tentativa seguinte do mesmo run, comparar durações de casos nas duas matrizes completas equivalentes. Não mede economia de relógio.
+- `--run`: somente no próprio checkout, após liberação da conta e em worktree de testes com dist descartável. Reconstrói e verifica dist para Vite, usa o globalSetup autenticado e saída exclusiva. Não substitui validação do navegador CSP, demais jobs ou aprovação. Sem artefato íntegro, seleção inequívoca ou resultados completos, manter a validação integral.
+
 1. Trabalhar em draft isolado. Se houver erro, registrar SHA, job, projeto, caso e diagnóstico sanitizado. Reproduzir primeiro o caso afetado; não aumentar tempos, suprimir asserções nem repetir até passar.
 2. Corrigir e verificar o caso e os vizinhos. Executar preflight, unitários e diff. O push normal do draft seleciona o recorte remoto. Consultar o resumo do job plan. Não interpretar um job dispensado como cobertura.
 3. Antes de tirar do draft, obter a autorização necessária e combinar a fila. O evento ready_for_review executa a matriz completa. Novos commits fora do draft também. Conferir base, SHA, diff e os jobs completos “Preflight, unit and legacy Playwright”, “Vite Playwright and CSP” e “Trofia - integral”. Exigir sucesso efetivo, não skipped. Sem aprovação integral vigente não mesclar.
