@@ -2,6 +2,8 @@
 
 ### 26/12/2026 — lote de descoberta e procedência
 
+26/12/2026 — A/B local 87c380f: 68/68 limpos (quatro rodadas de 17, IDs pareados). Legado 388901,964 → 334914,945 ms; Vite 395766,811 → 350320,354 ms. Uma amostra por variante, sem inferir ganho da CI inteira. Gate remoto pendente. Ver CI_OPT_UI_CAMPOS.md para tempos sem preparação.
+
 26/12/2026 — CI-OPT A/C/D/E local em lote com B: 115/115 focados. Descoberta paralela sem sessão: 221 casos comuns, sem prova de equivalência; oito cenários × duas larguras + preparação por configuração. Mapa consultivo R4 dos 11 consumidores do helper preserva integral. #389: dois jobs corroborados na tentativa anterior, sem autorização de reuso. Ainda sem A/B autenticado ou economia medida neste lote; 31 feitas, 22 em progresso, zero não iniciadas.
 
 No run 51812798599, checkout observado 44d9b682de35810134ae2279520df4e9205df993: ci-merge-evidence.cjs confirmou árvore e pais e comparou nome único, run, SHA, estado, resultado e horários com a tentativa imediatamente anterior. Não atesta insumos nem ambiente. Divergência ou paginação incompleta conserva validação integral. Reverter retirando o diagnóstico, nunca liberando o reuso.

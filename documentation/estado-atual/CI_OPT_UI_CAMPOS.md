@@ -2,6 +2,10 @@
 
 ## 26/12/2026 — extensão local pelo Principal, base 067208f
 
+26/12/2026 — A/B local 87c380f: 68/68 limpos (quatro rodadas de 17, IDs pareados). Legado 388901,964 → 334914,945 ms; Vite 395766,811 → 350320,354 ms. Uma amostra por variante, sem inferir ganho da CI inteira. Gate remoto pendente.
+
+Rodadas seriais no coordenador oficial, sem skips, falhas ou retries. Soma dos 16 cenários sem preparação nem espera externa, em ms: legado 344344 → 286959 (setup 8273 → 4847), Vite 352765 → 307124 (setup 6432 → 6852). Reservas respectivas 51937776310, 51938794363, 51939801037 e 51940658670 encerradas. Vite: mesmo build, 852 módulos, 16 arquivos verificados. Ordem fixa de referência antes da combinação; variações de rede e cache não foram isoladas. Não cobre o teste de idiomas de TemporalField nem dispositivo físico.
+
 Com dependências instaladas, node scripts/ci-field-batch.cjs compara as listas em paralelo, sem login. Só após reserva, configuração local e build Vite, executar individualmente com --run seguido de legacy ou vite e baseline ou combined. Uma rodada por vez, com coordenador oficial, sem trace. JSON local separado em test-results/fields-*/report.json; não publicar. Exigir preparação e 16 passagens limpas por rodada, comparar tempos dentro do mesmo ambiente e preservar falhas. Sem CI remota para este comando. Reverter pela variante baseline.
 
 Além dos quatro recortes originais, consolidar a primeira aplicação de tema e português em desktop-shell, RV-11 de i4b-add-sheet, choice-field, metrics-choice-field, pantry-choice-field, generic-dialog, searchable-choice-field e selection-controls. Preservados os sinalizadores individuais de tema, ambos os temas, larguras, verificações de idioma e testes de persistência. Não mexer em navegação do produto ou em recargas sob teste. RV-11 agora também aguarda o fim da abertura pelo helper comum.
