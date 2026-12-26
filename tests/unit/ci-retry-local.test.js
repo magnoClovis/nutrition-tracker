@@ -1,0 +1,72 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {exact,replay,verifyArtifact}=require('../../scripts/ci-retry-local.cjs');
+const {analyze}=require('../../scripts/ci-smoke-report.cjs');
+const sha='a'.repeat(40);
+const report={config:{metadata:{trofiaRuntime:'vite'}},errors:[],suites:[{specs:['setup','mobile'].map(id=>({
+  id,tests:[{projectId:id,expectedStatus:'passed',status:'expected',results:[{status:'passed',duration:7}]}]
+}))}]};
+const ids=analyze(report).rows.map(r=>r.id);
+test('measure only comparable full attempts and preserve failures among extras',()=>{
+  const {measure}=require('../../scripts/ci-retry-local.cjs');
+  const first={version:1,runId:1,environment:'a'.repeat(64),suiteDigest:'b'.repeat(64),
+    endedAt:1,cases:ids.map(id=>({id,durationMs:7,kind:'clean'}))};
+  const next=structuredClone(first);
+  next.endedAt=2;
+  next.cases[1].kind='failure';
+  next.cases[1].durationMs=15;
+  const cost=patch=>measure(report,[ids[0]],first,{...next,...patch});
+  assert.deepEqual(cost({}),{requiredMs:7,extraMs:15,extraNotClean:1,requiredNotClean:0,savingsMs:null});
+  for(const patch of [{runId:2},{environment:'c'.repeat(64)},{suiteDigest:'d'.repeat(64)},
+    {endedAt:1},{cases:next.cases.slice(1)},{cases:[next.cases[0],next.cases[0]]}])
+    assert.throws(()=>cost(patch));
+});
+test('exact retry requires every project and only clean first passes',()=>{
+  assert.equal(exact('vite',ids,report),14);
+  assert.throws(()=>exact('legacy',ids,report));
+  assert.throws(()=>exact('vite',ids.slice(1),report));
+  for(const change of [
+    r=>r.errors.push({}),r=>r.suites[0].specs.pop(),
+    r=>r.suites[0].specs.push(r.suites[0].specs[0]),
+    r=>r.suites[0].specs[1].tests[0].projectId='desktop',
+    r=>r.suites[0].specs[1].tests[0].results[0].retry=1,
+    r=>r.suites[0].specs[1].tests[0].results[0].status='skipped'
+  ]){
+    const altered=structuredClone(report);
+    change(altered);
+    assert.throws(()=>exact('vite',ids,altered));
+  }
+});
+test('drift, discovery fallback and unsuccessful execution cannot produce a checked replay',()=>{
+  let calls=0;
+  const adapter={tree:()=>sha,preview:(runtime,original,list,cb)=>{
+    cb({ids,filter:['--grep','exact']});
+    return {mode:'diagnostic',selected:2,reuse:false};
+  },execute:args=>{
+    calls++;
+    assert.deepEqual(args,['test','--config','playwright.vite.config.js','--reporter=json','--grep','exact']);
+    return {code:0,report};
+  }};
+  const run=patch=>replay('vite',{}, {...adapter,...patch});
+  let n=0;
+  assert.equal(run({tree:()=>n++?'b'.repeat(40):sha}).mode,'full');
+  assert.equal(run({preview:()=>({mode:'full'})}).mode,'full');
+  assert.equal(calls,0);
+  assert.equal(run({execute:()=>({code:1,report})}).mode,'unresolved');
+  assert.equal(run({tree:()=>++n===5?'b'.repeat(40):sha}).mode,'unresolved');
+  assert.deepEqual(run({}),{mode:'checked',selected:2,reuse:false,repeatedMs:14,approved:false});
+});
+test('accept only the matching failed main push and bounded artifact',()=>{
+  const repository={full_name:'owner/name'};
+  const run={id:1,head_sha:sha,run_attempt:1,event:'push',head_branch:'main',status:'completed',
+    conclusion:'failure',path:'.github/workflows/ci.yml',repository,head_repository:repository};
+  const meta={workflow_run:{id:1,head_sha:sha},name:'playwright-vite-failure-1-1',
+    expired:false,size_in_bytes:100,digest:'sha256:'+'1'.repeat(64)};
+  const verify=(r,m)=>verifyArtifact({...meta,...m},{...run,...r},'vite',1,repository.full_name,sha);
+  verify();
+  for(const patch of [{event:'pull_request'},{head_branch:'other'},{head_sha:'x'},{run_attempt:2},
+    {path:'other'},{head_repository:{full_name:'other'}},{conclusion:'success'}])
+    assert.throws(()=>verify(patch));
+  for(const patch of [{expired:true},{digest:null},{name:'other'},{size_in_bytes:32000001}])
+    assert.throws(()=>verify({},patch));
+});

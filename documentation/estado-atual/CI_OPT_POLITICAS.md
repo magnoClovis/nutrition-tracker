@@ -60,6 +60,12 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | J | J1, J3, J4, J6 | J2, J5 | — |
 | Total | 31 | 22 | 0 |
 
+### 25/12/2026 — B4/B5/J2, diagnóstico local sobre 503a699
+
+Entrada: falha de push da main no mesmo HEAD limpo. Conferir repositório, workflow, SHA, tentativa, nome, tamanho e SHA-256 do ZIP. Leitura em memória, sem extrair anexos em disco. A prévia recebe um callback opcional após conferir dependências e redescobrir os IDs; o executor usa argumentos sem shell. O comparador exige conjunto idêntico por projeto e caso, sem erro global, retry, skip ou extra. Um JSON local não prova origem nem ambiente. O modo de custo verifica também os dois artefatos compactos, janelas, matriz, ambiente e inventário. Nenhum modo emite aprovação ou dispensa CSP.
+
+51767546094/1 (17846622497): 221 descobertos, um não limpo, uma preparação, 219 fora (3.562.248 ms originais). Contraprova anterior de Temporal móvel: 2/2 IDs coincidentes, 28.059 ms acumulados. Controle Playwright isolado: 3 casos, uma falha, apenas um repetido. 100/100 unitários CI/workflows. Comparação também executada com --cost sobre artefatos remotos de 51767546094: na tentativa 2, dois necessários em 37.595 ms e 219 extras em 3.337.766 ms, todos limpos. Não são segundos de economia garantida. Faltam execução coordenada do novo comando e recibos independentes. Não houve uso da conta ou alteração de workflow, UIUX, produto ou publicação. Consumidores: prévia, observador, demo e unitários; callback opcional preserva chamadas anteriores. Reversão: remover executor, callback, controle adicional e teste; manter gate integral.
+
 ### Quatro ensaios locais — 23/12/2026, base 6b9ca96
 
 - 23/12/2026 — comparativo de backup em 58aa096. Primeira preparação sem variáveis App Check (51203363417); com variáveis só no processo de testes, auth-sign-in-stalled (51205008574). O bundle não continha VITE_FIREBASE_WEB_APP_ID, exigido em src/firebase/firebase-app-client.js. Novo build:vite com as duas chaves públicas VITE_FIREBASE_WEB_APP_ID e VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, presença de ambas confirmada em dist. Token de debug exclusivo do processo de testes. Sem mudança de runtime, credenciais ou serviços. Não computar falhas de preparação como tempos de backup; comparativo concluído.
