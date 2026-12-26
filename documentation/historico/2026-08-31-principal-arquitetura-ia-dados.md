@@ -2,6 +2,8 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- 26/12/2026 — CI-OPT A/C/D/E local em lote com B: 115/115 focados. Descoberta paralela sem sessão: 221 casos comuns, sem prova de equivalência; oito cenários × duas larguras + preparação por configuração. Mapa consultivo R4 dos 11 consumidores do helper preserva integral. #389: dois jobs corroborados na tentativa anterior, sem autorização de reuso. Ainda sem A/B autenticado ou economia medida neste lote; 31 feitas, 22 em progresso, zero não iniciadas.
+
 - 26/12/2026 — Sobre 067208f, preparação conjunta de idioma/tema em oito cenários adicionais. Chromium sintético: 64 → 48 recargas nas duas larguras iniciais, sem extrapolar minutos. Descoberta idêntica por ID, arquivo, título e projeto nos 221 casos de cada configuração. A/B autenticado e CI pendentes. Sem alterações no app, na conta, em limites ou em asserções de produto.
 
 - 24/12/2026 — #385 integrado em f180767. Ranking de duração e leitura alternativa de logs consultivos; piloto by-theme do Diário opcional, sem alterar o padrão. Revisão integral 51593403670 verde. Na main, preflight 51611306974 aprovado em 30 s, CI 51611306985 aprovada em 98 min 05 s (legado 211 aprovados e 10 pulados, Vite 221 aprovados e CSP verde) e Pages 51627688084 aprovado em 1 min 50 s. Sem comprovação de ganho sustentado; CI-OPT segue em andamento.

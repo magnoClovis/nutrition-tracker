@@ -27,7 +27,10 @@ const scopes = new Map([
   ['choice-field.js', ['profile-choice-field.visual','pantry-screen.js','metrics-screen.js','choice-field.visual']],
   ['searchable-choice-field.js', ['pantry-screen.js','searchable-choice-field.visual']],
 ]);
-const localSpecs = new Set([...scopes.values()].flat().filter(x => !x.endsWith('.js')));
+const fieldConsumers = ['choice-field','desktop-shell','generic-dialog','i4b-add-sheet',
+  'metrics-choice-field','metrics-numeric-field','numeric-field','pantry-choice-field',
+  'searchable-choice-field','selection-controls','temporal-field'].map(name=>name+'.visual');
+const localSpecs = new Set([...fieldConsumers,...[...scopes.values()].flat().filter(x => !x.endsWith('.js'))]);
 const full = () => ({risk:'R5', mode:'full', specs:[]});
 
 function titleOnly(before, after) {
@@ -57,6 +60,11 @@ function classify(changes) {
         /^documentation\/snapshots\/\d{4}-\d{2}-\d{2}\/[^/]+\.(pdf|docx)$/.test(file) ||
         ['README.md','ROADMAP.md','VERSIONING.md','bug-inventory.txt'].includes(file)) continue;
     if (change.status !== 'M') return full();
+    if (file === 'tests/smoke/ui-field-preparation.cjs') {
+      level = Math.max(level,4);
+      fieldConsumers.forEach(include);
+      continue;
+    }
     if (critical.has(file)) {
       level = 5;
       critical.get(file).forEach(include);

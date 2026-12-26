@@ -1,5 +1,13 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### 26/12/2026 — lote de descoberta e procedência
+
+26/12/2026 — CI-OPT A/C/D/E local em lote com B: 115/115 focados. Descoberta paralela sem sessão: 221 casos comuns, sem prova de equivalência; oito cenários × duas larguras + preparação por configuração. Mapa consultivo R4 dos 11 consumidores do helper preserva integral. #389: dois jobs corroborados na tentativa anterior, sem autorização de reuso. Ainda sem A/B autenticado ou economia medida neste lote; 31 feitas, 22 em progresso, zero não iniciadas.
+
+No run 51812798599, checkout observado 44d9b682de35810134ae2279520df4e9205df993: ci-merge-evidence.cjs confirmou árvore e pais e comparou nome único, run, SHA, estado, resultado e horários com a tentativa imediatamente anterior. Não atesta insumos nem ambiente. Divergência ou paginação incompleta conserva validação integral. Reverter retirando o diagnóstico, nunca liberando o reuso.
+
+ci-impact.cjs cobre alterações isoladas nas specs (R2) e o helper compartilhado (R4 integral). Inventário por busca de ui-field-preparation, classify, structuralProof, requireModular e consumidores em scripts, testes e workflows. A classificação não substitui ci-incremental. Em ci-field-batch.cjs, 118 marcações de skip na descoberta sem credenciais não são resultados de execução. authenticated-flows e choice-field distinguem capacidades modulares; não remover o legado por igualdade de nomes. Desativação: manter ambas as suítes e deixar de chamar o piloto local.
+
 ### 26/12/2026 — B4/B5, contraprova automática restrita (local sobre 067208f)
 
 No próprio job Vite, apenas na primeira tentativa e após falha do passo de smoke. Usa o mesmo checkout, build e reserva; não transfere sessão ou credenciais por artefatos. Exige relatório integral sem erros globais, um único caso inesperado no arquivo de geometria desktop, GET externo 503 sanitizado durante cenário e dois IDs redescobertos incluindo preparação. Sem execução para erro de login, timeout, ausência, skip, instabilidade prévia ou alteração da árvore rastreada. Saída separada, trace desligado, somente agregados no log. O diagnóstico nunca converte o job falho em sucesso. Falha de CSP não é substituída por essa prova. O custo adicional do recorte só se justifica para diagnóstico; medir antes de ampliar.

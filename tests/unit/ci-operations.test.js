@@ -74,14 +74,25 @@ test('structural confirmation never authorizes reuse; reject incomplete jobs, fo
     .map((name,i)=>({name,id:i+1,started_at:run.run_started_at,completed_at:run.updated_at,
       conclusion:'success',run_id:2,head_sha:head,run_attempt:2,status:'completed'}));
   const check=(patch={},data={jobs,total_count:4})=>structuralProof(repo.full_name,1,2,'d'.repeat(40),
-    path=>path==='pulls/1'?pr:path==='actions/runs/2'?{...run,...patch}:data,
+    path=>path==='pulls/1'?pr:path==='actions/runs/2'?{...run,...patch}:
+      path==='actions/runs/2/attempts/1/jobs?per_page=100'?prior:data,
     (_,id)=>[id,'e'.repeat(40),base,head]);
+  let prior;
   assert.equal(check().mode,'structural-match');
   assert.equal(check().reuse,false);
   assert.equal(check().carried,0);
   const withFirst=patch=>check({},{jobs:[{...jobs[0],...patch},...jobs.slice(1)],total_count:4});
   const earlier='2026-12-22T10:00:00Z';
-  assert.equal(withFirst({started_at:earlier,completed_at:run.run_started_at}).carried,1);
+  const carried={started_at:earlier,completed_at:run.run_started_at};
+  assert.equal(withFirst(carried).mode,'full');
+  const source={...jobs[0],...carried,id:10,run_attempt:1};
+  for(const patch of [{head_sha:base},{run_id:3},{run_attempt:2},{conclusion:'failure'},
+    {started_at:run.run_started_at},{name:'other'},{id:null}]) {
+    prior={jobs:[{...source,...patch}],total_count:1};
+    assert.equal(withFirst(carried).mode,'full');
+  }
+  prior={jobs:[source],total_count:1};
+  assert.equal(withFirst(carried).carried,1);
   for(const patch of [{id:2},{id:0},{started_at:earlier},{completed_at:earlier},
     {started_at:null},{completed_at:pr.merged_at}])assert.equal(withFirst(patch).mode,'full');
   assert.equal(check({run_started_at:null}).mode,'full');

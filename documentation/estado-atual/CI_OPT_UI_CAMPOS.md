@@ -2,6 +2,8 @@
 
 ## 26/12/2026 — extensão local pelo Principal, base 067208f
 
+Com dependências instaladas, node scripts/ci-field-batch.cjs compara as listas em paralelo, sem login. Só após reserva, configuração local e build Vite, executar individualmente com --run seguido de legacy ou vite e baseline ou combined. Uma rodada por vez, com coordenador oficial, sem trace. JSON local separado em test-results/fields-*/report.json; não publicar. Exigir preparação e 16 passagens limpas por rodada, comparar tempos dentro do mesmo ambiente e preservar falhas. Sem CI remota para este comando. Reverter pela variante baseline.
+
 Além dos quatro recortes originais, consolidar a primeira aplicação de tema e português em desktop-shell, RV-11 de i4b-add-sheet, choice-field, metrics-choice-field, pantry-choice-field, generic-dialog, searchable-choice-field e selection-controls. Preservados os sinalizadores individuais de tema, ambos os temas, larguras, verificações de idioma e testes de persistência. Não mexer em navegação do produto ou em recargas sob teste. RV-11 agora também aguarda o fim da abertura pelo helper comum.
 
 Em scripts/check-ui-field-preparation.cjs com DOM e armazenamento simulados: em cada largura inicial (1280 e 390), shell 9 → 8, seis pares 3 → 2 e seleção 5 → 4, total dos oito 32 → 24. A/B autenticado ainda necessário nos dois ambientes. Para comparar, usar TROFIA_CI_FIELD_PREP=baseline e depois combined; para reverter integralmente, restaurar as preparações anteriores. Não é uma medição de tempo real.
