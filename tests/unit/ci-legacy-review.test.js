@@ -100,7 +100,18 @@ test('same id does not mask suite, file, project, title or annotation changes',(
   b.suites[0].suites[0].specs[0].tests[0].annotations.push({type:'skip'});
   const r=audit(list(),b,source);
   assert.equal(r.changed,1);
+  assert.deepEqual(r.changedFields,{annotations:1});
   assert.equal(r.declaredSkips,1);
+});
+test('report changed fields once per contract without leaking metadata values',()=>{
+  const b=list(),spec=b.suites[0].suites[0].specs[0];
+  spec.line++;
+  spec.tests[0].timeout=1234567;
+  spec.tags=['PRIVATE'];
+  const result=audit(list(),b,source);
+  assert.equal(result.changed,1);
+  assert.deepEqual(result.changedFields,{line:1,timeout:1,tags:1});
+  assert.doesNotMatch(JSON.stringify(result),/PRIVATE|1234567/);
 });
 test('reject incomplete discovery and unsafe paths',()=>{
   const b=list();

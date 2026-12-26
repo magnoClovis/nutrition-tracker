@@ -60,6 +60,11 @@ function classify(changes) {
         /^documentation\/snapshots\/\d{4}-\d{2}-\d{2}\/[^/]+\.(pdf|docx)$/.test(file) ||
         ['README.md','ROADMAP.md','VERSIONING.md','bug-inventory.txt'].includes(file)) continue;
     if (change.status !== 'M') return full();
+    if (file === 'tests/smoke/ci-preparation.cjs') {
+      level = Math.max(level,3);
+      ['backup-preview-diagnostic','desktop-diary.visual','temporal-field.visual'].forEach(include);
+      continue;
+    }
     if (file === 'tests/smoke/ui-field-preparation.cjs') {
       level = Math.max(level,4);
       fieldConsumers.forEach(include);

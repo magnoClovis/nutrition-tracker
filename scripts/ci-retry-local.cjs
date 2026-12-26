@@ -39,7 +39,9 @@ function measure(original,ids,first,next){
     else {extraMs+=c.durationMs;if(c.kind!=='clean')extraNotClean++;}
   }
   check(!required.size&&!expected.size&&Number.isSafeInteger(requiredMs+extraMs));
-  return {requiredMs,extraMs,extraNotClean,requiredNotClean,savingsMs:null};
+  // Every case outside the selection was clean in the source attempt.
+  const outsideSelection=extraNotClean?'new-non-clean':next.cases.length===ids.length?'not-applicable':'clean';
+  return {requiredMs,extraMs,extraNotClean,requiredNotClean,outsideSelection,savingsMs:null};
 }
 function replay(runtime,original,adapter){
   let started=false;

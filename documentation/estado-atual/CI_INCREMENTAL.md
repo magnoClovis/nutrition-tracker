@@ -1,5 +1,7 @@
 # CI incremental do Trofia
 
+26/12/2026 — Piloto local sobre 1092d81, não ativo na main. Alteração isolada de tests/smoke/ci-preparation.cjs em draft cobre backup-preview-diagnostic, desktop-diary.visual e temporal-field.visual com preparação autenticada. Para telas, unir o mapa incremental ao de impacto: Despensa 6, Métricas 4, Diário 11 (integral por ultrapassar oito). Outros riscos continuam acumulados e revisão permanece integral. Testes confrontam os consumidores reais do helper. Se houver divergência, manter integral; reverter os dois mapas em conjunto para desfazer o piloto.
+
 **CI-INCREMENTAL · Trofia-Principal · 20/12/2026 · em andamento.** Válida para Principal, UIUX e demais frentes quando integrada. Não altera aplicativo, conta de teste, permissões nem publicação.
 
 ## Procedimento

@@ -16,7 +16,10 @@ test('measure only comparable full attempts and preserve failures among extras',
   next.cases[1].kind='failure';
   next.cases[1].durationMs=15;
   const cost=patch=>measure(report,[ids[0]],first,{...next,...patch});
-  assert.deepEqual(cost({}),{requiredMs:7,extraMs:15,extraNotClean:1,requiredNotClean:0,savingsMs:null});
+  assert.deepEqual(cost({}),{requiredMs:7,extraMs:15,extraNotClean:1,requiredNotClean:0,
+    outsideSelection:'new-non-clean',savingsMs:null});
+  assert.equal(cost({cases:first.cases}).outsideSelection,'clean');
+  assert.equal(measure(report,ids,first,next).outsideSelection,'not-applicable');
   for(const patch of [{runId:2},{environment:'c'.repeat(64)},{suiteDigest:'d'.repeat(64)},
     {endedAt:1},{cases:next.cases.slice(1)},{cases:[next.cases[0],next.cases[0]]}])
     assert.throws(()=>cost(patch));

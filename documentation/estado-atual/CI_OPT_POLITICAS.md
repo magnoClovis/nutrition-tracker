@@ -1,5 +1,17 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### A6/A8 — comparação de preparação do TemporalField
+
+26/12/2026 — node scripts/ci-temporal-probe.cjs: Chromium, HTML real, armazenamento simulado, sem autenticação. Quatro aberturas (inicial e PT/EN/ES) em ambos os modos. Segunda amostra a 390 px: 13.767 → 5.507 ms; 1280 px: 13.748 → 5.523 ms. Primeira amostra: 13.765 → 5.568 e 13.764 → 5.590 ms. Não mede hidratação ou duração de CI. Reverter pelo modo baseline. Lote local: após instalar jose pelo lock do Worker na cópia isolada, 1.873/1.873 unitários. Sem alteração de workflow. Ver CI_INCREMENTAL e CI_OPT_LEGADO para seleção e paridade.
+
+Repetição: Vite 51919033430, árvore de 067208f. --cost nos artefatos 17904738275 (1→2) e 17908085326 (2→3): dois IDs necessários limpos em cada amostra (72.694 e 51.181 ms). Os 219 adicionais somaram 3.561.027 e 3.391.833 ms. Na primeira comparação um caso fora do recorte deixou de passar; na segunda nenhum. Não são tempos de parede economizados. ci-retry-local.cjs distingue new-non-clean, clean e not-applicable para outsideSelection. Diagnóstico apenas: não autoriza reuso nem substitui gates. Reversão: retirar campo e testes correspondentes, preservar contagens.
+
+26/12/2026 — Piloto local TemporalField sobre 1092d81. Conserva as três gravações e recargas, asserções, limite de 60 s e movimento do campo; registra fase, modo e duração da preparação. 117/117 focados e preflight sem avisos. IDs 221/221 idênticos à base em cada configuração. A/B autenticado e gate remoto pendentes.
+
+Incidentes 51767546094 e 51919033430/2: o limite total esgotou durante a troca de idioma no Vite móvel. Não se atribui a falha à animação nem ao Firestore. Busca por setAppLanguage, prepareBackup, ci-preparation e reducedMotion: não modificar o helper de persistência nem os outros consumidores. TROFIA_TEMPORAL_PREPARATION=reduced apenas no teste de rótulos, restauração antes da interação e preservação do erro inicial. Controle: variável ausente ou baseline. Comparar por ambiente, projeto e fase, sem enviar conteúdo de erros ou credenciais. Sem mudança Web/Android no produto.
+
+Primeira descoberta paralela: 22 divergências de metadados. Não reapareceram no confronto sequencial de contratos nem na segunda descoberta paralela; causa não confirmada. Nenhuma lista é autorização para suprimir testes. Conferir novamente antes de promover.
+
 ### 26/12/2026 — lote de descoberta e procedência
 
 26/12/2026 — A/B local 87c380f: 68/68 limpos (quatro rodadas de 17, IDs pareados). Legado 388901,964 → 334914,945 ms; Vite 395766,811 → 350320,354 ms. Uma amostra por variante, sem inferir ganho da CI inteira. Gate remoto pendente. Ver CI_OPT_UI_CAMPOS.md para tempos sem preparação.

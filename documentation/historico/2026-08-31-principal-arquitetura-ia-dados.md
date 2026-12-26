@@ -2,6 +2,10 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- **26/12/2026 — local, após 1092d81:** Ensaio offline reproduzível: node scripts/ci-temporal-probe.cjs. HTML real, armazenamento simulado e rede interceptada; quatro aberturas por modo e largura. 390 px: 13.767 → 5.507 ms; 1280 px: 13.748 → 5.523 ms. Não mede autenticação nem a CI. Gate remoto pendente.
+
+- 26/12/2026 — Piloto local TemporalField sobre 1092d81. Conserva as três gravações e recargas, asserções, limite de 60 s e movimento do campo; registra fase, modo e duração da preparação. 117/117 focados e preflight sem avisos. IDs 221/221 idênticos à base em cada configuração. A/B autenticado e gate remoto pendentes.
+
 - 26/12/2026 — A/B local 87c380f: 68/68 limpos (quatro rodadas de 17, IDs pareados). Legado 388901,964 → 334914,945 ms; Vite 395766,811 → 350320,354 ms. Uma amostra por variante, sem inferir ganho da CI inteira. Gate remoto pendente.
 
 - 26/12/2026 — CI-OPT A/C/D/E local em lote com B: 115/115 focados. Descoberta paralela sem sessão: 221 casos comuns, sem prova de equivalência; oito cenários × duas larguras + preparação por configuração. Mapa consultivo R4 dos 11 consumidores do helper preserva integral. #389: dois jobs corroborados na tentativa anterior, sem autorização de reuso. Ainda sem A/B autenticado ou economia medida neste lote; 31 feitas, 22 em progresso, zero não iniciadas.
@@ -67,6 +71,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **26/12/2026 — local, após 1092d81:** 51919033430 Vite, comparação de tentativas completas 1→2 e 2→3: uma ocorrência não limpa fora do primeiro recorte, nenhuma fora do segundo. Diagnóstico outsideSelection sem aprovação. Gate remoto pendente.
+
 - 26/12/2026 — Em andamento local: contraprova no próprio job Vite somente para 503 externo isolado no cenário de geometria, sem aprovar a falha. Artefato 17904738275 elegível, prévia 2/221; 112 testes de CI, workflow e console verdes. Sem recorte autenticado nesta etapa. Não reutiliza outro SHA nem altera a verificação de CSP. Ver CI_OPT_POLITICAS para consumidores e reversão.
 
 - 25/12/2026 — B4/B5 em progresso local sobre 503a699. Validador de recorte em scripts/ci-retry-local.cjs: artefato 17846622497 da tentativa 1 de 51767546094 comparado à contraprova local já existente. Dois IDs limpos (preparação + Temporal móvel) de 221, 28.059 ms somados na contraprova. Demo isolada repetiu um caso de três; 100/100 testes CI/workflows. Não substitui CI, CSP ou aprovação. Procedimento, limites e reversão em CI_OPT_POLITICAS.md.
@@ -109,6 +115,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-C] - Impacto e integração
 
+- **26/12/2026 — local, após 1092d81:** Inventário do helper ci-preparation e união conservadora dos consumidores da Despensa e do Diário. Mantido limite de oito specs no incremental. Gate remoto pendente.
+
 - **23/12/2026 — C8 sobre b5af7e9:** structuralProof distingue jobs verdes terminados antes da tentativa atual mesmo com ID novo (carried); rejeita IDs duplicados, ausentes ou intervalos impossíveis. Revisados ci-run-timing e consumidores de structuralProof. Prova estrutural continua sem liberar reaproveitamento ou publicação. 84/84 focados, sem consulta remota. Reversão: manter integral e desconsiderar classificação.
 
 - 23/12/2026 — C8: observação de insumos nos dois jobs de smoke conforme CI-OPT-B. Não usar como recibo independente nem dispensar CI.
@@ -143,6 +151,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
 
 ### [CI-OPT-D] - Cobertura do legado
+
+- **26/12/2026 — local, após 1092d81:** Paridade por títulos exatos: choice-field saiu da linha 46 para 34. Descoberta de 13 por ambiente no recorte e 221 comuns no inventário amplo, sem execução autenticada. Divergência interrompe lote de campos. Gate remoto pendente.
 
 - 24/12/2026 — Local sobre f180767. D5: comparação compacta de 51555406919 na árvore b78306f, descoberta independente sem sessão. 221 IDs pareados, 211 limpos nas duas matrizes, 10 exclusivos do Vite nas posições modulares previstas. A classe other não prova o motivo do skip. Manter as duas suítes.
 

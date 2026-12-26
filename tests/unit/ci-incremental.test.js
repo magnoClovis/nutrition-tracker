@@ -83,13 +83,36 @@ test('draft distinguishes unit, public and authenticated scopes, including wrapp
   assert.equal(select([splash, smoke], true).mode, 'focused');
   assert.ok(isPublic(splash + ':11'));
   assert.ok(!isPublic(smoke));
-  for (const file of ['login-screen.js','pantry-screen.js','metrics-screen.js','diary-screen.js',
+  for (const file of ['login-screen.js','pantry-screen.js','metrics-screen.js',
     'src/components/choice-field.js','firebase-backup-internal.js','goal-toast-feedback-runtime.js']) {
     const result = select([file, file], true);
     assert.equal(result.mode, 'focused');
     assert.equal(result.specs.length, new Set(result.specs).size);
     assert.ok(result.specs.every(f => fs.existsSync(f)));
   }
+});
+
+test('screen consumers widen cumulatively; excessive scope retains the integral gate',()=>{
+  const pantry=select(['src/components/pantry-screen.js'],true);
+  assert.equal(pantry.mode,'focused');
+  for(const name of ['app.smoke','generic-dialog.visual','authenticated-flows','i8-pantry-shell.visual',
+    'pantry-choice-field.visual','searchable-choice-field.visual'])
+    assert.ok(pantry.specs.includes('tests/smoke/'+name+'.spec.js'));
+  for(const files of [['diary-screen.js'],['src/components/diary-screen.js'],
+    ['pantry-screen.js','metrics-screen.js']]) assert.equal(select(files,true).mode,'full');
+});
+
+test('draft preparation maps every real smoke consumer, never excludes the authenticated setup',()=>{
+  const file='tests/smoke/ci-preparation.cjs';
+  const expected=fs.readdirSync('tests/smoke').filter(f=>f.endsWith('.spec.js') &&
+    fs.readFileSync('tests/smoke/'+f,'utf8').includes('ci-preparation.cjs')).map(f=>'tests/smoke/'+f).sort();
+  const result=select([file],true);
+  assert.equal(result.mode,'focused');
+  assert.deepEqual(result.specs,expected);
+  assert.deepEqual(require('../../scripts/ci-impact.cjs').classify([{path:file,status:'M'}]).specs,expected);
+  assert.ok(!argumentsFor('vite',result.specs).includes('--no-deps'));
+  assert.equal(select([file],false).mode,'full');
+  assert.equal(select([file,'tests/smoke/test-helpers.js'],true).mode,'full');
 });
 
 test('focused CLI selects a single file, line and browser without accepting arbitrary flags', () => {

@@ -54,6 +54,9 @@ async function plan() {
   const pair=items=>Promise.all(configs.map(config=>list(config,items)));
   const [legacy,vite]=await pair([]);
   const {expectedIds,review,...summary}=audit(legacy,vite,read);
+  if(summary.changed || summary.legacyOnly || summary.viteOnly)
+    throw Error('Inventory divergence: '+JSON.stringify({changed:summary.changed,
+      fields:summary.changedFields,legacyOnly:summary.legacyOnly,viteOnly:summary.viteOnly}));
   const selected=(await pair(filter)).map(report=>verify(report,filter));
   if(selected[0].join()!==selected[1].join()) throw Error('Different selections');
   return {summary,review:review.map(r=>[r.file,r.hints.map(h=>h.kind)]),filter,perRuntime:selected[0].length};
@@ -82,7 +85,8 @@ if(require.main===module) plan().then(result=>{
   if(process.argv.length===3+2 && process.argv[2]==='--run') return run(result,...process.argv.slice(3));
   if(process.argv.length!==2) throw Error('Invalid arguments');
   return result;
-}).then(result=>console.log(JSON.stringify(result))).catch(()=>{
+}).then(result=>console.log(JSON.stringify(result))).catch(error=>{
+  if (error.message?.startsWith('Inventory divergence: ')) console.error(error.message);
   console.error('Field validation failed; retain both suites and inspect local evidence.');
   process.exitCode=1;
 });

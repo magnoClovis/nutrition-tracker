@@ -2,6 +2,34 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {prepareBackup,backupMode} = require('../smoke/ci-preparation.cjs');
 
+test('TemporalField keeps each locale reload and restores motion before assertions',async()=>{
+  const {prepareTemporal}=require('../smoke/ci-preparation.cjs');
+  for(const mode of [undefined,'reduced']){
+    const calls=[],info={annotations:[]};
+    const page={emulateMedia:async ({reducedMotion})=>calls.push(reducedMotion)};
+    for(const phase of ['open','pt','en','es']){
+      const result=await prepareTemporal(page,info,phase,async()=>{calls.push(phase);return phase;},mode);
+      assert.equal(result,phase);
+      assert.deepEqual(calls.splice(0),mode?['reduce',phase,null]:[phase]);
+    }
+    assert.deepEqual(info.annotations.map(a=>JSON.parse(a.description).phase),['open','pt','en','es']);
+    await assert.rejects(prepareTemporal(page,info,'pt',async()=>{},'skip'),/Invalid/);
+  }
+});
+
+test('TemporalField retains original failure on page close and never logs error content',async()=>{
+  const {prepareTemporal}=require('../smoke/ci-preparation.cjs');
+  const info={annotations:[]},calls=[];
+  const page={emulateMedia:async ({reducedMotion})=>{
+    calls.push(reducedMotion);
+    if(!reducedMotion)throw Error('closed');
+  }};
+  await assert.rejects(prepareTemporal(page,info,'es',async()=>{throw Error('fixture-private');},'reduced'),/fixture-private/);
+  assert.deepEqual(calls,['reduce',null]);
+  assert.doesNotMatch(JSON.stringify(info),/fixture-private/);
+  await assert.rejects(prepareTemporal(page,info,'pt',async()=>true,'reduced'),/closed/);
+});
+
 test('Diary layout pilot keeps all widths and themes, reloading on each theme change',()=>{
   const {diaryLayouts}=require('../smoke/ci-preparation.cjs');
   const baseline=diaryLayouts(), grouped=diaryLayouts('by-theme');

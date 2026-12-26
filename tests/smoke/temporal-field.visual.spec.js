@@ -112,10 +112,12 @@ test.describe('authenticated TemporalField visual contract', () => {
     await expectNoCriticalErrors(errors);
   });
 
-  test('takes every visible label from the selected app language', async ({ page }) => {
+  test('takes every visible label from the selected app language', async ({ page }, info) => {
     test.setTimeout(60000);
     await interceptOptionalExternalApis(page, { legacyDish: true });
-    const errors = await openApp(page);
+    const prepare = (phase,action) => require('./ci-preparation.cjs').prepareTemporal(
+      page, info, phase, action, process.env.TROFIA_TEMPORAL_PREPARATION);
+    const errors = await prepare('open', () => openApp(page));
     const languages = [
       ['pt', 'Escolher horário', 'Agora'],
       ['en', 'Choose time', 'Now'],
@@ -123,7 +125,7 @@ test.describe('authenticated TemporalField visual contract', () => {
     ];
 
     for (const [language, heading, nowLabel] of languages) {
-      await setAppLanguage(page, language);
+      await prepare(language, () => setAppLanguage(page, language));
       await openTimeField(page);
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: nowLabel, exact: true })).toBeVisible();

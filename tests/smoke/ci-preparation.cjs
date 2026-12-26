@@ -39,4 +39,26 @@ function diaryLayouts(mode='baseline') {
   if(mode!=='by-theme')throw Error('Invalid Diary layout mode');
   return themes.flatMap(theme=>widths.map((width,i)=>({width,theme,reload:i===0})));
 }
-module.exports = {prepareBackup,backupMode,diaryLayouts};
+// Keep all language writes, reloads and assertions. Restore media before
+// interacting with the field, including when a navigation fails.
+async function prepareTemporal(page, info, phase, action, mode='baseline') {
+  if (!['baseline','reduced'].includes(mode) || !['open','pt','en','es'].includes(phase))
+    throw Error('Invalid temporal preparation');
+  const start = performance.now();
+  if (mode === 'reduced') await page.emulateMedia({reducedMotion:'reduce'});
+  let failed = false;
+  try {
+    return await action();
+  } catch (error) {
+    failed = true;
+    throw error;
+  } finally {
+    info.annotations.push({type:'temporal-preparation',
+      description:JSON.stringify({phase,mode,ms:Math.round(performance.now()-start)})});
+    if (mode === 'reduced') {
+      try { await page.emulateMedia({reducedMotion:null}); }
+      catch (error) { if (!failed) throw error; }
+    }
+  }
+}
+module.exports = {prepareBackup,backupMode,diaryLayouts,prepareTemporal};
