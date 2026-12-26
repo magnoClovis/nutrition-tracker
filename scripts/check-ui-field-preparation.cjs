@@ -24,22 +24,25 @@ async function measure(browser, name, width, combine) {
         </script>` });
     });
     await page.goto('https://fields.invalid/');
-    const options = { combine, defaultDarkFlag: name !== 'temporal' };
+    const defaultDarkFlag = !['temporal','rv11','choice','metrics-choice','pantry-choice'].includes(name);
+    const options = { combine, defaultDarkFlag };
     if (name === 'metrics') options.session = async p => {
       assert.equal(await p.locator('html').getAttribute('lang'), 'pt');
       sessions++;
     };
     const setTheme = await prepareThemes(page, options);
-    const themes = name === 'search' ? ['light', 'dark'] : ['light', 'dark', 'light', 'dark'];
+    const paired = ['quantity','temporal','metrics','selection'].includes(name);
+    const themes = Array(name === 'shell' ? 4 : paired ? 2 : 1).fill(['light','dark']).flat();
     for (const [index, theme] of themes.entries()) {
-      if (name !== 'search') await page.setViewportSize(index < 2
+      if (name === 'shell') await page.setViewportSize({width:[1024,1280,1440,1920][Math.floor(index/2)],height:1000});
+      else if (paired) await page.setViewportSize(index < 2
         ? { width: 1280, height: 850 } : { width: 390, height: 844 });
       await setTheme(theme);
       assert.deepEqual(await page.evaluate(() => [
         document.documentElement.lang, localStorage.appLang, sessionStorage.writes,
         localStorage.appDarkMode, localStorage.appThemePolicyVersion,
         localStorage.getItem('appThemeDefaultDarkV1')
-      ]), ['pt', 'pt', '1', String(theme === 'dark'), '2', name === 'temporal' ? null : '1']);
+      ]), ['pt', 'pt', '1', String(theme === 'dark'), '2', defaultDarkFlag ? '1' : null]);
     }
     assert.equal(sessions, name === 'metrics' ? 1 : 0);
     const combined = combine ?? ((process.env.TROFIA_CI_FIELD_PREP ?? 'combined') === 'combined');
@@ -54,7 +57,8 @@ async function main() {
   const browser = await chromium.launch();
   try {
     for (const width of [1280, 390]) {
-      for (const name of ['search', 'quantity', 'temporal', 'metrics']) {
+      for (const name of ['search', 'quantity', 'temporal', 'metrics', 'shell', 'rv11',
+        'choice','metrics-choice','pantry-choice','dialog','searchable','selection']) {
         const original = await measure(browser, name, width, false);
         const combined = await measure(browser, name, width, true);
         const selected = await measure(browser, name, width, undefined);

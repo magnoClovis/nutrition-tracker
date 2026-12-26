@@ -2,6 +2,8 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- 26/12/2026 — Sobre 067208f, preparação conjunta de idioma/tema em oito cenários adicionais. Chromium sintético: 64 → 48 recargas nas duas larguras iniciais, sem extrapolar minutos. Descoberta idêntica por ID, arquivo, título e projeto nos 221 casos de cada configuração. A/B autenticado e CI pendentes. Sem alterações no app, na conta, em limites ou em asserções de produto.
+
 - 24/12/2026 — #385 integrado em f180767. Ranking de duração e leitura alternativa de logs consultivos; piloto by-theme do Diário opcional, sem alterar o padrão. Revisão integral 51593403670 verde. Na main, preflight 51611306974 aprovado em 30 s, CI 51611306985 aprovada em 98 min 05 s (legado 211 aprovados e 10 pulados, Vite 221 aprovados e CSP verde) e Pages 51627688084 aprovado em 1 min 50 s. Sem comprovação de ganho sustentado; CI-OPT segue em andamento.
 
 - 24/12/2026 — Piloto do Diário em 1a11440, legado autenticado serial (reservas 51572755414 e 51573184896): baseline e by-theme 3/3 cada, incluindo preparação, sem pulos nem instabilidade observada. Desktop + mobile: 54,662 + 55,896 s contra 38,560 + 39,905 s; totais com preparação e coordenação 157,151 s contra 116,354 s. Primeiro par em ordem fixa, não comprova ganho sustentado nem autoriza ativação.
@@ -42,6 +44,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Inventário local:** `node scripts/ci-smoke-inventory.cjs` em 28 specs (inclui cutover): 59 ocorrências de openApp, 23 reloads explícitos, 40 chamadas de troca de idioma, 3 contextos e 5 esperas fixas. Contagem textual, não frequência de execução ou prova de redundância. Dois testes unitários do inventário aprovados. Medição em execução e comparação controlada pendentes.
 
 ### [CI-OPT-B] - Repetição seletiva
+
+- 26/12/2026 — Em andamento local: contraprova no próprio job Vite somente para 503 externo isolado no cenário de geometria, sem aprovar a falha. Artefato 17904738275 elegível, prévia 2/221; 112 testes de CI, workflow e console verdes. Sem recorte autenticado nesta etapa. Não reutiliza outro SHA nem altera a verificação de CSP. Ver CI_OPT_POLITICAS para consumidores e reversão.
 
 - 25/12/2026 — B4/B5 em progresso local sobre 503a699. Validador de recorte em scripts/ci-retry-local.cjs: artefato 17846622497 da tentativa 1 de 51767546094 comparado à contraprova local já existente. Dois IDs limpos (preparação + Temporal móvel) de 221, 28.059 ms somados na contraprova. Demo isolada repetiu um caso de três; 100/100 testes CI/workflows. Não substitui CI, CSP ou aprovação. Procedimento, limites e reversão em CI_OPT_POLITICAS.md.
 

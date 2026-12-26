@@ -17,18 +17,6 @@ test.describe('authenticated Metrics ChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
-
   async function openNutritionProfile(page, labels = { metrics: /M.tricas/i, goals: 'Metas' }) {
     await clickByTutorialKeyOrText(page, 'tab-metricas', labels.metrics);
     await page.getByRole('tab', { name: labels.goals, exact: true }).click();
@@ -39,10 +27,10 @@ test.describe('authenticated Metrics ChoiceField visual contract', () => {
     test.setTimeout(90000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page, {defaultDarkFlag:false});
 
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
       await openNutritionProfile(page);
 
       const profile = page.locator('[data-tutorial="nutrition-profile"]');

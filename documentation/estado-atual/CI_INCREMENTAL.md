@@ -4,6 +4,8 @@
 
 ## Procedimento
 
+Proposta local de 26/12/2026: CI_OPT_COUNTERCHECK relata uma contraprova automática no job Vite para um 503 externo isolado na geometria, sem mascarar a falha original. Ver CI_OPT_POLITICAS.md para critérios. Não é autorização de reaproveitamento ou de merge.
+
 Piloto local consultivo de 25/12/2026 (B4/B5/J2): na raiz de uma worktree limpa do SHA de um push falho da main, com gh autenticado, Python 3 e dependências instaladas, usar `node scripts/ci-retry-local.cjs vite ID_ARTEFATO_FALHA N_TENTATIVA --preview` (ou legacy). Omitir o modo também só calcula a seleção. O script pode ser chamado por caminho absoluto de outra worktree para análise histórica, não para executar.
 
 - `--compare caminho.json`: comparar os IDs da contraprova local; não comprova a origem do JSON.

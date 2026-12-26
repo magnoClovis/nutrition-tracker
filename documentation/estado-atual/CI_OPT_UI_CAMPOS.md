@@ -1,5 +1,11 @@
 # CI-OPT-UI — preparação de campos
 
+## 26/12/2026 — extensão local pelo Principal, base 067208f
+
+Além dos quatro recortes originais, consolidar a primeira aplicação de tema e português em desktop-shell, RV-11 de i4b-add-sheet, choice-field, metrics-choice-field, pantry-choice-field, generic-dialog, searchable-choice-field e selection-controls. Preservados os sinalizadores individuais de tema, ambos os temas, larguras, verificações de idioma e testes de persistência. Não mexer em navegação do produto ou em recargas sob teste. RV-11 agora também aguarda o fim da abertura pelo helper comum.
+
+Em scripts/check-ui-field-preparation.cjs com DOM e armazenamento simulados: em cada largura inicial (1280 e 390), shell 9 → 8, seis pares 3 → 2 e seleção 5 → 4, total dos oito 32 → 24. A/B autenticado ainda necessário nos dois ambientes. Para comparar, usar TROFIA_CI_FIELD_PREP=baseline e depois combined; para reverter integralmente, restaurar as preparações anteriores. Não é uma medição de tempo real.
+
 Piloto local sobre ca19c17. Em quatro testes visuais a configuração de português recarregava a página imediatamente antes da primeira recarga de tema. O modo opcional grava o tema antes da preparação de português e usa a recarga de setAppLanguage para aplicar ambos. Cada tema posterior continua recarregando. A configuração normal continua disponível por padrão.
 
 ## Medição de 22/12/2026

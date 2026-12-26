@@ -96,15 +96,9 @@ test.describe('I4-B Add sheet orchestration', () => {
   test('RV-11 keeps the draft on return and reviews the estimate before logging', async ({ page }) => {
     await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page, {defaultDarkFlag:false});
     for (const theme of ['light', 'dark']) {
-      await page.evaluate(value => {
-        localStorage.setItem('appDarkMode', String(value === 'dark'));
-        localStorage.setItem('appThemePolicyVersion', '2');
-        localStorage.setItem('appThemePreference', value);
-      }, theme);
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await setTheme(theme);
       const sheet = await openManualAdd(page, 'describe');
       await expect(page.locator('[data-app-header][data-active-tab="diario"][inert]')).toHaveCount(1);
       const draft = sheet.locator('#dish-description');

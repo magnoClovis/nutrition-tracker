@@ -289,6 +289,16 @@ jobs:
           if (!$env:NUTRITION_TEST_EMAIL -or !$env:NUTRITION_TEST_PASSWORD) { throw 'Missing authenticated test account' }
           npm run test:smoke:vite
 
+      # Diagnostic only. Do not mask the failed step or replace the original report.
+      - name: Countercheck isolated external 503 in Vite geometry
+        if: ${{ failure() && !cancelled() && steps.vite_smoke.outcome == 'failure' && github.run_attempt == '1' }}
+        timeout-minutes: 4
+        env:
+          NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
+          NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
+          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
+        run: node scripts/ci-vite-countercheck.cjs
+
       - name: Observe Vite smoke evidence (advisory)
         id: vite_observation
         if: ${{ !cancelled() && steps.vite_smoke.outcome != 'skipped' }}

@@ -31,27 +31,15 @@ test.describe('authenticated ChoiceField visual contract', () => {
     await reviewDishDescription(page);
   }
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
-
   test('matches the approved light/dark sheet on desktop and mobile', async ({ page }) => {
     test.setTimeout(60000);
     await installPantryFixture(page);
     await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page, {defaultDarkFlag:false});
 
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
       await openAddScreen(page);
 
       const trigger = page.locator('#manual-meal-choice-trigger, #describe-meal-choice-trigger');

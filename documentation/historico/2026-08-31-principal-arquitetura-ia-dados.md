@@ -2,6 +2,8 @@
 
 ### [CI-OPT-A] - Instrumentação e inicialização
 
+- 26/12/2026 — Sobre 067208f, preparação conjunta de idioma/tema em oito cenários adicionais. Chromium sintético: 64 → 48 recargas nas duas larguras iniciais, sem extrapolar minutos. Descoberta idêntica por ID, arquivo, título e projeto nos 221 casos de cada configuração. A/B autenticado e CI pendentes. Sem alterações no app, na conta, em limites ou em asserções de produto.
+
 - 24/12/2026 — #385 integrado em f180767. Ranking de duração e leitura alternativa de logs consultivos; piloto by-theme do Diário opcional, sem alterar o padrão. Revisão integral 51593403670 verde. Na main, preflight 51611306974 aprovado em 30 s, CI 51611306985 aprovada em 98 min 05 s (legado 211 aprovados e 10 pulados, Vite 221 aprovados e CSP verde) e Pages 51627688084 aprovado em 1 min 50 s. Sem comprovação de ganho sustentado; CI-OPT segue em andamento.
 - Primeiro commit 1a11440 às 09:32:04 UTC; merge às 15:07:23 UTC. Preflight 51576553941, draft integral 51576553901 e revisão integral 51593403670 aprovados em 5b8daad sobre 6e105f7: em cada integral, legado 211 aprovados e 10 pulados, Vite 221 aprovados e CSP verde. Jobs parciais inaplicáveis. Árvore ad6900f idêntica no merge. Busca por ci-efficiency, ci-observation-summary, diaryLayouts e TROFIA_DIARY_LAYOUT_MODE em scripts, testes e workflows; 82/82 unitários ci-* após integração. Sem mudança no produto.
 - Tempo decorrido: 5 h 35 min 19 s (20.119 s)
@@ -60,6 +62,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **PRs/commits relacionados:** plano separado do #367; sem PR próprio.
 
 ### [CI-OPT-B] - Repetição seletiva
+
+- 26/12/2026 — Em andamento local: contraprova no próprio job Vite somente para 503 externo isolado no cenário de geometria, sem aprovar a falha. Artefato 17904738275 elegível, prévia 2/221; 112 testes de CI, workflow e console verdes. Sem recorte autenticado nesta etapa. Não reutiliza outro SHA nem altera a verificação de CSP. Ver CI_OPT_POLITICAS para consumidores e reversão.
 
 - 25/12/2026 — B4/B5 em progresso local sobre 503a699. Validador de recorte em scripts/ci-retry-local.cjs: artefato 17846622497 da tentativa 1 de 51767546094 comparado à contraprova local já existente. Dois IDs limpos (preparação + Temporal móvel) de 221, 28.059 ms somados na contraprova. Demo isolada repetiu um caso de três; 100/100 testes CI/workflows. Não substitui CI, CSP ou aprovação. Procedimento, limites e reversão em CI_OPT_POLITICAS.md.
 

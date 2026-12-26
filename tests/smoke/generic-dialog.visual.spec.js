@@ -71,19 +71,6 @@ test.describe('authenticated GenericDialog visual and accessibility contract', (
     }, template);
   }
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appThemeDefaultDarkV1', '1');
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
-
   async function expectOpenDialog(page, { kind, title, tone = 'action' }) {
     const dialog = page.locator('[data-generic-dialog="true"]');
     await expect(dialog).toBeVisible();
@@ -159,11 +146,11 @@ test.describe('authenticated GenericDialog visual and accessibility contract', (
     await installDialogFixture(page);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page);
     const stylesByTheme = {};
 
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
 
       const confirmDialog = await openFeedbackConfirm(page);
       await expect(confirmDialog.locator('[data-generic-dialog-primary="true"]')).toBeFocused();

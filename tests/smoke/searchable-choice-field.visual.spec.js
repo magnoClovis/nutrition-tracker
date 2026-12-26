@@ -76,19 +76,6 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
     }, fixture);
   }
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appThemeDefaultDarkV1', '1');
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
-
   async function openSavedMealIngredient(page, pantryLabel = /Alimentos|Foods/i) {
     await clickByTutorialKeyOrText(page, 'tab-despensa', pantryLabel);
     const mealsTab = page.locator('[data-screen="despensa"]')
@@ -154,11 +141,11 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
     await installDynamicFixture(page);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page);
     const scrollbarByTheme = {};
 
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
       const ingredientTrigger = await openSavedMealIngredient(page);
       const sheet = page.locator('[data-searchable-choice-field-sheet="true"]');
       const results = sheet.locator('[data-searchable-choice-field-results="true"]');

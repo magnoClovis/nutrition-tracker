@@ -18,19 +18,6 @@ test.describe('authenticated CheckboxField and SliderField visual contract', () 
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appThemeDefaultDarkV1', '1');
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
-
   async function openMealSuggestionControls(page, diaryLabel = /Di.rio|Diary/i) {
     await clickByTutorialKeyOrText(page, 'tab-diario', diaryLabel);
     const openButton = page.locator('[data-tutorial="suggest-meal-button"]:visible').first();
@@ -60,7 +47,7 @@ test.describe('authenticated CheckboxField and SliderField visual contract', () 
     await installPantryFixture(page);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page);
 
     const cases = [
       [{ width: 1280, height: 850 }, 'light'],
@@ -72,7 +59,7 @@ test.describe('authenticated CheckboxField and SliderField visual contract', () 
 
     for (const [viewport, theme] of cases) {
       await page.setViewportSize(viewport);
-      await setTheme(page, theme);
+      await setTheme(theme);
       const suggestionBlock = await openMealSuggestionControls(page);
       await exposeEveryControl(page, suggestionBlock);
 
