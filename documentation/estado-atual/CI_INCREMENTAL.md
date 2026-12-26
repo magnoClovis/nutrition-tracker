@@ -1,5 +1,9 @@
 # CI incremental do Trofia
 
+26/12/2026 — Lotes locais em avaliação. Exclusivamente index.html com troca textual simples do título no head: comparar os blobs do diff acumulado no Git, sem confundir o título SVG. Rascunho seleciona app-orchestration e initial-loading.visual com preparação, e a identidade unitária confere Trofia no head. Outra edição no arquivo ou escopo misto conserva integral. Reversão: retirar o caso especial.
+
+No quick público com orçamento 4, ci-focused executa duas configurações em paralelo com 2 workers cada, servidores distintos, saídas test-results/public-legacy e public-vite, reporter list, sem credenciais de teste ou dependência autenticada. Aguarda ambas e falha se uma falhar. TROFIA_PUBLIC_SERIAL=1 restaura a ordem anterior. Focado autenticado segue serial. Descoberta simultânea comprovada (26 por ambiente); duração e estabilidade em execução pendentes. Não confundir com integral.
+
 26/12/2026 — Piloto local sobre 1092d81, não ativo na main. Alteração isolada de tests/smoke/ci-preparation.cjs em draft cobre backup-preview-diagnostic, desktop-diary.visual e temporal-field.visual com preparação autenticada. Para telas, unir o mapa incremental ao de impacto: Despensa 6, Métricas 4, Diário 11 (integral por ultrapassar oito). Outros riscos continuam acumulados e revisão permanece integral. Testes confrontam os consumidores reais do helper. Se houver divergência, manter integral; reverter os dois mapas em conjunto para desfazer o piloto.
 
 **CI-INCREMENTAL · Trofia-Principal · 20/12/2026 · em andamento.** Válida para Principal, UIUX e demais frentes quando integrada. Não altera aplicativo, conta de teste, permissões nem publicação.

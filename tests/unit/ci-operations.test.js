@@ -159,7 +159,12 @@ test('critical paths retain full CI and flag login and backup consumers for earl
 });
 
 test('risk is cumulative and a title cannot mask other changes', () => {
-  const title = {...change('index.html'),before:'  <title>Trofia</title>',after:'  <title>Início</title>'};
+  const before=require('node:fs').readFileSync('index.html','utf8');
+  const title = {...change('index.html'),before,after:before.replace(/^  <title>.*<\/title>$/m,'  <title>Início de teste</title>')};
+  const icon=before.replace(/(<body>[\s\S]*?<title>)[^<]+/,'$1Ícone');
+  assert.notEqual(icon,before);
+  assert.equal(classify([{...title,after:icon}]).risk,'R5');
+  assert.equal(classify([{...title,after:title.after.replace('<body>','<body class="new">')}]).risk,'R5');
   assert.equal(classify([change('README.md')]).risk,'R0');
   assert.equal(classify([title]).risk,'R1');
   assert.equal(classify([change('tests/smoke/metrics-choice-field.visual.spec.js')]).risk,'R2');

@@ -32,7 +32,8 @@ test('TemporalField retains original failure on page close and never logs error 
 
 test('Diary layout pilot keeps all widths and themes, reloading on each theme change',()=>{
   const {diaryLayouts}=require('../smoke/ci-preparation.cjs');
-  const baseline=diaryLayouts(), grouped=diaryLayouts('by-theme');
+  const baseline=diaryLayouts('baseline'), grouped=diaryLayouts('by-theme');
+  assert.deepEqual(diaryLayouts(),grouped);
   assert.deepEqual(baseline.map(r=>r.width),[1280,1280,1440,1440,1920,1920]);
   assert.deepEqual(baseline.map(r=>r.theme),['light','dark','light','dark','light','dark']);
   const pairs=rows=>rows.map(r=>r.width+':'+r.theme).sort();

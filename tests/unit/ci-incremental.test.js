@@ -129,6 +129,38 @@ test('focused CLI selects a single file, line and browser without accepting arbi
   assert.throws(() => argumentsFor('vite', [smoke], 'auth-setup'));
 });
 
+test('only an isolated document title selects orchestration and splash in draft',()=>{
+  const before=fs.readFileSync('index.html','utf8');
+  const after=before.replace(/^  <title>.*<\/title>$/m,'  <title>Início de teste</title>');
+  const {base,head}=event.pull_request;
+  const inspect=(html,paths='index.html\0')=>plan(event,(cmd,...args)=>{
+    if(cmd==='merge-base')return base.sha;
+    if(cmd==='show')return args[0]===head.sha+':index.html'?html:before;
+    return args.includes('--raw')?':100644 100644 '+base.sha+' '+head.sha+' M\0index.html\0':paths;
+  });
+  assert.equal(inspect(after).mode,'focused');
+  assert.deepEqual(inspect(after).specs,['tests/smoke/app-orchestration.spec.js',splash]);
+  assert.equal(inspect(after+'\n<script></script>').mode,'full');
+  assert.equal(inspect(after,'index.html\0firestore.rules\0').mode,'full');
+});
+
+test('public pair isolates output, drops credentials, waits for both and propagates failures',async()=>{
+  const {publicPair}=require('../../scripts/ci-focused');
+  const started=[];
+  const env={NUTRITION_TEST_EMAIL:'dummy',TROFIA_CI_APP_CHECK_TOKEN:'dummy',PLAYWRIGHT_JSON_OUTPUT_FILE:'x'};
+  await publicPair([splash],async(args,clean)=>{
+    assert.deepEqual(clean,{TROFIA_PUBLIC_SMOKE:'1'});
+    assert.ok(args.includes('--workers=2') && args.includes('--no-deps'));
+    started.push(args.find(a=>a.startsWith('--output=')));
+    await Promise.resolve();
+    assert.equal(started.length,2);
+    return 0;
+  },env);
+  assert.deepEqual(started,['--output=test-results/public-legacy','--output=test-results/public-vite']);
+  await assert.rejects(publicPair([smoke],()=>0));
+  for(const code of [1,null])await assert.rejects(publicPair([splash],a=>a.at(-1).endsWith('vite')?code:0));
+});
+
 test('only authenticated jobs use the shared queue and the final check requires both jobs', () => {
   const workflow = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
   assert.match(workflow, /types: .*ready_for_review/);

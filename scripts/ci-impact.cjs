@@ -35,9 +35,16 @@ const full = () => ({risk:'R5', mode:'full', specs:[]});
 
 function titleOnly(before, after) {
   const title = /^  <title>[\p{L}\p{N} .:–-]{1,80}<\/title>$/gmu;
-  return typeof before === 'string' && typeof after === 'string' && before !== after &&
-    [before,after].every(s => s.match(title)?.length === 1 && s.match(/<title\b/gi)?.length === 1) &&
-    before.replace(title,'') === after.replace(title,'');
+  function isolate(html) {
+    if(typeof html!=='string')return null;
+    const head=html.match(/<head>[\s\S]*?<\/head>/gi);
+    if(head?.length!==1)return null;
+    const section=head[0];
+    if(section.match(/<title\b/gi)?.length!==1 || section.match(title)?.length!==1)return null;
+    return html.replace(section,()=>section.replace(title,'  <title></title>'));
+  }
+  const left=isolate(before);
+  return left!==null && before!==after && left===isolate(after);
 }
 
 // Input must cover the entire PR, never just the latest commit. Not a merge gate.

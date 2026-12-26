@@ -1,5 +1,35 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-LOTE-1] - Velocidade
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** agrupar validações sem perder cobertura.
+- **O que se planeja fazer:** A4/A6/A7/A8, D3/D4/D5, H3 e I2: consolidar preparação, equivalência legado/Vite, cache e ordem por risco.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, tests/unit, CI_OPT_POLITICAS.md.
+- **O que foi feito:** Diário agrupado por tema nesta cópia; seis combinações e dois estados preservados. Descoberta: 221 casos comuns, sem divergências; retirada do legado ainda não autorizada pela evidência. Validação conjunta local: 1.879 unitários aprovados, integração pendente.
+
+### [CI-OPT-LOTE-2] - Seleção
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** agrupar validações sem perder cobertura.
+- **O que se planeja fazer:** B4/B5, C5/C6/C8 e F2: repetir falhas com dependências, reconciliar impacto e reuso, controlar substituições.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, tests/unit, CI_OPT_POLITICAS.md.
+- **O que foi feito:** Título do head isolado em draft; título SVG preservado. Prévia após correção reúne falhas, ausentes, dependências e consumidores do impacto sem dispensar validação integral. Validação conjunta local: 1.879 unitários aprovados, integração pendente.
+
+### [CI-OPT-LOTE-3] - Manutenção
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** agrupar validações sem perder cobertura.
+- **O que se planeja fazer:** E1/E3/E5/E8/E9 e J2/J5: paralelizar tarefas independentes, revisar obsolescência, periodicidade e eficiência.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, tests/unit, CI_OPT_POLITICAS.md.
+- **O que foi feito:** Dois processos por ambiente no par público; descoberta 26+26 sem sessão. Reuso da descoberta para revisão estática e análise consultiva da periodicidade no run 51919033430. Validação conjunta local: 1.879 unitários aprovados, integração pendente.
+
 ### [CI-OPT-A] - Instrumentação e inicialização
 
 - **26/12/2026 — local, após 1092d81:** Ensaio offline reproduzível: node scripts/ci-temporal-probe.cjs. HTML real, armazenamento simulado e rede interceptada; quatro aberturas por modo e largura. 390 px: 13.767 → 5.507 ms; 1280 px: 13.748 → 5.523 ms. Não mede autenticação nem a CI. Gate remoto pendente.

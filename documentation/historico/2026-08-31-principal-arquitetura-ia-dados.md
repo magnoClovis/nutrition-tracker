@@ -1,5 +1,47 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-LOTE-1] - Velocidade
+
+- **Status:** em andamento.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** consolidar validações técnicas sem concorrer com a UIUX.
+- **O que se planeja fazer:** A4/A6/A7/A8, D3/D4/D5, H3 e I2: consolidar preparação, equivalência legado/Vite, cache e ordem por risco.
+- **Recursos/arquivos principais envolvidos:** ci-preparation.cjs, ci-legacy-review.cjs e ci-preparation.test.js.
+- **O que foi feito:** Diário agrupado por tema nesta cópia; seis combinações e dois estados preservados. Descoberta: 221 casos comuns, sem divergências; retirada do legado ainda não autorizada pela evidência. Busca por imports, variáveis e consumidores nos scripts, workflows e testes; contratos cobertos por 118 testes focados e 1.879 unitários totais, zero skips. Sem alteração do produto Web/Android; iOS não aplicável.
+- **Alinhamento:** parcial; conferir critérios e reversão em CI_OPT_POLITICAS e CI_INCREMENTAL.
+- **PRs/commits relacionados:** base local 97d70eb após 1092d81, sem alterar #390.
+
+### [CI-OPT-LOTE-2] - Seleção
+
+- **Status:** em andamento.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** consolidar validações técnicas sem concorrer com a UIUX.
+- **O que se planeja fazer:** B4/B5, C5/C6/C8 e F2: repetir falhas com dependências, reconciliar impacto e reuso, controlar substituições.
+- **Recursos/arquivos principais envolvidos:** ci-impact.cjs, ci-incremental.js, ci-retry-preview.cjs, ci-smoke-report.cjs e trofia-identity.test.js.
+- **O que foi feito:** Título do head isolado em draft; título SVG preservado. Prévia após correção reúne falhas, ausentes, dependências e consumidores do impacto sem dispensar validação integral. Busca por imports, variáveis e consumidores nos scripts, workflows e testes; contratos cobertos por 118 testes focados e 1.879 unitários totais, zero skips. Sem alteração do produto Web/Android; iOS não aplicável.
+- **Alinhamento:** parcial; conferir critérios e reversão em CI_OPT_POLITICAS e CI_INCREMENTAL.
+- **PRs/commits relacionados:** base local 97d70eb após 1092d81, sem alterar #390.
+
+### [CI-OPT-LOTE-3] - Manutenção
+
+- **Status:** em andamento.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** consolidar validações técnicas sem concorrer com a UIUX.
+- **O que se planeja fazer:** E1/E3/E5/E8/E9 e J2/J5: paralelizar tarefas independentes, revisar obsolescência, periodicidade e eficiência.
+- **Recursos/arquivos principais envolvidos:** ci-focused.js, ci-cadence.cjs e ci-smoke-observation.cjs.
+- **O que foi feito:** Dois processos por ambiente no par público; descoberta 26+26 sem sessão. Reuso da descoberta para revisão estática e análise consultiva da periodicidade no run 51919033430. Busca por imports, variáveis e consumidores nos scripts, workflows e testes; contratos cobertos por 118 testes focados e 1.879 unitários totais, zero skips. Sem alteração do produto Web/Android; iOS não aplicável.
+- **Alinhamento:** parcial; conferir critérios e reversão em CI_OPT_POLITICAS e CI_INCREMENTAL.
+- **PRs/commits relacionados:** base local 97d70eb após 1092d81, sem alterar #390.
+
 ### [CI-OPT-A] - Instrumentação e inicialização
 
 - **26/12/2026 — local, após 1092d81:** Ensaio offline reproduzível: node scripts/ci-temporal-probe.cjs. HTML real, armazenamento simulado e rede interceptada; quatro aberturas por modo e largura. 390 px: 13.767 → 5.507 ms; 1280 px: 13.748 → 5.523 ms. Não mede autenticação nem a CI. Gate remoto pendente.

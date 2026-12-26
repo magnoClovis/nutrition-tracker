@@ -78,6 +78,15 @@ test('legacy rehearsal retains both suites on unreviewed skips, drift or unstabl
   assert.equal(retirementTrial(discovery,legacy,vite,skips).mode,'retain-both');
 });
 
+test('maintenance counts distinct source lines once per file, never raw values',()=>{
+  const {maintenance}=require('../../scripts/ci-legacy-review.cjs');
+  const data=list();
+  data.suites[0].suites[0].specs[0].tests.push({...data.suites[0].suites[0].specs[0].tests[0],projectId:'mobile'});
+  const result=maintenance(data,()=>source()+'\npage.reload(); page.reload();\npage.waitForTimeout(100);\nbrowser.newContext();');
+  assert.deepEqual(result,{files:1,credentials:1,skip:1,runtime:1,reload:1,'fixed-wait':1,context:1});
+  assert.throws(()=>maintenance(data,()=>''));
+});
+
 test('discovery is not execution or evidence of equivalent assertions',()=>{
   const result = audit(list(),list(),source);
   assert.equal(result.common,1);

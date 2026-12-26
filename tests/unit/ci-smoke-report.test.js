@@ -114,6 +114,32 @@ test('diagnostic filter expands setup, accounts for missing cases and never gran
   assert.equal(attempt().mode,'full');
 });
 
+test('after a fix include clean affected cases alongside failures, missing cases and setup',()=>{
+  const {rehearsal}=require('../../scripts/ci-retry-preview.cjs');
+  const {report}=graph(), {list}=discovery();
+  const config={metadata:{trofiaRuntime:'vite'},projects:['setup','auth','mobile','desktop','other']
+    .map(name=>({name,dependencies:name==='mobile'?['auth']:name==='auth'?['setup']:[]}))};
+  report.config=list.config=config;
+  list.suites.push({title:'changed.spec.js',specs:list.suites[0].specs.splice(5,1)});
+  report.suites[0].specs.pop();
+  const saved=structuredClone(report);
+  const preview=affected=>rehearsal('vite',report,config,flags=>{
+    const filtered=structuredClone(list);
+    if(flags.length>2)for(const suite of filtered.suites)suite.specs=suite.specs.filter(s=>
+      new RegExp(flags[3]).test([s.tests[0].projectId,suite.title,s.title].join(' ')));
+    return filtered;
+  },()=>'',undefined,affected);
+  const plan=preview(['tests/smoke/changed.spec.js']);
+  assert.equal(plan.selected,5);
+  assert.equal(plan.missing,1);
+  assert.equal(plan.notClean,1);
+  assert.equal(plan.reuse,false);
+  assert.deepEqual(report,saved);
+  assert.equal(preview(['tests/smoke/example.spec.js','tests/smoke/changed.spec.js']).mode,'full');
+  for(const file of ['tests/smoke/absent.spec.js','../changed.spec.js'])
+    assert.equal(preview([file]).mode,'full');
+});
+
 function pair() {
   const {report,target} = graph();
   const repeat = structuredClone(report);

@@ -66,6 +66,13 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
     const range = base + '...' + head;
     const files = git('diff', '--no-renames', '--name-only', '-z', range, '--').split('\0').filter(Boolean);
     if (files.some(file => !fs.existsSync(file))) return full('remoção ou renomeação');
+    // Narrow only the isolated document title, never an SVG title or a mixed PR.
+    if (files.length===1 && files[0]==='index.html') {
+      const impact=require('./ci-impact.cjs').fromGit(base,head,git);
+      if (impact.risk==='R1' && impact.mode==='advisory' && impact.specs.length &&
+          impact.specs.every(file=>fs.existsSync(file))) return select(impact.specs,true);
+      return full('HTML estrutural');
+    }
     const result = select(files, true);
     return result.specs.every(file => fs.existsSync(file)) ? result : full('spec ausente');
   } catch {

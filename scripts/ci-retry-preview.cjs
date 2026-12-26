@@ -5,7 +5,7 @@ const {createHash}=require('node:crypto');
 const {analyze,diagnosticPlan}=require('./ci-smoke-report.cjs');
 const {verifyFilter}=require('./ci-smoke-selection.cjs');
 const hash=project=>createHash('sha256').update(JSON.stringify([project])).digest('hex');
-function rehearsal(runtime,report,config,discover,source,onVerified) {
+function rehearsal(runtime,report,config,discover,source,onVerified,affected=[]) {
   const fallback={mode:'full',reuse:false};
   try {
     const list=discover(['--list','--reporter=json']);
@@ -21,12 +21,24 @@ function rehearsal(runtime,report,config,discover,source,onVerified) {
       if(!/^[a-z0-9.-]+\.js$/.test(suite.title) ||
          /\bserial\b|describe\s*\.\s*configure/.test(source(suite.title)))return fallback;
     }
+    // A changed file invalidates every case in its spec, even prior passes.
+    // Filter the old observations, never mutate the original failure report.
+    if(!Array.isArray(affected)||affected.some(f=>!/^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/.test(f)))return fallback;
+    const files=new Set(affected.map(f=>f.slice('tests/smoke/'.length)));
+    const invalidate=new Set();
+    for (const suite of list.suites){
+      if(!files.delete(suite.title))continue;
+      const current=analyze({errors:[],suites:[suite]}).rows;
+      if(!current.length)return fallback;
+      current.forEach(r=>invalidate.add(r.id));
+    }
+    if(files.size)return fallback;
     const inventory=analyze(list).rows.map(({id,project})=>({
       id,project,requires:projects.get(project),serial:null
     }));
     const target={inventory,ids:inventory.map(i=>i.id)};
     let filter;
-    const plan=verifyFilter(diagnosticPlan(report,target),target,list,flags=>{
+    const plan=verifyFilter(diagnosticPlan(report,target,invalidate),target,list,flags=>{
       filter=flags.slice(2);
       return discover(flags);
     });
@@ -43,7 +55,7 @@ function rehearsal(runtime,report,config,discover,source,onVerified) {
       outsideFilter:outside.length,outsideCaseMs,savingsMs:null};
   } catch {return fallback;}
 }
-function previewLocal(runtime,report,list,onVerified){
+function previewLocal(runtime,report,list,onVerified,affected){
     if(!['vite','legacy'].includes(runtime))return {mode:'full',reuse:false};
     const {readFileSync}=require('node:fs');
     const {execFileSync}=require('node:child_process');
@@ -55,11 +67,22 @@ function previewLocal(runtime,report,list,onVerified){
       [require.resolve('@playwright/test/cli'),'test','--config',file,...flags],
       {env,encoding:'utf8',timeout:30000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
     return rehearsal(runtime,report,require(require('node:path').resolve(file)),
-      discover,name=>readFileSync('tests/smoke/'+name,'utf8'),onVerified);
+      discover,name=>readFileSync('tests/smoke/'+name,'utf8'),onVerified,affected);
 }
 if(require.main===module){
   try {
-    const result=previewLocal(process.argv[2],JSON.parse(require('node:fs').readFileSync(0,'utf8')));
+    const [runtime,flag,base,head,...rest]=process.argv.slice(2);
+    let affected=[];
+    if(flag!==undefined){
+      if(flag!=='--after-fix'||rest.length||!base||!head)throw Error('arguments');
+      const git=(...args)=>require('node:child_process').execFileSync('git',args,{encoding:'utf8'}).trim();
+      if(![base,head].every(ref=>/^[a-f0-9]{40}$/.test(ref))||git('rev-parse','HEAD')!==head||
+        git('status','--porcelain')||git('merge-base',base,head)!==base)throw Error('revision');
+      const impact=require('./ci-impact.cjs').fromGit(base,head);
+      if(impact.mode!=='advisory'||!impact.specs.length)throw Error('full');
+      affected=impact.specs;
+    }
+    const result=previewLocal(runtime,JSON.parse(require('node:fs').readFileSync(0,'utf8')),undefined,undefined,affected);
     console.log(JSON.stringify(result));
     if(result.mode==='full')process.exitCode=1;
   }catch{console.error('Preview unavailable');process.exitCode=1;}

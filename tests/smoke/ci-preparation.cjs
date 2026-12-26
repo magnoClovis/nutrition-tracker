@@ -32,8 +32,8 @@ async function prepareBackup(page, helpers, mode) {
   await helpers.dismissTutorialIfVisible(page);
   return {errors, durationMs:Date.now()-started, reloads:reuse ? 0 : 1};
 }
-// Keep the original order by default until the authenticated A/B comparison.
-function diaryLayouts(mode='baseline') {
+// Both runtimes exercised by the paired trial. Explicit baseline for rollback.
+function diaryLayouts(mode='by-theme') {
   const widths=[1280,1440,1920], themes=['light','dark'];
   if(mode==='baseline')return widths.flatMap(width=>themes.map(theme=>({width,theme,reload:true})));
   if(mode!=='by-theme')throw Error('Invalid Diary layout mode');

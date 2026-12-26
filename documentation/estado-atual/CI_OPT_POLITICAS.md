@@ -1,5 +1,23 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+## Três lotes — 26/12/2026, depois de 97d70eb
+
+Classificação operacional das 22 pendências por próximo bloqueio, sem renumerar as 53 entregas. As categorias são mutuamente exclusivas: 31 no critério histórico de feito (não significa necessariamente ativado), 6 com implementação local à espera de validação, 6 em piloto/medição, 10 ainda com desenvolvimento ou decisão técnica. Sem item novo fora do denominador. A distribuição por ID explicita o critério usado nesta revisão.
+
+| Lote | Local: validar e integrar | Piloto: medir e revisar | Desenvolvimento ou decisão |
+|---|---|---|---|
+| 1 — 9 | A4 agrupamento do Diário, A6 preparação temporal | A8 medições, D5 paridade, H3 cache | A7 demais preparações, D3 garantias exclusivas, D4 retirada do legado, I2 ordem por risco |
+| 2 — 6 | C5 recorte título e consumidores | B4 prévia após correção | B5 execução e prova independente, C6 política de promoção, C8 reuso pós-merge, F2 substituição segura |
+| 3 — 7 | E1 par público, E3 levantamento de manutenção, E9 calendário consultivo | J2 custo da repetição, J5 ganho observado | E5 isolamento autenticado, E8 disparo periódico |
+| Total | 6 | 6 | 10 |
+
+Os nomes são rótulos operacionais desta revisão, não prova de conclusões anteriores. Validar o conjunto uma vez por base técnica, não uma vez por linha. Não abrir PR concorrente ao #390. Rascunho e revisão seguem o contrato atual; não confundir descoberta, simulação e execução.
+
+- Diário: by-theme padrão nesta cópia após os A/B da árvore 1a11440; seis larguras/tema combinados, dois estados cada; duas chamadas de setTheme em vez de seis. TROFIA_DIARY_LAYOUT_MODE=baseline restaura a ordem anterior. Temporal continua opt-in até A/B autenticado.
+- Repetição: node scripts/ci-retry-preview.cjs vite --after-fix BASE HEAD recebe o relatório anterior por stdin, árvore limpa, base ancestral e SHA completo. Para impacto mapeado, inclui casos antes limpos de todas as specs afetadas, falhas, ausências e dependências. Sem execução, recibo ou promoção de resultado parcial. Fora do mapa, filtros incompatíveis ou risco amplo exigem integral. Não usar como recibo entre SHAs.
+- Frequência: node scripts/ci-cadence.cjs 51919033430 comparou main remota, origin/main local, origem, quatro jobs e última tentativa verde. 15 alterações técnicas na primeira linha de pais em 15 dias: intervalo de 15 dias, não vencido. Data de referência 10/01/2027 12:29:51 UTC se nada mudar. Não é agendamento. Se a ponta divergir, revisar manualmente. Sem mudança de Pages, cancelamento ou reserva.
+- Próxima prova: comparar execuções públicas com o modo serial, confirmar Diário e Temporal na janela autenticada, preservar o gate dos dois ambientes e o histórico de instabilidade.
+
 ### A6/A8 — comparação de preparação do TemporalField
 
 26/12/2026 — node scripts/ci-temporal-probe.cjs: Chromium, HTML real, armazenamento simulado, sem autenticação. Quatro aberturas (inicial e PT/EN/ES) em ambos os modos. Segunda amostra a 390 px: 13.767 → 5.507 ms; 1280 px: 13.748 → 5.523 ms. Primeira amostra: 13.765 → 5.568 e 13.764 → 5.590 ms. Não mede hidratação ou duração de CI. Reverter pelo modo baseline. Lote local: após instalar jose pelo lock do Worker na cópia isolada, 1.873/1.873 unitários. Sem alteração de workflow. Ver CI_INCREMENTAL e CI_OPT_LEGADO para seleção e paridade.
