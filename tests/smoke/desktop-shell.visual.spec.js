@@ -6,29 +6,16 @@ const {
 } = require('./test-credentials');
 const {
   clickByTutorialKeyOrText,
-  dismissTutorialIfVisible,
   expectNoCriticalErrors,
   interceptOptionalExternalApis,
   openApp,
-  setAppLanguage,
 } = require('./test-helpers');
+const prepareThemes = require('./ui-field-preparation.cjs');
 
 test.describe('authenticated desktop shell and navigation geometry', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appThemeDefaultDarkV1', '1');
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
 
   async function expectAlignedNavigation(page, expectedPlacement) {
     const geometry = await page.evaluate(() => {
@@ -100,7 +87,7 @@ test.describe('authenticated desktop shell and navigation geometry', () => {
     test.setTimeout(300000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await prepareThemes(page);
 
     const tabs = [
       ['diario', /Di.rio/i, 'standalone'],
@@ -112,7 +99,7 @@ test.describe('authenticated desktop shell and navigation geometry', () => {
     for (const width of [1024, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 1000 });
       for (const theme of ['light', 'dark']) {
-        await setTheme(page, theme);
+        await setTheme(theme);
         for (const [key, label, placement] of tabs) {
           await clickByTutorialKeyOrText(page, `tab-${key}`, label);
           await expect(page.locator(`[data-tutorial="tab-${key}"]`)).toBeVisible();

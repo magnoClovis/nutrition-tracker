@@ -17,18 +17,6 @@ test.describe('authenticated Pantry ChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
-
   async function openPantry(page, label = /Alimentos/i) {
     await clickByTutorialKeyOrText(page, 'tab-despensa', label);
     await expect(page.locator('[data-screen="despensa"]')).toBeVisible();
@@ -62,10 +50,10 @@ test.describe('authenticated Pantry ChoiceField visual contract', () => {
     test.setTimeout(120000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page, {defaultDarkFlag:false});
 
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
       await openPantry(page);
       await openFoodRegistration(page);
 

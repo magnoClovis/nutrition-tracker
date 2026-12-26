@@ -39,7 +39,9 @@ function measure(original,ids,first,next){
     else {extraMs+=c.durationMs;if(c.kind!=='clean')extraNotClean++;}
   }
   check(!required.size&&!expected.size&&Number.isSafeInteger(requiredMs+extraMs));
-  return {requiredMs,extraMs,extraNotClean,requiredNotClean,savingsMs:null};
+  // Every case outside the selection was clean in the source attempt.
+  const outsideSelection=extraNotClean?'new-non-clean':next.cases.length===ids.length?'not-applicable':'clean';
+  return {requiredMs,extraMs,extraNotClean,requiredNotClean,outsideSelection,savingsMs:null};
 }
 function replay(runtime,original,adapter){
   let started=false;
@@ -120,8 +122,9 @@ function readArtifact(runtime,id,attempt,sha,adapter){
 if(require.main===module){
   try{
     const [runtime,id,attempt,mode='--preview',path,...rest]=process.argv.slice(2);
-    check(!rest.length&&['--preview','--compare','--run','--cost'].includes(mode)&&
-      (mode==='--compare'?!!path:path===undefined)&&!process.env.CI&&!process.env.GITHUB_ACTIONS);
+    const changed=mode==='--run-after-fix';
+    check(!rest.length&&['--preview','--compare','--run','--cost','--run-after-fix'].includes(mode)&&
+      (mode==='--compare'||changed?!!path:path===undefined)&&!process.env.CI&&!process.env.GITHUB_ACTIONS);
     const git=(...args)=>execFileSync('git',['-c','core.commitGraph=false',...args],options).toString().trim();
     const tree=()=>{
       check(!git('status','--porcelain','--untracked-files=normal'));
@@ -129,9 +132,13 @@ if(require.main===module){
     };
     const sha=tree();
     const adapter={tree:()=>{check(tree()===sha);return sha;},preview:previewLocal};
-    const original=readArtifact(runtime,Number(id),Number(attempt),sha,mode==='--cost'?adapter:{});
+    if(changed){
+      const affected=require('./ci-retry-preview.cjs').afterFix(path,sha,git);
+      adapter.preview=(...args)=>previewLocal(...args,affected);
+    }
+    const original=readArtifact(runtime,Number(id),Number(attempt),changed?path:sha,mode==='--cost'?adapter:{});
     if(mode==='--compare')adapter.execute=()=>({code:0,report:JSON.parse(readFileSync(path,'utf8'))});
-    if(mode==='--run')adapter.execute=args=>{
+    if(mode==='--run'||changed)adapter.execute=args=>{
       const {resolve,dirname}=require('node:path');
       check(resolve(__dirname,'..')===process.cwd()&&!process.env.TROFIA_PUBLIC_SMOKE&&
         !process.env.TROFIA_DEPLOY_TARGET&&require('../tests/smoke/test-credentials').hasCredentials);

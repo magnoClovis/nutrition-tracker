@@ -1,6 +1,54 @@
 # Resumo de status do Trofia
 
+26/12/2026 — #390, lote consolidado localmente, sem aprovação remota transferida. Par público 1+1: legado 26/26 em 126.891,581 ms e Vite 26/26 em 126.116,414 ms, simultâneos, sem skips ou flaky, IDs conferidos com a descoberta. Sem ganho de tempo global demonstrado. TemporalField no Vite: controle autenticado 3/3, preparação desktop 14.464 → 5.504 ms e móvel 14.797 → 4.614 ms; casos 19.911 → 9.839 e 19.045 → 8.751 ms. Com a redução também no legado, usar reduced na preparação, restaurar movimento antes das interações. Reverter com TROFIA_TEMPORAL_PREPARATION=baseline. Alvos A4, A6, A8, C5, E1, E3 e E9. Manter 31/53 concluídas e 22 abertas até comprovação e integração; I2 e repetição após correção continuam parciais.
+
+26/12/2026 — Trofia-Principal: consolidar os três lotes abaixo no #390 a pedido do usuário. Revisão 51976505001 cancelada por decisão de agrupamento, não por falha de produto. Antes do único envio, validar preparação, concorrência pública, classificação, custos de repetição e ordenação: não iniciar smoke caro com pré-requisito vermelho; qualquer etapa obrigatória ausente continua reprovando. Sem mudança no produto ou na publicação.
+
+### [CI-OPT-LOTE-1] - Velocidade
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** agrupar validações sem perder cobertura.
+- **O que se planeja fazer:** A4/A6/A7/A8, D3/D4/D5, H3 e I2: consolidar preparação, equivalência legado/Vite, cache e ordem por risco.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, tests/unit, CI_OPT_POLITICAS.md.
+- **O que foi feito:** Diário agrupado por tema nesta cópia; seis combinações e dois estados preservados. Descoberta: 221 casos comuns, sem divergências; retirada do legado ainda não autorizada pela evidência. Validação conjunta local: 1.879 unitários aprovados, integração pendente.
+
+### [CI-OPT-LOTE-2] - Seleção
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** agrupar validações sem perder cobertura.
+- **O que se planeja fazer:** B4/B5, C5/C6/C8 e F2: repetir falhas com dependências, reconciliar impacto e reuso, controlar substituições.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, tests/unit, CI_OPT_POLITICAS.md.
+- **O que foi feito:** Título do head isolado em draft; título SVG preservado. Prévia após correção reúne falhas, ausentes, dependências e consumidores do impacto sem dispensar validação integral. Validação conjunta local: 1.879 unitários aprovados, integração pendente.
+
+### [CI-OPT-LOTE-3] - Manutenção
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** agrupar validações sem perder cobertura.
+- **O que se planeja fazer:** E1/E3/E5/E8/E9 e J2/J5: paralelizar tarefas independentes, revisar obsolescência, periodicidade e eficiência.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, tests/unit, CI_OPT_POLITICAS.md.
+- **O que foi feito:** Dois processos por ambiente no par público; descoberta 26+26 sem sessão. Reuso da descoberta para revisão estática e análise consultiva da periodicidade no run 51919033430. Validação conjunta local: 1.879 unitários aprovados, integração pendente.
+
 ### [CI-OPT-A] - Instrumentação e inicialização
+
+- **26/12/2026 — local, após 1092d81:** Ensaio offline reproduzível: node scripts/ci-temporal-probe.cjs. HTML real, armazenamento simulado e rede interceptada; quatro aberturas por modo e largura. 390 px: 13.767 → 5.507 ms; 1280 px: 13.748 → 5.523 ms. Não mede autenticação nem a CI. Gate remoto pendente.
+
+- 26/12/2026 — Piloto local TemporalField sobre 1092d81. Conserva as três gravações e recargas, asserções, limite de 60 s e movimento do campo; registra fase, modo e duração da preparação. 117/117 focados e preflight sem avisos. IDs 221/221 idênticos à base em cada configuração. A/B autenticado e gate remoto pendentes.
+
+- 26/12/2026 — A6/A8 em andamento: piloto opt-in de movimento reduzido apenas na preparação de TemporalField em PT/EN/ES, com duração por etapa. Conservar todas as recargas e asserções, comparar variantes autenticadas após #390 e só então avaliar promoção.
+
+- 26/12/2026 — A/B local 87c380f: 68/68 limpos (quatro rodadas de 17, IDs pareados). Legado 388901,964 → 334914,945 ms; Vite 395766,811 → 350320,354 ms. Uma amostra por variante, sem inferir ganho da CI inteira. Gate remoto pendente.
+
+- 26/12/2026 — CI-OPT A/C/D/E local em lote com B: 115/115 focados. Descoberta paralela sem sessão: 221 casos comuns, sem prova de equivalência; oito cenários × duas larguras + preparação por configuração. Mapa consultivo R4 dos 11 consumidores do helper preserva integral. #389: dois jobs corroborados na tentativa anterior, sem autorização de reuso. Ainda sem A/B autenticado ou economia medida neste lote; 31 feitas, 22 em progresso, zero não iniciadas.
+
+- 26/12/2026 — Lote local integrado A/C/D/E: preparar A/B serial dos oito cenários, conferir procedência de jobs preservados entre tentativas, ampliar o mapa de impacto dos campos, comparar inventários legado/Vite em paralelo sem sessão e reunir as evidências num só candidato técnico. Pendentes execução autenticada, CI e decisão de ativação; manter gates integrais.
+
+- 26/12/2026 — Sobre 067208f, preparação conjunta de idioma/tema em oito cenários adicionais. Chromium sintético: 64 → 48 recargas nas duas larguras iniciais, sem extrapolar minutos. Descoberta idêntica por ID, arquivo, título e projeto nos 221 casos de cada configuração. A/B autenticado e CI pendentes. Sem alterações no app, na conta, em limites ou em asserções de produto.
 
 - 24/12/2026 — #385 integrado em f180767. Ranking de duração e leitura alternativa de logs consultivos; piloto by-theme do Diário opcional, sem alterar o padrão. Revisão integral 51593403670 verde. Na main, preflight 51611306974 aprovado em 30 s, CI 51611306985 aprovada em 98 min 05 s (legado 211 aprovados e 10 pulados, Vite 221 aprovados e CSP verde) e Pages 51627688084 aprovado em 1 min 50 s. Sem comprovação de ganho sustentado; CI-OPT segue em andamento.
 
@@ -43,6 +91,10 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-B] - Repetição seletiva
 
+- **26/12/2026 — local, após 1092d81:** 51919033430 Vite, comparação de tentativas completas 1→2 e 2→3: uma ocorrência não limpa fora do primeiro recorte, nenhuma fora do segundo. Diagnóstico outsideSelection sem aprovação. Gate remoto pendente.
+
+- 26/12/2026 — Em andamento local: contraprova no próprio job Vite somente para 503 externo isolado no cenário de geometria, sem aprovar a falha. Artefato 17904738275 elegível, prévia 2/221; 112 testes de CI, workflow e console verdes. Sem recorte autenticado nesta etapa. Não reutiliza outro SHA nem altera a verificação de CSP. Ver CI_OPT_POLITICAS para consumidores e reversão.
+
 - 25/12/2026 — B4/B5 em progresso local sobre 503a699. Validador de recorte em scripts/ci-retry-local.cjs: artefato 17846622497 da tentativa 1 de 51767546094 comparado à contraprova local já existente. Dois IDs limpos (preparação + Temporal móvel) de 221, 28.059 ms somados na contraprova. Demo isolada repetiu um caso de três; 100/100 testes CI/workflows. Não substitui CI, CSP ou aprovação. Procedimento, limites e reversão em CI_OPT_POLITICAS.md.
 
 - **23/12/2026 — local após e0329dd:** B4/B5: prévia local com descoberta Playwright sobre o relatório Vite do #381, tentativa 1 (artefato 17653733112). Dos 221 casos, confirmou três não limpos e uma preparação. Não executa nem dispensa testes.
@@ -80,6 +132,8 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 ### [CI-OPT-C] - Impacto e integração
 
+- **26/12/2026 — local, após 1092d81:** Inventário do helper ci-preparation e união conservadora dos consumidores da Despensa e do Diário. Mantido limite de oito specs no incremental. Gate remoto pendente.
+
 - **23/12/2026 — C8 sobre b5af7e9:** structuralProof distingue jobs verdes terminados antes da tentativa atual mesmo com ID novo (carried); rejeita IDs duplicados, ausentes ou intervalos impossíveis. Revisados ci-run-timing e consumidores de structuralProof. Prova estrutural continua sem liberar reaproveitamento ou publicação. 84/84 focados, sem consulta remota. Reversão: manter integral e desconsiderar classificação.
 
 - 23/12/2026 — C8: observação de insumos nos dois jobs de smoke conforme CI-OPT-B. Não usar como recibo independente nem dispensar CI.
@@ -111,6 +165,10 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **21/12 — [simulação local](../estado-atual/CI_OPT_POLITICAS.md):** ci-impact.cjs avalia diff acumulado e dependências mapeadas. postMerge exige equivalência e não publica. 19/19 testes do conjunto CI-OPT; integração pendente.
 
 ### [CI-OPT-D] - Cobertura do legado
+
+- **26/12/2026 — local, após 1092d81:** Paridade por títulos exatos: choice-field saiu da linha 46 para 34. Descoberta de 13 por ambiente no recorte e 221 comuns no inventário amplo, sem execução autenticada. Divergência interrompe lote de campos. Gate remoto pendente.
+
+- 26/12/2026 — em andamento: D3–D5 revisar seleção por identidade, detectar deriva de contrato sem expor conteúdo, testar descoberta e bloqueios sem conta. Complementos A6/A8, B4/B5/J2 e C5/C6: ensaio de abertura, custo real de repetição e cobertura cumulativa dos consumidores. Manter #390 isolado e CI integral obrigatória.
 
 - 24/12/2026 — Local sobre f180767. D5: comparação compacta de 51555406919 na árvore b78306f, descoberta independente sem sessão. 221 IDs pareados, 211 limpos nas duas matrizes, 10 exclusivos do Vite nas posições modulares previstas. A classe other não prova o motivo do skip. Manter as duas suítes.
 

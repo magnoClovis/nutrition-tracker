@@ -83,11 +83,21 @@ function structuralProof(repo,prId,runId,checkout,api,read=githubCommit) {
     const start=Date.parse(run.run_started_at), end=Date.parse(run.updated_at);
     if (!(start<=end)) return full;
     let carried=0;
+    let previous;
     for (const job of jobs.filter(j=>j.conclusion==='success')) {
       const from=Date.parse(job.started_at),to=Date.parse(job.completed_at);
       if (!(from<=to && to<=end)) return full;
       if (from<start) {
         if (run.run_attempt===1 || to>start) return full;
+        // Check continuity against the preceding attempt, not the new job ID.
+        // This is corroboration, not an attestation of the original environment.
+        previous ??= api('actions/runs/'+runId+'/attempts/'+(run.run_attempt-1)+'/jobs?per_page=100');
+        if (!Array.isArray(previous.jobs) || previous.jobs.length!==previous.total_count) return full;
+        const matches=previous.jobs.filter(j=>j.name===job.name);
+        if (matches.length!==1 || matches[0].run_attempt!==run.run_attempt-1 ||
+            !Number.isSafeInteger(matches[0].id) || matches[0].id<=0 ||
+            ['run_id','head_sha','status','conclusion','started_at','completed_at']
+              .some(key=>matches[0][key]!==job[key])) return full;
         carried++;
       }
     }

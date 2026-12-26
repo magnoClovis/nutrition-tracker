@@ -16,7 +16,10 @@ test('measure only comparable full attempts and preserve failures among extras',
   next.cases[1].kind='failure';
   next.cases[1].durationMs=15;
   const cost=patch=>measure(report,[ids[0]],first,{...next,...patch});
-  assert.deepEqual(cost({}),{requiredMs:7,extraMs:15,extraNotClean:1,requiredNotClean:0,savingsMs:null});
+  assert.deepEqual(cost({}),{requiredMs:7,extraMs:15,extraNotClean:1,requiredNotClean:0,
+    outsideSelection:'new-non-clean',savingsMs:null});
+  assert.equal(cost({cases:first.cases}).outsideSelection,'clean');
+  assert.equal(measure(report,ids,first,next).outsideSelection,'not-applicable');
   for(const patch of [{runId:2},{environment:'c'.repeat(64)},{suiteDigest:'d'.repeat(64)},
     {endedAt:1},{cases:next.cases.slice(1)},{cases:[next.cases[0],next.cases[0]]}])
     assert.throws(()=>cost(patch));
@@ -56,6 +59,30 @@ test('drift, discovery fallback and unsuccessful execution cannot produce a chec
   assert.equal(run({tree:()=>++n===5?'b'.repeat(40):sha}).mode,'unresolved');
   assert.deepEqual(run({}),{mode:'checked',selected:2,reuse:false,repeatedMs:14,approved:false});
 });
+test('after-fix replay binds a clean descendant to the complete impact of its failed ancestor',()=>{
+  const {afterFix}=require('../../scripts/ci-retry-preview.cjs');
+  const head='b'.repeat(40);
+  const git=cmd=>({'rev-parse':head,status:'','merge-base':sha})[cmd];
+  const specs=['tests/smoke/app.smoke.spec.js'];
+  const inspect=(base,current)=>{
+    assert.equal(base,sha);assert.equal(current,head);
+    return {mode:'advisory',risk:'R3',specs};
+  };
+  assert.deepEqual(afterFix(sha,head,git,inspect),specs);
+  for(const key of ['rev-parse','status','merge-base'])
+    assert.throws(()=>afterFix(sha,head,k=>k===key?'drift':git(k),inspect));
+  for(const invalid of [{mode:'full'},{risk:'R5'},{specs:[]},{specs:Array(9).fill(specs[0])}])
+    assert.throws(()=>afterFix(sha,head,git,()=>({...inspect(sha,head),...invalid})));
+  assert.throws(()=>afterFix(sha,sha,git,inspect));
+});
+
+test('retry demo confines Playwright cleanup to its own ignored directory',()=>{
+  const config=require('../../scripts/ci-retry-demo/playwright.config.js');
+  const path=require('node:path');
+  assert.equal(config.outputDir,path.resolve(__dirname,'../../scripts/ci-retry-demo/test-results'));
+  assert.notEqual(config.outputDir,path.resolve(__dirname,'../../test-results'));
+});
+
 test('accept only the matching failed main push and bounded artifact',()=>{
   const repository={full_name:'owner/name'};
   const run={id:1,head_sha:sha,run_attempt:1,event:'push',head_branch:'main',status:'completed',

@@ -1,17 +1,30 @@
 'use strict';
 const {analyze} = require('./ci-smoke-report.cjs');
 const {readFileSync} = require('node:fs');
-const reasons = new Map([
-  ['authenticated-flows.spec.js:66','legacy runtime does not expose modular Firestore diagnostics'],
-  ['authenticated-flows.spec.js:86','legacy runtime does not use the modular persistent cache'],
-  ['authenticated-flows.spec.js:106','legacy runtime does not use modular multi-tab persistence'],
-  ['authenticated-flows.spec.js:258','C24 is composed only by the production Vite runtime'],
-  ['backup-preview-diagnostic.spec.js:23','requires the modular Vite Firestore runtime'],
-  ['choice-field.visual.spec.js:46',null]
-]);
+const flows='authenticated-flows.spec.js';
+const reviewed=[
+  [flows,'Vite SDK serves a repeated unchanged record without another Firestore request','legacy runtime does not expose modular Firestore diagnostics'],
+  [flows,'Vite SDK reads cached data while offline and reconnects cleanly','legacy runtime does not use the modular persistent cache'],
+  [flows,'Vite SDK restores the authenticated cache in a second tab','legacy runtime does not use modular multi-tab persistence'],
+  [flows,'opens the dedicated image-recognition flow from the real Add navigation','C24 is composed only by the production Vite runtime'],
+  ['backup-preview-diagnostic.spec.js','reports preview settlement and Firestore reads without importing','requires the modular Vite Firestore runtime'],
+  ['choice-field.visual.spec.js','matches the approved light/dark sheet on desktop and mobile',null]
+];
+function locations(read=file=>readFileSync(require('node:path').join(__dirname,'../tests/smoke',file),'utf8')){
+  const found=new Map();
+  for(const [file,title,reason] of reviewed){
+    const lines=read(file).split('\n').flatMap((line,i)=>
+      line.trimStart().startsWith("test('"+title+"',")?[i+1]:[]);
+    check(lines.length===1);
+    found.set(file+':'+lines[0],{reason,title});
+  }
+  check(found.size===reviewed.length);
+  return found;
+}
 function check(ok) { if (!ok) throw Error('Incomplete authenticated evidence'); }
 
 function inspect(report,runtime) {
+  const reasons=locations();
   const {rows,globalErrors}=analyze(report);
   check(!globalErrors && report.config.metadata.trofiaRuntime===runtime && rows.length===13);
   const ids=new Map();
@@ -20,11 +33,12 @@ function inspect(report,runtime) {
       const location=spec.file+':'+spec.line;
       const project=test.projectId;
       const setup=project==='auth-setup' && spec.file==='auth.setup.js';
-      check(setup || (reasons.has(location) && ['desktop-chromium','mobile-chromium'].includes(project)));
+      check(setup || (reasons.has(location) && reasons.get(location).title===spec.title &&
+        ['desktop-chromium','mobile-chromium'].includes(project)));
       const key=setup?'setup':project+':'+location;
       check(!ids.has(key));
       const row=rows[ids.size];
-      const reason=runtime==='legacy' && !setup && reasons.get(location);
+      const reason=runtime==='legacy' && !setup && reasons.get(location).reason;
       if (reason) {
         const skips=test.annotations.filter(x=>x.type==='skip');
         check(skips.length===1 && skips[0].description===reason && row.status==='skipped' &&
@@ -58,7 +72,7 @@ if (require.main===module) {
       check(!process.env.TROFIA_PUBLIC_SMOKE && !process.env.GITHUB_ACTIONS &&
         require('../tests/smoke/test-credentials').hasCredentials);
       const {argumentsFor}=require('./ci-focused.js');
-      const specs=[...reasons.keys()].map(x=>'tests/smoke/'+x);
+      const specs=[...locations().keys()].map(x=>'tests/smoke/'+x);
       console.log(JSON.stringify(collect(runtime=>{
         const args=argumentsFor(runtime,specs);
         check(!args.includes('--no-deps'));
@@ -101,7 +115,7 @@ function compareCompact(pair,left,right){
   const a=index(left,'legacy'),b=index(right,'vite');
   check(a.size===b.size);
   const reviewed=new Set();
-  for(const [location,reason] of reasons)if(reason)
+  for(const [location,{reason}] of locations())if(reason)
     for(const project of ['desktop-chromium','mobile-chromium'])reviewed.add(project+':'+location);
   let commonClean=0,modularOnly=0;
   for(const [id,x] of a){
@@ -118,4 +132,4 @@ function compareCompact(pair,left,right){
   check(!reviewed.size);
   return {matched:a.size,commonClean,modularOnly,skipReasonsVerified:false,retire:false};
 }
-module.exports={compare,collect,compareCompact};
+module.exports={compare,collect,compareCompact,locations};

@@ -73,6 +73,16 @@ function stepBudget(attempts) {
       const [runtime,smoke]=stages.get(job.name);
       requireValid(!seen.has(runtime)&&Array.isArray(job.steps));
       seen.add(runtime);
+      const browserSteps=job.steps.filter(s=>['Install Playwright Chromium',smoke].includes(s.name));
+      if(runtime==='legacy'&&job.conclusion==='failure'&&browserSteps.length===2&&
+        new Set(browserSteps.map(s=>s.name)).size===2&&browserSteps.every(s=>
+          s.status==='completed'&&s.conclusion==='skipped')&&job.steps.some(s=>
+          ['Run preflight','Run unit tests','Run Worker tests','Run Functions emulator tests'].includes(s.name)&&
+          s.status==='completed'&&s.conclusion==='failure')){
+        samples.push({runtime,attempt:run.run_attempt,conclusion:'failure',blockedBeforeBrowser:true,
+          chromiumInstallMs:null,smokeStepMs:null});
+        continue;
+      }
       let end=time(job.started_at);
       const duration=(name,success)=>{
         const matches=job.steps.filter(s=>s.name===name);

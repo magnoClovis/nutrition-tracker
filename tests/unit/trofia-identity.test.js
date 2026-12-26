@@ -52,7 +52,10 @@ test('Web identity uses only the regenerated Trofia icons', () => {
     'trofia-icon-192.png',
     'trofia-icon-512.png',
   ]);
-  assert.match(index, /<title>Trofia<\/title>/);
+  const head = index.match(/<head>[\s\S]*?<\/head>/i)?.[0];
+  assert.ok(head);
+  assert.equal(head.match(/<title\b/gi)?.length, 1);
+  assert.match(head, /<title>Trofia<\/title>/);
 
   for (const [filename, width, height] of expected) {
     assert.deepEqual(pngDimensions(filename), { width, height });

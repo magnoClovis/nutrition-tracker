@@ -51,5 +51,7 @@ test('independent advisory workflow has no deploy, test account or write permiss
   assert.match(y,/workflows: \[CI\][\s\S]*branches: \[main\]/);
   assert.match(y,/actions: read\s+contents: read/);
   assert.match(y,/persist-credentials: false/);
+  assert.match(y,/fetch-depth: 0/);
+  assert.match(y,/node scripts\/ci-cadence\.cjs "\$SOURCE_RUN"[\s\S]+run_attempt == 1[\s\S]+ci-duration-history\.cjs/);
   assert.doesNotMatch(y,/write|secrets\.|npm ci|playwright test|head_sha|upload-artifact/);
 });

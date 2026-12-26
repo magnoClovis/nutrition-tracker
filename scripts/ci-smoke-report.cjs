@@ -128,7 +128,7 @@ function propose(report, evidence, target) {
 }
 
 // No evidence check here. Only for discovery diagnostics, never execution.
-function diagnosticPlan(report,target) {
+function diagnosticPlan(report,target,invalidate=new Set()) {
   const full = {mode:'full'};
   try {
     if (!Array.isArray(target.ids) ||
@@ -139,7 +139,7 @@ function diagnosticPlan(report,target) {
     if (globalErrors) return full;
     for (const row of rows) {
       if (!pending.has(row.id)) return full;
-      if (row.clean) pending.delete(row.id);
+      if (row.clean && !invalidate.has(row.id)) pending.delete(row.id);
     }
     // Missing, skipped, retried and expected-failure cases are never counted as clean.
     expand(target, rows, pending);

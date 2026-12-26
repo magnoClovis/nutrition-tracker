@@ -21,8 +21,8 @@ function inventory(list) {
       const id = createHash('sha256').update(JSON.stringify(parts)).digest('hex');
       if (result.has(id)) throw Error('Ambiguous case');
       const skip = t.annotations.some(a=>['skip','fixme'].includes(a.type)) || t.expectedStatus === 'skipped';
-      const contract = JSON.stringify([spec.id,spec.line,spec.column,t.expectedStatus,t.timeout,
-        spec.tags,t.annotations.map(a=>a.type)]);
+      const contract = {identity:spec.id,line:spec.line,column:spec.column,status:t.expectedStatus,
+        timeout:t.timeout,tags:spec.tags,annotations:t.annotations.map(a=>a.type)};
       result.set(id,{file,skip,contract});
     }
     for (const child of suite.suites || []) visit(child,titles);
@@ -34,7 +34,7 @@ function inventory(list) {
 function audit(legacy,vite,read) {
   const a = inventory(legacy), b = inventory(vite);
   const summary = {legacy:a.size,vite:b.size,common:0,legacyOnly:0,viteOnly:0,
-    changed:0,declaredSkips:0,review:[],equivalenceProven:false};
+    changed:0,changedFields:{},declaredSkips:0,review:[],equivalenceProven:false};
   const files = new Set();
   for (const id of new Set([...a.keys(),...b.keys()])) {
     const left = a.get(id), right = b.get(id);
@@ -44,26 +44,36 @@ function audit(legacy,vite,read) {
     else if (!right) summary.legacyOnly++;
     else {
       summary.common++;
-      if (left.contract !== right.contract) summary.changed++;
+      const drift=Object.keys(left.contract).filter(key=>
+        JSON.stringify(left.contract[key])!==JSON.stringify(right.contract[key]));
+      if (drift.length) summary.changed++;
+      for (const key of drift) summary.changedFields[key]=(summary.changedFields[key]||0)+1;
     }
   }
   for (const file of [...files].sort()) {
-    const source = read(file);
+    const hints=hintsFor(read(file));
+    if (hints.length) summary.review.push({file,hints});
+  }
+  summary.expectedIds = analyze(legacy).rows.map(r=>r.id).sort();
+  return summary;
+}
+
+function hintsFor(source) {
     if (typeof source !== 'string' || !source.trim()) throw Error('Missing source');
     const hints = [];
     for (const [kind,re] of [
       ['credentials',/test\.skip\(\s*!hasCredentials/g],
       ['skip',/test\.(?:skip|fixme)\((?!\s*!hasCredentials)/g],
       ['runtime',/usesFrozenLegacyLoader|\b876[56]\b|index\.legacy\.html|script\[src\*=["']app\.js/g],
+      ['fixed-wait',/\.waitForTimeout\s*\(/g],
+      ['reload',/\.reload\s*\(/g],
+      ['context',/\.newContext\s*\(/g],
       ['serial',/describe\.serial|mode:\s*['"]serial['"]/g]
     ]) {
       const lines = [...new Set([...source.matchAll(re)].map(m=>source.slice(0,m.index).split('\n').length))];
       if (lines.length) hints.push({kind,lines});
     }
-    if (hints.length) summary.review.push({file,hints});
-  }
-  summary.expectedIds = analyze(legacy).rows.map(r=>r.id).sort();
-  return summary;
+    return hints;
 }
 
 // Run in a trusted, already installed checkout. --list imports specs, but never runs their hooks.
@@ -103,4 +113,15 @@ function retirementTrial(discovery,legacy,vite,reviewedSkips) {
     return {mode:'manual-review',preserve:['legacy-bootstrap','vite-full','csp','cutover']};
   } catch { return retain; }
 }
-module.exports = {audit,retirementTrial};
+// Reuse existing discovery, not another browser run. Only count source lines,
+// never infer obsolescence or expose paths, credentials, titles or test data.
+function maintenance(list,read){
+  const files=new Set([...inventory(list).values()].map(row=>row.file));
+  const totals={files:files.size};
+  for(const file of files){
+    for(const {kind,lines} of hintsFor(read(file)))
+      totals[kind]=(totals[kind]||0)+lines.length;
+  }
+  return totals;
+}
+module.exports = {audit,retirementTrial,maintenance};

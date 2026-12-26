@@ -1,5 +1,65 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+26/12/2026 — #390, lote consolidado localmente, sem aprovação remota transferida. Par público 1+1: legado 26/26 em 126.891,581 ms e Vite 26/26 em 126.116,414 ms, simultâneos, sem skips ou flaky, IDs conferidos com a descoberta. Sem ganho de tempo global demonstrado. TemporalField no Vite: controle autenticado 3/3, preparação desktop 14.464 → 5.504 ms e móvel 14.797 → 4.614 ms; casos 19.911 → 9.839 e 19.045 → 8.751 ms. Com a redução também no legado, usar reduced na preparação, restaurar movimento antes das interações. Reverter com TROFIA_TEMPORAL_PREPARATION=baseline. Alvos A4, A6, A8, C5, E1, E3 e E9. Manter 31/53 concluídas e 22 abertas até comprovação e integração; I2 e repetição após correção continuam parciais.
+
+### 26/12/2026 — consolidação autorizada no próprio #390
+
+E9: o relatório após sucesso da main só renova a referência de 15/30 dias com quatro jobs comprovados juntos. Uma repetição parcial, por exemplo somente Vite e agregador, deixa aviso consultivo sem renovar a data; não importa aprovação de outra tentativa. Não interfere em Pages.
+
+E1: a primeira amostra 2+2 passou; na contraprova, 25/26 em cada ambiente. Em initial-loading.visual.spec.js:136 móvel, primeiro quadro visível em 0 ms contra mínimo de 70 ms. Não prova causa nem regressão do aplicativo. Descartado o orçamento de quatro processos simultâneos; preservar o contrato visual, medir 1+1 e separar tempo de parede de aprovação.
+
+51958551254 verde na segunda tentativa em 1092d81, incluindo contraprova local separada 2/2 do Diário, após uma falha no Vite. A revisão 51976505001 foi cancelada intencionalmente para incorporar as mudanças locais antes do merge. Nenhuma aprovação transportada para o novo SHA. Apenas uma atualização remota planejada para este conjunto.
+
+Escopo-alvo de seis entregas: A4, A6, C5, E1, E3, E9. Acrescentar A8 se a comparação válida por fase e dispositivo estiver disponível; a proteção contra falha precoce ajuda I2 sem encerrar por si só a ordem por risco. B4/B5: prévia após correção e execução local não são recibos independentes. E8 ainda não agenda CI pesada. C8 não dispensa a main. Sem remoção de legado ou ativação de cache de executáveis.
+
+Teste de controle scripts/ci-retry-demo/run.cjs: três casos iniciais, uma falha induzida, um repetido, dois preservados, sem aprovar CI. O par público executado localmente com saída JSON isolada passou 26/26 em cada ambiente; verificador confirmou igualdade de IDs. Para comparar em duas larguras, node scripts/ci-temporal-timing.cjs BASELINE.json REDUCED.json; exige identidade do teste e quatro fases na ordem correta por dispositivo. Não divulgar relatórios brutos.
+
+## Três lotes — 26/12/2026, depois de 97d70eb
+
+Classificação operacional das 22 pendências por próximo bloqueio, sem renumerar as 53 entregas. As categorias são mutuamente exclusivas: 31 no critério histórico de feito (não significa necessariamente ativado), 6 com implementação local à espera de validação, 6 em piloto/medição, 10 ainda com desenvolvimento ou decisão técnica. Sem item novo fora do denominador. A distribuição por ID explicita o critério usado nesta revisão.
+
+| Lote | Local: validar e integrar | Piloto: medir e revisar | Desenvolvimento ou decisão |
+|---|---|---|---|
+| 1 — 9 | A4 agrupamento do Diário, A6 preparação temporal | A8 medições, D5 paridade, H3 cache | A7 demais preparações, D3 garantias exclusivas, D4 retirada do legado, I2 ordem por risco |
+| 2 — 6 | C5 recorte título e consumidores | B4 prévia após correção | B5 execução e prova independente, C6 política de promoção, C8 reuso pós-merge, F2 substituição segura |
+| 3 — 7 | E1 par público, E3 levantamento de manutenção, E9 calendário consultivo | J2 custo da repetição, J5 ganho observado | E5 isolamento autenticado, E8 disparo periódico |
+| Total | 6 | 6 | 10 |
+
+Os nomes são rótulos operacionais desta revisão, não prova de conclusões anteriores. Validar o conjunto uma vez por base técnica, não uma vez por linha. Não abrir PR concorrente ao #390. Rascunho e revisão seguem o contrato atual; não confundir descoberta, simulação e execução.
+
+- Diário: by-theme padrão nesta cópia após os A/B da árvore 1a11440; seis larguras/tema combinados, dois estados cada; duas chamadas de setTheme em vez de seis. TROFIA_DIARY_LAYOUT_MODE=baseline restaura a ordem anterior. Temporal usa reduced por padrão após o A/B autenticado; TROFIA_TEMPORAL_PREPARATION=baseline reverte.
+- Repetição: node scripts/ci-retry-preview.cjs vite --after-fix BASE HEAD recebe o relatório anterior por stdin, árvore limpa, base ancestral e SHA completo. Para impacto mapeado, inclui casos antes limpos de todas as specs afetadas, falhas, ausências e dependências. Sem execução, recibo ou promoção de resultado parcial. Fora do mapa, filtros incompatíveis ou risco amplo exigem integral. Não usar como recibo entre SHAs.
+- Frequência: node scripts/ci-cadence.cjs 51919033430 comparou main remota, origin/main local, origem, quatro jobs e última tentativa verde. 15 alterações técnicas na primeira linha de pais em 15 dias: intervalo de 15 dias, não vencido. Data de referência 10/01/2027 12:29:51 UTC se nada mudar. Não é agendamento. Se a ponta divergir, revisar manualmente. Sem mudança de Pages, cancelamento ou reserva.
+- Próxima prova: comparar execuções públicas com o modo serial, confirmar Diário e Temporal na janela autenticada, preservar o gate dos dois ambientes e o histórico de instabilidade.
+
+### A6/A8 — comparação de preparação do TemporalField
+
+26/12/2026 — node scripts/ci-temporal-probe.cjs: Chromium, HTML real, armazenamento simulado, sem autenticação. Quatro aberturas (inicial e PT/EN/ES) em ambos os modos. Segunda amostra a 390 px: 13.767 → 5.507 ms; 1280 px: 13.748 → 5.523 ms. Primeira amostra: 13.765 → 5.568 e 13.764 → 5.590 ms. Não mede hidratação ou duração de CI. Reverter pelo modo baseline. Lote local: após instalar jose pelo lock do Worker na cópia isolada, 1.873/1.873 unitários. Sem alteração de workflow. Ver CI_INCREMENTAL e CI_OPT_LEGADO para seleção e paridade.
+
+Repetição: Vite 51919033430, árvore de 067208f. --cost nos artefatos 17904738275 (1→2) e 17908085326 (2→3): dois IDs necessários limpos em cada amostra (72.694 e 51.181 ms). Os 219 adicionais somaram 3.561.027 e 3.391.833 ms. Na primeira comparação um caso fora do recorte deixou de passar; na segunda nenhum. Não são tempos de parede economizados. ci-retry-local.cjs distingue new-non-clean, clean e not-applicable para outsideSelection. Diagnóstico apenas: não autoriza reuso nem substitui gates. Reversão: retirar campo e testes correspondentes, preservar contagens.
+
+26/12/2026 — Piloto local TemporalField sobre 1092d81. Conserva as três gravações e recargas, asserções, limite de 60 s e movimento do campo; registra fase, modo e duração da preparação. 117/117 focados e preflight sem avisos. IDs 221/221 idênticos à base em cada configuração. A/B autenticado e gate remoto pendentes.
+
+Incidentes 51767546094 e 51919033430/2: o limite total esgotou durante a troca de idioma no Vite móvel. Não se atribui a falha à animação nem ao Firestore. Busca por setAppLanguage, prepareBackup, ci-preparation e reducedMotion: não modificar o helper de persistência nem os outros consumidores. TROFIA_TEMPORAL_PREPARATION=reduced apenas no teste de rótulos, restauração antes da interação e preservação do erro inicial. Controle: variável ausente ou baseline. Comparar por ambiente, projeto e fase, sem enviar conteúdo de erros ou credenciais. Sem mudança Web/Android no produto.
+
+Primeira descoberta paralela: 22 divergências de metadados. Não reapareceram no confronto sequencial de contratos nem na segunda descoberta paralela; causa não confirmada. Nenhuma lista é autorização para suprimir testes. Conferir novamente antes de promover.
+
+### 26/12/2026 — lote de descoberta e procedência
+
+26/12/2026 — A/B local 87c380f: 68/68 limpos (quatro rodadas de 17, IDs pareados). Legado 388901,964 → 334914,945 ms; Vite 395766,811 → 350320,354 ms. Uma amostra por variante, sem inferir ganho da CI inteira. Gate remoto pendente. Ver CI_OPT_UI_CAMPOS.md para tempos sem preparação.
+
+26/12/2026 — CI-OPT A/C/D/E local em lote com B: 115/115 focados. Descoberta paralela sem sessão: 221 casos comuns, sem prova de equivalência; oito cenários × duas larguras + preparação por configuração. Mapa consultivo R4 dos 11 consumidores do helper preserva integral. #389: dois jobs corroborados na tentativa anterior, sem autorização de reuso. Ainda sem A/B autenticado ou economia medida neste lote; 31 feitas, 22 em progresso, zero não iniciadas.
+
+No run 51812798599, checkout observado 44d9b682de35810134ae2279520df4e9205df993: ci-merge-evidence.cjs confirmou árvore e pais e comparou nome único, run, SHA, estado, resultado e horários com a tentativa imediatamente anterior. Não atesta insumos nem ambiente. Divergência ou paginação incompleta conserva validação integral. Reverter retirando o diagnóstico, nunca liberando o reuso.
+
+ci-impact.cjs cobre alterações isoladas nas specs (R2) e o helper compartilhado (R4 integral). Inventário por busca de ui-field-preparation, classify, structuralProof, requireModular e consumidores em scripts, testes e workflows. A classificação não substitui ci-incremental. Em ci-field-batch.cjs, 118 marcações de skip na descoberta sem credenciais não são resultados de execução. authenticated-flows e choice-field distinguem capacidades modulares; não remover o legado por igualdade de nomes. Desativação: manter ambas as suítes e deixar de chamar o piloto local.
+
+### 26/12/2026 — B4/B5, contraprova automática restrita (local sobre 067208f)
+
+No próprio job Vite, apenas na primeira tentativa e após falha do passo de smoke. Usa o mesmo checkout, build e reserva; não transfere sessão ou credenciais por artefatos. Exige relatório integral sem erros globais, um único caso inesperado no arquivo de geometria desktop, GET externo 503 sanitizado durante cenário e dois IDs redescobertos incluindo preparação. Sem execução para erro de login, timeout, ausência, skip, instabilidade prévia ou alteração da árvore rastreada. Saída separada, trace desligado, somente agregados no log. O diagnóstico nunca converte o job falho em sucesso. Falha de CSP não é substituída por essa prova. O custo adicional do recorte só se justifica para diagnóstico; medir antes de ampliar.
+
+Comparação local com relatório 17904738275: elegível, seleção de dois, 219 fora; não executou conta. Inventário de consumidores por busca de test:smoke:vite, ci-smoke-observation, retries, setTheme e setAppLanguage em workflows, scripts, fixtures e testes. Nomes de etapas, uploads e agregador preservados. 112 testes focados verdes. Reverter retirando o passo e seu script/testes. A preparação de oito cenários tem controle separado em CI_OPT_UI_CAMPOS.md. Ainda sem validação do novo workflow no GitHub; 31/22/0.
+
 - 25/12/2026 — #387 integrado em 503a699: alertas consultivos de duração, medição por etapa e comparação de matrizes. Não altera aprovação, cobertura nem execução do produto. Revisão integral 51753426373 verde. Preflight 51767546086 aprovado em 27 s. [Main 51767546094, tentativa 1](https://github.com/magnoClovis/nutrition-tracker/actions/runs/51767546094/job/160053814933): legado 211 aprovados e 10 pulados, Vite 220/221, zero skips e flaky. Artefato 17846622497: temporal-field.visual.spec.js:115, desktop 29,608 s aprovado, mobile 60,240 s, limite de 60 s durante language-reload. Abortos Firestore na recarga não comprovam causa. Pages 51780291915 e relatório 51780291537 ignorados. Causa não confirmada.
 - 25/12/2026 — Contraprova local em 503a699, reserva 51782596779 encerrada: Vite 2/2 (preparação 9,397 s e temporal-field.visual.spec.js:115 móvel 18,662 s; total 64,489 s sem skips nem flaky). Sem mudar limites ou código. Falha remota não reproduzida; causa inconclusiva. Solicitada repetição apenas do [job Vite/CSP](https://github.com/magnoClovis/nutrition-tracker/actions/runs/51767546094/job/160086343376), sem repetir legado.
 - 25/12/2026 — Main 51767546094 aprovada na tentativa 2, apenas Vite/CSP repetido (221/221 limpos, job 160086343376). [Pages 51789917548](https://github.com/magnoClovis/nutrition-tracker/actions/runs/51789917548) aprovado em 503a699. Relatório consultivo 51789917528 ignorado pela guarda de primeira tentativa; sua execução automática ainda não foi validada. Conferência local dos artefatos compactos das duas tentativas: na segunda, preparação e caso móvel somaram 37.595 ms; os outros 219 casos somaram 3.337.766 ms. Durações acumuladas, não economia comprovada. A CI repetiu o job inteiro, sem dispensar testes.

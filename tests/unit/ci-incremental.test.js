@@ -83,13 +83,36 @@ test('draft distinguishes unit, public and authenticated scopes, including wrapp
   assert.equal(select([splash, smoke], true).mode, 'focused');
   assert.ok(isPublic(splash + ':11'));
   assert.ok(!isPublic(smoke));
-  for (const file of ['login-screen.js','pantry-screen.js','metrics-screen.js','diary-screen.js',
+  for (const file of ['login-screen.js','pantry-screen.js','metrics-screen.js',
     'src/components/choice-field.js','firebase-backup-internal.js','goal-toast-feedback-runtime.js']) {
     const result = select([file, file], true);
     assert.equal(result.mode, 'focused');
     assert.equal(result.specs.length, new Set(result.specs).size);
     assert.ok(result.specs.every(f => fs.existsSync(f)));
   }
+});
+
+test('screen consumers widen cumulatively; excessive scope retains the integral gate',()=>{
+  const pantry=select(['src/components/pantry-screen.js'],true);
+  assert.equal(pantry.mode,'focused');
+  for(const name of ['app.smoke','generic-dialog.visual','authenticated-flows','i8-pantry-shell.visual',
+    'pantry-choice-field.visual','searchable-choice-field.visual'])
+    assert.ok(pantry.specs.includes('tests/smoke/'+name+'.spec.js'));
+  for(const files of [['diary-screen.js'],['src/components/diary-screen.js'],
+    ['pantry-screen.js','metrics-screen.js']]) assert.equal(select(files,true).mode,'full');
+});
+
+test('draft preparation maps every real smoke consumer, never excludes the authenticated setup',()=>{
+  const file='tests/smoke/ci-preparation.cjs';
+  const expected=fs.readdirSync('tests/smoke').filter(f=>f.endsWith('.spec.js') &&
+    fs.readFileSync('tests/smoke/'+f,'utf8').includes('ci-preparation.cjs')).map(f=>'tests/smoke/'+f).sort();
+  const result=select([file],true);
+  assert.equal(result.mode,'focused');
+  assert.deepEqual(result.specs,expected);
+  assert.deepEqual(require('../../scripts/ci-impact.cjs').classify([{path:file,status:'M'}]).specs,expected);
+  assert.ok(!argumentsFor('vite',result.specs).includes('--no-deps'));
+  assert.equal(select([file],false).mode,'full');
+  assert.equal(select([file,'tests/smoke/test-helpers.js'],true).mode,'full');
 });
 
 test('focused CLI selects a single file, line and browser without accepting arbitrary flags', () => {
@@ -104,6 +127,61 @@ test('focused CLI selects a single file, line and browser without accepting arbi
     assert.throws(() => argumentsFor('legacy', specs));
   }
   assert.throws(() => argumentsFor('vite', [smoke], 'auth-setup'));
+});
+
+test('only an isolated document title selects orchestration and splash in draft',()=>{
+  const before=fs.readFileSync('index.html','utf8');
+  const after=before.replace(/^  <title>.*<\/title>$/m,'  <title>Início de teste</title>');
+  const {base,head}=event.pull_request;
+  const inspect=(html,paths='index.html\0')=>plan(event,(cmd,...args)=>{
+    if(cmd==='merge-base')return base.sha;
+    if(cmd==='show')return args[0]===head.sha+':index.html'?html:before;
+    return args.includes('--raw')?':100644 100644 '+base.sha+' '+head.sha+' M\0index.html\0':paths;
+  });
+  assert.equal(inspect(after).mode,'focused');
+  assert.deepEqual(inspect(after).specs,['tests/smoke/app-orchestration.spec.js',splash]);
+  assert.equal(inspect(after+'\n<script></script>').mode,'full');
+  assert.equal(inspect(after,'index.html\0firestore.rules\0').mode,'full');
+});
+
+test('public pair isolates output, drops credentials, waits for both and propagates failures',async()=>{
+  const {publicPair}=require('../../scripts/ci-focused');
+  const started=[];
+  const env={NUTRITION_TEST_EMAIL:'dummy',TROFIA_CI_APP_CHECK_TOKEN:'dummy',PLAYWRIGHT_JSON_OUTPUT_FILE:'x'};
+  await publicPair([splash],async(args,clean)=>{
+    assert.deepEqual(clean,{TROFIA_PUBLIC_SMOKE:'1'});
+    assert.ok(args.includes('--workers=1') && args.includes('--no-deps'));
+    started.push(args.find(a=>a.startsWith('--output=')));
+    await Promise.resolve();
+    assert.equal(started.length,2);
+    return 0;
+  },env);
+  assert.deepEqual(started,['--output=test-results/public-legacy','--output=test-results/public-vite']);
+  await assert.rejects(publicPair([smoke],()=>0));
+  for(const code of [1,null])await assert.rejects(publicPair([splash],a=>a.at(-1).endsWith('vite')?code:0));
+});
+
+test('parallel public run requires both devices, the expected runtime and clean cases',()=>{
+  const {verifyPublic}=require('../../scripts/ci-focused');
+  const tests=['desktop-chromium','mobile-chromium'].map(projectId=>({
+    projectId,expectedStatus:'passed',status:'expected',results:[{status:'passed',duration:1}]
+  }));
+  const list={config:{metadata:{trofiaRuntime:'vite'}},errors:[],suites:[{specs:[{
+    file:'initial-loading.visual.spec.js',id:'case',tests:tests.map(t=>({...t,results:[]}))
+  }]}]};
+  const check=(items,runtime='vite')=>verifyPublic('vite',[splash],{
+    config:{metadata:{trofiaRuntime:runtime},workers:1},errors:[],
+    suites:[{specs:[{file:'initial-loading.visual.spec.js',id:'case',tests:items}]}]
+  },list);
+  assert.equal(check(tests).length,2);
+  list.suites[0].specs[0].id='another';
+  assert.throws(()=>check(tests));
+  list.suites[0].specs[0].id='case';
+  assert.throws(()=>check(tests,'legacy'));
+  assert.throws(()=>check(tests.slice(1)));
+  assert.throws(()=>check([...tests,{...tests[0],projectId:'auth-setup'}]));
+  tests[0].status='skipped';
+  assert.throws(()=>check(tests));
 });
 
 test('only authenticated jobs use the shared queue and the final check requires both jobs', () => {

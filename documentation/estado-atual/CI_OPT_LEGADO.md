@@ -1,5 +1,9 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+26/12/2026 — ci-smoke-observation reutiliza a descoberta e emite CI_OPT_MAINTENANCE com contagens de linhas por padrão, não número de execuções. Amostra Vite: 28 arquivos, 16 linhas com reload, 4 com espera fixa, 4 com sinais específicos de runtime e 2 com newContext. As esperas incluem restauração de fixtures e observação de prévia; não remover automaticamente. Sem novo Playwright ou nomes de cenários no resumo. Reverter retirando a chamada maintenance. A equivalência de asserções ainda exige revisão.
+
+26/12/2026 — Piloto local. O seletor choice-field:46 já não encontrava o teste (:34). ci-auth-parity.cjs resolve seis títulos exatos por arquivo e verifica a identidade no relatório. Ausência ou duplicidade bloqueia o recorte. --list: 13 casos em quatro arquivos por ambiente, incluindo preparação. ci-legacy-review discrimina campos divergentes sem expor valores; ci-field-batch bloqueia execução em divergência. Descoberta repetida: 221 comuns, zero diferenças nessa amostra. Não equivale a execução nem permite aposentar o legado.
+
 24/12/2026 — D5: comparação compacta de 51555406919 na árvore b78306f, descoberta independente sem sessão. 221 IDs pareados, 211 limpos nas duas matrizes, 10 exclusivos do Vite nas posições modulares previstas. A classe other não prova o motivo do skip. Manter as duas suítes. Usar node scripts/ci-duration-history.cjs ID --pair com GITHUB_REPOSITORY e checkout limpo da árvore do run. Confere IDs, projeto e localização, rejeita ausências e divergências. Não substitui a leitura das asserções nem o recorte com motivos completos.
 
 Auditoria estática de 21/12/2026 na árvore local `b4b9331`, anterior à integração de #367 e #368. Não mede tempo nem prova equivalência funcional. Nenhuma suíte foi removida.

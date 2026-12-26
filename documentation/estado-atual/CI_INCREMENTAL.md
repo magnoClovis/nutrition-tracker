@@ -1,8 +1,23 @@
 # CI incremental do Trofia
 
+### Consolidação no #390 — 26/12/2026, validação pendente
+
+- Ordem: coletar preflight, unitários, Worker e Functions. Instalar Chromium no job legado somente com os quatro verdes. Na falta de sucesso explícito de qualquer verificação obrigatória, o job falha; o agregador ainda exige os dois jobs completos. Em ci-run-timing.cjs, ausência por falha anterior comprovada significa blockedBeforeBrowser e durações nulas, não zero. Não usar esse caso para calcular economia.
+- Público: conferir o relatório independente de cada processo (arquivos com identificador único), dois projetos por spec, runtime, workers, casos limpos e mesmos IDs nas duas configurações. Apenas os dois arquivos públicos revisados. A configuração autenticada continua em série. Não ampliar simultaneidade com uma conta única.
+- Contraprova local após correção: node scripts/ci-retry-local.cjs vite ID_ARTEFATO TENTATIVA --run-after-fix SHA_ORIGINAL. Somente checkout confiável limpo, com credenciais locais e conta coordenada, nunca no Actions. O SHA original deve ser o push falho da main correspondente ao artefato e ancestral do HEAD. A seleção reconcilia a descoberta com falhas, ausências, dependências e o impacto cumulativo R1–R3. Ambiguidade, exclusão, caso extra, erro global, grupo serial ou seleção excessiva recusam a execução. --run sem alteração exige a revisão original. Não usar aprovação local como resultado remoto. Reverter removendo a opção, preservando a prévia.
+- Manutenção e tempos: CI_OPT_MAINTENANCE e CI_OPT_TEMPORAL são diagnósticos agregados. ci-duration.yml consulta em modo de leitura a cadência em push verde da main, sem disparar workflows nem publicar; comparações de histórico continuam restritas à primeira tentativa. Para reverter, restaurar a ordem anterior, remover a etapa consultiva e retornar ao modo público serial. Não mudar o fluxo de Pages.
+
+26/12/2026 — Lotes locais em avaliação. Exclusivamente index.html com troca textual simples do título no head: comparar os blobs do diff acumulado no Git, sem confundir o título SVG. Rascunho seleciona app-orchestration e initial-loading.visual com preparação, e a identidade unitária confere Trofia no head. Outra edição no arquivo ou escopo misto conserva integral. Reversão: retirar o caso especial.
+
+No quick público com TROFIA_PUBLIC_WORKERS=2, ci-focused executa duas configurações em paralelo com um worker cada, servidores e saídas distintas, reporters list e JSON, sem credenciais de teste ou dependência autenticada. Aguarda ambas e exige os mesmos IDs da descoberta por ambiente e entre ambientes, sem falhas, omissões ou repetições. TROFIA_PUBLIC_SERIAL=1 restaura a ordem anterior. Focado autenticado segue serial. O ensaio 2+2 passou uma vez mas falhou na repetição no primeiro quadro de initial-loading móvel em ambos (0 ms, mínimo de 70 ms). Sem atribuição de causa; descartado 2+2, sem mudar asserção, tempo ou produto.
+
+26/12/2026 — Piloto local sobre 1092d81, não ativo na main. Alteração isolada de tests/smoke/ci-preparation.cjs em draft cobre backup-preview-diagnostic, desktop-diary.visual e temporal-field.visual com preparação autenticada. Para telas, unir o mapa incremental ao de impacto: Despensa 6, Métricas 4, Diário 11 (integral por ultrapassar oito). Outros riscos continuam acumulados e revisão permanece integral. Testes confrontam os consumidores reais do helper. Se houver divergência, manter integral; reverter os dois mapas em conjunto para desfazer o piloto.
+
 **CI-INCREMENTAL · Trofia-Principal · 20/12/2026 · em andamento.** Válida para Principal, UIUX e demais frentes quando integrada. Não altera aplicativo, conta de teste, permissões nem publicação.
 
 ## Procedimento
+
+Proposta local de 26/12/2026: CI_OPT_COUNTERCHECK relata uma contraprova automática no job Vite para um 503 externo isolado na geometria, sem mascarar a falha original. Ver CI_OPT_POLITICAS.md para critérios. Não é autorização de reaproveitamento ou de merge.
 
 Piloto local consultivo de 25/12/2026 (B4/B5/J2): na raiz de uma worktree limpa do SHA de um push falho da main, com gh autenticado, Python 3 e dependências instaladas, usar `node scripts/ci-retry-local.cjs vite ID_ARTEFATO_FALHA N_TENTATIVA --preview` (ou legacy). Omitir o modo também só calcula a seleção. O script pode ser chamado por caminho absoluto de outra worktree para análise histórica, não para executar.
 
@@ -29,7 +44,7 @@ Trocar vite por legacy para o cliente legado. Sem sufixo de linha, roda o arquiv
 ## Seleção automática
 
 - GitHub separa documentação por caminhos: documentation/**, *.md e *.txt na raiz. O #367 usava o delta do push em synchronize. Na revisão CI-OPT-C todos os eventos de draft usam a diferença acumulada desde a base comum, para não ocultar mudanças anteriores. Em synchronize também se exige ancestralidade do head anterior. Execução sobre o checkout de integração do GitHub. Histórico ausente, rebase não ancestral, remoção, diff vazio, escopo desconhecido, mais de oito arquivos de teste ou mudança estrutural: integral.
-- CI-OPT-E: em main (#379) o recorte inteiramente público de initial-loading e/ou registration-progressive usa dois workers e dispensa a preparação autenticada. No candidato local o job público pede TROFIA_PUBLIC_WORKERS=4 somente com as duas specs e os dois projetos; uma spec ou projeto isolado limita a dois. Remover a variável restaura dois. Seleções mistas e suítes integrais conservam as dependências, a serialização e os limites anteriores.
+- CI-OPT-E: em main (#379) o recorte inteiramente público de initial-loading e/ou registration-progressive usa dois workers e dispensa a preparação autenticada. No #390, orçamento total de dois distribuído entre os ambientes conforme descrito acima. Seleções mistas e suítes integrais conservam as dependências, a serialização e os limites anteriores.
 - quick: alteração apenas de unitários ou documentação em draft misto. Preflight e unitários sem segredos.
 - Piloto local 23/12: o resumo de PR mostra também o risco R0–R5 e a diferença de quantidade de specs entre dois recortes. Quando algum plano é integral não se comparam listas. O diagnóstico não altera o modo nem a lista efetivamente executada.
 - public: exclusivamente initial-loading e registration-progressive. Acrescenta build e Playwright legado/Vite em runner sem conta, sem dependência auth-setup.

@@ -27,14 +27,24 @@ const scopes = new Map([
   ['choice-field.js', ['profile-choice-field.visual','pantry-screen.js','metrics-screen.js','choice-field.visual']],
   ['searchable-choice-field.js', ['pantry-screen.js','searchable-choice-field.visual']],
 ]);
-const localSpecs = new Set([...scopes.values()].flat().filter(x => !x.endsWith('.js')));
+const fieldConsumers = ['choice-field','desktop-shell','generic-dialog','i4b-add-sheet',
+  'metrics-choice-field','metrics-numeric-field','numeric-field','pantry-choice-field',
+  'searchable-choice-field','selection-controls','temporal-field'].map(name=>name+'.visual');
+const localSpecs = new Set([...fieldConsumers,...[...scopes.values()].flat().filter(x => !x.endsWith('.js'))]);
 const full = () => ({risk:'R5', mode:'full', specs:[]});
 
 function titleOnly(before, after) {
   const title = /^  <title>[\p{L}\p{N} .:–-]{1,80}<\/title>$/gmu;
-  return typeof before === 'string' && typeof after === 'string' && before !== after &&
-    [before,after].every(s => s.match(title)?.length === 1 && s.match(/<title\b/gi)?.length === 1) &&
-    before.replace(title,'') === after.replace(title,'');
+  function isolate(html) {
+    if(typeof html!=='string')return null;
+    const head=html.match(/<head>[\s\S]*?<\/head>/gi);
+    if(head?.length!==1)return null;
+    const section=head[0];
+    if(section.match(/<title\b/gi)?.length!==1 || section.match(title)?.length!==1)return null;
+    return html.replace(section,()=>section.replace(title,'  <title></title>'));
+  }
+  const left=isolate(before);
+  return left!==null && before!==after && left===isolate(after);
 }
 
 // Input must cover the entire PR, never just the latest commit. Not a merge gate.
@@ -57,6 +67,16 @@ function classify(changes) {
         /^documentation\/snapshots\/\d{4}-\d{2}-\d{2}\/[^/]+\.(pdf|docx)$/.test(file) ||
         ['README.md','ROADMAP.md','VERSIONING.md','bug-inventory.txt'].includes(file)) continue;
     if (change.status !== 'M') return full();
+    if (file === 'tests/smoke/ci-preparation.cjs') {
+      level = Math.max(level,3);
+      ['backup-preview-diagnostic','desktop-diary.visual','temporal-field.visual'].forEach(include);
+      continue;
+    }
+    if (file === 'tests/smoke/ui-field-preparation.cjs') {
+      level = Math.max(level,4);
+      fieldConsumers.forEach(include);
+      continue;
+    }
     if (critical.has(file)) {
       level = 5;
       critical.get(file).forEach(include);

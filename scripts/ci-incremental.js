@@ -18,6 +18,7 @@ map('backup-modal.js firebase-backup-internal.js firebase-backup-merge-internal.
 map('choice-field.js', 'choice-field.visual pantry-choice-field.visual profile-choice-field.visual metrics-choice-field.visual');
 map('searchable-choice-field.js', 'searchable-choice-field.visual pantry-choice-field.visual');
 map('tests/smoke/meal-suggestion-pantry.js', 'choice-field.visual selection-controls.visual');
+map('tests/smoke/ci-preparation.cjs','backup-preview-diagnostic desktop-diary.visual temporal-field.visual');
 
 const specPattern = /^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/;
 const isPublic = file => /^tests\/smoke\/(initial-loading|registration-progressive)\.visual\.spec\.js(:\d+)?$/.test(file);
@@ -35,6 +36,13 @@ function select(files, draft) {
     const key = file.replace(/^src\/(?:components|leaf|firebase|composite)\//, '');
     if (!scopes.has(key)) return full('mudança estrutural ou sem mapeamento');
     for (const name of scopes.get(key)) specs.add('tests/smoke/' + name + '.spec.js');
+    // Keep every original consumer. Only widen reviewed screen mappings;
+    // other inputs cannot use an advisory result to bypass the full gate.
+    if (['pantry-screen.js','metrics-screen.js','diary-screen.js'].includes(key)) {
+      const impact = require('./ci-impact.cjs').classify([{path:key,status:'M'}]);
+      if (impact.risk!=='R3' || !impact.specs.length) return full('mapa de tela indisponível');
+      for (const spec of impact.specs) specs.add(spec);
+    }
   }
   if (specs.size > 8) return full('impacto amplo');
   const publicOnly = [...specs].every(isPublic);
@@ -58,6 +66,13 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
     const range = base + '...' + head;
     const files = git('diff', '--no-renames', '--name-only', '-z', range, '--').split('\0').filter(Boolean);
     if (files.some(file => !fs.existsSync(file))) return full('remoção ou renomeação');
+    // Narrow only the isolated document title, never an SVG title or a mixed PR.
+    if (files.length===1 && files[0]==='index.html') {
+      const impact=require('./ci-impact.cjs').fromGit(base,head,git);
+      if (impact.risk==='R1' && impact.mode==='advisory' && impact.specs.length &&
+          impact.specs.every(file=>fs.existsSync(file))) return select(impact.specs,true);
+      return full('HTML estrutural');
+    }
     const result = select(files, true);
     return result.specs.every(file => fs.existsSync(file)) ? result : full('spec ausente');
   } catch {
