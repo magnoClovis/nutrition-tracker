@@ -41,6 +41,19 @@ test('CI installs the headless shell for each Chromium job and keys quick npm by
   assert.doesNotMatch(ci,/--headed\b/);
 });
 
+test('legacy starts only after successful prerequisites; skipped work cannot approve integral',()=>{
+  const job=ci.split('\n  test:')[1].split('\n  vite-smoke:')[0];
+  const guard=job.split('id: chromium')[1].split('run: npx')[0];
+  const gate=job.split('Fail job when a verification failed')[1];
+  for(const id of ['preflight','unit','worker','functions']){
+    assert.ok(guard.includes("steps."+id+".outcome == 'success'"));
+    assert.ok(job.indexOf('id: '+id)<job.indexOf('id: chromium'));
+    assert.ok(gate.includes('steps.'+id+'.outcome'));
+  }
+  assert.match(job,/Run legacy Playwright smoke tests\s+if: .*steps.chromium.outcome == 'success'/);
+  assert.match(gate,/steps.smoke.outcome[\s\S]+-ne 'success'[\s\S]+throw/);
+});
+
 test('duration uploads stay separate from raw failure reports and never grant approval',()=>{
   for(const runtime of ['legacy','vite']){
     const block=ci.split('id: '+runtime+'_observation')[1].split('retention-days: 30')[0];
@@ -53,7 +66,7 @@ test('duration uploads stay separate from raw failure reports and never grant ap
 
 test('only the isolated public selection can request four workers',()=>{
   assert.equal(ci.split('TROFIA_PUBLIC_WORKERS:').length,2);
-  assert.match(ci,/if: needs\.plan\.outputs\.mode == 'public'\s+env:\s+TROFIA_PUBLIC_WORKERS: '4'\s+SELECTED_SPECS:[^\n]+\s+run: node scripts\/ci-focused\.js/);
+  assert.match(ci,/if: needs\.plan\.outputs\.mode == 'public'\s+env:\s+TROFIA_PUBLIC_WORKERS: '2'\s+SELECTED_SPECS:[^\n]+\s+run: node scripts\/ci-focused\.js/);
 });
 
 test('runs authenticated verification only in CI for each SHA', () => {

@@ -1,5 +1,9 @@
 # Resumo de status do Trofia
 
+26/12/2026 — #390, lote consolidado localmente, sem aprovação remota transferida. Par público 1+1: legado 26/26 em 126.891,581 ms e Vite 26/26 em 126.116,414 ms, simultâneos, sem skips ou flaky, IDs conferidos com a descoberta. Sem ganho de tempo global demonstrado. TemporalField no Vite: controle autenticado 3/3, preparação desktop 14.464 → 5.504 ms e móvel 14.797 → 4.614 ms; casos 19.911 → 9.839 e 19.045 → 8.751 ms. Com a redução também no legado, usar reduced na preparação, restaurar movimento antes das interações. Reverter com TROFIA_TEMPORAL_PREPARATION=baseline. Alvos A4, A6, A8, C5, E1, E3 e E9. Manter 31/53 concluídas e 22 abertas até comprovação e integração; I2 e repetição após correção continuam parciais.
+
+26/12/2026 — Trofia-Principal: consolidar os três lotes abaixo no #390 a pedido do usuário. Revisão 51976505001 cancelada por decisão de agrupamento, não por falha de produto. Antes do único envio, validar preparação, concorrência pública, classificação, custos de repetição e ordenação: não iniciar smoke caro com pré-requisito vermelho; qualquer etapa obrigatória ausente continua reprovando. Sem mudança no produto ou na publicação.
+
 ### [CI-OPT-LOTE-1] - Velocidade
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

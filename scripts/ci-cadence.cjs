@@ -4,13 +4,18 @@ const {execFileSync}=require('node:child_process');
 const {periodic}=require('./ci-pilot.cjs');
 const check=value=>{if(!value)throw Error('Incomplete cadence evidence');};
 const day=86400000;
+const required=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
+function partialRetry(run,jobs){
+  check(jobs.total_count===jobs.jobs.length);
+  return run.run_attempt>1 && required.some(name=>!jobs.jobs.some(j=>j.name===name));
+}
 function cadence(now,repo,run,jobs,commits){
   check(/^[\w.-]+\/[\w.-]+$/.test(repo)&&run.repository.full_name===repo&&
     run.head_repository.full_name===repo&&run.path==='.github/workflows/ci.yml'&&
     run.head_branch==='main'&&run.event==='push'&&run.status==='completed'&&run.conclusion==='success'&&
     Number.isSafeInteger(run.id)&&run.id>0&&Number.isSafeInteger(run.run_attempt)&&run.run_attempt>0&&
     jobs.total_count===jobs.jobs.length&&run.head_sha===commits[0].sha);
-  for(const name of ['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']){
+  for(const name of required){
     const matches=jobs.jobs.filter(job=>job.name===name);
     const j=matches[0];
     check(matches.length===1&&j.head_sha===run.head_sha&&j.run_id===run.id&&
@@ -40,9 +45,19 @@ if(require.main===module){
     check(/^[1-9]\d*$/.test(id)&&git('rev-parse','--is-shallow-repository').trim()==='false');
     const repo=JSON.parse(execFileSync('gh',['api','repos/{owner}/{repo}'],options)).full_name;
     const run=api('actions/runs/'+id);
-    check(run.id===Number(id)&&api('branches/main').commit.sha===run.head_sha&&
-      git('rev-parse','origin/main').trim()===run.head_sha);
+    check(run.id===Number(id));
+    if(api('branches/main').commit.sha!==run.head_sha){
+      console.log('Main advanced; no current cadence derived from this run.');
+      return;
+    }
+    check(git('rev-parse','origin/main').trim()===run.head_sha);
     const jobs=api('actions/runs/'+id+'/attempts/'+run.run_attempt+'/jobs?per_page=100');
+    if(partialRetry(run,jobs)){
+      const notice='Partial retry: no new full validation date. Review the previous cadence.';
+      console.log(notice);
+      if(process.env.GITHUB_STEP_SUMMARY)require('node:fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,notice+'\n');
+      return;
+    }
     const log=git('log','--first-parent','--format=%H %ct','origin/main').trim().split('\n');
     const commits=[];
     for(const entry of log){
@@ -51,7 +66,11 @@ if(require.main===module){
       const files=git('show','--format=','--diff-merges=first-parent','--no-renames','--name-only','-z',sha);
       commits.push({sha,at:Number(time)*1000,files:files.split('\0').filter(Boolean)});
     }
-    console.log(JSON.stringify(cadence(now,repo,run,jobs,commits)));
+    const result=cadence(now,repo,run,jobs,commits);
+    console.log(JSON.stringify(result));
+    if(process.env.GITHUB_STEP_SUMMARY)require('node:fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+      '### Cadência integral (consultiva)\n'+result.technicalChanges+' alterações técnicas nos últimos 15 dias. '+
+      'Intervalo: '+result.days+' dias. Referência: '+result.referenceDeadline+'. Sem disparo automático.\n');
   }catch{console.error('Cadence unavailable: review main and the full gate.');process.exitCode=1;}
 }
-module.exports={cadence};
+module.exports={cadence,partialRetry};

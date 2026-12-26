@@ -150,7 +150,7 @@ test('public pair isolates output, drops credentials, waits for both and propaga
   const env={NUTRITION_TEST_EMAIL:'dummy',TROFIA_CI_APP_CHECK_TOKEN:'dummy',PLAYWRIGHT_JSON_OUTPUT_FILE:'x'};
   await publicPair([splash],async(args,clean)=>{
     assert.deepEqual(clean,{TROFIA_PUBLIC_SMOKE:'1'});
-    assert.ok(args.includes('--workers=2') && args.includes('--no-deps'));
+    assert.ok(args.includes('--workers=1') && args.includes('--no-deps'));
     started.push(args.find(a=>a.startsWith('--output=')));
     await Promise.resolve();
     assert.equal(started.length,2);
@@ -159,6 +159,29 @@ test('public pair isolates output, drops credentials, waits for both and propaga
   assert.deepEqual(started,['--output=test-results/public-legacy','--output=test-results/public-vite']);
   await assert.rejects(publicPair([smoke],()=>0));
   for(const code of [1,null])await assert.rejects(publicPair([splash],a=>a.at(-1).endsWith('vite')?code:0));
+});
+
+test('parallel public run requires both devices, the expected runtime and clean cases',()=>{
+  const {verifyPublic}=require('../../scripts/ci-focused');
+  const tests=['desktop-chromium','mobile-chromium'].map(projectId=>({
+    projectId,expectedStatus:'passed',status:'expected',results:[{status:'passed',duration:1}]
+  }));
+  const list={config:{metadata:{trofiaRuntime:'vite'}},errors:[],suites:[{specs:[{
+    file:'initial-loading.visual.spec.js',id:'case',tests:tests.map(t=>({...t,results:[]}))
+  }]}]};
+  const check=(items,runtime='vite')=>verifyPublic('vite',[splash],{
+    config:{metadata:{trofiaRuntime:runtime},workers:1},errors:[],
+    suites:[{specs:[{file:'initial-loading.visual.spec.js',id:'case',tests:items}]}]
+  },list);
+  assert.equal(check(tests).length,2);
+  list.suites[0].specs[0].id='another';
+  assert.throws(()=>check(tests));
+  list.suites[0].specs[0].id='case';
+  assert.throws(()=>check(tests,'legacy'));
+  assert.throws(()=>check(tests.slice(1)));
+  assert.throws(()=>check([...tests,{...tests[0],projectId:'auth-setup'}]));
+  tests[0].status='skipped';
+  assert.throws(()=>check(tests));
 });
 
 test('only authenticated jobs use the shared queue and the final check requires both jobs', () => {

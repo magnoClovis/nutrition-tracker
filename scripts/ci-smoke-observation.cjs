@@ -66,6 +66,9 @@ if(require.main===module){
     const item=observe(runtime,report,process.env,readFileSync,git,list);
     console.log('CI_OPT_OBSERVATION '+JSON.stringify(item));
     try {
+      console.log('CI_OPT_TEMPORAL '+JSON.stringify(require('./ci-temporal-timing.cjs').timing(report)));
+    } catch { console.log('CI_OPT_TEMPORAL unavailable'); }
+    try {
       const hints=require('./ci-legacy-review.cjs').maintenance(list,
         file=>readFileSync('tests/smoke/'+file,'utf8'));
       console.log('CI_OPT_MAINTENANCE '+JSON.stringify(hints));

@@ -41,7 +41,7 @@ function diaryLayouts(mode='by-theme') {
 }
 // Keep all language writes, reloads and assertions. Restore media before
 // interacting with the field, including when a navigation fails.
-async function prepareTemporal(page, info, phase, action, mode='baseline') {
+async function prepareTemporal(page, info, phase, action, mode='reduced') {
   if (!['baseline','reduced'].includes(mode) || !['open','pt','en','es'].includes(phase))
     throw Error('Invalid temporal preparation');
   const start = performance.now();

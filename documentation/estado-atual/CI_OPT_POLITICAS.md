@@ -1,5 +1,19 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+26/12/2026 — #390, lote consolidado localmente, sem aprovação remota transferida. Par público 1+1: legado 26/26 em 126.891,581 ms e Vite 26/26 em 126.116,414 ms, simultâneos, sem skips ou flaky, IDs conferidos com a descoberta. Sem ganho de tempo global demonstrado. TemporalField no Vite: controle autenticado 3/3, preparação desktop 14.464 → 5.504 ms e móvel 14.797 → 4.614 ms; casos 19.911 → 9.839 e 19.045 → 8.751 ms. Com a redução também no legado, usar reduced na preparação, restaurar movimento antes das interações. Reverter com TROFIA_TEMPORAL_PREPARATION=baseline. Alvos A4, A6, A8, C5, E1, E3 e E9. Manter 31/53 concluídas e 22 abertas até comprovação e integração; I2 e repetição após correção continuam parciais.
+
+### 26/12/2026 — consolidação autorizada no próprio #390
+
+E9: o relatório após sucesso da main só renova a referência de 15/30 dias com quatro jobs comprovados juntos. Uma repetição parcial, por exemplo somente Vite e agregador, deixa aviso consultivo sem renovar a data; não importa aprovação de outra tentativa. Não interfere em Pages.
+
+E1: a primeira amostra 2+2 passou; na contraprova, 25/26 em cada ambiente. Em initial-loading.visual.spec.js:136 móvel, primeiro quadro visível em 0 ms contra mínimo de 70 ms. Não prova causa nem regressão do aplicativo. Descartado o orçamento de quatro processos simultâneos; preservar o contrato visual, medir 1+1 e separar tempo de parede de aprovação.
+
+51958551254 verde na segunda tentativa em 1092d81, incluindo contraprova local separada 2/2 do Diário, após uma falha no Vite. A revisão 51976505001 foi cancelada intencionalmente para incorporar as mudanças locais antes do merge. Nenhuma aprovação transportada para o novo SHA. Apenas uma atualização remota planejada para este conjunto.
+
+Escopo-alvo de seis entregas: A4, A6, C5, E1, E3, E9. Acrescentar A8 se a comparação válida por fase e dispositivo estiver disponível; a proteção contra falha precoce ajuda I2 sem encerrar por si só a ordem por risco. B4/B5: prévia após correção e execução local não são recibos independentes. E8 ainda não agenda CI pesada. C8 não dispensa a main. Sem remoção de legado ou ativação de cache de executáveis.
+
+Teste de controle scripts/ci-retry-demo/run.cjs: três casos iniciais, uma falha induzida, um repetido, dois preservados, sem aprovar CI. O par público executado localmente com saída JSON isolada passou 26/26 em cada ambiente; verificador confirmou igualdade de IDs. Para comparar em duas larguras, node scripts/ci-temporal-timing.cjs BASELINE.json REDUCED.json; exige identidade do teste e quatro fases na ordem correta por dispositivo. Não divulgar relatórios brutos.
+
 ## Três lotes — 26/12/2026, depois de 97d70eb
 
 Classificação operacional das 22 pendências por próximo bloqueio, sem renumerar as 53 entregas. As categorias são mutuamente exclusivas: 31 no critério histórico de feito (não significa necessariamente ativado), 6 com implementação local à espera de validação, 6 em piloto/medição, 10 ainda com desenvolvimento ou decisão técnica. Sem item novo fora do denominador. A distribuição por ID explicita o critério usado nesta revisão.
@@ -13,7 +27,7 @@ Classificação operacional das 22 pendências por próximo bloqueio, sem renume
 
 Os nomes são rótulos operacionais desta revisão, não prova de conclusões anteriores. Validar o conjunto uma vez por base técnica, não uma vez por linha. Não abrir PR concorrente ao #390. Rascunho e revisão seguem o contrato atual; não confundir descoberta, simulação e execução.
 
-- Diário: by-theme padrão nesta cópia após os A/B da árvore 1a11440; seis larguras/tema combinados, dois estados cada; duas chamadas de setTheme em vez de seis. TROFIA_DIARY_LAYOUT_MODE=baseline restaura a ordem anterior. Temporal continua opt-in até A/B autenticado.
+- Diário: by-theme padrão nesta cópia após os A/B da árvore 1a11440; seis larguras/tema combinados, dois estados cada; duas chamadas de setTheme em vez de seis. TROFIA_DIARY_LAYOUT_MODE=baseline restaura a ordem anterior. Temporal usa reduced por padrão após o A/B autenticado; TROFIA_TEMPORAL_PREPARATION=baseline reverte.
 - Repetição: node scripts/ci-retry-preview.cjs vite --after-fix BASE HEAD recebe o relatório anterior por stdin, árvore limpa, base ancestral e SHA completo. Para impacto mapeado, inclui casos antes limpos de todas as specs afetadas, falhas, ausências e dependências. Sem execução, recibo ou promoção de resultado parcial. Fora do mapa, filtros incompatíveis ou risco amplo exigem integral. Não usar como recibo entre SHAs.
 - Frequência: node scripts/ci-cadence.cjs 51919033430 comparou main remota, origin/main local, origem, quatro jobs e última tentativa verde. 15 alterações técnicas na primeira linha de pais em 15 dias: intervalo de 15 dias, não vencido. Data de referência 10/01/2027 12:29:51 UTC se nada mudar. Não é agendamento. Se a ponta divergir, revisar manualmente. Sem mudança de Pages, cancelamento ou reserva.
 - Próxima prova: comparar execuções públicas com o modo serial, confirmar Diário e Temporal na janela autenticada, preservar o gate dos dois ambientes e o histórico de instabilidade.

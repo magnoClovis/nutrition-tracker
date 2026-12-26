@@ -38,6 +38,32 @@ function run(suite, specs, project) {
 
 // Only the two reviewed public specs. The runtimes serve distinct ports;
 // override the default shared output and reporters before starting either.
+function verifyPublic(runtime,specs,report,list){
+  if(report.config.metadata.trofiaRuntime!==runtime || report.config.workers!==1)
+    throw Error('Wrong public environment');
+  const {rows,globalErrors}=require('./ci-smoke-report.cjs').analyze(report);
+  if(globalErrors||rows.some(row=>!row.clean))throw Error('Public results incomplete');
+  const pending=new Set();
+  for(const file of specs)for(const project of ['desktop-chromium','mobile-chromium'])
+    pending.add(project+':'+file.slice('tests/smoke/'.length));
+  function visit(suite){
+    for(const spec of suite.specs)for(const t of spec.tests){
+      if(!specs.includes('tests/smoke/'+spec.file)||!['desktop-chromium','mobile-chromium'].includes(t.projectId))
+        throw Error('Unexpected public test');
+      pending.delete(t.projectId+':'+spec.file);
+    }
+    for(const child of suite.suites||[])visit(child);
+  }
+  report.suites.forEach(visit);
+  if(pending.size)throw Error('Missing public project');
+  const ids=rows.map(row=>row.id).sort();
+  const discovery=require('./ci-smoke-report.cjs').analyze(list);
+  if(list.config.metadata.trofiaRuntime!==runtime||discovery.globalErrors||
+    discovery.rows.some(row=>row.outcomes.length))throw Error('Invalid public discovery');
+  require('node:assert/strict').deepEqual(ids,discovery.rows.map(row=>row.id).sort());
+  return ids;
+}
+
 async function publicPair(specs, launch, source=process.env) {
   if (!Array.isArray(specs) || !specs.length || !specs.every(s=>
     typeof s==='string' && require('./ci-incremental').isPublic(s))) throw Error('Public specs required');
@@ -45,7 +71,7 @@ async function publicPair(specs, launch, source=process.env) {
   for (const k of Object.keys(env))
     if (/NUTRITION_TEST|APPCHECK|APP_CHECK|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML/i.test(k)) delete env[k];
   const commands=['legacy','vite'].map(runtime=>[
-    ...argumentsFor(runtime,specs,undefined,2),'--reporter=list','--output=test-results/public-'+runtime
+    ...argumentsFor(runtime,specs,undefined,1),'--reporter=list','--output=test-results/public-'+runtime
   ]);
   const results=await Promise.allSettled(commands.map(async args=>launch(args,env)));
   if (results.some(r=>r.status!=='fulfilled'||r.value!==0)) throw Error('Public matrix failed');
@@ -54,17 +80,33 @@ async function publicPair(specs, launch, source=process.env) {
 if (require.main === module) {
   if (process.env.GITHUB_ACTIONS === 'true') {
     const specs = JSON.parse(process.env.SELECTED_SPECS);
-    if (process.env.TROFIA_PUBLIC_WORKERS==='4' && process.env.TROFIA_PUBLIC_SERIAL!=='1') {
+    if (process.env.TROFIA_PUBLIC_WORKERS==='2' && process.env.TROFIA_PUBLIC_SERIAL!=='1') {
+      const inventories=[];
       publicPair(specs,(args,env)=>new Promise((resolve,reject)=>{
+        const runtime=args[1].includes('vite')?'vite':'legacy';
+        const file='test-results/public-'+runtime+'-'+require('node:crypto').randomUUID()+'.json';
+        fs.mkdirSync('test-results',{recursive:true});
+        const list=JSON.parse(execFileSync(process.execPath,[require.resolve('@playwright/test/cli'),
+          ...args.filter(a=>!a.startsWith('--reporter=')),'--list','--reporter=json'],
+          {env,timeout:30000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
         const child=require('node:child_process').spawn(process.execPath,
-          [require.resolve('@playwright/test/cli'),...args],{env,stdio:'inherit'});
+          [require.resolve('@playwright/test/cli'),...args.map(a=>a==='--reporter=list'?'--reporter=list,json':a)],
+          {env:{...env,PLAYWRIGHT_JSON_OUTPUT_FILE:file},stdio:'inherit'});
         child.once('error',reject);
-        child.once('close',resolve);
-      })).catch(()=>{console.error('Public matrix failed');process.exitCode=1;});
+        child.once('close',code=>{
+          if(code!==0)return resolve(code);
+          try{
+            inventories.push(verifyPublic(runtime,specs,JSON.parse(fs.readFileSync(file,'utf8')),list));
+            resolve(code);
+          }catch(error){reject(error);}
+        });
+      })).then(()=>{
+        require('node:assert/strict').deepEqual(inventories[0],inventories[1]);
+      }).catch(()=>{console.error('Public matrix failed');process.exitCode=1;});
     } else for (const suite of ['legacy', 'vite']) run(suite, specs);
   } else {
     const [suite, spec, project] = process.argv.slice(2);
     run(suite, [spec], project);
   }
 }
-module.exports = {argumentsFor,publicPair};
+module.exports = {argumentsFor,publicPair,verifyPublic};

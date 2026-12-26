@@ -69,6 +69,16 @@ function previewLocal(runtime,report,list,onVerified,affected){
     return rehearsal(runtime,report,require(require('node:path').resolve(file)),
       discover,name=>readFileSync('tests/smoke/'+name,'utf8'),onVerified,affected);
 }
+function afterFix(base,head,git,inspect=require('./ci-impact.cjs').fromGit){
+  if(![base,head].every(ref=>typeof ref==='string'&&/^[a-f0-9]{40}$/.test(ref))||base===head||
+     git('rev-parse','HEAD')!==head||git('status','--porcelain','--untracked-files=normal')||
+     git('merge-base','--all',base,head)!==base)throw Error('revision');
+  const impact=inspect(base,head);
+  if(impact.mode!=='advisory'||!['R1','R2','R3'].includes(impact.risk)||
+     !Array.isArray(impact.specs)||!impact.specs.length||impact.specs.length>8)throw Error('full');
+  return impact.specs;
+}
+
 if(require.main===module){
   try {
     const [runtime,flag,base,head,...rest]=process.argv.slice(2);
@@ -76,15 +86,11 @@ if(require.main===module){
     if(flag!==undefined){
       if(flag!=='--after-fix'||rest.length||!base||!head)throw Error('arguments');
       const git=(...args)=>require('node:child_process').execFileSync('git',args,{encoding:'utf8'}).trim();
-      if(![base,head].every(ref=>/^[a-f0-9]{40}$/.test(ref))||git('rev-parse','HEAD')!==head||
-        git('status','--porcelain')||git('merge-base',base,head)!==base)throw Error('revision');
-      const impact=require('./ci-impact.cjs').fromGit(base,head);
-      if(impact.mode!=='advisory'||!impact.specs.length)throw Error('full');
-      affected=impact.specs;
+      affected=afterFix(base,head,git);
     }
     const result=previewLocal(runtime,JSON.parse(require('node:fs').readFileSync(0,'utf8')),undefined,undefined,affected);
     console.log(JSON.stringify(result));
     if(result.mode==='full')process.exitCode=1;
   }catch{console.error('Preview unavailable');process.exitCode=1;}
 }
-module.exports={rehearsal,previewLocal};
+module.exports={rehearsal,previewLocal,afterFix};

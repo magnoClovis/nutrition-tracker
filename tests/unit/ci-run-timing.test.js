@@ -53,6 +53,16 @@ test('browser installation and smoke costs exclude carried jobs and reject ambig
         conclusion:i?job.conclusion:'success',started_at:iso(start+2*i),completed_at:iso(start+2*i+1+i)}));
   }
   const samples=stepBudget(data);
+  const blocked=structuredClone(data);
+  const legacy=blocked[0].jobs.jobs[0];
+  legacy.conclusion='failure';
+  legacy.steps.forEach(step=>step.conclusion='skipped');
+  blocked.length=1;
+  assert.throws(()=>stepBudget(blocked));
+  legacy.steps.unshift({name:'Run unit tests',status:'completed',conclusion:'failure'});
+  const row=stepBudget(blocked)[0];
+  assert.equal(row.blockedBeforeBrowser,true);
+  assert.equal(row.smokeStepMs,null);
   assert.deepEqual(samples.map(s=>s.runtime),['legacy','vite','vite']);
   assert.ok(samples.every(s=>s.chromiumInstallMs===1000&&s.smokeStepMs===2000));
   const steps=data[1].jobs.jobs[1].steps;

@@ -1,6 +1,14 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {cadence}=require('../../scripts/ci-cadence.cjs');
+const {cadence,partialRetry}=require('../../scripts/ci-cadence.cjs');
+test('a partial Vite rerun cannot reset the full validation clock',()=>{
+  const {run,jobs}=fixture();
+  const partial={total_count:2,jobs:jobs.slice(2)};
+  assert.equal(partialRetry(run,partial),true);
+  assert.equal(partialRetry(run,{total_count:4,jobs}),false);
+  assert.equal(partialRetry({...run,run_attempt:1},partial),false);
+  assert.throws(()=>partialRetry(run,{...partial,total_count:4}));
+});
 const day=86400000,now=Date.parse('2026-12-26T00:00:00Z');
 function fixture(age=1,count=10){
   const commits=Array.from({length:count},(_,i)=>({sha:(i+1).toString(16).padStart(40,'0'),

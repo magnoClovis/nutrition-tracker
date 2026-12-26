@@ -64,7 +64,7 @@ jobs:
         run: npm run build:vite
       - if: needs.plan.outputs.mode == 'public'
         env:
-          TROFIA_PUBLIC_WORKERS: '4'
+          TROFIA_PUBLIC_WORKERS: '2'
           SELECTED_SPECS: ${{ needs.plan.outputs.specs }}
         run: node scripts/ci-focused.js
 
@@ -152,9 +152,6 @@ jobs:
       - name: Install Functions dependencies
         run: npm --prefix functions ci
 
-      - name: Install Playwright Chromium
-        run: npx playwright install chromium --only-shell
-
       - name: Prepare result directory
         shell: pwsh
         run: New-Item -ItemType Directory -Force .ci-results | Out-Null
@@ -183,7 +180,14 @@ jobs:
         continue-on-error: true
         run: npm --prefix functions run test:emulators
 
+      # Finish cheap diagnostics first. A skipped browser check cannot approve the gate.
+      - name: Install Playwright Chromium
+        id: chromium
+        if: ${{ success() && steps.preflight.outcome == 'success' && steps.unit.outcome == 'success' && steps.worker.outcome == 'success' && steps.functions.outcome == 'success' }}
+        run: npx playwright install chromium --only-shell
+
       - name: Run legacy Playwright smoke tests
+        if: ${{ success() && steps.chromium.outcome == 'success' }}
         id: smoke
         continue-on-error: true
         env:
@@ -236,15 +240,15 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $failed = @(
+          $outcomes = @(
             '${{ steps.preflight.outcome }}',
             '${{ steps.unit.outcome }}',
             '${{ steps.worker.outcome }}',
             '${{ steps.functions.outcome }}',
             '${{ steps.smoke.outcome }}'
-          ) -contains 'failure'
+          )
 
-          if ($failed) {
+          if (@($outcomes | Where-Object { $_ -ne 'success' }).Count -gt 0) {
             throw 'Uma ou mais verificações falharam. Consulte o resumo e os artifacts desta execução.'
           }
 
