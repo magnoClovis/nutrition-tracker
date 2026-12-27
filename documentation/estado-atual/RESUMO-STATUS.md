@@ -2,6 +2,9 @@
 
 ### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral
 
+- **Ensaios planejados:** B5 injetar falhas em fixtures isoladas com recusas obrigatórias; C8 e E8 reproduzir decisões com evidências históricas e controles negativos sem acionar serviços; D4/D5 confrontar contratos CSS em Chromium sem rede; E5 comprovar colisões e limpeza de dados sintéticos sem contas reais.
+- **Ensaios locais:** 1.930 unitários verdes. Dois controles de recuperação e três recusas esperadas; 32 pares CSS iguais após corrigir a preparação do ensaio; isolamento sintético 2/3/4 e contenção aprovados. Reprodução local de decisões com registros históricos do GitHub em leitura. Sem CI adicional, dispensa de gate ou conta da UIUX.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 27/12/2026.
 - **Data de conclusão:** não concluído.

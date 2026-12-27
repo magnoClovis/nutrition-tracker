@@ -57,6 +57,21 @@ test('activity uses one bounded traversal and preserves nested text changes',()=
   assert.equal(calls,1);
   for(const result of ['invalid',sha+'\n'+sha])assert.throws(()=>activity(()=>result,now,sha));
 });
+test('calendar turns due at the exact instant, not midnight or the next local day',()=>{
+  const {deadline}=require('../../scripts/ci-periodic.cjs');
+  for(const [changes,days] of [[9,30],[10,15]]){
+    const end=now-days*day;
+    assert.equal(deadline(end,changes),now);
+    for(const delta of [-1,0,1]){
+      const time=new Date(end+delta).toISOString();
+      const outcome=check(days,changes,{run_started_at:time,updated_at:time},jobs=>{
+        for(const job of jobs)job.started_at=job.completed_at=time;
+      });
+      assert.equal(outcome,delta>0?'recent':'full');
+    }
+  }
+});
+
 test('light daily checks never reset 15/30-day deadlines',()=>{
   assert.equal(check(14,10),'recent');
   assert.equal(check(15,10),'full');

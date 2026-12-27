@@ -1,5 +1,9 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+27/12/2026 — Controle D4/D5 em scripts/ci-css-control.cjs (requer dist preparado). Usa as três specs visuais originais em dois projetos, via servidor efêmero exclusivo em loopback, sem carregar o aplicativo. Primeiro ensaio sem scripts: falha na abertura da câmera, seguida de uma rodada coincidente. Recorte Vite: dois erros na linha 53 de embedded-camera-hotfix.visual.spec.js. CSS atrasado 350 ms sem barreira reproduziu 4/4 no legado (htmlBackground e bodyBackground). O próprio ensaio permitia DOMContentLoaded antes da folha. Script local vazio depois do estilo restaura a espera sem executar código do app. Recorte com atraso: quatro pares coincidentes; rodada completa: 32/32 pares coincidentes. Não atribuir ao app ou ao hardware.
+
+Comandos: node scripts/ci-css-control.cjs --camera --late-css --no-barrier (controle negativo), depois sem --no-barrier e por fim sem argumentos. O diagnóstico compara posições, não valores brutos. Não retirar verificações de composição, CSP ou carregamento com base em CSS isolado.
+
 ### CI-OPT-PROVA-400 — 27/12/2026, análise retrospectiva local
 
 Na main pós-398 (52168977902), artefatos de duração conferidos pelo digest, jobs 161319506328 e 161334251901. Cruzamento dos IDs dos compactos e das posições do reporter com a descoberta local (única mudança em tests/smoke entre 6d67ecd e a9871b8: diagnóstico em auth-retry.cjs). Não é uma execução da árvore nova. 211 limpos em comum e dez exceções verificadas. Nos 94 candidatos, os 94 pares de sequências de posições coincidiram. A soma de casos legados foi 970.890 ms. Não é tempo de parede economizado.

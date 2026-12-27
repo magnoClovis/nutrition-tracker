@@ -2,6 +2,8 @@
 
 ### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral
 
+- **Ensaios controlados de 27/12/2026:** após 7e2a6d6, conferidos auth-retry, fixtures de backup, candidate, decide, dispatch, reporter e três specs CSS. Dois flaky sintéticos recuperados, vizinho intacto, três recusas esperadas. C8: histórico do #398 em leitura e diff sintético em memória, sem reuso real. E8: relógio deslocado e limites ao milissegundo. D4/D5: falha intermitente no ensaio da câmera antes da folha, controle negativo 4/4 e recuperação com barreira no servidor de teste; 32 pares aprovados. E5: 2/3/4 contextos com registros sintéticos e verificações de colisão. 1.930 unitários aprovados, zero pulos. Nenhum teste do produto alterado. Reversão: retirar sondas e testes complementares; sem dependência da CI ativa.
+
 - **Status:** em andamento.
 - **Data de início:** 27/12/2026.
 - **Data de conclusão:** não concluído.

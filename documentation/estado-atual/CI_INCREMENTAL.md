@@ -1,5 +1,9 @@
 # CI incremental do Trofia
 
+27/12/2026 — CI-OPT-PROVA-400. Executar node scripts/ci-retry-controls.cjs apenas localmente. Processo filho com ambiente restrito e saída própria, sem servidor do app. Atrasos induzidos no backup e no primeiro carregamento: dois flaky recuperados, um vizinho passou uma única vez. Erro de limpeza e asserção: saída 1, nenhuma permissão; segundo timeout: saída 1 após uma permissão. Falhas esperadas apenas nas fixtures; não somar ao CI remoto.
+
+Reprodução consultiva com registros do #398: árvores e insumos históricos coincidentes, sem reuso ou publicação. Ensaio contrafactual com diff de título, referência de main e insumos reproduzidos em memória: integração curta; calendário vencido, ambiente divergente ou log vazio: integral. Não equivale a uma integração curta remota e não reclassifica o #398.
+
 27/12/2026 — CI-OPT-PROVA-400 (local). O advisory 52179905580 recuou em pr-legacy-log-read em cerca de três segundos, abaixo do limite de 12 s. O log estava acessível posteriormente por CLI local; não há causa remota comprovada. O diagnóstico CI_OPT_LOG_FAILURE distingue falha HTTP em lista fechada, cliente, tempo, tamanho ou desconhecida, sem expor stderr, URLs ou argumentos. Mantém integral na falta de evidência.
 
 27/12/2026 — CI-OPT-PARIDADE (local). O mapa de login/perfil inclui temporal-field-date além de profile-choice-field. Na revisão consultiva, comparar também PR com main dentro de cada ambiente; divergência detectada gera assertion-drift. Assinaturas ausentes não viram equivalência. Sem concessão de reuso, publicação ou alteração de gates. O teste unitário do limite de quatro repetições captura as mensagens simuladas para não confundi-las com permissões reais.

@@ -84,6 +84,14 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
   }
   assert.equal(check({docs:['documentation/historico/registro.md','documentation/estado-atual/RESUMO-STATUS.md']}).mode,'integration');
   assert.equal(check({docs:['documentation/PADRAO-DOCUMENTACAO.md']}).mode,'full');
+  // A cheap diff never authorizes reuse of missing evidence or a stale branch.
+  for(const extra of [{log:()=>''},{log:()=>{throw Error('offline');}},
+    {recent:()=>{throw Error('cadence unavailable');}}])
+    assert.equal(check({color:'#abcdef',...extra}).mode,'full');
+  for(const mutate of [f=>f.data['commits/'+sha].parents.reverse(),
+    f=>f.data['commits/'+sha].commit.tree.sha=digest('other').slice(0,40),
+    f=>f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[2].labels=['ubuntu-latest']])
+    assert.equal(check({color:'#abcdef'},mutate).mode,'full');
   assert.equal(check({extraHead:true}).mode,'full');
   for(const time of [undefined,'2026-12-26T13:59:59Z','2026-12-26T14:00:01Z']){
     assert.equal(check({},f=>{
