@@ -1,5 +1,7 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+27/12/2026 — CI-OPT-PARIDADE (local). B5: separar logs simulados dos reais; recuperação autenticada real não observada no PR #398. C8: comparar sequências por ambiente sem autorizar reuso. D4/D5: diagnóstico no CI_OPT_LEGADO. E5: node scripts/ci-isolation-probe.cjs confirmou também a limpeza de cookies, IndexedDB, localStorage e Cache Storage no primeiro contexto com o segundo intacto; não comprova isolamento no servidor. E8: verificar origem, unicidade e estado dos jobs de agendamento adiado e recusar jobs desconhecidos na integração curta. Entrada do cron na main em 39cd01a, após a janela diária de 27/12; primeira janela elegível 28/12 às 03:17 UTC, sem afirmar disparo ou integral. Preservar execução autenticada serial e calendário conservador.
+
 27/12/2026 — #398, SHA 17d322e, merge 6d67ecd. Preflight 52158168689 e integral 52158168686 verdes na primeira tentativa: legado 211 limpos + 10 exceções revisadas, Vite 221/221 e CSP. Sem retry real de smoke. Main 52168977902 verde na primeira tentativa (91 min 36 s), mesmas contagens e sem retry real. Preflight 52168977913 e Pages 52179905662 aprovados. Advisory 52179905580 verde, mas comparação em modo integral por pr-legacy-log-read, sem autorização de reuso. Os jobs completos usaram a árvore 0a3a007, igual à do merge. A mudança inclui infraestrutura e não se enquadra no atalho de apresentação. O calendário, o isolamento real e a retirada do legado continuam sem prova conclusiva.
 
 ### CI-OPT-LOTE — 27/12/2026, local

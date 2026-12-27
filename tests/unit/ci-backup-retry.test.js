@@ -12,6 +12,8 @@ test('one permission per case, four per job; a fifth incident blocks approval', 
   t.after(()=>fs.rmdirSync(dir));
   const runtime={...project,outputDir:dir};
   const reporter=new retry();
+  // Synthetic permissions must not look like live recoveries in CI logs.
+  const output=t.mock.method(console,'log',()=>{});
   for(const [key,value] of Object.entries(env)){
     const old=process.env[key];
     t.after(()=>{if(old===undefined)delete process.env[key];else process.env[key]=old;});
@@ -31,6 +33,7 @@ test('one permission per case, four per job; a fifth incident blocks approval', 
     }
   }
   assert.equal(notices.length,4);
+  assert.equal(output.mock.calls.filter(c=>c.arguments[0]==='CI_OPT_AUTH selective retry permitted').length,4);
   assert.deepEqual(reporter.onEnd({status:'passed'}),{status:'failed'});
 });
 test('transient startup requires a single visible overlay and bounded evidence',()=>{

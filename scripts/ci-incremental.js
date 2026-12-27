@@ -7,7 +7,7 @@ function map(files, specs) {
   for (const file of files.split(' ')) scopes.set(file, specs.split(' '));
 }
 map('login-screen.js verify-email-screen.js required-profile-modal.js profile-validation.js src/leaf/authenticated-profile-gate.js',
-  'app.smoke registration-progressive.visual profile-choice-field.visual');
+  'app.smoke registration-progressive.visual profile-choice-field.visual temporal-field-date.visual');
 map('pantry-screen.js pantry-suggestions-ai.js',
   'i8-pantry-shell.visual pantry-choice-field.visual searchable-choice-field.visual authenticated-flows');
 map('diary-screen.js goal-calculator.js goal-toast-feedback-runtime.js',

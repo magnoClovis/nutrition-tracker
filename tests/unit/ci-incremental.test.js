@@ -92,6 +92,14 @@ test('draft distinguishes unit, public and authenticated scopes, including wrapp
   }
 });
 
+test('required profile includes both runtime-dependent profile paths',()=>{
+  for(const file of ['login-screen.js','required-profile-modal.js']){
+    const result=select([file],true);
+    for(const spec of ['profile-choice-field','temporal-field-date'])
+      assert.ok(result.specs.includes('tests/smoke/'+spec+'.visual.spec.js'));
+  }
+});
+
 test('screen consumers widen cumulatively; excessive scope retains the integral gate',()=>{
   const pantry=select(['src/components/pantry-screen.js'],true);
   assert.equal(pantry.mode,'focused');

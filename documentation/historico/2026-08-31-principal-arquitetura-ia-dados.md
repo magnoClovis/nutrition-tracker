@@ -1,5 +1,19 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-PARIDADE] - Investigar os 32 casos do #398
+
+- **Status:** em andamento.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** separar ramos reais, pulos e lacunas de medição.
+- **O que se planeja fazer:** validar o conjunto em CI e comparar a integração sem retirar cobertura.
+- **Recursos/arquivos principais envolvidos:** ci-legacy-review, ci-assertion-parity, auth-retry, ci-incremental, ci-integrated-review, ci-periodic, ci-isolation-probe e testes.
+- **O que foi feito:** conferidas as assinaturas do #398 e consumidores de audit, runtimeSpecific, sample, compare, shortIntegration e decide. Dez divergências explicadas, dez exceções revistas e doze lacunas de legado sem causa individual comprovada. Cinco sondas Playwright, limpeza Chromium isolada, 221 casos comuns e 1.927 unitários aprovados.
+- **Alinhamento:** lote local sem conta compartilhada, sem mudar produto ou suprimir gates. B5/C8/D4/D5/E5/E8 abertos.
+- **PRs/commits relacionados:** base pós-#398, PR próprio pendente.
+
 27/12/2026 — #398, SHA 17d322e, merge 6d67ecd. Preflight 52158168689 e integral 52158168686 verdes na primeira tentativa: legado 211 limpos + 10 exceções revisadas, Vite 221/221 e CSP. Sem retry real de smoke. Main 52168977902 verde na primeira tentativa (91 min 36 s), mesmas contagens e sem retry real. Preflight 52168977913 e Pages 52179905662 aprovados. Advisory 52179905580 verde, mas comparação em modo integral por pr-legacy-log-read, sem autorização de reuso.
 
 ### [CI-OPT-LOTE] - Provas conjuntas das sete pendências
