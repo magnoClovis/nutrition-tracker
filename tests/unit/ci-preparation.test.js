@@ -47,6 +47,18 @@ test('TemporalField retains original failure on page close and never logs error 
   await assert.rejects(prepareTemporal(page,info,'pt',async()=>true,'reduced'),/closed/);
 });
 
+test('shell grouping keeps all eight layouts including 1024 and reloads once per theme',()=>{
+  const {shellLayouts}=require('../smoke/ci-preparation.cjs');
+  const a=shellLayouts('baseline'),b=shellLayouts('by-theme');
+  assert.deepEqual(shellLayouts(),b);
+  const keys=rows=>rows.map(r=>r.theme+':'+r.width).sort();
+  assert.equal(new Set(keys(a)).size,8);
+  assert.ok(a.some(r=>r.width===1024));
+  assert.deepEqual(keys(a),keys(b));
+  assert.equal(a.filter(r=>r.reload).length,8);
+  assert.equal(b.filter(r=>r.reload).length,2);
+  b.forEach((r,i)=>assert.equal(r.reload,r.theme!==b[i-1]?.theme));
+});
 test('Diary layout pilot keeps all widths and themes, reloading on each theme change',()=>{
   const {diaryLayouts}=require('../smoke/ci-preparation.cjs');
   const baseline=diaryLayouts('baseline'), grouped=diaryLayouts('by-theme');

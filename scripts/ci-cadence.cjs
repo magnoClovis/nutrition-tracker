@@ -52,6 +52,10 @@ if(require.main===module){
     }
     check(git('rev-parse','origin/main').trim()===run.head_sha);
     const jobs=api('actions/runs/'+id+'/attempts/'+run.run_attempt+'/jobs?per_page=100');
+    if(require('./ci-periodic.cjs').shortIntegration(run,jobs)){
+      console.log('Integration only: preserving last full validation date.');
+      return;
+    }
     if(partialRetry(run,jobs)){
       const notice='Partial retry: no new full validation date. Review the previous cadence.';
       console.log(notice);

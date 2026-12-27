@@ -12,31 +12,39 @@ function comparePair(pair,tree,checkout){
       item.expected>0&&item.observed===item.expected&&item.observedIds===item.inventoryDigest&&
       identical.slice(1).every(key=>typeof item[key]==='string'&&/^[a-f0-9]{64}$/.test(item[key])));
   }
-  check(a.runtime==='legacy'&&b.runtime==='vite'&&b.allClean&&a.inventoryDigest===b.inventoryDigest);
+  check(a.runtime==='legacy'&&b.runtime==='vite'&&b.allClean&&a.inventoryDigest===b.inventoryDigest&&
+    a.expected===b.expected&&b.clean===b.expected&&a.pending===10&&b.pending===0);
   const skips=a.reviewedSkips;
   return Array.isArray(skips)&&skips.length===10&&a.clean+10===a.expected&&
     skips.every(id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id))&&new Set(skips).size===10&&
     Array.isArray(b.reviewedSkips)&&!b.reviewedSkips.length;
 }
-function review(repo,id,api,log){
+function review(repo,id,api,log,diagnose=()=>{}){
   const result={mode:'full',reuse:false,publish:false};
+  let phase='main';
   try{
     check(/^[\w-]+\/[\w.-]+$/.test(repo)&&Number.isSafeInteger(id)&&id>0);
     const main=api('actions/runs/'+id);
     check(main.id===id&&main.event==='push'&&main.head_branch==='main'&&main.run_attempt===1&&
       main.status==='completed'&&main.conclusion==='success'&&main.path==='.github/workflows/ci.yml'&&
       main.repository.full_name===repo&&main.head_repository.full_name===repo&&/^[a-f0-9]{40}$/.test(main.head_sha));
+    phase='association';
     const prs=api('commits/'+main.head_sha+'/pulls');
     check(prs.length===1&&prs[0].merge_commit_sha===main.head_sha);
     const pr=prs[0];
     check(Number.isSafeInteger(pr.number)&&pr.number>0&&/^[a-f0-9]{40}$/.test(pr.head.sha));
+    phase='pr-history';
     const history=api('actions/workflows/ci.yml/runs?event=pull_request&per_page=100&head_sha='+pr.head.sha);
     check(history.total_count===history.workflow_runs.length);
     const candidates=history.workflow_runs.filter(r=>r.head_sha===pr.head.sha&&r.head_branch===pr.head.ref);
     check(candidates.length>0);
     const run=candidates.sort((a,b)=>b.id-a.id)[0];
     check(run.run_attempt===1&&run.conclusion==='success'&&Number.isSafeInteger(run.id)&&run.id>0);
-    const pair=['legacy','vite'].map(runtime=>source(repo,run,runtime,api,log,'success'));
+    const pair=['legacy','vite'].map(runtime=>{
+      phase='pr-'+runtime;
+      return source(repo,run,runtime,api,log,'success');
+    });
+    phase='structure';
     const proof=structuralProof(repo,pr.number,run.id,pair[0].checkout,api,(_,sha)=>{
       const commit=api('commits/'+sha);
       return [commit.sha,commit.commit.tree.sha,...commit.parents.map(p=>p.sha)];
@@ -44,6 +52,7 @@ function review(repo,id,api,log){
     check(proof.mode==='structural-match'&&!proof.carried&&proof.head===pr.head.sha&&
       proof.base===pr.base.sha&&api('pulls/'+pr.number).merge_commit_sha===main.head_sha);
     const first=comparePair(pair,proof.tree,pair[0].checkout);
+    phase='main-jobs';
     const jobs=api('actions/runs/'+id+'/attempts/1/jobs?per_page=100');
     const actual=['legacy','vite'].map(runtime=>observation(repo,main,runtime,jobs,log,'success'));
     const second=comparePair(actual,proof.tree,main.head_sha);
@@ -51,7 +60,7 @@ function review(repo,id,api,log){
     if(!first||!second||JSON.stringify(pair[0].reviewedSkips)!==JSON.stringify(actual[0].reviewedSkips))
       differences.push('exceptions');
     return {...result,mode:differences.length?'divergent':'matched',pr:pr.number,run:run.id,differences};
-  }catch{return result;}
+  }catch{diagnose(phase);return result;}
 }
 module.exports={review,comparePair};
 if(require.main===module){
@@ -67,7 +76,8 @@ if(require.main===module){
   }
   const result=review(repo,Number(process.argv[2]),get,job=>require('node:child_process').execFileSync(
     'gh',['api','repos/'+repo+'/actions/jobs/'+job+'/logs'],
-    {encoding:'utf8',timeout:12000,maxBuffer:32000000,stdio:['ignore','pipe','pipe']}));
+    {encoding:'utf8',timeout:12000,maxBuffer:32000000,stdio:['ignore','pipe','pipe']}),
+    phase=>console.log('CI_OPT_REVIEW_FALLBACK '+phase));
   const text=JSON.stringify(result);
   console.log(text);
   if(process.env.GITHUB_STEP_SUMMARY)require('node:fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,

@@ -2,6 +2,15 @@
 // Schedule events only. Insufficient history is not proof of a missed deadline.
 const day=86400000;
 function check(ok){if(!ok)throw Error('Incomplete schedule history');}
+function shortIntegration(run,page){
+  if(run.event!=='push'||run.run_attempt!==1||run.conclusion!=='success'||page.total_count!==page.jobs.length)return false;
+  const pass=['plan','Main - verified title integration'];
+  const skip=['Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
+  const names=new Set(page.jobs.map(j=>j.name));
+  return names.size===page.jobs.length&&[...pass,...skip].every(name=>names.has(name))&&
+    page.jobs.every(j=>j.run_id===run.id&&j.run_attempt===1&&j.head_sha===run.head_sha&&
+      j.status==='completed'&&j.conclusion===(pass.includes(j.name)?'success':'skipped'));
+}
 function decide(now,repo,sha,records,readJobs,changes){
   check(Number.isSafeInteger(now)&&now>0&&/^[a-f0-9]{40}$/.test(sha));
   const recent=records.filter(r=>['push','schedule'].includes(r.event)&&
@@ -13,6 +22,14 @@ function decide(now,repo,sha,records,readJobs,changes){
     if(run.conclusion!=='success')return 'review';
     const jobs=readJobs(run);
     check(jobs.total_count===jobs.jobs.length);
+    if(shortIntegration(run,jobs))continue;
+    // A rerun of an individual job must not reset or permanently block the
+    // calendar. Only look back past successful, identifiable partial reruns.
+    if(run.run_attempt>1&&jobs.jobs.length&&jobs.jobs.every(j=>j.run_id===run.id&&
+       j.head_sha===run.head_sha&&j.run_attempt===run.run_attempt&&j.status==='completed'&&
+       ['success','skipped'].includes(j.conclusion))&&
+       ['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']
+         .some(name=>!jobs.jobs.some(j=>j.name===name)))continue;
     const integral=jobs.jobs.find(j=>j.name==='Trofia - integral');
     if(run.event==='schedule'&&integral?.conclusion==='skipped'&&
        jobs.jobs.some(j=>j.name==='plan'&&j.conclusion==='success')&&
@@ -76,4 +93,4 @@ if(require.main===module){
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'mode='+(action==='full'?'full':'defer')+'\nspecs=[]\n');
   if(action==='review')console.log('::warning::Review full CI history. No authenticated tests started.');
 }
-module.exports={decide,schedule,activity};
+module.exports={decide,schedule,activity,shortIntegration};

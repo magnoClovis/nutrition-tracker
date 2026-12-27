@@ -28,11 +28,11 @@ function heavyCiIsSkipped(changedPaths) {
 }
 
 test('CI installs the headless shell for each Chromium job and keys quick npm by all lockfiles',()=>{
-  assert.equal(ci.match(/run: npx playwright install chromium --only-shell\s*$/gm)?.length,4);
-  const quick=ci.split('  quick:')[1].split('  focused:')[0];
-  for(const prefix of ['', 'worker/', 'functions/']){
-    assert.ok(quick.includes('            '+prefix+'package-lock.json\n') ||
-      quick.includes('            '+prefix+'package-lock.json\r\n'));
+  for(const name of ['integration','quick','focused','test','vite-smoke']){
+    const job=ci.split('\n  '+name+':')[1].split(/\n  [\w-]+:/)[0];
+    assert.equal(job.match(/run: npx playwright install chromium --only-shell\s*$/gm)?.length,1,name);
+    if(['integration','quick','test'].includes(name))for(const prefix of ['', 'worker/', 'functions/'])
+      assert.ok(job.replaceAll('\r','').includes('            '+prefix+'package-lock.json\n'),name);
   }
   for(const config of ['playwright.config.js','playwright.vite.config.js']){
     const source=fs.readFileSync(path.join(root,config),'utf8');
@@ -41,6 +41,22 @@ test('CI installs the headless shell for each Chromium job and keys quick npm by
   assert.doesNotMatch(ci,/--headed\b/);
 });
 
+test('short main integration still verifies build and CSP; no authenticated input, no partial approval',()=>{
+  const {yaml}=require('playwright-core/lib/utilsBundle');
+  const jobs=yaml.parse(ci).jobs;
+  assert.match(jobs.integration.if,/push.*integration/);
+  assert.ok(jobs.integration.steps.some(s=>s.run==='npm run build:vite'));
+  assert.ok(jobs.integration.steps.some(s=>s.run==='node scripts/verify-csp-browser.mjs'));
+  assert.doesNotMatch(JSON.stringify(jobs.integration),/secrets\.|continue-on-error/);
+  assert.equal(jobs.integral.needs.join(','),'plan,test,vite-smoke');
+  assert.match(jobs.integral.if,/push.*!= 'integration'/);
+  assert.match(jobs.plan.outputs.mode,/\|\| 'full'/);
+  for(const name of ['test','vite-smoke']){
+    const retry=jobs[name].steps.find(s=>s.run?.includes('ci-public-replay.cjs'));
+    assert.match(retry.if,/failure.*run_attempt/);
+    assert.equal(retry.env,undefined);
+  }
+});
 test('legacy starts only after successful prerequisites; skipped work cannot approve integral',()=>{
   const job=ci.split('\n  test:')[1].split('\n  vite-smoke:')[0];
   const guard=job.split('id: chromium')[1].split('run: npx')[0];

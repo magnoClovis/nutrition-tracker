@@ -34,7 +34,13 @@ async function prepareBackup(page, helpers, mode) {
 }
 // Both runtimes exercised by the paired trial. Explicit baseline for rollback.
 function diaryLayouts(mode='by-theme') {
-  const widths=[1280,1440,1920], themes=['light','dark'];
+  return layoutMatrix([1280,1440,1920],mode);
+}
+function shellLayouts(mode='by-theme'){
+  return layoutMatrix([1024,1280,1440,1920],mode);
+}
+function layoutMatrix(widths,mode){
+  const themes=['light','dark'];
   if(mode==='baseline')return widths.flatMap(width=>themes.map(theme=>({width,theme,reload:true})));
   if(mode!=='by-theme')throw Error('Invalid Diary layout mode');
   return themes.flatMap(theme=>widths.map((width,i)=>({width,theme,reload:i===0})));
@@ -78,4 +84,4 @@ async function openNavigation(page,open,info,mode='reduced'){
       description:JSON.stringify({mode,ms:Math.round(performance.now()-started)})});
   }
 }
-module.exports = {prepareBackup,backupMode,diaryLayouts,prepareTemporal,openNavigation};
+module.exports = {prepareBackup,backupMode,diaryLayouts,shellLayouts,prepareTemporal,openNavigation};

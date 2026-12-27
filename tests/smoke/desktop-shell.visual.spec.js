@@ -96,16 +96,16 @@ test.describe('authenticated desktop shell and navigation geometry', () => {
       ['metricas', /M.tricas/i, 'header'],
     ];
 
-    for (const width of [1024, 1280, 1440, 1920]) {
-      await page.setViewportSize({ width, height: 1000 });
-      for (const theme of ['light', 'dark']) {
-        await setTheme(theme);
+    const {shellLayouts}=require('./ci-preparation.cjs');
+    for (const {width,theme,reload} of shellLayouts(process.env.TROFIA_SHELL_LAYOUT_MODE)) {
+        await page.setViewportSize({ width, height: 1000 });
+        if (reload) await setTheme(theme);
+        else await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
         for (const [key, label, placement] of tabs) {
           await clickByTutorialKeyOrText(page, `tab-${key}`, label);
           await expect(page.locator(`[data-tutorial="tab-${key}"]`)).toBeVisible();
           await expectAlignedNavigation(page, placement);
         }
-      }
     }
 
     await expectNoCriticalErrors(errors);
