@@ -100,6 +100,14 @@ if(require.main===module){
         const specific=contracts.review.filter(x=>runtimeSpecific(read(x.file)));
         result.runtimeSpecificFiles=specific.map(x=>x.file);
         result.legacyExposure=exposure(left,rows.legacy.cases,read);
+        const review=require('./ci-legacy-review.cjs').reviewCases(left,rows.legacy.cases,read);
+        result.reviewByFile={};
+        for(const row of review){
+          const item=result.reviewByFile[row.file]??={cases:0,ms:0,indirect:row.indirect};
+          item.cases++;
+          item.ms+=row.caseMs;
+        }
+        if(process.argv[4]==='--cases')result.cases=review;
         result.equivalenceProven=false;
       }
       console.log(JSON.stringify(result));

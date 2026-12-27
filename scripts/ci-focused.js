@@ -36,7 +36,7 @@ function run(suite, specs, project) {
   execFileSync(process.execPath, [require.resolve('@playwright/test/cli'), ...args], {stdio: 'inherit', env});
 }
 
-// Only the two reviewed public specs. The runtimes serve distinct ports;
+// Only reviewed public specs. The runtimes serve distinct ports;
 // override the default shared output and reporters before starting either.
 function verifyPublic(runtime,specs,report,list){
   if(report.config.metadata.trofiaRuntime!==runtime || report.config.workers!==1)

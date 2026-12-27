@@ -1,6 +1,6 @@
 'use strict';
 // A same-tree PR is necessary, never sufficient. Only a literal document
-// title edit on top of current main can take this path. No PR code is fetched.
+// title or theme-color edit on current main qualifies. No PR code is fetched.
 const {execFileSync}=require('node:child_process');
 const {source}=require('./ci-job-proof.cjs');
 const {comparePair}=require('./ci-integrated-review.cjs');

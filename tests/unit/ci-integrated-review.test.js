@@ -56,6 +56,8 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
       if(cmd==='diff')return ['index.html',...(patch.docs||[]),...(args.at(-1)===head&&patch.extraHead?['README.txt']:[])].map(file=>
         (args.includes('--raw')?':100644 100644 '+before+' '+head+' M\0':'')+file+'\0').join('');
       if(cmd==='show'&&args[0]==='-s')return [tree,before,head].join(' ');
+      if(patch.color)return '<head>\n  <title>App</title>\n  <meta name="theme-color" content="'+
+        (args[0].startsWith(before)?'#123456':patch.color)+'"/>\n</head>';
       return '<head>\n  <title>'+(args[0].startsWith(before)?'Old':'New')+'</title>\n</head>';
     };
     return candidate({repo:'org/repo',sha,before,git,now:Date.parse(when),
@@ -63,6 +65,9 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
       log:id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(f.logs[id]),...patch});
   };
   assert.deepEqual(check(),{mode:'integration',pr:7,run:1});
+  assert.equal(check({color:'#abcdef'}).mode,'integration');
+  assert.equal(check({color:'red'}).mode,'full');
+  assert.equal(check({color:'#abcdef',recent:()=>false}).mode,'full');
   for(const key of ['environment','workflow','dependencies','suiteSources','buildInputs']){
     const phases=[];
     assert.equal(check({diagnose:p=>phases.push(p)},f=>f.logs[12][key]=digest('changed')).mode,'full');

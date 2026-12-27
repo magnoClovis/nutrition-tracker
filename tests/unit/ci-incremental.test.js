@@ -139,6 +139,12 @@ test('only an isolated document title selects orchestration and splash in draft'
     return args.includes('--raw')?':100644 100644 '+base.sha+' '+head.sha+' M\0index.html\0':paths;
   });
   assert.equal(inspect(after).mode,'focused');
+  const color=before.replace(/(name="theme-color" content=")#[0-9a-f]{6}/i,'$1#abcdef');
+  assert.notEqual(color,before);
+  assert.equal(inspect(color).mode,'focused');
+  assert.equal(inspect(color.replace('#abcdef','#123456" media="print')).mode,'full');
+  assert.equal(inspect(color.replace('#abcdef','red')).mode,'full');
+  assert.equal(inspect(color.replace('initial-scale=1','initial-scale=2')).mode,'full');
   assert.equal(inspect(after,'index.html\0documentation/estado-atual/RESUMO-STATUS.md\0').mode,'focused');
   const {titleScope}=require('../../scripts/ci-impact.cjs');
   for (const other of ['documentation/PADRAO-DOCUMENTACAO.md','documentation/historico/../foo.md',
@@ -195,6 +201,23 @@ test('focused draft checks Vite first, retaining both scopes and failing on eith
   }
 });
 
+test('isolated camera geometry and meal sheets use only public projects in drafts',()=>{
+  const files=['embedded-camera-hotfix','manual-meal-result','meal-result-sheet']
+    .map(name=>'tests/smoke/'+name+'.visual.spec.js');
+  assert.equal(select(files,true).mode,'public');
+  assert.equal(select(files,false).mode,'full');
+  assert.equal(select([...files,smoke],true).mode,'focused');
+  for(const file of files){
+    assert.ok(isPublic(file));
+    assert.ok(!isPublic(file.replace('.visual','.private')));
+    const source=fs.readFileSync(file,'utf8');
+    assert.doesNotMatch(source,/hasCredentials|test-credentials|app-check-fixture|storageState|auth\.setup|test\.skip/);
+  }
+  for(const rt of ['legacy','vite']){
+    assert.ok(argumentsFor(rt,files).includes('--no-deps'));
+    assert.ok(!argumentsFor(rt,[...files,smoke]).includes('--no-deps'));
+  }
+});
 test('public pair isolates output, drops credentials, waits for both and propagates failures',async()=>{
   const {publicPair}=require('../../scripts/ci-focused');
   const started=[];

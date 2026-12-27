@@ -33,15 +33,21 @@ const fieldConsumers = ['choice-field','desktop-shell','generic-dialog','i4b-add
 const localSpecs = new Set([...fieldConsumers,...[...scopes.values()].flat().filter(x => !x.endsWith('.js'))]);
 const full = () => ({risk:'R5', mode:'full', specs:[]});
 
-function titleOnly(before, after) {
+function presentationOnly(before, after) {
   const title = /^  <title>[\p{L}\p{N} .:–-]{1,80}<\/title>$/gmu;
+  const color = /^  <meta name="theme-color" content="#[0-9a-fA-F]{6}"\/>$/gm;
   function isolate(html) {
     if(typeof html!=='string')return null;
     const head=html.match(/<head>[\s\S]*?<\/head>/gi);
     if(head?.length!==1)return null;
     const section=head[0];
     if(section.match(/<title\b/gi)?.length!==1 || section.match(title)?.length!==1)return null;
-    return html.replace(section,()=>section.replace(title,'  <title></title>'));
+    // Keep the entire tag, position and attributes fixed. Never normalize
+    // arbitrary CSS, other metadata, scripts or an SVG title in the body.
+    const masked=section.replace(title,'  <title></title>');
+    if(section.match(/theme-color/gi)?.length!==1 || section.match(color)?.length!==1)
+      return html.replace(section,()=>masked);
+    return html.replace(section,()=>masked.replace(color,line=>line.replace(/#[a-fA-F0-9]{6}/,'#000000')));
   }
   const left=isolate(before);
   return left!==null && before!==after && left===isolate(after);
@@ -84,7 +90,7 @@ function classify(changes) {
     }
     const unit = /^tests\/unit\/(diary-screen|pantry-screen|metrics-screen)\.test\.js$/.exec(file);
     if (unit && changes.some(c => c?.path === unit[1]+'.js' && c.status === 'M')) continue;
-    if (file === 'index.html' && titleOnly(change.before,change.after)) {
+    if (file === 'index.html' && presentationOnly(change.before,change.after)) {
       level = Math.max(level,1);
       include('app-orchestration');
       include('initial-loading.visual');

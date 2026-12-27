@@ -21,7 +21,7 @@ map('tests/smoke/meal-suggestion-pantry.js', 'choice-field.visual selection-cont
 map('tests/smoke/ci-preparation.cjs','app.smoke backup-preview-diagnostic desktop-diary.visual desktop-shell.visual temporal-field.visual');
 
 const specPattern = /^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/;
-const isPublic = file => /^tests\/smoke\/(initial-loading|registration-progressive)\.visual\.spec\.js(:\d+)?$/.test(file);
+const isPublic = file => /^tests\/smoke\/(initial-loading|registration-progressive|embedded-camera-hotfix|manual-meal-result|meal-result-sheet)\.visual\.spec\.js(:\d+)?$/.test(file);
 const full = reason => ({mode: 'full', reason, specs: []});
 function select(files, draft) {
   if (!draft) return full('main ou revisão final');
@@ -66,7 +66,7 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
     const range = base + '...' + head;
     const files = git('diff', '--no-renames', '--name-only', '-z', range, '--').split('\0').filter(Boolean);
     if (files.some(file => !fs.existsSync(file))) return full('remoção ou renomeação');
-    // Narrow only the isolated document title, never an SVG title or a mixed PR.
+    // Literal document title or browser chrome color, never arbitrary markup.
     if (require('./ci-impact.cjs').titleScope(files)) {
       const impact=require('./ci-impact.cjs').fromGit(base,head,git);
       if (impact.risk==='R1' && impact.mode==='advisory' && impact.specs.length &&

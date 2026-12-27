@@ -277,6 +277,41 @@ test('calendar deduplicates main merges, ignores failed validations and defers o
   assert.equal(periodic(context,[...merges,{...merges[1],technical:false}]).action,'review');
 });
 
+test('authenticated rehearsal releases real locks across concurrent groups and failures',async()=>{
+  const locks=require('../../scripts/ci-pilot.cjs').rehearsalLocks();
+  const make=(id,seed)=>{
+    const resources=[0,1,2,3].map(i=>hash(String(seed+i)));
+    const [account,port,directory,fixture]=resources;
+    return {id:hash(id),requires:[],resources,affected:true,scope:'isolated',ready:true,failures:0,
+      durationMs:1,authenticated:true,isolation:{account,port,directory,fixture}};
+  };
+  const groups=[make('a',1),make('b',5)];
+  try{
+    const conflicts=[];
+    const failed=await dispatch(groups,2,{...locks,run:async id=>{
+      for(const group of groups){
+        const release=locks.acquire(id,group.resources);
+        conflicts.push(release===null);
+        if(release)release();
+      }
+      return id===groups[0].id;
+    }});
+    assert.deepEqual(conflicts,[true,true,true,true]);
+    assert.equal(failed.status,'failed');
+    assert.ok(locks.acquire(hash('c'),groups.flatMap(g=>g.resources))());
+  }finally{locks.close();}
+});
+test('real sandbox locks roll back partial acquisitions without disturbing another owner',async()=>{
+  const locks=require('../../scripts/ci-pilot.cjs').rehearsalLocks();
+  const held=locks.acquire(hash('a'),[hash('2')]);
+  try{
+    assert.equal(locks.acquire(hash('b'),[hash('1'),hash('2')]),null);
+    assert.ok(locks.acquire(hash('c'),[hash('1')])());
+    assert.equal(locks.acquire(hash('d'),[hash('2')]),null);
+    assert.throws(()=>locks.acquire(hash('e'),['../outside']));
+  }finally{held();locks.close();}
+  assert.throws(()=>locks.acquire(hash('f'),[hash('1')]));
+});
 test('dispatcher orders by risk, respects locks, waits for cleanup and blocks downstream after failure',async()=>{
   const group=(id,resource,affected=false,requires=[])=>({id:hash(id),requires,resources:[hash(resource)],
     affected,scope:'isolated',authenticated:false,ready:true,failures:0,durationMs:1});
