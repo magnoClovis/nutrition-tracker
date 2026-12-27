@@ -1,18 +1,32 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
-### [CI-OPT-PROVAS] - Complementos isolados durante o #394
+### [CI-OPT-H3] - Custo de restauração do Chromium
 
-- **Status:** em andamento.
-- **Data de início:** 27/12/2026.
-- **Data de conclusão:** não concluído.
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 27/12/2026 (ensaio pareado).
+- **Data de conclusão:** 27/12/2026.
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** decidir se recuperar binários compensa frente à instalação enxuta.
+- **O que se planeja fazer:** medir instalações remotas, comparar instalação e restauração verificada em isolamento local e separar a decisão de adoção em runner real.
+- **Recursos/arquivos principais envolvidos:** ci-pilot.cjs, ci-operations.cjs, ci-run-timing.cjs, ci.yml e CI_OPT_POLITICAS.md.
+- **O que foi feito:** oito instalações em quatro runs, 62 s de 20.950 s. Três pares Windows com manifesto verificado; mediana local favorável de 5.573 ms sem transporte remoto. Manter --only-shell, sem cache de binários. Ver CI_OPT_POLITICAS. Busca por cacheTrial, chromiumInstallMs e --only-shell em scripts, testes e workflows: 38/38 testes de operações, tempos e workflows verdes na base 8646fe8. Sem alteração de contrato, serviços ou app. Não há evidência pareada no runner Linux.
+- **Alinhamento:** decisão concluída: manter --only-shell. Sem alteração de contrato ou economia remota atribuída.
+- **PRs/commits relacionados:** base local 8646fe8; não integra o #396.
+
+### [CI-OPT-PROVAS] - Complementos isolados durante o #394
+
+- **Status:** concluído.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** 27/12/2026.
+- **Tempo decorrido:** 5 h 37 min 46 s (20.266 s)
+- **Minutos de CI:** 178 min 22 s (10.702 s; leve 25 s + pesada 177 min 57 s; três tentativas, sem intervalos entre elas)
 - **Propósito:** reunir verificações das seis pendências em paralelo à revisão sem utilizar a conta.
 - **O que se planeja fazer:** B5 repetir recorte público, C8 registrar motivo de recusa, D4/D5 confrontar contratos, E5 testar colisões e E8 validar calendário.
 - **Recursos/arquivos principais envolvidos:** scripts/ci-*, tests/unit, CI_OPT_LEGADO, CI_OPT_POLITICAS e CI_INCREMENTAL.
 - **O que foi feito:** buscas por compareCompact, dispatch, ci-focused, ci-public-replay, ci-main-integration, ci-periodic e ci-duration-history em scripts, testes e workflows. Consumidores testados sem mudança nas assinaturas das chamadas antigas. Descoberta Playwright sem navegador nos dois ambientes com uma falha pública simulada selecionou exatamente um caso cada. Prova histórica na árvore 39cd01a no documento do legado. Isolamento e calendário simulados. Instalação inicial incompleta (jose ausente; depois postinstall da câmera omitido); após instalar pelos locks e executar postinstall padrão local, 1.909/1.909 unitários. Sem mudança nos apps Web ou Android, sem efeito iOS. Após rebase sobre 1c143fe: revisados draftRuntime, runDraft, legacySubset, deadline, cadence, candidate e replay nos seletores, workflows e testes consumidores. 1.911/1.911 unitários; build Vite verificado, allowlist 16, aviso de tamanho de chunk. Prova pública sem credenciais, falha simulada no relatório de initial-loading e reexecução real em Chromium: um caso por ambiente (1.719 ms legado, 1.487 ms Vite), approved=false. Sem extrapolar para CI. Sem disparo autenticado. Segunda ampliação: inventário por ID com reviewCases, buscas por require, legacyDish, requireModular, isPublic, publicPair, titleScope, presentationOnly e acquireLocalLock. 1.914/1.914 unitários, 153 focados incluídos. Par público isolado simultâneo (1 worker por ambiente), 32/32 por configuração, IDs iguais, sem pulos ou instabilidade; legado 20.057,205 ms e Vite 20.526,929 ms. Contraprova real com três falhas simuladas por relatório, 3/32 selecionados por ambiente (1.417 e 1.406 ms de casos), approved=false. Sem modificação da UIUX, conta, app ou resultado de CI. Após #394/#395: diagnóstico por fase em source/observation (busca de consumidores em revisão, integração, histórico e repetição), sem propagar exceções ou logs.
 - **Alinhamento:** parcial. Sem liberação de gates ou economia atribuída. Reverter pelos scripts e testes do lote; manter ambas as matrizes e conta serial.
-- **PRs/commits relacionados:** base 996dcd8 do #394; alterações posteriores isoladas, sem aproveitar aprovação desse PR.
+- **PRs/commits relacionados:** #396 (bcb5d20 a 8646fe8), integração 94ff3bd, merge 63130e3 às 17:30:47 UTC de 27/12/2026. Árvore e80dc4e nos dois jobs e no merge. 1.915 unitários locais finais. Preflight 52115444639 aprovado. CI 52115444589: 38 min 21 s + 92 min 34 s + 47 min 02 s. T1 legado 210 aprovados, 10 pulados, timeout de backup desktop (90.060 ms); restauração não comprovada, recorte 2/2 em 58,7 s. T2 legado aprovado 211 + 10 pulados; Vite 220/221, erro HTTP 503 externo na recarga de idioma do NumericField móvel. Recorte local bloqueado por build sem configuração pública, depois 2/2 em 1,1 min com build configurado. T3 repetiu Vite e dependentes: 221/221, CSP e integral verdes. Sem somar contraprovas à aprovação. Main 52145429724 verde (94 min 02 s), preflight 52145429739 verde (25 s), Pages 52156914062 e auditoria 52156914337 verdes; pr-history, sem reaproveitamento.
 
 ### [CI-OPT-CONSOLIDADO] - Pacote único após #392
 
