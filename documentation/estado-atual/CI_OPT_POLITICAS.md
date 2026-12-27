@@ -1,5 +1,7 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+27/12/2026 — Trofia-Principal. #389 (067208f) e #390 (e07c564) integrados. Main 51919033430 e 52014559035, Pages 51947900451 e 52026021612 verdes. No escopo do #390: A4 agrupamento por tema, A6 preparação temporal, A8 medição por fase, C5 título e consumidores, E1 par público 1+1, E3 inventário de manutenção e E9 calendário consultivo. Com a integração deste registro: 38 feitas, 15 em progresso, zero não iniciadas. Os três lotes continuam em andamento. Não significa retirar o legado, publicar automaticamente por calendário ou aprovar resultados parciais. Registros anteriores são históricos.
+
 26/12/2026 — #390, lote consolidado localmente, sem aprovação remota transferida. Par público 1+1: legado 26/26 em 126.891,581 ms e Vite 26/26 em 126.116,414 ms, simultâneos, sem skips ou flaky, IDs conferidos com a descoberta. Sem ganho de tempo global demonstrado. TemporalField no Vite: controle autenticado 3/3, preparação desktop 14.464 → 5.504 ms e móvel 14.797 → 4.614 ms; casos 19.911 → 9.839 e 19.045 → 8.751 ms. Com a redução também no legado, usar reduced na preparação, restaurar movimento antes das interações. Reverter com TROFIA_TEMPORAL_PREPARATION=baseline. Alvos A4, A6, A8, C5, E1, E3 e E9. Manter 31/53 concluídas e 22 abertas até comprovação e integração; I2 e repetição após correção continuam parciais.
 
 ### 26/12/2026 — consolidação autorizada no próprio #390
@@ -108,17 +110,17 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 
 | Frente | Feito | Em progresso | Não iniciado |
 |---|---|---|---|
-| A | A1, A2, A3, A5 | A4, A6, A7, A8 | — |
+| A | A1, A2, A3, A4, A5, A6, A8 | A7 | — |
 | B | B1, B2, B3 | B4, B5 | — |
-| C | C1, C2, C3, C4, C7, C9 | C5, C6, C8 | — |
+| C | C1, C2, C3, C4, C5, C7, C9 | C6, C8 | — |
 | D | D1, D2 | D3, D4, D5 | — |
-| E | E2, E4, E6, E7 | E1, E3, E5, E8, E9 | — |
+| E | E1, E2, E3, E4, E6, E7, E9 | E5, E8 | — |
 | F | F1 | F2 | — |
 | G | G1, G2, G3, G4 | — | — |
 | H | H1, H2 | H3 | — |
 | I | I1 | I2 | — |
 | J | J1, J3, J4, J6 | J2, J5 | — |
-| Total | 31 | 22 | 0 |
+| Total | 38 | 15 | 0 |
 
 ### 25/12/2026 — B4/B5/J2, diagnóstico local sobre 503a699
 

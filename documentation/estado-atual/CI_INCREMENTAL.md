@@ -1,5 +1,7 @@
 # CI incremental do Trofia
 
+27/12/2026 — #389 e #390 integrados até e07c564, revisão 51980806258, main 52014559035 e Pages 52026021612 verdes. O recorte após correção é diagnóstico local, o relatório de cadência é consultivo, o gate integral segue obrigatório. Evidências e métricas nos registros da frente Principal.
+
 ### Consolidação no #390 — 26/12/2026, validação pendente
 
 - Ordem: coletar preflight, unitários, Worker e Functions. Instalar Chromium no job legado somente com os quatro verdes. Na falta de sucesso explícito de qualquer verificação obrigatória, o job falha; o agregador ainda exige os dois jobs completos. Em ci-run-timing.cjs, ausência por falha anterior comprovada significa blockedBeforeBrowser e durações nulas, não zero. Não usar esse caso para calcular economia.
