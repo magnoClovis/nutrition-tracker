@@ -1,5 +1,17 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### CI-OPT — resultados integrados das revisões #389 e #390 (27/12/2026)
+
+**#389 — piloto de repetição e custo.** Primeiro commit 25/12 12:18:08 UTC, merge 067208f em 26/12 08:01:57 UTC. Preflight 51792187194, draft 51792187167 (falha e recuperação de Vite) e revisão 51812798599 verde em 0cf6cb6. Main 51919033430 verde na terceira tentativa; Pages 51947900451 verde. Recorte coordenado 2/2, não dispensa o gate. B4/B5/J2 seguem em evolução.
+
+Tempo decorrido: 19 h 43 min 49 s (71029 s)
+Minutos de CI: 298 min 43 s (17923 s; leve 27 s; pesada 17896 s; união 17896 s; sobreposição 27 s)
+
+**#390 — três lotes.** Primeiro commit 26/12 10:08:54 UTC, merge e07c564 em 26/12 21:57:10 UTC. Às tentativas históricas em 1092d81 abaixo somam-se 51980805710 (27 s) e 51980806258 (5.679 s, primeira tentativa) em 56a30db sobre 067208f. Medição com ci-run-timing.cjs --summary inclui 51958551261, 51958551254 e cancelamento solicitado 51976505001, sem intervalos entre tentativas. Não é cobrança. Fora do total do PR: main 52014559035 (6.030 s) e preflight 52014559070 (30 s) verdes. Legado 211 limpos de 221, Vite 221/221, zero ausentes e erros globais em ambos. Pages 52026021612 e relatório 52026021619 aprovados. Resultado: A4/A6/A8/C5/E1/E3/E9 integrados no escopo descrito em CI_OPT_POLITICAS. Não desativada a CI integral.
+
+Tempo decorrido: 11 h 48 min 16 s (42496 s)
+Minutos de CI: 255 min 49 s (15349 s; leve 51 s; pesada 15298 s; união 15299 s; sobreposição 50 s)
+
 26/12/2026 — #390, lote consolidado localmente, sem aprovação remota transferida. Par público 1+1: legado 26/26 em 126.891,581 ms e Vite 26/26 em 126.116,414 ms, simultâneos, sem skips ou flaky, IDs conferidos com a descoberta. Sem ganho de tempo global demonstrado. TemporalField no Vite: controle autenticado 3/3, preparação desktop 14.464 → 5.504 ms e móvel 14.797 → 4.614 ms; casos 19.911 → 9.839 e 19.045 → 8.751 ms. Com a redução também no legado, usar reduced na preparação, restaurar movimento antes das interações. Reverter com TROFIA_TEMPORAL_PREPARATION=baseline. Alvos A4, A6, A8, C5, E1, E3 e E9. Manter 31/53 concluídas e 22 abertas até comprovação e integração; I2 e repetição após correção continuam parciais.
 
 26/12/2026 — Medição local da consolidação, sobre b7cf113: 26/26 públicos simultâneos por configuração (64.881,273 ms legado e 65.640,115 ms Vite). Autenticados em série: por ambiente, 3/3 controle (setup e Temporal nas duas larguras) e 5/5 reduzido (também Diário nas duas larguras), sem skips ou retries. Não comparar a duração total de grupos diferentes. O ensaio ci-retry-demo apagou por limpeza padrão do Playwright os dois relatórios públicos e o primeiro controle Vite; somas preservadas na saída. Isolado outputDir e adicionado teste de contrato. A contraprova do par público verifica ainda resultados contra descoberta, evitando falsos positivos por ausências idênticas. Legado Temporal, preparação desktop 14.446 → 4.466 ms, mobile 14.556 → 4.183 ms. Resultados locais, sem estimar economia remota.
