@@ -1,15 +1,12 @@
 'use strict';
 // Read-only: never schedule, cancel, approve or publish from this report.
 const {execFileSync}=require('node:child_process');
-const {deadline}=require('./ci-periodic.cjs');
+const {deadline,partialRetry}=require('./ci-periodic.cjs');
 const check=value=>{if(!value)throw Error('Incomplete cadence evidence');};
 const day=86400000;
 const required=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
-function partialRetry(run,jobs){
-  check(jobs.total_count===jobs.jobs.length);
-  return run.run_attempt>1 && required.some(name=>!jobs.jobs.some(j=>j.name===name));
-}
 function cadence(now,repo,run,jobs,commits){
+  check(!partialRetry(run,jobs));
   check(/^[\w.-]+\/[\w.-]+$/.test(repo)&&run.repository.full_name===repo&&
     run.head_repository.full_name===repo&&run.path==='.github/workflows/ci.yml'&&
     run.head_branch==='main'&&run.event==='push'&&run.status==='completed'&&run.conclusion==='success'&&

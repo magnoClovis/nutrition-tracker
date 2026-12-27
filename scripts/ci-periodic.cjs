@@ -15,6 +15,17 @@ function shortIntegration(run,page){
     page.jobs.every(j=>j.run_id===run.id&&j.run_attempt===1&&j.head_sha===run.head_sha&&
       j.status==='completed'&&j.conclusion===(pass.includes(j.name)?'success':'skipped'));
 }
+const required=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
+function partialRetry(run,page){
+  check(page.total_count===page.jobs.length);
+  if(run.run_attempt<=1)return false;
+  const start=Date.parse(run.run_started_at);
+  // GitHub can reissue a successful job under the new attempt number
+  // without running it again. Its original timestamps survive.
+  return required.some(name=>!page.jobs.some(j=>j.name===name) ||
+    page.jobs.some(j=>j.name===name && Date.parse(j.started_at)<start &&
+      Date.parse(j.completed_at)<=start));
+}
 function decide(now,repo,sha,records,readJobs,changes){
   check(Number.isSafeInteger(now)&&now>0&&/^[a-f0-9]{40}$/.test(sha));
   const recent=records.filter(r=>['push','schedule'].includes(r.event)&&
@@ -32,19 +43,19 @@ function decide(now,repo,sha,records,readJobs,changes){
     if(run.run_attempt>1&&jobs.jobs.length&&jobs.jobs.every(j=>j.run_id===run.id&&
        j.head_sha===run.head_sha&&j.run_attempt===run.run_attempt&&j.status==='completed'&&
        ['success','skipped'].includes(j.conclusion))&&
-       ['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']
-         .some(name=>!jobs.jobs.some(j=>j.name===name)))continue;
+       partialRetry(run,jobs))continue;
     const integral=jobs.jobs.find(j=>j.name==='Trofia - integral');
     if(run.event==='schedule'&&integral?.conclusion==='skipped'&&
        jobs.jobs.some(j=>j.name==='plan'&&j.conclusion==='success')&&
        jobs.jobs.every(j=>j.name==='plan'||j.conclusion==='skipped'))continue;
     const end=Date.parse(run.updated_at);
     check(end<=now);
-    for(const name of ['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']){
+    for(const name of required){
       const matches=jobs.jobs.filter(j=>j.name===name),j=matches[0];
       check(matches.length===1&&j.run_id===run.id&&j.run_attempt===run.run_attempt&&
         j.head_sha===run.head_sha&&j.status==='completed'&&j.conclusion==='success'&&
-        Date.parse(j.started_at)>=Date.parse(run.run_started_at)&&Date.parse(j.completed_at)<=end);
+        Date.parse(j.started_at)>=Date.parse(run.run_started_at)&&
+        Date.parse(j.started_at)<=Date.parse(j.completed_at)&&Date.parse(j.completed_at)<=end);
     }
     const age=now-end;
     if(age<15*day)return 'recent';
@@ -96,4 +107,4 @@ if(require.main===module){
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'mode='+(action==='full'?'full':'defer')+'\nspecs=[]\n');
   if(action==='review')console.log('::warning::Review full CI history. No authenticated tests started.');
 }
-module.exports={decide,schedule,activity,shortIntegration,deadline};
+module.exports={decide,schedule,activity,shortIntegration,deadline,partialRetry};

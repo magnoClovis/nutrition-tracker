@@ -1,5 +1,15 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-LOTE] - Provas conjuntas das sete pendências
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** obter mais evidências com a mesma execução, sem ocupar a conta da UIUX.
+- **O que se planeja fazer:** B5 em andamento (ver B5-AUTH); C8/E8 revisar integração e calendário; D4/D5 confrontar asserções realmente exercitadas; E5 ensaiar isolamento sem credenciais; H3 incorporar decisão documental pós-396. Provas remotas ainda não iniciadas neste lote.
+- **Recursos/arquivos principais envolvidos:** reporter Playwright, scripts de CI, CI_OPT_LEGADO e CI_OPT_POLITICAS.
+- **O que foi feito:** 1.921 unitários verdes, isolamento Chromium offline, contraprova seletiva local, calendário com jobs herdados, revisão de horários e coleta de posições de asserção. Sem dispensa por estimativa ou fechamento por simulação.
+
 ### [CI-OPT-B5-AUTH] - Repetição seletiva do backup autenticado
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

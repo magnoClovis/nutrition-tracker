@@ -1,5 +1,9 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### CI-OPT-LOTE — 27/12/2026, local
+
+E8 e C8: ci-periodic e ci-cadence distinguem também jobs reutilizados com número de tentativa atualizado pelo provedor. Se um obrigatório terminou antes da nova tentativa, preservar a data integral anterior sem somar aprovações. Sem referência válida, manter revisão e impedir atalho. E5: node scripts/ci-isolation-probe.cjs exercita dois contextos Chromium com mesma origem sintética, chaves iguais e valores independentes; cookies, localStorage, IndexedDB e Cache Storage conferidos após reload. Não é teste de isolamento de contas no servidor. Manter jobs autenticados em série. H3 segue no registro pós-396, sem nova execução por cache.
+
 ### CI-OPT-PROVAS — 27/12/2026, iniciado em 996dcd8; sete pendências após #395, seis neste lote. H3 segue sem pares remotos de restauração e verificação.
 
 E5: ensaio com dois grupos simulados. Conta, porta, diretório ou fixture em comum, individualmente, limitou o pico a um; todos independentes permitiram dois. Bloquear inventário duplicado ou isolamento autenticado declarado público. Não provisiona contas, não altera a concorrência real. Verificação complementar com acquireLocalLock/releaseLocalLock do coordenador em raiz temporária exclusiva, sem lease remoto. Duas reservas locais distintas; colisões e aquisição parcial não removem a reserva alheia. Após falha, os oito recursos puderam ser reservados novamente. Não comprova escrita concorrente com usuários reais.

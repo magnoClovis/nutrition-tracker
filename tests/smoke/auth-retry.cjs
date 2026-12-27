@@ -42,11 +42,12 @@ function begin(page) {
 }
 function transient(state, errors, fade) {
   if (errors.length || !Array.isArray(errors.diagnostics) ||
-      errors.diagnostics.some(d=>/ status=(400|401|403|429)$/.test(d)) ||
+      errors.diagnostics.length>=50 ||
+      errors.diagnostics.some(d=>!/^phase=bootstrap source=response kind=http-error domain=firestore\.googleapis\.com .* status=(502|503|504)$/.test(d)) ||
       !state.includes('document=complete ') ||
       !state.includes('loading=true hidden=false ') || !state.includes('root-content=true ')) return false;
   if (/ phase=(preferences|daily-hydration)$/.test(state))
-    return errors.diagnostics.some(d=>/^phase=bootstrap source=response kind=http-error domain=firestore\.googleapis\.com .* status=(502|503|504)$/.test(d));
+    return errors.diagnostics.length>0;
   return state.endsWith(' phase=splash-hide') && state.includes('hide-requested=true ') &&
     state.includes('app-main=true ') && fade?.running===true &&
     Number.isFinite(fade.elapsed) && Number.isFinite(fade.end) &&
@@ -96,11 +97,19 @@ class AuthReporter {
   remaining = 4;
   pending = new Set();
   refused = false;
+  onBegin(config){this.root=config.rootDir;}
   notify(note) {
     console.log('::warning::'+note);
     if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,note+'\n');
   }
   onTestEnd(test, result) {
+    if(enabled() && result.retry===0 && result.steps){
+      try{
+        const parity=require('../../scripts/ci-assertion-parity.cjs');
+        const row=parity.sample(test,result,this.root);
+        if(row)console.log(parity.marker+JSON.stringify(row));
+      }catch{console.log('CI_OPT_ASSERTIONS unavailable');}
+    }
     if (this.remaining && authorize(test,result)) {
       this.remaining--;
       this.pending.add(test.id);

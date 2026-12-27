@@ -2,6 +2,8 @@
 
 ### B5-AUTH — candidato local, 27/12/2026
 
+Complemento CI-OPT-LOTE: recusar diagnóstico saturado (50 entradas), misto ou diferente das respostas de bootstrap 502/503/504 do Firestore, mesmo com animação ativa. O 503 de origem externa na troca de idioma do #396 não é elegível. C8: exigir também horários ordenados das etapas obrigatórias dentro do respectivo job; evidência ausente implica integral. A comparação histórica do #394 não autoriza pular testes de infraestrutura.
+
 Nos passos integrais de legado e Vite da primeira tentativa, TROFIA_AUTH_RETRY=1 habilita uma repetição por caso, até quatro recuperações por job. Mesmo run, tentativa, SHA, job, projeto e ID, autorização de uso único. Sem recombinar resultados, dispensar setup ou alterar prazos. Em falha não autorizada, o segundo worker recusa o fluxo no beforeEach. Uma recuperação sem sucesso final não aprova a integral.
 
 - Primeira abertura de página autenticada em branco, antes de interações: somente falha do contador da camada de abertura com um elemento presente. Exigir documento completo, raiz com conteúdo e nenhum erro crítico ou diagnóstico HTTP 400/401/403/429. Em preferências ou hidratação, exigir 502/503/504 do Firestore; em splash-hide, tela principal montada e brandFade em execução dentro do tempo previsto. No Diário e I4-B com contextos próprios, somente o primeiro leitor, nunca escritor, verificador ou restauração.

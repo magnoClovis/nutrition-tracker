@@ -2,7 +2,7 @@
 process.env.TROFIA_PUBLIC_SMOKE='1';
 for (const key of ['NUTRITION_TEST_EMAIL','NUTRITION_TEST_PASSWORD','FIREBASE_APPCHECK_DEBUG_TOKEN',
   'TROFIA_CI_APP_CHECK_TOKEN']) delete process.env[key];
-require('../../smoke/test-credentials').AUTH_STATE_PATH=require.resolve('./empty.json');
+require('../../smoke/test-credentials').AUTH_STATE_PATH={cookies:[],origins:[]};
 module.exports = {
   testDir: __dirname,
   outputDir: '../../../test-results/backup-retry-contract',

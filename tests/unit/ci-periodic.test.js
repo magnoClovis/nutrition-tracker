@@ -81,6 +81,20 @@ test('a later successful partial retry does not freeze or renew the previous ful
   };
   assert.equal(decide(now,repo,sha,[retry,run],jobs,()=>0),'full');
   assert.equal(decide(now,repo,sha,[retry],jobs,()=>0),'review');
+  const carried={...retry,run_started_at:new Date(now-1000).toISOString()};
+  const mixed=r=>{
+    const page=jobs(run);
+    if(r.id===2)page.jobs.forEach((j,i)=>Object.assign(j,{run_id:2,run_attempt:2},
+      i<2?{}:{started_at:r.run_started_at,completed_at:r.updated_at}));
+    return page;
+  };
+  assert.equal(decide(now,repo,sha,[carried,run],mixed,()=>0),'full');
+  assert.equal(decide(now,repo,sha,[carried],mixed,()=>0),'review');
+  assert.equal(decide(now,repo,sha,[carried],r=>{
+    const page=mixed(r);
+    for(const j of page.jobs)j.started_at=j.completed_at=r.updated_at;
+    return page;
+  },()=>0),'recent');
 });
 test('a successful integration is never a new full baseline',()=>{
   const {shortIntegration}=require('../../scripts/ci-periodic.cjs');

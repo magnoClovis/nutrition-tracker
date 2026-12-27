@@ -50,6 +50,12 @@ test('transient startup requires a single visible overlay and bounded evidence',
   }
   faults.diagnostics.push(response+403);
   assert.equal(retry.transient(boot+'preferences',faults,null),false);
+  for(const other of [response+500,response.replace('firestore.googleapis.com','external-host')+503,
+    'phase=bootstrap source=requestfailed']){
+    faults.diagnostics=[response+503,other];
+    assert.equal(retry.transient(boot+'preferences',faults,null),false);
+    assert.equal(retry.transient(boot+'splash-hide',faults,fade),false);
+  }
   faults.push('critical');
   assert.equal(retry.transient(boot+'splash-hide',faults,fade),false);
 });

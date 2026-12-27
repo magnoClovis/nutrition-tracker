@@ -1,5 +1,19 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-LOTE] - Provas conjuntas das sete pendências
+
+- **Status:** em andamento.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** consolidar evidência sem uma segunda matriz por mudança.
+- **O que se planeja fazer:** integrar B5-AUTH, provas C8/D4/D5/E5/E8 e conciliar H3 com o registro documental pós-396.
+- **Recursos/arquivos principais envolvidos:** scripts de cadência, integração, comparação, isolamento e reporter de testes.
+- **O que foi feito:** busca por partialRetry, shortIntegration, decide, comparePair, CI_OPT_OBSERVATION, auth-retry e consumers nos workflows e testes. Tentativa 3 de 52115444589 identificada como parcial com dados reais (legado concluído antes da nova tentativa). Comparação histórica 52104412395 com 52094676531 coincidente, sem dispensa. Corrigidos raiz do reporter e sombreamento na validação de horários. 1.921 unitários aprovados, zero pulos. Chromium offline: dois cenários transitórios recuperados e um vizinho executado uma vez; isolamento de dois contextos aprovado. Ausentes provas remotas do lote; não retirar legado, compartilhar conta nem inferir economia. Sem alterações Web ou Android de produto.
+- **Controle de arquivos:** o preflight sinalizou a fixture vazia em backup-retry/empty.json pelo padrão de exportação. Substituída por estado vazio em memória, sem alterar a proteção. Nova execução offline recuperou dois casos em 20,0 s com um vizinho intacto, preflight sem avisos e 1.921 unitários verdes.
+- **PRs/commits relacionados:** 8959ca2 e a526b79; PR do lote pendente.
+
 ### [CI-OPT-B5-AUTH] - Repetição seletiva do backup autenticado
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
