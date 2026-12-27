@@ -16,6 +16,7 @@ const {
 test.describe('authenticated Pantry ChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   async function openPantry(page, label = /Alimentos/i) {
     await clickByTutorialKeyOrText(page, 'tab-despensa', label);

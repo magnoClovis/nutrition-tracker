@@ -1,0 +1,133 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const {createHash} = require('node:crypto');
+const reviewed = new Set([
+  'authenticated-flows.spec.js',
+  'app.smoke.spec.js',
+  'backup-preview-diagnostic.spec.js',
+  'choice-field.visual.spec.js',
+  'desktop-diary.visual.spec.js',
+  'i10-metrics-journey.visual.spec.js',
+  'desktop-shell.visual.spec.js',
+  'generic-dialog.visual.spec.js',
+  'i4-create-menu.visual.spec.js',
+  'i4b-add-sheet.visual.spec.js',
+  'i8-pantry-shell.visual.spec.js',
+  'metrics-numeric-field.visual.spec.js',
+  'metrics-choice-field.visual.spec.js',
+  'numeric-field.visual.spec.js',
+  'pantry-choice-field.visual.spec.js',
+  'searchable-choice-field.visual.spec.js',
+  'selection-controls.visual.spec.js',
+  'temporal-field.visual.spec.js',
+]);
+const firstPage = new WeakMap();
+function configureAuthenticated(test) {
+  if (!enabled()) return;
+  test.describe.configure({ retries: 1 });
+  test.beforeEach(async ({}, info) => {
+    consume(info);
+    info.annotations.push({type:'ci-authenticated-scope'});
+  });
+}
+function track(page, info, storageState, expected) {
+  if (enabled() && !info.retry && expected && storageState === expected &&
+      reviewed.has(path.basename(info.file))) firstPage.set(page,info);
+}
+function begin(page) {
+  const info=firstPage.get(page);
+  firstPage.delete(page);
+  return info && page.url()==='about:blank' ? info : null;
+}
+function transient(state, errors, fade) {
+  if (errors.length || !Array.isArray(errors.diagnostics) ||
+      errors.diagnostics.length>=50 ||
+      errors.diagnostics.some(d=>!/^phase=bootstrap source=response kind=http-error domain=firestore\.googleapis\.com .* status=(502|503|504)$/.test(d)) ||
+      !state.includes('document=complete ') ||
+      !state.includes('loading=true hidden=false ') || !state.includes('root-content=true ')) return false;
+  if (/ phase=(preferences|daily-hydration)$/.test(state))
+    return errors.diagnostics.length>0;
+  return state.endsWith(' phase=splash-hide') && state.includes('hide-requested=true ') &&
+    state.includes('app-main=true ') && fade?.running===true &&
+    Number.isFinite(fade.elapsed) && Number.isFinite(fade.end) &&
+    fade.elapsed>=0 && fade.elapsed<fade.end && fade.end<=2250;
+}
+
+// Only a full CI invocation can opt in. Never share results across workers
+// via the account, GitHub artifacts, another run or a different checkout.
+function enabled(env = process.env) {
+  return env.TROFIA_AUTH_RETRY === '1' && env.GITHUB_ACTIONS === 'true' &&
+    ['test','vite-smoke'].includes(env.GITHUB_JOB) && env.GITHUB_RUN_ATTEMPT === '1' &&
+    /^[1-9]\d*$/.test(env.GITHUB_RUN_ID) && /^[a-f0-9]{40}$/.test(env.GITHUB_SHA);
+}
+function permit(project, id, env) {
+  if (!enabled(env) || !id || !['desktop-chromium','mobile-chromium'].includes(project.name))
+    throw Error('backup-retry-scope');
+  const digest = createHash('sha256').update(JSON.stringify([env.GITHUB_RUN_ID,
+    env.GITHUB_RUN_ATTEMPT,env.GITHUB_SHA,env.GITHUB_JOB,project.name,id])).digest('hex');
+  return path.join(project.outputDir, '.backup-retry-'+digest);
+}
+function consume(info, env = process.env) {
+  if (!info.retry) return;
+  if (info.retry !== 1) throw Error('backup-retry-limit');
+  // No permit after assertion errors, broken cleanup, interrupted workers or setup failures.
+  fs.unlinkSync(permit(info.project,info.testId,env));
+}
+function authorize(test, result, env = process.env) {
+  if (!enabled(env) || result.retry !== 0 ||
+      test.expectedStatus !== 'passed' || test.retries !== 1 ||
+      result.errors.length !== 1) return false;
+  const file=path.basename(test.location.file);
+  const annotated=type=>result.annotations.some(a=>a.type===type);
+  const message=result.errors[0].message || '';
+  const boot=reviewed.has(file) && result.status==='failed' && annotated('ci-authenticated-scope') &&
+    annotated('ci-initial-transient') && message.includes('app-bootstrap-failed; sanitized diagnostics:');
+  const backup=result.status==='timedOut' && file==='authenticated-flows.spec.js' &&
+    test.title==='exports, previews, imports, and verifies a real backup round trip' &&
+    Number.isSafeInteger(test.timeout) && test.timeout>0 &&
+    message.includes('Test timeout of '+test.timeout+'ms exceeded.') &&
+    annotated('backup-export-timeout-restored');
+  if (!boot && !backup) return false;
+  fs.writeFileSync(permit(test.parent.project(),test.id,env),'',{flag:'wx'});
+  return true;
+}
+class AuthReporter {
+  // A widespread outage should fail the job, not multiply the duration of the entire suite.
+  remaining = 4;
+  pending = new Set();
+  refused = false;
+  onBegin(config){this.root=config.rootDir;}
+  notify(note) {
+    console.log('::warning::'+note);
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,note+'\n');
+  }
+  onTestEnd(test, result) {
+    if(enabled() && result.retry===0 && result.steps){
+      try{
+        const parity=require('../../scripts/ci-assertion-parity.cjs');
+        const row=parity.sample(test,result,this.root);
+        if(row)console.log(parity.marker+JSON.stringify(row));
+      }catch{console.log('CI_OPT_ASSERTIONS unavailable');}
+    }
+    if (this.remaining && authorize(test,result)) {
+      this.remaining--;
+      this.pending.add(test.id);
+      console.log('CI_OPT_AUTH selective retry permitted');
+    } else if (enabled() && result.retry===0 && test.retries===1 &&
+        reviewed.has(path.basename(test.location.file)) &&
+        !['passed','skipped'].includes(result.status)) {
+      this.refused=true;
+    }
+    if (result.retry === 1 && result.status === 'passed' && !result.errors.length &&
+        this.pending.delete(test.id)) {
+      const note = 'CI autenticada: instabilidade na primeira tentativa; recuperação no mesmo job.';
+      this.notify(note);
+    }
+  }
+  onEnd(result) {
+    if (result.status === 'passed' && (this.refused || this.pending.size)) return {status:'failed'};
+  }
+}
+module.exports = AuthReporter;
+Object.assign(module.exports,{enabled,authorize,consume,configureAuthenticated,track,begin,transient});

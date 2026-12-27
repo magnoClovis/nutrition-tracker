@@ -48,10 +48,15 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{
       ['Vite Playwright and CSP',['Run Vite Playwright smoke tests and CSP']]
     ]){
       const job=jobs.find(j=>j.name===name);
-      check(job.runner_name&&job.labels.includes('windows-2022'));
-      for(const step of steps){
-        const matches=job.steps.filter(s=>s.name===step);
-        check(matches.length===1&&matches[0].status==='completed'&&matches[0].conclusion==='success');
+      check(job.runner_name&&job.labels.includes('windows-2022')&&
+        Date.parse(job.started_at)<=Date.parse(job.completed_at));
+      for(const stepName of steps){
+        const matches=job.steps.filter(s=>s.name===stepName);
+        const step=matches[0];
+        check(matches.length===1&&step.status==='completed'&&step.conclusion==='success'&&
+          Date.parse(job.started_at)<=Date.parse(step.started_at)&&
+          Date.parse(step.started_at)<=Date.parse(step.completed_at)&&
+          Date.parse(step.completed_at)<=Date.parse(job.completed_at));
       }
     }
     const keys=['environment','dependencies','workflow','suiteSources','buildInputs'];

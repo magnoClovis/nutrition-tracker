@@ -53,14 +53,23 @@ function review(repo,id,api,log,diagnose=()=>{}){
     const first=comparePair(pair,proof.tree,pair[0].checkout);
     phase='main-jobs';
     const jobs=api('actions/runs/'+id+'/attempts/1/jobs?per_page=100');
-    const actual=['legacy','vite'].map(runtime=>observation(repo,main,runtime,jobs,log,'success',
+    const samples=[];
+    const actual=['legacy','vite'].map(runtime=>observation(repo,main,runtime,jobs,job=>{
+      const text=log(job);
+      samples.push(text);
+      return text;
+    },'success',
       step=>{phase='main-'+runtime+'-'+step;}));
     phase='compare';
     const second=comparePair(actual,proof.tree,main.head_sha);
     const differences=identical.filter(k=>pair.some((x,i)=>x[k]!==actual[i][k]));
     if(!first||!second||JSON.stringify(pair[0].reviewedSkips)!==JSON.stringify(actual[0].reviewedSkips))
       differences.push('exceptions');
-    return {...result,mode:differences.length?'divergent':'matched',pr:pr.number,run:run.id,differences};
+    const review={...result,mode:differences.length?'divergent':'matched',pr:pr.number,run:run.id,differences};
+    try{
+      if(second)review.assertions=require('./ci-assertion-parity.cjs').compare(...samples,actual[0].expected-1);
+    }catch{/* Old or incomplete logs have no assertion comparison. */}
+    return review;
   }catch{diagnose(phase);return result;}
 }
 module.exports={review,comparePair};

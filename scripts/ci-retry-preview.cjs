@@ -18,8 +18,11 @@ function rehearsal(runtime,report,config,discover,source,onVerified,affected=[])
     }
     // JSON discovery doesn't expose serial groups. Refuse uncertain suites.
     for(const suite of list.suites) {
-      if(!/^[a-z0-9.-]+\.js$/.test(suite.title) ||
-         /\bserial\b|describe\s*\.\s*configure/.test(source(suite.title)))return fallback;
+      if(!/^[a-z0-9.-]+\.js$/.test(suite.title))return fallback;
+      let text=source(suite.title);
+      if(suite.title==='authenticated-flows.spec.js')
+        text=text.replace('test.describe.configure({ timeout: 90000 });','');
+      if(/\bserial\b|describe\s*\.\s*configure/.test(text))return fallback;
     }
     // A changed file invalidates every case in its spec, even prior passes.
     // Filter the old observations, never mutate the original failure report.

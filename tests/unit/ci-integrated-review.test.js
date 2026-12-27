@@ -47,7 +47,8 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
       job.runner_name='runner';job.labels=['windows-2022'];
       const steps=job.id===11?['Run preflight','Run unit tests','Run Worker tests','Run Functions emulator tests',
         'Run legacy Playwright smoke tests','Fail job when a verification failed']:['Run Vite Playwright smoke tests and CSP'];
-      for(const name of steps)job.steps.push({name,status:'completed',conclusion:'success'});
+      for(const name of steps)job.steps.push({name,status:'completed',conclusion:'success',
+        started_at:when,completed_at:when});
     }
     mutate(f);
     const git=(cmd,...args)=>{
@@ -76,6 +77,18 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
   assert.equal(check({docs:['documentation/historico/registro.md','documentation/estado-atual/RESUMO-STATUS.md']}).mode,'integration');
   assert.equal(check({docs:['documentation/PADRAO-DOCUMENTACAO.md']}).mode,'full');
   assert.equal(check({extraHead:true}).mode,'full');
+  for(const time of [undefined,'2026-12-26T13:59:59Z','2026-12-26T14:00:01Z']){
+    assert.equal(check({},f=>{
+      f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[1].steps.at(-1).started_at=time;
+    }).mode,'full');
+  }
+  // A real checkout includes an SVG title in addition to the HTML head.
+  const html=require('node:fs').readFileSync('index.html','utf8');
+  const {classify}=require('../../scripts/ci-impact.cjs');
+  const presentationOnly=(before,after)=>classify([{path:'index.html',status:'M',before,after}]).risk==='R1';
+  const updated=html.replace(/<title>[^<]+<\/title>/,'<title>CI sample title</title>');
+  assert.ok(presentationOnly(html,updated));
+  assert.ok(!presentationOnly(html,updated+'<script></script>'));
   for(const key of ['globalErrors','missing'])
     assert.equal(check({},f=>delete f.logs[11][key]).mode,'full');
   for(const patch of [{recent:()=>false},{inputs:{}},{sha:head},{before:head},{api:()=>null},

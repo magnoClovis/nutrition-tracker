@@ -16,6 +16,7 @@ const {
 test.describe('I8-A Foods shell visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   async function setTheme(page, theme) {
     await page.evaluate(nextTheme => {

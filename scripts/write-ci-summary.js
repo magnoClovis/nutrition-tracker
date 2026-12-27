@@ -69,6 +69,7 @@ const summary = [
   `| Functions/emuladores | ${statusIcon(functionsOutcome)} ${functionsOutcome} | — | — | — | — |`,
   `| Playwright | ${statusIcon(smokeOutcome)} ${smokeOutcome} | ${playwright.passed} | ${playwright.failed} | ${playwright.skipped} | ${playwright.total} |`,
   '',
+  playwright.flaky ? '> Instáveis (aprovados somente após repetição): '+playwright.flaky : '',
   playwright.skipped > 0
     ? '> Testes autenticados podem aparecer como ignorados quando os repository secrets não estão disponíveis, como ocorre por padrão em pull requests vindos de forks.'
     : '> Os testes Playwright foram executados sem casos ignorados.',

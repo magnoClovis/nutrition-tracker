@@ -38,7 +38,8 @@ async function installCiAppCheckForContext(context) {
 }
 
 const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page, storageState }, use, info) => {
+    require('./auth-retry.cjs').track(page,info,storageState,require('./test-credentials').AUTH_STATE_PATH);
     await installCiAppCheckForTarget(page);
     await use(page);
   },

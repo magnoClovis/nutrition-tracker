@@ -19,12 +19,13 @@ const {
 test.describe('D2 desktop Diary composition', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   const CONTROLLED_MEAL_NAME = 'D2 controlled visual meal';
   const FILLED_DAY_OFFSET = -14;
   const EMPTY_DAY_OFFSET = -15;
 
-  async function openIsolatedApp(browser, baseURL) {
+  async function openIsolatedApp(browser, baseURL, firstReader = false) {
     const context = await browser.newContext({
       baseURL,
       storageState: AUTH_STATE_PATH,
@@ -32,9 +33,15 @@ test.describe('D2 desktop Diary composition', () => {
     await installCiAppCheckForContext(context);
     const page = await context.newPage();
     await interceptOptionalExternalApis(page);
-    const errors = await openApp(page);
-    await dismissTutorialIfVisible(page);
-    return { context, errors, page };
+    if (firstReader) require('./auth-retry.cjs').track(page, test.info(), AUTH_STATE_PATH, AUTH_STATE_PATH);
+    try {
+      const errors = await openApp(page);
+      await dismissTutorialIfVisible(page);
+      return { context, errors, page };
+    } catch (error) {
+      await context.close();
+      throw error;
+    }
   }
 
   async function readDailyLog(page, date) {
@@ -236,7 +243,7 @@ test.describe('D2 desktop Diary composition', () => {
   test('uses the approved empty and filled layout at 1280, 1440, and 1920px in both themes', async ({ browser }, testInfo) => {
     test.setTimeout(420000);
     const baseURL = testInfo.project.use.baseURL;
-    const snapshotReader = await openIsolatedApp(browser, baseURL);
+    const snapshotReader = await openIsolatedApp(browser, baseURL, true);
     const filledDate = await readLocalCivilDate(snapshotReader.page, FILLED_DAY_OFFSET);
     const emptyDate = await readLocalCivilDate(snapshotReader.page, EMPTY_DAY_OFFSET);
     const controlledFilledLog = {

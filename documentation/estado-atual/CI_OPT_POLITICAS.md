@@ -1,5 +1,9 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### CI-OPT-LOTE — 27/12/2026, local
+
+E8 e C8: ci-periodic e ci-cadence distinguem também jobs reutilizados com número de tentativa atualizado pelo provedor. Se um obrigatório terminou antes da nova tentativa, preservar a data integral anterior sem somar aprovações. Sem referência válida, manter revisão e impedir atalho. E5: node scripts/ci-isolation-probe.cjs exercita dois contextos Chromium com mesma origem sintética, chaves iguais e valores independentes; cookies, localStorage, IndexedDB e Cache Storage conferidos após reload. Não é teste de isolamento de contas no servidor. Manter jobs autenticados em série. H3 segue no registro pós-396, sem nova execução por cache.
+
 27/12/2026 — Com a integração deste registro, 47/53 concluídas: H3 encerra a decisão de não adotar cache de binários. B5, C8, D4, D5, E5 e E8 continuam em andamento. Main 52145429724 verde após #396; Pages 52156914062 e auditoria 52156914337 aprovados.
 
 ### H3 — custo do cache de Chromium, 27/12/2026

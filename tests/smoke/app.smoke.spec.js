@@ -175,6 +175,7 @@ test.describe('authenticated app smoke tests', () => {
     missingCredentialsMessage
   );
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
   test.beforeEach(async ({ page }) => interceptOptionalExternalApis(page));
 
   for (const language of [
