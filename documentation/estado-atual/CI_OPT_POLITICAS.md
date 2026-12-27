@@ -1,6 +1,6 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
-### CI-OPT-PROVAS — 27/12/2026, local sobre 996dcd8
+### CI-OPT-PROVAS — 27/12/2026, iniciado em 996dcd8; sete pendências após #395, seis neste lote. H3 segue sem pares remotos de restauração e verificação.
 
 E5: ensaio com dois grupos simulados. Conta, porta, diretório ou fixture em comum, individualmente, limitou o pico a um; todos independentes permitiram dois. Bloquear inventário duplicado ou isolamento autenticado declarado público. Não provisiona contas, não altera a concorrência real. Verificação complementar com acquireLocalLock/releaseLocalLock do coordenador em raiz temporária exclusiva, sem lease remoto. Duas reservas locais distintas; colisões e aquisição parcial não removem a reserva alheia. Após falha, os oito recursos puderam ser reservados novamente. Não comprova escrita concorrente com usuários reais.
 E8: teste de ponta a ponta do decisor com executor simulado no 16º dia: nove mudanças devolvem recent, dez permitem full, fila ocupada, incompleta ou mudança de main devolve busy. Nenhum disparo. B5/C8 em CI_INCREMENTAL e D4/D5 em CI_OPT_LEGADO. Não altera o total formal de 41/53 anterior ao #394. Conferência adicional com jobs de 52082268171 e git rev-list limitado a dez mudanças: com relógio simulado, recent no dia 14 e full nos dias 15 e 30. O relatório agora usa a mesma referência temporal do agendador (fim da integral), inclusive no limite de 15 dias. Não confirma disparo real por cron.

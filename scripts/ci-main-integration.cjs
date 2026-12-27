@@ -28,8 +28,8 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{
     check(run.run_attempt===1&&run.conclusion==='success'&&Date.parse(run.run_started_at)>=now-86400000&&
       Date.parse(run.run_started_at)<=Date.parse(run.updated_at)&&
       Date.parse(run.updated_at)<=now&&api('pulls/'+pr.number).merge_commit_sha===sha);
-    phase='observations';
-    const pair=['legacy','vite'].map(runtime=>source(repo,run,runtime,api,log,'success'));
+    const pair=['legacy','vite'].map(runtime=>source(repo,run,runtime,api,log,'success',
+      step=>{phase='pr-'+runtime+'-'+step;}));
     phase='structure';
     const checkout=pair[0].checkout;
     const proof=structuralProof(repo,pr.number,run.id,checkout,api,(_,id)=>{

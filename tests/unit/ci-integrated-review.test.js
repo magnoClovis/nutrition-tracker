@@ -86,6 +86,14 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
     assert.equal(check({},mutate).mode,'full');
 });
 
+test('fallback separates unavailable logs from invalid evidence without forwarding raw errors',()=>{
+  const {data}=fixture();
+  for(const [log,stage] of [[()=>{throw Error('private');},'log-read'],[()=>'invalid','log-check']]){
+    const phases=[];
+    assert.deepEqual(review(data['actions/runs/2'].repository.full_name,2,p=>data[p],log,p=>phases.push(p)),{mode:'full',reuse:false,publish:false});
+    assert.deepEqual(phases,['pr-legacy-'+stage]);
+  }
+});
 test('correlate both provider jobs without authorizing reuse or publishing',()=>{
   const f=fixture();
   assert.deepEqual(f.read(),{mode:'matched',reuse:false,publish:false,pr:7,run:1,differences:[]});
