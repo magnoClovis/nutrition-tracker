@@ -2,13 +2,13 @@
 
 ### [CI-OPT-CONSOLIDADO] - Pacote único após #392
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído (#394; programa em andamento) — **Chat:** Trofia-Principal.
 - **Data de início:** 27/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 27/12/2026.
 - **Propósito:** diminuir duplicação sem perder cobertura, sem outro envio parcial.
 - **O que se planeja fazer:** B4/B5/J2 repetir falhas com dependências e medir; C6/C8/F2 verificar risco cumulativo, integração e substituição segura; D3/D4/D5 confrontar garantias do legado e manter controles sem prova; A7/I2/J5 medir e priorizar preparação; E5/E8 proteger exclusividade e periodicidade; H3 comparar custos de instalação. A7, B4 e J2 entregues em #392/#393, demais em andamento; não lançar outros trabalhos.
 - **Recursos/arquivos principais envolvidos:** workflows CI, scripts/ci-*, tests/unit e documentação CI-OPT.
-- **O que foi feito:** isolada continuação local sobre bf9b1fc, sem modificar #392. Rota de integração restrita, recortes e contraprova pública implementados localmente; 1.906 unitários aprovados. Base b65ccf2; shell por tema ativado após comparação autenticada 12/12. Ver CI_OPT_POLITICAS.
+- **O que foi feito:** isolada continuação local sobre bf9b1fc, sem modificar #392. Rota de integração restrita, recortes e contraprova pública implementados localmente; 1.906 unitários aprovados. Base b65ccf2; shell por tema ativado após comparação autenticada 12/12. Ver CI_OPT_POLITICAS. #394 integrado em 1c143fe; preflight 52094676502 e integral 52094676531 verdes. Main 52104412395 (84 min 03 s), preflight 52104412534, Pages 52114240460 e auditoria 52114240466 verdes. Auditoria conservadora em pr-legacy; comparação local coincidente, sem reuso ou publicação pelo comparador. Entrega #394: 46/53 por contrato, sete pendentes (B5, C8, D4, D5, E5, E8, H3).
 
 27/12/2026 — Trofia-Principal. #389 (067208f) e #390 (e07c564) integrados. Main 51919033430 e 52014559035, Pages 51947900451 e 52026021612 verdes. No escopo do #390: A4 agrupamento por tema, A6 preparação temporal, A8 medição por fase, C5 título e consumidores, E1 par público 1+1, E3 inventário de manutenção e E9 calendário consultivo. Com a integração deste registro: 38 feitas, 15 em progresso, zero não iniciadas. Os três lotes continuam em andamento. Não significa retirar o legado, publicar automaticamente por calendário ou aprovar resultados parciais. Registros anteriores são históricos.
 

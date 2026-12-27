@@ -1,6 +1,6 @@
 # CI-OPT-UI — preparação de campos
 
-27/12/2026 — Candidato local desktop-shell.visual: TROFIA_SHELL_LAYOUT_MODE=by-theme mantém 1024/1280/1440/1920, dois temas e quatro abas por combinação. O plano agrupa 8 recargas em 2 por projeto e verifica o tema após redimensionar. A/B autenticado serial aprovado em 27/12: 12/12, 3 IDs iguais por ambiente e variante, sem skips, instabilidade ou erros globais. Vite 112.966 → 65.088 ms, legado 110.948 → 64.286 ms (arredondados, com preparação). Uma amostra por variante, sem extrapolar para a CI integral. Padrão by-theme; reversão com TROFIA_SHELL_LAYOUT_MODE=baseline.
+27/12/2026 — #394 integrado; dois casos do legado somaram 26.412 ms na main 52104412395 contra 73.103 ms em 52082268171, sem preparação; comparação observacional. desktop-shell.visual: TROFIA_SHELL_LAYOUT_MODE=by-theme mantém 1024/1280/1440/1920, dois temas e quatro abas por combinação. O plano agrupa 8 recargas em 2 por projeto e verifica o tema após redimensionar. A/B autenticado serial aprovado em 27/12: 12/12, 3 IDs iguais por ambiente e variante, sem skips, instabilidade ou erros globais. Vite 112.966 → 65.088 ms, legado 110.948 → 64.286 ms (arredondados, com preparação). Uma amostra por variante, sem extrapolar para a CI integral. Padrão by-theme; reversão com TROFIA_SHELL_LAYOUT_MODE=baseline.
 
 27/12/2026 — #392 integrado, main 52082268171 e Pages 52092594390 verdes. A7 concluído para preparação de abertura das abas; comprovação local abaixo. Não extrapolar ganho para a suíte inteira.
 
