@@ -1,5 +1,16 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-B5-AUTH] - Repetição seletiva do backup autenticado
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar repetir a matriz inteira quando só o backup esgota o tempo e o estado foi restaurado.
+- **O que se planeja fazer:** separar restauração do prazo do cenário, verificar a nota, habilitar uma contraprova no próprio job, testar recusa e instabilidade, validar legado e Vite sem dispensar CSP ou integral.
+- **Recursos/arquivos principais envolvidos:** authenticated-flows.spec.js, testes de contrato, relatório Playwright e CI_INCREMENTAL.
+- **Evidência local:** cenário de backup isolado por projeto; sem mudança de prazo, produto ou conta. Matriz de 221 IDs por ambiente preservada. Ver CI_INCREMENTAL. Não integra #396; falta validação autenticada.
+- **O que foi feito:** #396 tentativa 1, legado desktop 90.060 ms, página fechada ao restaurar; 210 aprovados, dez exceções, contraprova isolada 2/2 em 58,7 s. Subetapa do atraso e restauração original não comprovadas.
+
 ### [CI-OPT-PROVAS] - Complementos isolados durante o #394
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

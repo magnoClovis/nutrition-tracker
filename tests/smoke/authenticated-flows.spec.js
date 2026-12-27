@@ -281,36 +281,46 @@ test.describe('authenticated critical data flows', () => {
     await expectNoCriticalErrors(errors);
   });
 
-  test('exports, previews, imports, and verifies a real backup round trip', async ({ page }, testInfo) => {
-    test.setTimeout(90000);
-    await interceptOptionalExternalApis(page);
-    const errors = await openApp(page);
-    setCriticalErrorPhase(errors, 'backup-round-trip');
-    // The shell can render before the Vite facade and restored Firebase session
-    // own storage. Await the exposed authenticated session so a fixture write
-    // cannot be intentionally ignored during that narrow auth-restore window.
-    await page.waitForFunction(() => (
-      typeof window.fbIsLoggedIn === 'function'
-      && window.fbIsLoggedIn()
-    ));
-    await setAppLanguage(page, 'pt');
+  test.describe(() => {
+    const backupRetry = require('./backup-retry.cjs');
+    test.describe.configure({ timeout: 90000, retries: backupRetry.enabled() ? 1 : 0 });
+    test('exports, previews, imports, and verifies a real backup round trip', async ({ page, mealFixture }, testInfo) => {
+      backupRetry.consume(testInfo);
+      await interceptOptionalExternalApis(page);
+      const errors = await openApp(page);
+      setCriticalErrorPhase(errors, 'backup-round-trip');
+      // The shell can render before the Vite facade and restored Firebase session
+      // own storage. Await the exposed authenticated session so a fixture write
+      // cannot be intentionally ignored during that narrow auth-restore window.
+      await page.waitForFunction(() => (
+        typeof window.fbIsLoggedIn === 'function'
+        && window.fbIsLoggedIn()
+      ));
+      await setAppLanguage(page, 'pt');
 
-    // Keep the backup fixture away from the actively hydrated civil day.
-    // The app autosaves today's note, which can otherwise race this direct
-    // Firestore setup on slower authenticated runners.
-    const fixtureScope = [
-      process.env.GITHUB_RUN_ID || `local-${process.pid}`,
-      process.env.GITHUB_RUN_ATTEMPT || '1',
-      testInfo.project.name
-    ].join(':');
-    const fixtureDay = crypto.createHash('sha256').update(fixtureScope).digest().readUInt32BE(0) % 36524;
-    const fixtureDate = new Date(Date.UTC(1900, 0, 1 + fixtureDay)).toISOString().slice(0, 10);
-    const noteKey = `notes_${fixtureDate}`;
-    const previousNote = await readStorage(page, noteKey);
-    const originalMarker = `backup-e2e-${Date.now()}`;
-    const changedMarker = `${originalMarker}-changed`;
+      // Keep the backup fixture away from the actively hydrated civil day.
+      // The app autosaves today's note, which can otherwise race this direct
+      // Firestore setup on slower authenticated runners.
+      const fixtureScope = [
+        process.env.GITHUB_RUN_ID || `local-${process.pid}`,
+        process.env.GITHUB_RUN_ATTEMPT || '1',
+        testInfo.project.name
+      ].join(':');
+      const fixtureDay = crypto.createHash('sha256').update(fixtureScope).digest().readUInt32BE(0) % 36524;
+      const fixtureDate = new Date(Date.UTC(1900, 0, 1 + fixtureDay)).toISOString().slice(0, 10);
+      const noteKey = `notes_${fixtureDate}`;
+      const previousNote = await readStorage(page, noteKey);
+      const originalMarker = `backup-e2e-${Date.now()}`;
+      const changedMarker = `${originalMarker}-changed`;
 
-    try {
+      let exporting = false;
+      mealFixture(async cleanup => {
+        await restoreStorage(cleanup, noteKey, previousNote);
+        if (!require('node:util').isDeepStrictEqual(await readStorage(cleanup, noteKey), previousNote))
+          throw Error('backup-note-restore-mismatch');
+        if (exporting && testInfo.status === 'timedOut' && !errors.length)
+          testInfo.annotations.push({type:'backup-export-timeout-restored'});
+      });
       await replaceStorage(page, noteKey, originalMarker);
       await page.reload({ waitUntil: 'domcontentloaded' });
       await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
@@ -318,9 +328,11 @@ test.describe('authenticated critical data flows', () => {
       await clickByTutorialKeyOrText(page, 'menu-settings', /Configura/i);
       await clickFirstButtonMatching(page, /Backup e restaurar/i);
 
-      const downloadPromise = page.waitForEvent('download');
-      await page.getByRole('button', { name: /Exportar dados/i }).click();
-      const download = await downloadPromise;
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: /Exportar dados/i }).click().then(() => { exporting = true; })
+      ]);
+      exporting = false;
       const downloadPath = await download.path();
       const backup = JSON.parse(fs.readFileSync(downloadPath, 'utf8'));
       expect(JSON.stringify(backup)).toContain(originalMarker);
@@ -338,9 +350,7 @@ test.describe('authenticated critical data flows', () => {
 
       await expect.poll(async () => (await readStorage(page, noteKey)).value).toBe(originalMarker);
       await expectNoCriticalErrors(errors);
-    } finally {
-      await restoreStorage(page, noteKey, previousNote);
-    }
+    });
   });
 
   test('RV-36 saves and reopens a mixed legacy template on a past day', async ({page, mealFixture}) => {

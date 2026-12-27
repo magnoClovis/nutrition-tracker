@@ -1,5 +1,20 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-B5-AUTH] - Repetição seletiva do backup autenticado
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar repetir a matriz inteira quando só o backup esgota o tempo e o estado foi restaurado.
+- **O que se planeja fazer:** separar restauração do prazo do cenário, verificar a nota, habilitar uma contraprova no próprio job, testar recusa e instabilidade, validar legado e Vite sem dispensar CSP ou integral.
+- **Recursos/arquivos principais envolvidos:** authenticated-flows.spec.js, testes de contrato, relatório Playwright e CI_INCREMENTAL.
+- **Evidência local:** cenário de backup isolado por projeto; sem mudança de prazo, produto ou conta. Matriz de 221 IDs por ambiente preservada. Busca por retries, flaky, describe.configure, restoreStorage e título em specs, scripts, workflows e unitários; consumidores: prévia de seleção, resumo, configurações e reporter. 1.917 unitários verdes após instalar dependências fixadas da cópia isolada. Playwright offline: recuperação com um vizinho intacto; recusa de asserção, limpeza falha e segundo timeout. Sem prova autenticada do novo código.
+- **O que foi feito:** #396 tentativa 1, legado desktop 90.060 ms, página fechada ao restaurar; 210 aprovados, dez exceções, contraprova isolada 2/2 em 58,7 s. Subetapa do atraso e restauração original não comprovadas.
+- **Alinhamento:** parcial; validação pendente.
+- **PRs/commits relacionados:** base 8646fe8; incidente 52115444589, artefato 17980810295.
+
 ### [CI-OPT-PROVAS] - Complementos isolados durante o #394
 
 - **Status:** em andamento.
