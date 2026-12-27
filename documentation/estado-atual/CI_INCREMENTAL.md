@@ -1,8 +1,10 @@
 # CI incremental do Trofia
 
-27/12/2026 — 54954cc: recorte autenticado serial aprovado no legado (5/5, 2,4 min) e no Vite (5/5, 2,2 min), preparação e backup + NumericField PT/EN/ES em desktop e móvel. Sem ativar o retry de CI ou simular falhas na conta. Resta validar a integral do conjunto. H3 integrado no #397, seis pendências em aberto.
+27/12/2026 — #398, SHA 17d322e, merge 6d67ecd. Preflight 52158168689 e integral 52158168686 verdes na primeira tentativa: legado 211 limpos + 10 exceções revisadas, Vite 221/221 e CSP. Sem retry real de smoke. Main 52168977902 verde na primeira tentativa (91 min 36 s), mesmas contagens e sem retry real. Preflight 52168977913 e Pages 52179905662 aprovados. Advisory 52179905580 verde, mas comparação em modo integral por pr-legacy-log-read, sem autorização de reuso.
 
-### B5-AUTH — candidato local, 27/12/2026
+27/12/2026 — 54954cc: recorte autenticado serial aprovado no legado (5/5, 2,4 min) e no Vite (5/5, 2,2 min), preparação e backup + NumericField PT/EN/ES em desktop e móvel. Sem ativar o retry de CI ou simular falhas na conta. Integral do PR aprovada. H3 integrado no #397, seis pendências em aberto.
+
+### B5-AUTH — integrado pelo #398, 27/12/2026
 
 Complemento CI-OPT-LOTE: recusar diagnóstico saturado (50 entradas), misto ou diferente das respostas de bootstrap 502/503/504 do Firestore, mesmo com animação ativa. O 503 de origem externa na troca de idioma do #396 não é elegível. C8: exigir também horários ordenados das etapas obrigatórias dentro do respectivo job; evidência ausente implica integral. A comparação histórica do #394 não autoriza pular testes de infraestrutura.
 
