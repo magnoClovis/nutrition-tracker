@@ -1,5 +1,15 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-PROVAS] - Complementos isolados durante o #394
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** avançar nas seis pendências sem interromper o #394.
+- **O que se planeja fazer:** B5 contraprova em draft público; C8 e E8 validar integração e calendário; D4/D5 confrontar inventários e exceções com jobs reais; E5 impedir colisão de recursos. Não remover suítes nem alterar o produto.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, tests/unit e documentação CI-OPT.
+- **O que foi feito:** 1.909 unitários verdes; contraprova pública em draft, diagnóstico de integração, comparação dos 221 casos do #392, isolamento e calendário em simulação. Sem dispensa de bateria ou nova conta.
+
 ### [CI-OPT-CONSOLIDADO] - Pacote único após #392
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

@@ -285,6 +285,20 @@ test('dispatcher orders by risk, respects locks, waits for cleanup and blocks do
   assert.equal((await dispatch([{...groups[0],authenticated:true}],2,{})).status,'invalid');
   const isolation={account:hash('1'),port:hash('2'),directory:hash('3'),fixture:hash('4')};
   const account={...groups[0],authenticated:true,resources:Object.values(isolation),isolation};
+  for(const g of [{...account,authenticated:false},{...account,resources:[...account.resources,hash('1')]}])
+    assert.equal((await dispatch([g],2,{})).status,'invalid');
+  for(const key of [null,...Object.keys(isolation)]){
+    const other={account:hash('5'),port:hash('6'),directory:hash('7'),fixture:hash('8')};
+    if(key)other[key]=isolation[key];
+    let active=0,peak=0;
+    const result=await dispatch([account,{...account,id:hash('f'),resources:Object.values(other),isolation:other}],2,{
+      acquire:async()=>{peak=Math.max(peak,++active);return ()=>{active--;return true;};},
+      run:async()=>true
+    });
+    assert.equal(result.status,'review');
+    assert.equal(active,0);
+    assert.equal(peak,key?1:2);
+  }
   const runs=[];
   assert.equal((await dispatch([account,{...account,id:hash('f')}],2,{
     acquire:async()=>{runs.push('lock');return ()=>{runs.push('release');return true;};},

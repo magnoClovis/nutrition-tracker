@@ -64,7 +64,8 @@ if(require.main===module){
     const repo=process.env.GITHUB_REPOSITORY;
     const get=path=>execFileSync('gh',['api','repos/'+repo+'/'+path],
       {timeout:15000,maxBuffer:4000000,stdio:['ignore','pipe','pipe']});
-    const pair=process.argv[3]==='--pair';
+    const verifyJobs=process.argv[3]==='--paired-jobs';
+    const pair=verifyJobs||process.argv[3]==='--pair';
     const rows=collect(repo,Number(process.argv[2]),path=>JSON.parse(get(path)),(a,name)=>{
       const bytes=get('actions/artifacts/'+a.id+'/zip');
       check(bytes.length===a.size_in_bytes&&a.digest==='sha256:'+require('node:crypto').createHash('sha256').update(bytes).digest('hex'));
@@ -78,7 +79,30 @@ if(require.main===module){
       const git=(...args)=>execFileSync('git',['-c','core.commitGraph=false',...args],{encoding:'utf8'}).trim();
       check(git('rev-parse',rows.sha+'^{tree}')===git('rev-parse','HEAD^{tree}')&&
         !git('status','--porcelain','--','tests/smoke','playwright.config.js','playwright.vite.config.js','package.json','package-lock.json'));
-      console.log(JSON.stringify(require('./ci-auth-parity.cjs').compareCompact(rows,discover('legacy'),discover('vite'))));
+      let observations;
+      if(verifyJobs){
+        const id=rows.legacy.runId;
+        const run=JSON.parse(get('actions/runs/'+id));
+        check(source(run,repo)&&run.id===id&&run.head_sha===rows.sha);
+        const jobs=JSON.parse(get('actions/runs/'+id+'/attempts/1/jobs?per_page=100'));
+        const log=job=>get('actions/jobs/'+job+'/logs').toString('utf8');
+        observations=['legacy','vite'].map(runtime=>
+          require('./ci-job-proof.cjs').observation(repo,run,runtime,jobs,log,'success'));
+        check(observations.every(o=>o.tree===git('rev-parse','HEAD^{tree}')));
+      }
+      const read=file=>require('node:fs').readFileSync('tests/smoke/'+file,'utf8');
+      const left=discover('legacy'),right=discover('vite');
+      const result=require('./ci-auth-parity.cjs').compareCompact(rows,left,right,observations,read);
+      if(verifyJobs){
+        const {audit,runtimeSpecific,exposure}=require('./ci-legacy-review.cjs');
+        const contracts=audit(left,right,read);
+        check(contracts.common===result.matched&&!contracts.changed);
+        const specific=contracts.review.filter(x=>runtimeSpecific(read(x.file)));
+        result.runtimeSpecificFiles=specific.map(x=>x.file);
+        result.legacyExposure=exposure(left,rows.legacy.cases,read);
+        result.equivalenceProven=false;
+      }
+      console.log(JSON.stringify(result));
     }else for(const line of render(rows))console.log(line);
   }catch{console.log('Duration comparison unavailable; no gate decisions.');process.exitCode=1;}
 }

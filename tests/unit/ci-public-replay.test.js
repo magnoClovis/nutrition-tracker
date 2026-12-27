@@ -1,6 +1,21 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {replay}=require('../../scripts/ci-public-replay.cjs');
+test('draft countercheck retains only selected public specs and never enables setup',()=>{
+  const {command}=require('../../scripts/ci-public-replay.cjs');
+  for(const runtime of ['legacy','vite']){
+    const files=['tests/smoke/initial-loading.visual.spec.js'];
+    for(const args of [['--list'],['--no-deps','--workers=1','--grep','exact']]){
+      const actual=command(runtime,files,args);
+      for(const token of ['--no-deps','--workers=1'])assert.equal(actual.filter(x=>x===token).length,1);
+      assert.ok(actual.some(x=>x.includes('initial-loading')));
+      assert.equal(actual[1].includes('vite'),runtime==='vite');
+      assert.ok(!actual.some(x=>x.includes('registration-progressive')));
+    }
+    assert.throws(()=>command(runtime,[...files,'tests/smoke/authenticated-flows.spec.js'],[]));
+    assert.throws(()=>command(runtime,[],[]));
+  }
+});
 function fixture(status){
   const file='initial-loading.visual.spec.js';
   const t={projectId:'mobile-chromium',projectName:'mobile-chromium',expectedStatus:'passed',

@@ -63,6 +63,11 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
       log:id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(f.logs[id]),...patch});
   };
   assert.deepEqual(check(),{mode:'integration',pr:7,run:1});
+  for(const key of ['environment','workflow','dependencies','suiteSources','buildInputs']){
+    const phases=[];
+    assert.equal(check({diagnose:p=>phases.push(p)},f=>f.logs[12][key]=digest('changed')).mode,'full');
+    assert.deepEqual(phases,[key]);
+  }
   assert.equal(check({docs:['documentation/historico/registro.md','documentation/estado-atual/RESUMO-STATUS.md']}).mode,'integration');
   assert.equal(check({docs:['documentation/PADRAO-DOCUMENTACAO.md']}).mode,'full');
   for(const patch of [{recent:()=>false},{inputs:{}},{sha:head},{before:head},{api:()=>null},

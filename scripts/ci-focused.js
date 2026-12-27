@@ -103,7 +103,10 @@ if (require.main === module) {
           {env:{...env,PLAYWRIGHT_JSON_OUTPUT_FILE:file},stdio:'inherit'});
         child.once('error',reject);
         child.once('close',code=>{
-          if(code!==0)return resolve(code);
+          if(code!==0){
+            if(code===1)require('./ci-public-replay.cjs').countercheck(runtime,file,specs);
+            return resolve(code);
+          }
           try{
             inventories.push(verifyPublic(runtime,specs,JSON.parse(fs.readFileSync(file,'utf8')),list));
             resolve(code);

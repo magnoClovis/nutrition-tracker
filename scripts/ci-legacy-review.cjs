@@ -128,4 +128,24 @@ function maintenance(list,read){
   }
   return totals;
 }
-module.exports = {audit,retirementTrial,maintenance,runtimeSpecific};
+// Estimate the exposure of a smaller legacy lane. Not an executable selector:
+// fixture side effects and shared helpers still require manual review.
+function exposure(list,cases,read){
+  const rows=inventory(list),ids=analyze(list).rows;
+  const byId=new Map(cases.map(c=>[c.id,c]));
+  if(byId.size!==cases.length||rows.size!==cases.length)throw Error('Incomplete timing data');
+  const keep=new Map(),result={preserved:0,review:0,reviewCaseMs:0,retire:false};
+  let index=0;
+  for(const {file} of rows.values()){
+    const sample=byId.get(ids[index++].id);
+    if(!sample||!Number.isSafeInteger(sample.durationMs)||sample.durationMs<0||
+       !['clean','other'].includes(sample.kind))throw Error('Invalid sample');
+    if(!keep.has(file))keep.set(file,runtimeSpecific(read(file))||
+      ['auth.setup.js','initial-loading.visual.spec.js','app-orchestration.spec.js','app.smoke.spec.js'].includes(file));
+    if(keep.get(file)||sample.kind!=='clean')result.preserved++;
+    else {result.review++;result.reviewCaseMs+=sample.durationMs;}
+  }
+  if(!Number.isSafeInteger(result.reviewCaseMs))throw Error('Invalid total');
+  return result;
+}
+module.exports = {audit,retirementTrial,maintenance,runtimeSpecific,exposure};

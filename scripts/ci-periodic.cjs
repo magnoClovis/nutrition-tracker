@@ -62,12 +62,12 @@ function activity(exec,end,ref){
   check(ids.length<=10&&new Set(ids).size===ids.length&&ids.every(id=>/^[a-f0-9]{40}$/.test(id)));
   return ids.length;
 }
-function schedule(env,now=Date.now()){
+function schedule(env,now=Date.now(),execute){
   const repo=env.GITHUB_REPOSITORY,sha=env.GITHUB_SHA;
   check(env.GITHUB_EVENT_NAME==='schedule'&&env.GITHUB_REF==='refs/heads/main'&&
     /^[\w-]+\/[\w.-]+$/.test(repo)&&/^[1-9]\d*$/.test(env.GITHUB_RUN_ID));
-  const exec=(cmd,...args)=>require('node:child_process').execFileSync(cmd,args,
-    {encoding:'utf8',timeout:15000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']});
+  const exec=execute||((cmd,...args)=>require('node:child_process').execFileSync(cmd,args,
+    {encoding:'utf8',timeout:15000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
   const api=path=>JSON.parse(exec('gh','api','repos/'+repo+'/'+path));
   check(api('branches/main').commit.sha===sha&&exec('git','rev-parse','HEAD').trim()===sha);
   const runs=api('actions/workflows/ci.yml/runs?branch=main&per_page=100').workflow_runs

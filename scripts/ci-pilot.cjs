@@ -92,9 +92,13 @@ async function dispatch(groups,workers,adapter) {
   const plan = structuredClone(groups);
   if (!waves(plan,workers)) return {status:'invalid'};
   for (const g of plan) {
-    if (g.authenticated === false) continue;
+    if (g.authenticated === false) {
+      if(g.isolation!=null)return {status:'invalid'};
+      continue;
+    }
     const ids = ['account','port','directory','fixture'].map(key=>g.isolation?.[key]);
-    if (g.authenticated !== true || new Set(ids).size!==4 || !ids.every(id=>g.resources.includes(id)))
+    if (g.authenticated !== true || new Set(ids).size!==4 || !ids.every(id=>g.resources.includes(id)) ||
+        new Set(g.resources).size!==g.resources.length)
       return {status:'invalid'};
   }
   const pending = new Map(plan.map(g=>[g.id,g]));

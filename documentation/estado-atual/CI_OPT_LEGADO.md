@@ -1,5 +1,7 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+27/12/2026 — CI-OPT-PROVAS local. node scripts/ci-duration-history.cjs 52082268171 --paired-jobs sobre checkout limpo 39cd01a, usando analisador do pacote: 221 IDs e contratos comuns, 211 limpos em ambos, dez exceções conferidas por IDs nos logs e artefatos dos dois jobs. Manter 109 casos na simulação (bootstrap, núcleo, cinco specs específicas e exceções); revisar os outros 112, soma de durações 1.164.114 ms. Não é tempo de parede nem economia comprovada. Comparação consultiva, sem equivalência dos efeitos dos helpers ou autorização de retirada. --pair continua disponível sem verificação dos motivos.
+
 27/12/2026 — Candidato posterior ao #392: 221 IDs em cada lista, 221 comuns, zero deriva de contratos na descoberta. A busca por legacyDish, requireModular, usesFrozenLegacyLoader, portas e trofiaRuntime encontrou cinco specs: authenticated-flows, backup-preview-diagnostic, choice-field, i4b-add-sheet e temporal-field. test-helpers.js intercepta ai-client.js na porta 8765, enquanto Vite usa HTTP. Preservar ambos nesses fluxos, o bootstrap e o cutover. A lista não prova a igualdade de efeitos. Redução só em drafts R1/R2 revisados, nunca na revisão final.
 
 27/12/2026 — #392 integrado. CI 52071559435: 211 casos limpos de 221 no legado, dez IDs de exceção revisados; Vite 221/221. Main 52082268171 verde. O inventário não prova equivalência funcional nem autoriza retirar a suíte.

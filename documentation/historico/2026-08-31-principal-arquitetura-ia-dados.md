@@ -1,5 +1,19 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-PROVAS] - Complementos isolados durante o #394
+
+- **Status:** em andamento.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** reunir verificações das seis pendências em paralelo à revisão sem utilizar a conta.
+- **O que se planeja fazer:** B5 repetir recorte público, C8 registrar motivo de recusa, D4/D5 confrontar contratos, E5 testar colisões e E8 validar calendário.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, tests/unit, CI_OPT_LEGADO, CI_OPT_POLITICAS e CI_INCREMENTAL.
+- **O que foi feito:** buscas por compareCompact, dispatch, ci-focused, ci-public-replay, ci-main-integration, ci-periodic e ci-duration-history em scripts, testes e workflows. Consumidores testados sem mudança nas assinaturas das chamadas antigas. Descoberta Playwright sem navegador nos dois ambientes com uma falha pública simulada selecionou exatamente um caso cada. Prova histórica na árvore 39cd01a no documento do legado. Isolamento e calendário simulados. Instalação inicial incompleta (jose ausente; depois postinstall da câmera omitido); após instalar pelos locks e executar postinstall padrão local, 1.909/1.909 unitários. Sem mudança nos apps Web ou Android, sem efeito iOS.
+- **Alinhamento:** parcial. Sem liberação de gates ou economia atribuída. Reverter pelos scripts e testes do lote; manter ambas as matrizes e conta serial.
+- **PRs/commits relacionados:** base 996dcd8 do #394; alterações posteriores isoladas, sem aproveitar aprovação desse PR.
+
 ### [CI-OPT-CONSOLIDADO] - Pacote único após #392
 
 - **Status:** em andamento.

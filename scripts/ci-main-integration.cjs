@@ -8,7 +8,8 @@ const {structuralProof}=require('./ci-merge-evidence.cjs');
 const {activity,decide}=require('./ci-periodic.cjs');
 const {fromGit,titleScope}=require('./ci-impact.cjs');
 const check=value=>{if(!value)throw Error('Full matrix required');};
-function candidate({repo,sha,before,now,api,log,git,inputs,recent}){
+function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{}}){
+  let phase='scope';
   try{
     check(/^[\w-]+\/[\w.-]+$/.test(repo)&&[sha,before].every(s=>/^[a-f0-9]{40}$/.test(s)));
     const [tree,parent,head,...extra]=git('show','-s','--format=%T %P',sha).trim().split(' ');
@@ -17,6 +18,7 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent}){
     check(paths.pop()===''&&titleScope(paths));
     for(const ref of [head,sha])check(fromGit(before,ref,git).risk==='R1');
     check(git('merge-base','--all',before,head).trim()===before);
+    phase='pull-request';
     const prs=api('commits/'+sha+'/pulls');
     check(prs.length===1&&prs[0].merge_commit_sha===sha&&prs[0].head.sha===head&&prs[0].base.sha===before);
     const pr=prs[0],history=api('actions/workflows/ci.yml/runs?event=pull_request&per_page=100&head_sha='+head);
@@ -24,14 +26,18 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent}){
     const run=history.workflow_runs.filter(r=>r.head_sha===head&&r.head_branch===pr.head.ref).sort((a,b)=>b.id-a.id)[0];
     check(run.run_attempt===1&&run.conclusion==='success'&&Date.parse(run.run_started_at)>=now-86400000&&
       Date.parse(run.updated_at)<=now&&api('pulls/'+pr.number).merge_commit_sha===sha);
+    phase='observations';
     const pair=['legacy','vite'].map(runtime=>source(repo,run,runtime,api,log,'success'));
+    phase='structure';
     const checkout=pair[0].checkout;
     const proof=structuralProof(repo,pr.number,run.id,checkout,api,(_,id)=>{
       const c=api('commits/'+id);
       return [c.sha,c.commit.tree.sha,...c.parents.map(p=>p.sha)];
     });
     check(proof.mode==='structural-match'&&!proof.carried&&proof.tree===tree&&proof.base===before&&proof.head===head);
+    phase='inventory';
     check(comparePair(pair,tree,checkout));
+    phase='steps';
     const jobs=api('actions/runs/'+run.id+'/attempts/1/jobs?per_page=100').jobs;
     for(const [name,steps] of [
       ['Preflight, unit and legacy Playwright',['Run preflight','Run unit tests','Run Worker tests',
@@ -46,10 +52,16 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent}){
       }
     }
     const keys=['environment','dependencies','workflow','suiteSources','buildInputs'];
-    check(keys.every(key=>pair.every(item=>item[key]===inputs[key])));
-    check(recent()&&api('branches/main').commit.sha===sha);
+    for(const key of keys){
+      phase=key;
+      check(pair.every(item=>item[key]===inputs[key]));
+    }
+    phase='cadence';
+    check(recent());
+    phase='current-main';
+    check(api('branches/main').commit.sha===sha);
     return {mode:'integration',pr:pr.number,run:run.id};
-  }catch{return {mode:'full'};}
+  }catch{diagnose(phase);return {mode:'full'};}
 }
 function inspect(env){
   const fs=require('node:fs'),repo=env.GITHUB_REPOSITORY,sha=env.GITHUB_SHA;
@@ -69,6 +81,7 @@ function inspect(env){
     ref=>git('rev-parse','--verify',ref).trim());
   const now=Date.now();
   return candidate({repo,sha,before:event.before,now,git,api,inputs,
+    diagnose:phase=>console.log('CI_OPT_INTEGRATION_FALLBACK '+phase),
     log:id=>exec('gh','api','repos/'+repo+'/actions/jobs/'+id+'/logs'),
     recent:()=>{
       const history=api('actions/workflows/ci.yml/runs?branch=main&per_page=100').workflow_runs

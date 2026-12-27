@@ -48,24 +48,34 @@ function replay(report,runtime,execute){
   const repeatedMs=exact(runtime,ids,execute(args));
   return {selected:ids.length,repeatedMs,approved:false};
 }
-if(require.main===module){
+function command(runtime,specs,args){
+  if(specs){
+    check(Array.isArray(specs)&&specs.length>0&&specs.every(s=>isPublic(s)&&!s.includes(':')));
+    const base=require('./ci-focused.js').argumentsFor(runtime,specs,undefined,1);
+    return [...base,...args.filter(a=>a!=='--no-deps'&&a!=='--workers=1')];
+  }
+  return ['test','--config',runtime==='vite'?'playwright.vite.config.js':'playwright.config.js',...args];
+}
+function countercheck(runtime,file,specs){
   try{
-    const runtime=process.argv[2],fs=require('node:fs');
+    const fs=require('node:fs');
     check(process.env.GITHUB_ACTIONS==='true'&&process.env.GITHUB_RUN_ATTEMPT==='1'&&
-      process.env.GITHUB_JOB===(runtime==='vite'?'vite-smoke':'test'));
-    const file='test-results/'+(runtime==='vite'?'vite-':'')+'playwright-results.json';
+      process.env.GITHUB_JOB===(specs?'quick':runtime==='vite'?'vite-smoke':'test'));
     check(fs.statSync(file).size<=32000000);
     const env={TROFIA_PUBLIC_SMOKE:'1',CI:'true'};
     for(const key of ['PATH','SystemRoot','TEMP','TMP','HOME','USERPROFILE','PLAYWRIGHT_BROWSERS_PATH'])
       if(process.env[key])env[key]=process.env[key];
     const result=replay(JSON.parse(fs.readFileSync(file,'utf8')),runtime,args=>{
-      const config=runtime==='vite'?'playwright.vite.config.js':'playwright.config.js';
       return JSON.parse(require('node:child_process').execFileSync(process.execPath,[
-        require.resolve('@playwright/test/cli'),'test','--config',config,'--reporter=json',
-        '--output','test-results/public-replay-'+runtime,'--trace=off',...args],
+        require.resolve('@playwright/test/cli'),...command(runtime,specs,args),'--reporter=json',
+        '--output','test-results/public-replay-'+runtime,'--trace=off'],
         {env,timeout:150000,stdio:['ignore','pipe','pipe'],maxBuffer:32000000}));
     });
     console.log('CI_OPT_PUBLIC_REPLAY '+JSON.stringify(result));
   }catch{console.log('Public replay not applicable or incomplete; retain original failure.');}
 }
-module.exports={select,replay};
+if(require.main===module){
+  const runtime=process.argv[2];
+  countercheck(runtime,'test-results/'+(runtime==='vite'?'vite-':'')+'playwright-results.json');
+}
+module.exports={select,replay,command,countercheck};

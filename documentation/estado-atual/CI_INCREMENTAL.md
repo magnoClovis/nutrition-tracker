@@ -1,5 +1,7 @@
 # CI incremental do Trofia
 
+27/12/2026 — CI-OPT-PROVAS, complemento local ao #394. B5: no quick público, só no primeiro disparo e saída 1, repetir diagnóstico mantendo specs originais, sem login, um worker por ambiente e saída original inalterada. Descoberta e conferência por ID; nunca aprovar por soma. C8: registrar apenas a fase da recusa (inclusive qual dimensão de equivalência divergiu), sem dados do ambiente; manter integral. Sem mudar o workflow, a regra para título ou Pages.
+
 ### 27/12/2026 — candidato consolidado posterior ao #392, não publicado
 
 - Revisão técnica: ambos os jobs completos e agregador continuam obrigatórios. Mudança estrutural, segurança, dados ou infraestrutura nunca toma a rota curta pós-merge. Em rascunho focado, somente impacto cumulativo R1/R2 com seleção idêntica entre os dois mapas, lista explícita e sem indícios específicos do legado admite Vite sozinho. Em dúvida executar ambos. Não transportar aprovações entre SHAs.

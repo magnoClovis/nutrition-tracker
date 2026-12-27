@@ -4,6 +4,19 @@ const {audit,retirementTrial} = require('../../scripts/ci-legacy-review.cjs');
 const {analyze} = require('../../scripts/ci-smoke-report.cjs');
 const {parity} = require('../../scripts/ci-public-parity.cjs');
 
+test('legacy exposure preserves bootstrap and runtime branches and binds costs by ID',()=>{
+  const {exposure}=require('../../scripts/ci-legacy-review.cjs');
+  const list={errors:[],suites:['auth.setup.js','one.spec.js','two.spec.js'].map(file=>({
+    title:file,specs:[{file,line:1,id:file,title:'case',tests:[{projectId:'mobile',annotations:[],
+      status:'expected',results:[]}]}]}))};
+  const cases=analyze(list).rows.map(({id},i)=>({id,kind:'clean',durationMs:i+1})).reverse();
+  const read=file=>file==='one.spec.js'?'requireModular':'ordinary';
+  assert.deepEqual(exposure(list,cases,read),{preserved:2,review:1,reviewCaseMs:3,retire:false});
+  for(const invalid of [cases.slice(1),[cases[0],cases[0],cases[2]],
+      [{...cases[0],kind:'failure'},...cases.slice(1)]])
+    assert.throws(()=>exposure(list,invalid,read));
+});
+
 test('public parity binds runtime, discovery and execution without approving retirement',()=>{
   function report(suite,listOnly) {
     const file='initial-loading.visual.spec.js';
