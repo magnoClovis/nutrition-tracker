@@ -1,5 +1,7 @@
 # CI incremental do Trofia
 
+27/12/2026 — CI-OPT-PROVA-400 (local). O advisory 52179905580 recuou em pr-legacy-log-read em cerca de três segundos, abaixo do limite de 12 s. O log estava acessível posteriormente por CLI local; não há causa remota comprovada. O diagnóstico CI_OPT_LOG_FAILURE distingue falha HTTP em lista fechada, cliente, tempo, tamanho ou desconhecida, sem expor stderr, URLs ou argumentos. Mantém integral na falta de evidência.
+
 27/12/2026 — CI-OPT-PARIDADE (local). O mapa de login/perfil inclui temporal-field-date além de profile-choice-field. Na revisão consultiva, comparar também PR com main dentro de cada ambiente; divergência detectada gera assertion-drift. Assinaturas ausentes não viram equivalência. Sem concessão de reuso, publicação ou alteração de gates. O teste unitário do limite de quatro repetições captura as mensagens simuladas para não confundi-las com permissões reais.
 
 27/12/2026 — #398, SHA 17d322e, merge 6d67ecd. Preflight 52158168689 e integral 52158168686 verdes na primeira tentativa: legado 211 limpos + 10 exceções revisadas, Vite 221/221 e CSP. Sem retry real de smoke. Main 52168977902 verde na primeira tentativa (91 min 36 s), mesmas contagens e sem retry real. Preflight 52168977913 e Pages 52179905662 aprovados. Advisory 52179905580 verde, mas comparação em modo integral por pr-legacy-log-read, sem autorização de reuso.

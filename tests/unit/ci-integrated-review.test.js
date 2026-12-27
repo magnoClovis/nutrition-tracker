@@ -2,6 +2,14 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {review}=require('../../scripts/ci-integrated-review.cjs');
 const {digest}=require('../../scripts/ci-job-proof.cjs');
+test('job log diagnostics never echo private responses or arbitrary status text',()=>{
+  const {logFailure}=require('../../scripts/ci-integrated-review.cjs');
+  for(const [err,reason] of [[{code:'ETIMEDOUT'},'timeout'],[{code:'ENOBUFS'},'size'],
+    [{code:'ENOENT'},'client'],[{stderr:Buffer.from('gh: private (HTTP 403)')},'http-403'],
+    [{stderr:'private (HTTP 503)'},'http-5xx'],[{stderr:'private (HTTP 999)'},'unknown'],
+    [Error('private'),'unknown']])assert.equal(logFailure(err),reason);
+});
+
 function fixture(){
   const repo='org/repo',repository={full_name:repo};
   const [merge,head,base,checkout,tree]=['a','b','c','d','e'].map(x=>x.repeat(40));

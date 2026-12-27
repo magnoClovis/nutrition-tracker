@@ -1,5 +1,15 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** medir custos revisáveis e localizar recusas de integração sem flexibilizar gates.
+- **O que se planeja fazer:** B5 conferir escopo; C8 classificar leitura de logs sem expor conteúdo; D4/D5 priorizar por custo e dependência; E5 comprovar limpeza de até quatro contextos; E8 confrontar cadência com dados reais.
+- **Recursos/arquivos principais envolvidos:** scripts de diagnóstico CI, testes sem conta e registros de evidência.
+- **O que foi feito:** 1.929 unitários aprovados; 94 pares revisáveis com posições iguais na amostra histórica da main pós-398. Isolamento Chromium com 2/3/4 contextos e conferência de escopo B5 sem login. Não integra o SHA a9871b8 do #400.
+
 ### [CI-OPT-PARIDADE] - Investigar os 32 casos do #398
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

@@ -1,5 +1,19 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral
+
+- **Status:** em andamento.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** medir custos revisáveis e localizar recusas de integração.
+- **O que se planeja fazer:** consolidar B5/C8/D4/D5/E5/E8 sem alterar a execução do #400.
+- **Recursos/arquivos principais envolvidos:** ci-assertion-parity, ci-duration-history, ci-integrated-review e ci-isolation-probe.
+- **O que foi feito:** busca por compare, reviewCases, source, log-read, dispatch e consumidores nos testes e workflows. Leitura de custos por posição e ID, diagnóstico sanitizado e limpeza Chromium 2/3/4. Conferidos escopo de repetição e prazo de 15 dias. A amostra sintética inicialmente não tinha status Playwright, corrigido no teste preservando a rejeição de metadados inválidos. 1.929 unitários aprovados. Sem alterações de produto ou uso de conta.
+- **Alinhamento:** provas locais e retrospectivas, não dispensam gates nem autorizam paralelizar uma conta real.
+- **PRs/commits relacionados:** base a9871b8 (#400); evidências 52168977902 e 52179905580; pacote local ainda sem PR.
+
 ### [CI-OPT-PARIDADE] - Investigar os 32 casos do #398
 
 - **Status:** em andamento.

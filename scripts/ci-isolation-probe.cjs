@@ -1,21 +1,23 @@
 'use strict';
-// No server, credentials, actual lock directory, or network. Two contexts use
+// No server, credentials, actual lock directory, or network. Independent contexts use
 // the same synthetic origin and keys, including across reloads.
 const {dispatch,rehearsalLocks}=require('./ci-pilot.cjs');
 const {chromium}=require('@playwright/test');
 const assert=require('node:assert/strict');
 const hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');
-async function probe(){
+async function probe(workers){
   const browser=await chromium.launch();
   const locks=rehearsalLocks();
   try{
-    const groups=['one','two'].map(name=>{
+    const groups=Array.from({length:workers},(_,i)=>'context-'+i).map(name=>{
       const isolation=Object.fromEntries(['account','port','directory','fixture'].map(k=>[k,hash(name+k)]));
       return {id:hash(name),scope:'isolated',authenticated:true,ready:true,affected:true,
         failures:0,durationMs:1,requires:[],isolation,resources:Object.values(isolation)};
     });
     const contexts=new Map();
-    const outcome=await dispatch(groups,2,{...locks,run:async id=>{
+    let active=0,peak=0;
+    const outcome=await dispatch(groups,workers,{...locks,run:async id=>{
+      peak=Math.max(peak,++active);
       const context=await browser.newContext({serviceWorkers:'block'});
       const page=await context.newPage();
       contexts.set(id,page);
@@ -39,10 +41,13 @@ async function probe(){
         await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=reject;});
         db.close();
       },id);
+      active--;
       return true;
     }});
     assert.equal(outcome.status,'review');
-    assert.equal(contexts.size,2);
+    assert.equal(contexts.size,workers);
+    assert.equal(peak,workers);
+    assert.equal(active,0);
     const verify=async(id,page)=>{
       await page.reload();
       assert.equal(await page.evaluate(()=>new Promise((resolve,reject)=>{
@@ -62,7 +67,7 @@ async function probe(){
     };
     for(const [id,page] of contexts)await verify(id,page);
     // Teardown in one worker must not erase the other worker's state.
-    const [[,first],[other,second]]=[...contexts];
+    const [[,first],...survivors]=[...contexts];
     await first.evaluate(async()=>{
       localStorage.clear();
       document.cookie='session=; Max-Age=0; Secure; SameSite=Strict';
@@ -77,8 +82,11 @@ async function probe(){
     assert.ok(await first.evaluate(async()=>!localStorage.length&&!document.cookie&&
       !(await caches.has('test'))&&!(await indexedDB.databases()).some(db=>db.name==='probe')));
     await first.context().close();
-    await verify(other,second);
-    console.log('Offline Chromium: independent storage and cleanup verified; no real accounts.');
+    for(const [id,page] of survivors)await verify(id,page);
+    console.log('Offline Chromium: '+workers+' contexts, independent storage and cleanup verified; no real accounts.');
   }finally{await browser.close();locks.close();}
 }
-probe().catch(()=>{console.error('Unconfirmed isolation. Keep authenticated jobs serial.');process.exitCode=1;});
+async function main(){
+  for(const workers of [2,3,4])await probe(workers);
+}
+main().catch(()=>{console.error('Unconfirmed isolation. Keep authenticated jobs serial.');process.exitCode=1;});

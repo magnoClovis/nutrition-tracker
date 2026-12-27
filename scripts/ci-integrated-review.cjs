@@ -89,7 +89,16 @@ function review(repo,id,api,log,diagnose=()=>{}){
     return review;
   }catch{diagnose(phase);return result;}
 }
-module.exports={review,comparePair};
+// Never forward stderr, signed redirects, response bodies or command arguments.
+function logFailure(error){
+  if(error?.code==='ETIMEDOUT')return 'timeout';
+  if(error?.code==='ENOBUFS')return 'size';
+  if(error?.code==='ENOENT')return 'client';
+  const status=String(error?.stderr||'').match(/\(HTTP (\d{3})\)/)?.[1];
+  if(['401','403','404','410','429'].includes(status))return 'http-'+status;
+  return /^5\d\d$/.test(status)?'http-5xx':'unknown';
+}
+module.exports={review,comparePair,logFailure};
 if(require.main===module){
   const repo=process.env.GITHUB_REPOSITORY;
   const cache=new Map();
@@ -101,9 +110,16 @@ if(require.main===module){
     }
     return cache.get(path);
   }
-  const result=review(repo,Number(process.argv[2]),get,job=>require('node:child_process').execFileSync(
-    'gh',['api','repos/'+repo+'/actions/jobs/'+job+'/logs'],
-    {encoding:'utf8',timeout:12000,maxBuffer:32000000,stdio:['ignore','pipe','pipe']}),
+  const result=review(repo,Number(process.argv[2]),get,job=>{
+    try{
+      return require('node:child_process').execFileSync(
+        'gh',['api','repos/'+repo+'/actions/jobs/'+job+'/logs'],
+        {encoding:'utf8',timeout:12000,maxBuffer:32000000,stdio:['ignore','pipe','pipe']});
+    }catch(error){
+      console.log('CI_OPT_LOG_FAILURE '+logFailure(error));
+      throw Error('Log unavailable');
+    }
+  },
     phase=>console.log('CI_OPT_REVIEW_FALLBACK '+phase));
   const text=JSON.stringify(result);
   console.log(text);

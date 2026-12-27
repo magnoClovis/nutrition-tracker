@@ -37,7 +37,7 @@ function sample(test,result,root,diagnose=()=>{}){
   if(gaps.size)diagnose([id,[...gaps].sort()]);
   return [id,gaps.size?null:hash(sequence)];
 }
-function compare(left,right,count){
+function compare(left,right,count,inspect=()=>{}){
   check(Number.isSafeInteger(count)&&count>0);
   function parse(log){
     const rows=new Map();
@@ -58,10 +58,51 @@ function compare(left,right,count){
   const summary={matched:0,different:0,unverified:0,retire:false};
   for(const [id,value] of a){
     check(b.has(id));
-    if(!value||!b.get(id))summary.unverified++;
-    else if(value===b.get(id))summary.matched++;
-    else summary.different++;
+    const kind=!value||!b.get(id)?'unverified':value===b.get(id)?'matched':'different';
+    summary[kind]++;
+    inspect(id,kind);
   }
   return summary;
 }
-module.exports={sample,compare,marker};
+// Crosswalk the reporter identity with the compact duration identity. Never
+// join on titles alone: themes, projects and anonymous groups can repeat.
+function prioritize(list,review,legacy,vite){
+  const {rows,globalErrors}=require('./ci-smoke-report.cjs').analyze(list);
+  check(!globalErrors&&rows.every(row=>!row.outcomes.length));
+  const index=new Map(),seen=new Set();
+  let cursor=0;
+  function visit(s,parents=[]){
+    const path=[...parents,s.title].filter(Boolean);
+    for(const spec of s.specs)for(const test of spec.tests){
+      const row=rows[cursor++],p=test.projectId;
+      if(p==='auth-setup')continue;
+      check(['desktop-chromium','mobile-chromium'].includes(p));
+      const id=hash([p,[spec.file,spec.line,spec.column],['',p,...path,spec.title]]);
+      check(!index.has(id));
+      index.set(id,{id:row.id,file:spec.file});
+    }
+    for(const child of s.suites||[])visit(child,path);
+  }
+  list.suites.forEach(s=>visit(s));
+  const kinds=new Map();
+  compare(legacy,vite,index.size,(id,kind)=>{
+    const row=index.get(id);
+    check(row);
+    kinds.set(row.id,{kind,file:row.file});
+  });
+  const groups=new Map();
+  for(const row of review){
+    const result=kinds.get(row.id);
+    check(result&&result.file===row.file&&!seen.has(row.id)&&
+      Number.isSafeInteger(row.caseMs)&&row.caseMs>=0&&Array.isArray(row.indirect));
+    seen.add(row.id);
+    const bucket=result.kind!=='matched'?result.kind:row.indirect.length?'indirect':'direct';
+    const group=groups.get(bucket)||{bucket,cases:0,caseMs:0};
+    group.cases++;
+    group.caseMs+=row.caseMs;
+    check(Number.isSafeInteger(group.caseMs));
+    groups.set(bucket,group);
+  }
+  return {groups:[...groups.values()].sort((a,b)=>b.caseMs-a.caseMs),retire:false};
+}
+module.exports={sample,compare,marker,prioritize};

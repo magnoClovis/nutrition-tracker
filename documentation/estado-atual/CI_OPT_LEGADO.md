@@ -1,5 +1,14 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+### CI-OPT-PROVA-400 — 27/12/2026, análise retrospectiva local
+
+Na main pós-398 (52168977902), artefatos de duração conferidos pelo digest, jobs 161319506328 e 161334251901. Cruzamento dos IDs dos compactos e das posições do reporter com a descoberta local (única mudança em tests/smoke entre 6d67ecd e a9871b8: diagnóstico em auth-retry.cjs). Não é uma execução da árvore nova. 211 limpos em comum e dez exceções verificadas. Nos 94 candidatos, os 94 pares de sequências de posições coincidiram. A soma de casos legados foi 970.890 ms. Não é tempo de parede economizado.
+
+- 32 sem indício indireto no scanner: 21.250 ms (embedded-camera-hotfix, manual-meal-result e meal-result-sheet).
+- 62 com dependências indiretas: 949.640 ms. Priorizar numeric-field (124.901 ms), registration-progressive (96.985 ms) e desktop-diary (90.225 ms). O cadastro não chama a interceptação do prato; os outros dois usam o helper sem habilitar legacyDish. O Diário também grava e relê dados. Verificar efeitos e preparação, não só a lista de expectativas.
+
+O modo --paired-jobs associa inventário, tempos e assinaturas em memória sem chamadas adicionais. Amostra ausente ou ambígua não dá crédito; assertionCosts nulo indica ausência de comparação. Sem retirar teste.
+
 ## 27/12/2026 — CI-OPT-PARIDADE, investigação local do #398
 
 CI 52158168686, jobs 161284724430 e 161299189992, sem preparação: 220 pares por ID e projeto. Dos 188 pares coincidentes não se infere igualdade de valores, chamadas ou efeitos. Nos dez divergentes, reconstrução manual das listas ordenadas de arquivo, linha e coluna do matcher (inclusive helpers) e comparação dos respectivos resumos com os logs: 20/20 sequências previstas confirmadas.
