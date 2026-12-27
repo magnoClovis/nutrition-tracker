@@ -2,11 +2,12 @@
 
 ### [CI-OPT-LOTE] - Provas conjuntas das sete pendências
 
+- **Validação:** 27/12/2026 — 54954cc: recorte autenticado serial aprovado no legado (5/5, 2,4 min) e no Vite (5/5, 2,2 min), preparação e backup + NumericField PT/EN/ES em desktop e móvel. Sem ativar o retry de CI ou simular falhas na conta. Resta validar a integral do conjunto. H3 integrado no #397, seis pendências em aberto.
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 27/12/2026.
 - **Data de conclusão:** não concluído.
 - **Propósito:** obter mais evidências com a mesma execução, sem ocupar a conta da UIUX.
-- **O que se planeja fazer:** B5 em andamento (ver B5-AUTH); C8/E8 revisar integração e calendário; D4/D5 confrontar asserções realmente exercitadas; E5 ensaiar isolamento sem credenciais; H3 incorporar decisão documental pós-396. Provas remotas ainda não iniciadas neste lote.
+- **O que se planeja fazer:** B5 em andamento (ver B5-AUTH); C8/E8 revisar integração e calendário; D4/D5 confrontar asserções realmente exercitadas; E5 ensaiar isolamento sem credenciais; H3 incorporar decisão documental pós-396. CI remota pendente.
 - **Recursos/arquivos principais envolvidos:** reporter Playwright, scripts de CI, CI_OPT_LEGADO e CI_OPT_POLITICAS.
 - **O que foi feito:** 1.921 unitários verdes, isolamento Chromium offline, contraprova seletiva local, calendário com jobs herdados, revisão de horários e coleta de posições de asserção. Sem dispensa por estimativa ou fechamento por simulação.
 
@@ -17,21 +18,33 @@
 - **Data de conclusão:** não concluído.
 - **Propósito:** evitar repetir a matriz inteira quando só o backup esgota o tempo e o estado foi restaurado.
 - **O que se planeja fazer:** separar restauração do prazo do cenário, verificar a nota, habilitar uma contraprova no próprio job, testar recusa e instabilidade, validar legado e Vite sem dispensar CSP ou integral.
-- **Resultado da ampliação:** 118/221 casos configurados por ambiente, 18 arquivos; primeira abertura sob condições restritas e backup verificado. 1.920 unitários e ensaio Chromium offline com duas recuperações e um vizinho sem repetição. Sem prova autenticada do lote ainda.
+- **Resultado da ampliação:** 118/221 casos configurados por ambiente, 18 arquivos; primeira abertura sob condições restritas e backup verificado. 1.920 unitários e ensaio Chromium offline com duas recuperações e um vizinho sem repetição. Recorte autenticado descrito acima.
 - **Ampliação aprovada:** avaliar os 18 arquivos autenticados, limitar a repetição à primeira abertura com evidência transitória ou restauração comprovada, preservar contratos e testar recusas sem a conta.
 - **Recursos/arquivos principais envolvidos:** authenticated-flows.spec.js, testes de contrato, relatório Playwright e CI_INCREMENTAL.
-- **Evidência local:** cenário de backup isolado por projeto; sem mudança de prazo, produto ou conta. Matriz de 221 IDs por ambiente preservada. Ver CI_INCREMENTAL. Não integra #396; falta validação autenticada.
+- **Evidência local:** cenário de backup isolado por projeto; sem mudança de prazo, produto ou conta. Matriz de 221 IDs por ambiente preservada. Ver CI_INCREMENTAL. Não integra #396; falta CI integral.
 - **O que foi feito:** #396 tentativa 1, legado desktop 90.060 ms, página fechada ao restaurar; 210 aprovados, dez exceções, contraprova isolada 2/2 em 58,7 s. Subetapa do atraso e restauração original não comprovadas.
+
+### [CI-OPT-H3] - Custo de restauração do Chromium
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 27/12/2026 (ensaio pareado).
+- **Data de conclusão:** 27/12/2026.
+- **Propósito:** decidir se recuperar binários compensa frente à instalação enxuta.
+- **O que se planeja fazer:** medir instalações remotas, comparar instalação e restauração verificada em isolamento local e separar a decisão de adoção em runner real.
+- **Recursos/arquivos principais envolvidos:** ci-pilot.cjs, ci-operations.cjs, ci-run-timing.cjs, ci.yml e CI_OPT_POLITICAS.md.
+- **O que foi feito:** oito instalações em quatro runs, 62 s de 20.950 s. Três pares Windows com manifesto verificado; mediana local favorável de 5.573 ms sem transporte remoto. Manter --only-shell, sem cache de binários. Ver CI_OPT_POLITICAS. Decisão técnica local, sem ganho remoto atribuído.
+- **Alinhamento:** entrega limitada às evidências disponíveis; B5, C8, D4, D5, E5 e E8 continuam em andamento.
 
 ### [CI-OPT-PROVAS] - Complementos isolados durante o #394
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 27/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 27/12/2026.
 - **Propósito:** avançar nas seis pendências sem interromper o #394.
 - **O que se planeja fazer:** B5 contraprova em draft público; C8 e E8 validar integração e calendário; D4/D5 confrontar inventários e exceções com jobs reais; E5 impedir colisão de recursos. Não remover suítes nem alterar o produto.
 - **Recursos/arquivos principais envolvidos:** scripts/ci-*, tests/unit e documentação CI-OPT.
-- **O que foi feito:** 1.914 unitários verdes; contraprova pública em draft, diagnóstico de integração, comparação dos 221 casos do #392, isolamento e calendário em simulação. Sem dispensa de bateria ou nova conta. Rascunho misto validado por contrato, calendário confrontado com #392 e contraprova pública em Chromium. Base 1c143fe. Triagem de 112 IDs, 32 novos casos públicos por ambiente, bloqueios reais em diretório isolado e cor literal do navegador. Após #394/#395: diagnóstico por fase em source/observation (busca de consumidores em revisão, integração, histórico e repetição), sem propagar exceções ou logs.
+- **O que foi feito:** 1.914 unitários verdes; contraprova pública em draft, diagnóstico de integração, comparação dos 221 casos do #392, isolamento e calendário em simulação. Sem dispensa de bateria ou nova conta. Rascunho misto validado por contrato, calendário confrontado com #392 e contraprova pública em Chromium. Base 1c143fe. Triagem de 112 IDs, 32 novos casos públicos por ambiente, bloqueios reais em diretório isolado e cor literal do navegador. Após #394/#395: diagnóstico por fase em source/observation (busca de consumidores em revisão, integração, histórico e repetição), sem propagar exceções ou logs. #396 mesclado em 63130e3, 1.915 unitários finais, CI 52115444589 aprovada na terceira tentativa; main 52145429724, preflight 52145429739, Pages 52156914062 e auditoria 52156914337 verdes. Provas entregues, sem dispensa de gates.
+- **Alinhamento:** entrega limitada às evidências disponíveis; B5, C8, D4, D5, E5 e E8 continuam em andamento.
 
 ### [CI-OPT-CONSOLIDADO] - Pacote único após #392
 

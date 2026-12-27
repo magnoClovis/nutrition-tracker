@@ -4,7 +4,32 @@
 
 E8 e C8: ci-periodic e ci-cadence distinguem também jobs reutilizados com número de tentativa atualizado pelo provedor. Se um obrigatório terminou antes da nova tentativa, preservar a data integral anterior sem somar aprovações. Sem referência válida, manter revisão e impedir atalho. E5: node scripts/ci-isolation-probe.cjs exercita dois contextos Chromium com mesma origem sintética, chaves iguais e valores independentes; cookies, localStorage, IndexedDB e Cache Storage conferidos após reload. Não é teste de isolamento de contas no servidor. Manter jobs autenticados em série. H3 segue no registro pós-396, sem nova execução por cache.
 
-### CI-OPT-PROVAS — 27/12/2026, iniciado em 996dcd8; sete pendências após #395, seis neste lote. H3 segue sem pares remotos de restauração e verificação.
+27/12/2026 — Com a integração deste registro, 47/53 concluídas: H3 encerra a decisão de não adotar cache de binários. B5, C8, D4, D5, E5 e E8 continuam em andamento. Main 52145429724 verde após #396; Pages 52156914062 e auditoria 52156914337 aprovados.
+
+### H3 — custo do cache de Chromium, 27/12/2026
+
+A medição de scripts/ci-run-timing.cjs --steps separa instalação de execução. Durações em segundos para legado e Vite, respectivamente:
+
+| Run | Legado | Vite | Total das instalações | Duração do run |
+|---|---:|---:|---:|---:|
+| 52071559435 | 8 | 8 | 16 | 5.199 |
+| 52082268171 | 9 | 8 | 17 | 5.545 |
+| 52094676531 | 7 | 8 | 15 | 5.163 |
+| 52104412395 | 6 | 8 | 14 | 5.043 |
+
+O teto teórico para essas etapas é 62 s em 20.950 s (0,30%), antes de pagar por busca, transferência, descompactação, verificação, misses e gravação. Não é redução observada. O cache de npm é independente e permanece ativo.
+
+Ensaio Windows fora das worktrees, no mesmo equipamento, Playwright 1.61.1, Chromium Headless Shell 1228, FFmpeg 1011 e Winldd 1007. Em cada par: instalação fria com PLAYWRIGHT_BROWSERS_PATH exclusivo (playwright install chromium --only-shell), seguida da extração via tar de um arquivo zstd local em outra pasta vazia. Comparar a lista de pastas e o manifesto de caminhos e SHA-256 de todos os arquivos com a instalação de referência, recusando links; sem .links, que é específico da instalação. Conferir também as instalações seguintes. Não iniciar navegador nem usar conta. Empacotamento único de 118.099.247 bytes em 4.366 ms, separado dos hits. Não modela transferência remota nem autentica binários de terceiros.
+
+| Par (ms) | Instalação | Extração | Verificação | Diferença local |
+|---|---:|---:|---:|---:|
+| 1 | 7.585 | 5.085 | 551 | 1.949 |
+| 2 | 10.868 | 4.771 | 524 | 5.573 |
+| 3 | 11.807 | 5.590 | 401 | 5.816 |
+
+cacheTrial retornou trial=true, mediana 5.573 ms. Indica apenas elegibilidade para experimento, não ativação. Ordem fixa e cache de disco podem favorecer a restauração. Não subtrair tempos de Windows dos de Linux. Recomendação: manter --only-shell sem cache de binários. Para promover, exigir três ou mais pares no runner alvo com a mesma chave confiável e versão, incluindo transferência e verificação com referência independente, mediana líquida positiva inclusive custos de misses e gravação. Não criar uma integral extra para medir segundos; reavaliar em rodada de infraestrutura se o custo crescer. Nenhuma alteração em workflows.
+
+### CI-OPT-PROVAS — 27/12/2026, integrado pelo #396 em 63130e3; sete pendências após #395, seis neste lote. H3 segue sem pares remotos de restauração e verificação.
 
 E5: ensaio com dois grupos simulados. Conta, porta, diretório ou fixture em comum, individualmente, limitou o pico a um; todos independentes permitiram dois. Bloquear inventário duplicado ou isolamento autenticado declarado público. Não provisiona contas, não altera a concorrência real. Verificação complementar com acquireLocalLock/releaseLocalLock do coordenador em raiz temporária exclusiva, sem lease remoto. Duas reservas locais distintas; colisões e aquisição parcial não removem a reserva alheia. Após falha, os oito recursos puderam ser reservados novamente. Não comprova escrita concorrente com usuários reais.
 E8: teste de ponta a ponta do decisor com executor simulado no 16º dia: nove mudanças devolvem recent, dez permitem full, fila ocupada, incompleta ou mudança de main devolve busy. Nenhum disparo. B5/C8 em CI_INCREMENTAL e D4/D5 em CI_OPT_LEGADO. Não altera o total formal de 41/53 anterior ao #394. Conferência adicional com jobs de 52082268171 e git rev-list limitado a dez mudanças: com relógio simulado, recent no dia 14 e full nos dias 15 e 30. O relatório agora usa a mesma referência temporal do agendador (fim da integral), inclusive no limite de 15 dias. Não confirma disparo real por cron.
