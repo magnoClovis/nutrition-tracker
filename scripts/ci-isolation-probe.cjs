@@ -43,7 +43,7 @@ async function probe(){
     }});
     assert.equal(outcome.status,'review');
     assert.equal(contexts.size,2);
-    for(const [id,page] of contexts){
+    const verify=async(id,page)=>{
       await page.reload();
       assert.equal(await page.evaluate(()=>new Promise((resolve,reject)=>{
         const open=indexedDB.open('probe');
@@ -59,8 +59,26 @@ async function probe(){
       const ok=await page.evaluate(async value=>localStorage.getItem('fixture')===value &&
         document.cookie==='session='+value && await (await caches.match('/item')).text()===value,id);
       assert.equal(ok,true);
-    }
-    console.log('Offline Chromium: two independent contexts, cookies, IndexedDB, localStorage and cache verified; no real accounts.');
+    };
+    for(const [id,page] of contexts)await verify(id,page);
+    // Teardown in one worker must not erase the other worker's state.
+    const [[,first],[other,second]]=[...contexts];
+    await first.evaluate(async()=>{
+      localStorage.clear();
+      document.cookie='session=; Max-Age=0; Secure; SameSite=Strict';
+      await caches.delete('test');
+      await new Promise((resolve,reject)=>{
+        const request=indexedDB.deleteDatabase('probe');
+        request.onsuccess=resolve;
+        request.onerror=request.onblocked=reject;
+      });
+    });
+    await first.reload();
+    assert.ok(await first.evaluate(async()=>!localStorage.length&&!document.cookie&&
+      !(await caches.has('test'))&&!(await indexedDB.databases()).some(db=>db.name==='probe')));
+    await first.context().close();
+    await verify(other,second);
+    console.log('Offline Chromium: independent storage and cleanup verified; no real accounts.');
   }finally{await browser.close();locks.close();}
 }
 probe().catch(()=>{console.error('Unconfirmed isolation. Keep authenticated jobs serial.');process.exitCode=1;});

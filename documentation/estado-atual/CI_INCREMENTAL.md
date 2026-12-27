@@ -1,5 +1,7 @@
 # CI incremental do Trofia
 
+27/12/2026 — CI-OPT-PARIDADE (local). O mapa de login/perfil inclui temporal-field-date além de profile-choice-field. Na revisão consultiva, comparar também PR com main dentro de cada ambiente; divergência detectada gera assertion-drift. Assinaturas ausentes não viram equivalência. Sem concessão de reuso, publicação ou alteração de gates. O teste unitário do limite de quatro repetições captura as mensagens simuladas para não confundi-las com permissões reais.
+
 27/12/2026 — 54954cc: recorte autenticado serial aprovado no legado (5/5, 2,4 min) e no Vite (5/5, 2,2 min), preparação e backup + NumericField PT/EN/ES em desktop e móvel. Sem ativar o retry de CI ou simular falhas na conta. Resta validar a integral do conjunto. H3 integrado no #397, seis pendências em aberto.
 
 ### B5-AUTH — candidato local, 27/12/2026

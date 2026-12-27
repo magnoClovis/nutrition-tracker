@@ -4,6 +4,16 @@ const {audit,retirementTrial} = require('../../scripts/ci-legacy-review.cjs');
 const {analyze} = require('../../scripts/ci-smoke-report.cjs');
 const {parity} = require('../../scripts/ci-public-parity.cjs');
 
+test('profile paths with runtime detection are not retirement candidates',()=>{
+  const {runtimeSpecific}=require('../../scripts/ci-legacy-review.cjs');
+  for(const name of ['profile-choice-field','temporal-field-date']){
+    const file=require.resolve('../smoke/'+name+'.visual.spec.js');
+    assert.ok(runtimeSpecific(require('node:fs').readFileSync(file,'utf8')));
+  }
+  assert.ok(runtimeSpecific('typeof window.debugFirestoreReadMetrics'));
+  assert.ok(runtimeSpecific('if (usesModularRuntime)'));
+});
+
 test('legacy exposure preserves bootstrap and runtime branches and binds costs by ID',()=>{
   const {exposure}=require('../../scripts/ci-legacy-review.cjs');
   const list={errors:[],suites:['auth.setup.js','one.spec.js','two.spec.js'].map(file=>({
@@ -85,6 +95,20 @@ function list() {
   }]}]};
 }
 const source = () => 'test.skip(!hasCredentials);\ntest.skip(flag);\nif (!usesFrozenLegacyLoader) expect(x);';
+test('anonymous nested backup group stays distinct from a flattened or invalid title',()=>{
+  const grouped=list(), root=grouped.suites[0], suite=root.suites[0];
+  suite.title='';
+  assert.equal(audit(grouped,grouped,source).common,1);
+  const flat={errors:[],suites:[{title:root.title,specs:suite.specs}]};
+  assert.equal(audit(grouped,flat,source).common,0);
+  for(const field of [suite.specs[0],root,suite.specs[0].tests[0],suite]){
+    const key=field.projectId?'projectId':'title',previous=field[key];
+    field[key]=field===suite?' ':'';
+    assert.throws(()=>audit(grouped,grouped,source));
+    field[key]=previous;
+  }
+});
+
 test('legacy rehearsal retains both suites on unreviewed skips, drift or unstable Vite',()=>{
   const discovery = audit(list(),list(),source);
   const legacy=list(), vite=list();

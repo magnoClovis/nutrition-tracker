@@ -40,8 +40,13 @@ function review(repo,id,api,log,diagnose=()=>{}){
     check(candidates.length>0);
     const run=candidates.sort((a,b)=>b.id-a.id)[0];
     check(run.run_attempt===1&&run.conclusion==='success'&&Number.isSafeInteger(run.id)&&run.id>0);
+    const prSamples=[];
     const pair=['legacy','vite'].map(runtime=>{
-      return source(repo,run,runtime,api,log,'success',step=>{phase='pr-'+runtime+'-'+step;});
+      return source(repo,run,runtime,api,job=>{
+        const text=log(job);
+        prSamples.push(text);
+        return text;
+      },'success',step=>{phase='pr-'+runtime+'-'+step;});
     });
     phase='structure';
     const proof=structuralProof(repo,pr.number,run.id,pair[0].checkout,api,(_,sha)=>{
@@ -67,7 +72,19 @@ function review(repo,id,api,log,diagnose=()=>{}){
       differences.push('exceptions');
     const review={...result,mode:differences.length?'divergent':'matched',pr:pr.number,run:run.id,differences};
     try{
-      if(second)review.assertions=require('./ci-assertion-parity.cjs').compare(...samples,actual[0].expected-1);
+      const {compare}=require('./ci-assertion-parity.cjs');
+      const count=actual[0].expected-1;
+      if(second)review.assertions=compare(...samples,count);
+      // Separate runtime-specific differences from drift across identical trees.
+      if(first&&second){
+        const legacy=compare(prSamples[0],samples[0],count);
+        const vite=compare(prSamples[1],samples[1],count);
+        review.integrationAssertions={legacy,vite};
+        if(legacy.different||vite.different){
+          differences.push('assertion-drift');
+          review.mode='divergent';
+        }
+      }
     }catch{/* Old or incomplete logs have no assertion comparison. */}
     return review;
   }catch{diagnose(phase);return result;}

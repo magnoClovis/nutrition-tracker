@@ -106,7 +106,8 @@ class AuthReporter {
     if(enabled() && result.retry===0 && result.steps){
       try{
         const parity=require('../../scripts/ci-assertion-parity.cjs');
-        const row=parity.sample(test,result,this.root);
+        const row=parity.sample(test,result,this.root,
+          gap=>console.log('CI_OPT_ASSERTION_GAP '+JSON.stringify(gap)));
         if(row)console.log(parity.marker+JSON.stringify(row));
       }catch{console.log('CI_OPT_ASSERTIONS unavailable');}
     }

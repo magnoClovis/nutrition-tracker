@@ -107,6 +107,28 @@ test('fallback separates unavailable logs from invalid evidence without forwardi
     assert.deepEqual(phases,['pr-legacy-'+stage]);
   }
 });
+test('PR/main assertion drift is not confused with deliberate runtime branches',()=>{
+  const {data,logs}=fixture();
+  function run(change){
+    return review('org/repo',2,p=>data[p],id=>{
+      const rows=Array.from({length:220},(_,i)=>'CI_OPT_ASSERTIONS '+JSON.stringify([
+        digest(i),id%10===1&&i<10?null:digest([id%10,i,change&&id===22&&i===12])
+      ]));
+      return ['2026-12-26T14:00:00Z CI_OPT_OBSERVATION '+JSON.stringify(logs[id]),...rows].join('\n');
+    });
+  }
+  const stable=run(false);
+  assert.equal(stable.mode,'matched');
+  assert.equal(stable.assertions.different,210);
+  assert.equal(stable.integrationAssertions.legacy.unverified,10);
+  assert.equal(stable.integrationAssertions.vite.matched,220);
+  const drift=run(true);
+  assert.equal(drift.mode,'divergent');
+  assert.equal(drift.integrationAssertions.vite.different,1);
+  assert.deepEqual(drift.differences,['assertion-drift']);
+  assert.equal(drift.reuse,false);
+});
+
 test('correlate both provider jobs without authorizing reuse or publishing',()=>{
   const f=fixture();
   assert.deepEqual(f.read(),{mode:'matched',reuse:false,publish:false,pr:7,run:1,differences:[]});

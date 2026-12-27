@@ -1,5 +1,7 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+27/12/2026 — CI-OPT-PARIDADE (local). B5: separar logs simulados dos reais; recuperação autenticada real não observada no PR #398. C8: comparar sequências por ambiente sem autorizar reuso. D4/D5: diagnóstico no CI_OPT_LEGADO. E5: node scripts/ci-isolation-probe.cjs confirmou também a limpeza de cookies, IndexedDB, localStorage e Cache Storage no primeiro contexto com o segundo intacto; não comprova isolamento no servidor. E8: verificar origem, unicidade e estado dos jobs de agendamento adiado e recusar jobs desconhecidos na integração curta. Entrada do cron na main em 39cd01a, após a janela diária de 27/12; primeira janela elegível 28/12 às 03:17 UTC, sem afirmar disparo ou integral. Preservar execução autenticada serial e calendário conservador.
+
 ### CI-OPT-LOTE — 27/12/2026, local
 
 E8 e C8: ci-periodic e ci-cadence distinguem também jobs reutilizados com número de tentativa atualizado pelo provedor. Se um obrigatório terminou antes da nova tentativa, preservar a data integral anterior sem somar aprovações. Sem referência válida, manter revisão e impedir atalho. E5: node scripts/ci-isolation-probe.cjs exercita dois contextos Chromium com mesma origem sintética, chaves iguais e valores independentes; cookies, localStorage, IndexedDB e Cache Storage conferidos após reload. Não é teste de isolamento de contas no servidor. Manter jobs autenticados em série. H3 segue no registro pós-396, sem nova execução por cache.

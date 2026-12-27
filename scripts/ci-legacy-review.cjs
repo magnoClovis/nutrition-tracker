@@ -14,7 +14,10 @@ function inventory(list) {
     for (const spec of suite.specs) for (const t of spec.tests) {
       const file = spec.file;
       const parts = [t.projectId,file,...titles,spec.title];
-      if (parts.some(s=>typeof s !== 'string' || !s.trim()) ||
+      // Playwright preserves test.describe(() => ...) as an empty nested
+      // title. Keep its exact position in the identity, never flatten it.
+      if (parts.some((s,i)=>typeof s !== 'string' ||
+          (!s.trim() && !(s==='' && i>2 && i<parts.length-1))) ||
           !/^[a-z0-9.-]+\.js$/.test(file) || titles[0] !== file ||
           !Number.isSafeInteger(spec.line) || spec.line < 1 ||
           !Array.isArray(t.annotations)) throw Error('Invalid discovery metadata');
@@ -58,9 +61,9 @@ function audit(legacy,vite,read) {
   return summary;
 }
 
+const runtimePattern=/legacyDish|requireModular|trofiaRuntime|usesFrozenLegacyLoader|usesModularRuntime|debugFirestoreReadMetrics|\b876[56]\b|index\.legacy\.html|script\[src\*=["']app\.js/i;
 function runtimeSpecific(source){
-  return typeof source!=='string'||!source.trim()||
-    /legacyDish|requireModular|trofiaRuntime|usesFrozenLegacyLoader|\b876[56]\b|index\.legacy\.html|script\[src\*=["']app\.js/i.test(source);
+  return typeof source!=='string'||!source.trim()||runtimePattern.test(source);
 }
 function hintsFor(source) {
     if (typeof source !== 'string' || !source.trim()) throw Error('Missing source');
@@ -68,7 +71,7 @@ function hintsFor(source) {
     for (const [kind,re] of [
       ['credentials',/test\.skip\(\s*!hasCredentials/g],
       ['skip',/test\.(?:skip|fixme)\((?!\s*!hasCredentials)/g],
-      ['runtime',/legacyDish|requireModular|trofiaRuntime|usesFrozenLegacyLoader|\b876[56]\b|index\.legacy\.html|script\[src\*=["']app\.js/gi],
+      ['runtime',new RegExp(runtimePattern.source,'gi')],
       ['fixed-wait',/\.waitForTimeout\s*\(/g],
       ['reload',/\.reload\s*\(/g],
       ['context',/\.newContext\s*\(/g],

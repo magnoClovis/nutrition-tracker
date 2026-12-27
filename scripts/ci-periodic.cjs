@@ -11,7 +11,9 @@ function shortIntegration(run,page){
   const pass=['plan','Main - verified title integration'];
   const skip=['Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
   const names=new Set(page.jobs.map(j=>j.name));
+  const optional=['Draft - preflight and unit tests (partial)','Draft - affected Playwright specs (partial)'];
   return names.size===page.jobs.length&&[...pass,...skip].every(name=>names.has(name))&&
+    page.jobs.every(j=>[...pass,...skip,...optional].includes(j.name))&&
     page.jobs.every(j=>j.run_id===run.id&&j.run_attempt===1&&j.head_sha===run.head_sha&&
       j.status==='completed'&&j.conclusion===(pass.includes(j.name)?'success':'skipped'));
 }
@@ -44,10 +46,13 @@ function decide(now,repo,sha,records,readJobs,changes){
        j.head_sha===run.head_sha&&j.run_attempt===run.run_attempt&&j.status==='completed'&&
        ['success','skipped'].includes(j.conclusion))&&
        partialRetry(run,jobs))continue;
-    const integral=jobs.jobs.find(j=>j.name==='Trofia - integral');
-    if(run.event==='schedule'&&integral?.conclusion==='skipped'&&
-       jobs.jobs.some(j=>j.name==='plan'&&j.conclusion==='success')&&
-       jobs.jobs.every(j=>j.name==='plan'||j.conclusion==='skipped'))continue;
+    if(run.event==='schedule'&&jobs.jobs.some(j=>j.name==='Trofia - integral'&&j.conclusion==='skipped')){
+      const names=new Set(jobs.jobs.map(j=>j.name));
+      check(names.size===jobs.jobs.length&&required.every(n=>names.has(n))&&
+        jobs.jobs.every(j=>j.run_id===run.id&&j.head_sha===run.head_sha&&j.run_attempt===run.run_attempt&&
+          j.status==='completed'&&j.conclusion===(j.name==='plan'?'success':'skipped')));
+      continue;
+    }
     const end=Date.parse(run.updated_at);
     check(end<=now);
     for(const name of required){

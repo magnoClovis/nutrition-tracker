@@ -1,5 +1,21 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+## 27/12/2026 — CI-OPT-PARIDADE, investigação local do #398
+
+CI 52158168686, jobs 161284724430 e 161299189992, sem preparação: 220 pares por ID e projeto. Dos 188 pares coincidentes não se infere igualdade de valores, chamadas ou efeitos. Nos dez divergentes, reconstrução manual das listas ordenadas de arquivo, linha e coluna do matcher (inclusive helpers) e comparação dos respectivos resumos com os logs: 20/20 sequências previstas confirmadas.
+
+| Cenário no SHA 17d322e | Pares | Explicação |
+|---|---:|---|
+| choice-field.visual.spec.js:35 | 2 | Em cada tema, somente Vite verifica tela de imagem vazia, ausência do seletor de categoria e fechamento (138/141/144). |
+| profile-choice-field.visual.spec.js:127 | 4 | Dois temas e duas larguras. Login simulado no legado; Vite percorre sete verificações de cadastro em test-helpers.js:358–392 e duas próprias (61/62). |
+| temporal-field-date.visual.spec.js:121 | 4 | Mesma distinção; duas verificações locais nas linhas 51/58. |
+| authenticated-flows.spec.js:67/87/107/259 e backup-preview-diagnostic.spec.js:24 | 10 | Exceções do legado, cobertas no Vite; não são passagens em ambos. |
+| authenticated-flows.spec.js:355/397/441/591/722 e i4b-add-sheet.visual.spec.js:214 | 12 | Passaram em ambos, mas só o legado ficou sem assinatura. Refeição salva, data anterior, avaliação com timeout, idiomas, sugestão e desfazer repetição. |
+
+O último grupo usa expect.poll. A sonda sem servidor (node node_modules/playwright/cli.js test --config tests/fixtures/ci-parity-probe/playwright.config.cjs) demonstrou que a segunda tentativa interna de uma espera assíncrona bem-sucedida pode deixar erro na primeira; uma espera síncrona pode não ter posição interna. Um erro capturado continua sem prova. Não é retry do cenário. Os logs antigos não discriminam a causa. CI_OPT_ASSERTION_GAP informa apenas ID opaco e códigos; a assinatura continua nula. Conferir os próximos logs antes de concluir.
+
+O grupo anônimo de backup (authenticated-flows:285) invalidava o inventário; preservar o nível vazio apenas em grupos internos. Descoberta real: 221 comuns, zero deriva. Sete specs com marcadores próprios após incluir as duas de perfil. Triagem estática com tempos zerados e todos modelados limpos: 127 preservados, 94 sujeitos a revisão, não a remoção. Antes de retirar qualquer teste, preservar as duas entradas de perfil, comparar efeitos e validar consumidores. Reversão: reverter o lote e manter as duas suítes.
+
 27/12/2026 — CI-OPT-LOTE, candidato local. Em CI integral com TROFIA_AUTH_RETRY, reporter emite CI_OPT_ASSERTIONS por cenário desktop/mobile da primeira tentativa. Apenas identificadores opacos do caso e da sequência de posições de expect; não inclui argumentos, títulos ou valores. No relatório consultivo de integração com evidências disponíveis, comparar ambos os jobs da main excluindo a preparação. Exigir IDs únicos e inventário completo. Falhas, pulos, posição desconhecida ou ausência de expect não comprovam paridade. Comparação de posições não comprova valores ou efeitos, inclusive mutações e mocks. Preservar legado, Vite e CSP. Reversão: retirar coleta do reporter e comparação consultiva.
 
 27/12/2026 — Pós-merge #396: os dois jobs e o agregador da main 52145429724 passaram. A comparação por execução ainda não autoriza remover a bateria legada.

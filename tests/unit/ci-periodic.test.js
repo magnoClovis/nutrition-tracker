@@ -96,6 +96,18 @@ test('a later successful partial retry does not freeze or renew the previous ful
     return page;
   },()=>0),'recent');
 });
+test('a deferred schedule needs the right attempt, tree and unique jobs',()=>{
+  const repository={full_name:'org/repo'},sha='a'.repeat(40);
+  const run={id:3,head_sha:sha,run_attempt:1,event:'schedule',head_branch:'main',repository,head_repository:repository,
+    status:'completed',conclusion:'success',path:'.github/workflows/ci.yml',updated_at:new Date(now).toISOString()};
+  const jobs=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']
+    .map((name,i)=>({name,run_id:3,head_sha:sha,status:'completed',run_attempt:1,conclusion:i?'skipped':'success'}));
+  const read=items=>decide(now,repository.full_name,sha,[run],()=>({total_count:items.length,jobs:items}),()=>0);
+  assert.equal(read(jobs),'review');
+  for(const patch of [{run_id:4},{run_attempt:2},{head_sha:'b'.repeat(40)},{status:'queued'}])
+    assert.throws(()=>read([{...jobs[0],...patch},...jobs.slice(1)]));
+  assert.throws(()=>read([...jobs,jobs[0]]));
+});
 test('a successful integration is never a new full baseline',()=>{
   const {shortIntegration}=require('../../scripts/ci-periodic.cjs');
   const run={id:9,head_sha:'a'.repeat(40),run_attempt:1,event:'push',conclusion:'success'};
@@ -103,6 +115,7 @@ test('a successful integration is never a new full baseline',()=>{
     'Preflight, unit and legacy Playwright','Vite Playwright and CSP'].map((name,i)=>({
       name,run_id:9,head_sha:run.head_sha,run_attempt:1,status:'completed',conclusion:i<2?'success':'skipped'}));
   assert.ok(shortIntegration(run,{jobs,total_count:5}));
+  assert.equal(shortIntegration(run,{jobs:[...jobs,{...jobs[2],name:'new gate'}],total_count:6}),false);
   jobs[1].conclusion='failure';
   assert.ok(!shortIntegration(run,{jobs,total_count:5}));
 });

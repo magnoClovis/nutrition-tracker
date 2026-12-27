@@ -1,5 +1,19 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-PARIDADE] - Investigar os 32 casos do #398
+
+- **Status:** em andamento.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** separar ramos reais, pulos e lacunas de medição.
+- **O que se planeja fazer:** validar o conjunto em CI e comparar a integração sem retirar cobertura.
+- **Recursos/arquivos principais envolvidos:** ci-legacy-review, ci-assertion-parity, auth-retry, ci-incremental, ci-integrated-review, ci-periodic, ci-isolation-probe e testes.
+- **O que foi feito:** conferidas as assinaturas do #398 e consumidores de audit, runtimeSpecific, sample, compare, shortIntegration e decide. Dez divergências explicadas, dez exceções revistas e doze lacunas de legado sem causa individual comprovada. Cinco sondas Playwright, limpeza Chromium isolada, 221 casos comuns e 1.927 unitários aprovados.
+- **Alinhamento:** lote local sem conta compartilhada, sem mudar produto ou suprimir gates. B5/C8/D4/D5/E5/E8 abertos.
+- **PRs/commits relacionados:** base pós-#398, PR próprio pendente.
+
 ### [CI-OPT-LOTE] - Provas conjuntas das sete pendências
 
 - **Validação:** 27/12/2026 — 54954cc: recorte autenticado serial aprovado no legado (5/5, 2,4 min) e no Vite (5/5, 2,2 min), preparação e backup + NumericField PT/EN/ES em desktop e móvel. Sem ativar o retry de CI ou simular falhas na conta. Resta validar a integral do conjunto. H3 integrado no #397, seis pendências em aberto.

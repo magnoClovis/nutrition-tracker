@@ -1,5 +1,15 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-PARIDADE] - Investigar os 32 casos do #398
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** separar diferenças intencionais, exceções e lacunas de medição antes de reduzir o legado.
+- **O que se planeja fazer:** D4/D5 confrontar logs e caminhos, B5 controlar instabilidade, C8/E8 testar salvaguardas e E5 validar isolamento sem credenciais. Validação remota não iniciada.
+- **Recursos/arquivos principais envolvidos:** scripts de CI, Playwright, inventário e testes unitários.
+- **O que foi feito:** 188/220 pares com posições iguais, dez diferenças explicadas por reconstrução das duas sequências e 22 sem prova (dez pulos previstos, doze passagens com assinatura ausente no legado). Corrigidos inventário de grupos anônimos e detecção de perfil modular. Comparação PR/main por ambiente, motivos opacos de lacuna, limpeza isolada e revisão de calendário. 1.927 unitários verdes, cinco sondas Playwright locais e limpeza de dois contextos Chromium sem conta. Nenhuma dispensa nova. Saldo de referência: 47/53, seis em andamento; ver CI_OPT_LEGADO e CI_OPT_POLITICAS.
+
 ### [CI-OPT-LOTE] - Provas conjuntas das sete pendências
 
 - **Validação:** 27/12/2026 — 54954cc: recorte autenticado serial aprovado no legado (5/5, 2,4 min) e no Vite (5/5, 2,2 min), preparação e backup + NumericField PT/EN/ES em desktop e móvel. Sem ativar o retry de CI ou simular falhas na conta. Resta validar a integral do conjunto. H3 integrado no #397, seis pendências em aberto.
