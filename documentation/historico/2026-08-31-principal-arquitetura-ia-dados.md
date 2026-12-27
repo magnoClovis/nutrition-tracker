@@ -1,27 +1,29 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+27/12/2026 — #398, SHA 17d322e, merge 6d67ecd. Preflight 52158168689 e integral 52158168686 verdes na primeira tentativa: legado 211 limpos + 10 exceções revisadas, Vite 221/221 e CSP. Sem retry real de smoke. Main 52168977902 verde na primeira tentativa (91 min 36 s), mesmas contagens e sem retry real. Preflight 52168977913 e Pages 52179905662 aprovados. Advisory 52179905580 verde, mas comparação em modo integral por pr-legacy-log-read, sem autorização de reuso.
+
 ### [CI-OPT-LOTE] - Provas conjuntas das sete pendências
 
-- **Validação:** 27/12/2026 — 54954cc: recorte autenticado serial aprovado no legado (5/5, 2,4 min) e no Vite (5/5, 2,2 min), preparação e backup + NumericField PT/EN/ES em desktop e móvel. Sem ativar o retry de CI ou simular falhas na conta. Resta validar a integral do conjunto. H3 integrado no #397, seis pendências em aberto.
+- **Validação:** 27/12/2026 — 54954cc: recorte autenticado serial aprovado no legado (5/5, 2,4 min) e no Vite (5/5, 2,2 min), preparação e backup + NumericField PT/EN/ES em desktop e móvel. Sem ativar o retry de CI ou simular falhas na conta. Integral do PR aprovada. H3 integrado no #397, seis pendências em aberto.
 - **Status:** em andamento.
 - **Data de início:** 27/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** 5 h 38 min 14 s (20.294 s)
+- **Minutos de CI:** 85 min 21 s (5.121 s; leve 37 s + pesada 84 min 44 s; execuções sobrepostas, não tempo corrido)
 - **Propósito:** consolidar evidência sem uma segunda matriz por mudança.
 - **O que se planeja fazer:** integrar B5-AUTH, provas C8/D4/D5/E5/E8 e conciliar H3 com o registro documental pós-396.
 - **Recursos/arquivos principais envolvidos:** scripts de cadência, integração, comparação, isolamento e reporter de testes.
-- **O que foi feito:** busca por partialRetry, shortIntegration, decide, comparePair, CI_OPT_OBSERVATION, auth-retry e consumers nos workflows e testes. Tentativa 3 de 52115444589 identificada como parcial com dados reais (legado concluído antes da nova tentativa). Comparação histórica 52104412395 com 52094676531 coincidente, sem dispensa. Corrigidos raiz do reporter e sombreamento na validação de horários. 1.921 unitários aprovados, zero pulos. Chromium offline: dois cenários transitórios recuperados e um vizinho executado uma vez; isolamento de dois contextos aprovado. Ausentes provas remotas do lote; não retirar legado, compartilhar conta nem inferir economia. Sem alterações Web ou Android de produto.
+- **O que foi feito:** busca por partialRetry, shortIntegration, decide, comparePair, CI_OPT_OBSERVATION, auth-retry e consumers nos workflows e testes. Tentativa 3 de 52115444589 identificada como parcial com dados reais (legado concluído antes da nova tentativa). Comparação histórica 52104412395 com 52094676531 coincidente, sem dispensa. Corrigidos raiz do reporter e sombreamento na validação de horários. 1.921 unitários aprovados, zero pulos. Chromium offline: dois cenários transitórios recuperados e um vizinho executado uma vez; isolamento de dois contextos aprovado. Integral do PR e main aprovadas; não retirar legado, compartilhar conta nem inferir economia. Sem alterações Web ou Android de produto.
 - **Controle de arquivos:** o preflight sinalizou a fixture vazia em backup-retry/empty.json pelo padrão de exportação. Substituída por estado vazio em memória, sem alterar a proteção. Nova execução offline recuperou dois casos em 20,0 s com um vizinho intacto, preflight sem avisos e 1.921 unitários verdes.
-- **PRs/commits relacionados:** 8959ca2 e a526b79; PR do lote pendente.
+- **PRs/commits relacionados:** 8959ca2 e a526b79; 54954cc e 17d322e, #398. Métricas do PR compartilhadas com B5-AUTH; não somar duas vezes.
 
 ### [CI-OPT-B5-AUTH] - Repetição seletiva do backup autenticado
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 27/12/2026.
-- **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Data de conclusão:** 27/12/2026.
+- **Tempo decorrido:** 5 h 38 min 14 s (20.294 s)
+- **Minutos de CI:** 85 min 21 s (5.121 s; leve 37 s + pesada 84 min 44 s; execuções sobrepostas, não tempo corrido)
 - **Propósito:** evitar repetir a matriz inteira quando só o backup esgota o tempo e o estado foi restaurado.
 - **O que se planeja fazer:** separar restauração do prazo do cenário, verificar a nota, habilitar uma contraprova no próprio job, testar recusa e instabilidade, validar legado e Vite sem dispensar CSP ou integral.
 - **Resultado da ampliação:** 118/221 casos configurados por ambiente, 18 arquivos; primeira abertura sob condições restritas e backup verificado. 1.920 unitários e ensaio Chromium offline com duas recuperações e um vizinho sem repetição. Busca por AUTH_STATE_PATH, openApp, test.use, describe.configure, retries e backup-retry. O inventário de consumidores confundiu a importação compartilhada com o modal; corrigido o nome para auth-retry, sem relaxar o teste. Ver CI_INCREMENTAL.
@@ -29,8 +31,8 @@
 - **Recursos/arquivos principais envolvidos:** authenticated-flows.spec.js, testes de contrato, relatório Playwright e CI_INCREMENTAL.
 - **Evidência local:** cenário de backup isolado por projeto; sem mudança de prazo, produto ou conta. Matriz de 221 IDs por ambiente preservada. Busca por retries, flaky, describe.configure, restoreStorage e título em specs, scripts, workflows e unitários; consumidores: prévia de seleção, resumo, configurações e reporter. 1.917 unitários verdes após instalar dependências fixadas da cópia isolada. Playwright offline: recuperação com um vizinho intacto; recusa de asserção, limpeza falha e segundo timeout. Recorte autenticado posterior descrito acima.
 - **O que foi feito:** #396 tentativa 1, legado desktop 90.060 ms, página fechada ao restaurar; 210 aprovados, dez exceções, contraprova isolada 2/2 em 58,7 s. Subetapa do atraso e restauração original não comprovadas.
-- **Alinhamento:** parcial; validação pendente.
-- **PRs/commits relacionados:** base 8646fe8; incidente 52115444589, artefato 17980810295.
+- **Alinhamento:** escopo controlado entregue no #398, sem incidente elegível na main para medir recuperação real. B5 geral continua aberto.
+- **PRs/commits relacionados:** PR #398, merge 6d67ecd; base 8646fe8; incidente 52115444589, artefato 17980810295.
 
 ### [CI-OPT-H3] - Custo de restauração do Chromium
 
