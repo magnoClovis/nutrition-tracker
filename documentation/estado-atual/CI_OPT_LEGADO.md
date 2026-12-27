@@ -1,5 +1,7 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+27/12/2026 — #392 integrado. CI 52071559435: 211 casos limpos de 221 no legado, dez IDs de exceção revisados; Vite 221/221. Main 52082268171 verde. O inventário não prova equivalência funcional nem autoriza retirar a suíte.
+
 27/12/2026 — Candidato: partition verifica individualmente as dez exceções modulares em dois dispositivos por arquivo, título, linha e motivo, com preparação única. A prévia de falha pode separá-las de casos aprovados; não remove casos afetados pelo diff. Em dúvida, manter obrigações. Um resumo antigo com 211 limpos de 221 não comprova os dez motivos. A bateria legada continua obrigatória.
 
 26/12/2026 — ci-smoke-observation reutiliza a descoberta e emite CI_OPT_MAINTENANCE com contagens de linhas por padrão, não número de execuções. Amostra Vite: 28 arquivos, 16 linhas com reload, 4 com espera fixa, 4 com sinais específicos de runtime e 2 com newContext. As esperas incluem restauração de fixtures e observação de prévia; não remover automaticamente. Sem novo Playwright ou nomes de cenários no resumo. Reverter retirando a chamada maintenance. A equivalência de asserções ainda exige revisão.

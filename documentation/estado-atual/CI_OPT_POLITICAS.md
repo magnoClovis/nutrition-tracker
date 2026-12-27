@@ -1,5 +1,9 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+27/12/2026 — Trofia-Principal. #392 integrado em 39cd01a. Main 52082268171 verde: legado 211 limpos em 221, dez exceções; Vite 221/221 e CSP; nenhum ausente ou erro global. Preflight 52082268240, Pages 52092594390 e relatório 52092594423 verdes. A comparação consultiva retornou full, sem reutilização. Cadência: 17 mudanças técnicas, janela de 15 dias, referência 11/01/2027 10:07:49 UTC se nada mudar.
+
+Após integração deste registro: 41/53 concluídas, 12 em andamento. A7: preparação das abas em três idiomas, quatro abas e duas larguras, restauração de movimento antes das interações. B4: seleção de falhas e consumidores afetados após correção com recusa em caso de dúvida. J2: custo observado das repetições em PR e main. Permanecem B5, C6, C8, D3–D5, E5, E8, F2, H3, I2 e J5. Os registros datados abaixo são históricos.
+
 27/12/2026 — Trofia-Principal. #389 (067208f) e #390 (e07c564) integrados. Main 51919033430 e 52014559035, Pages 51947900451 e 52026021612 verdes. No escopo do #390: A4 agrupamento por tema, A6 preparação temporal, A8 medição por fase, C5 título e consumidores, E1 par público 1+1, E3 inventário de manutenção e E9 calendário consultivo. Com a integração deste registro: 38 feitas, 15 em progresso, zero não iniciadas. Os três lotes continuam em andamento. Não significa retirar o legado, publicar automaticamente por calendário ou aprovar resultados parciais. Registros anteriores são históricos.
 
 ### 27/12/2026 — lote integrado local, ainda sem gate remoto
@@ -118,8 +122,8 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 
 | Frente | Feito | Em progresso | Não iniciado |
 |---|---|---|---|
-| A | A1, A2, A3, A4, A5, A6, A8 | A7 | — |
-| B | B1, B2, B3 | B4, B5 | — |
+| A | A1, A2, A3, A4, A5, A6, A7, A8 | — | — |
+| B | B1, B2, B3, B4 | B5 | — |
 | C | C1, C2, C3, C4, C5, C7, C9 | C6, C8 | — |
 | D | D1, D2 | D3, D4, D5 | — |
 | E | E1, E2, E3, E4, E6, E7, E9 | E5, E8 | — |
@@ -127,8 +131,8 @@ Feito inclui implementação local verificada, não necessariamente ativada. C2 
 | G | G1, G2, G3, G4 | — | — |
 | H | H1, H2 | H3 | — |
 | I | I1 | I2 | — |
-| J | J1, J3, J4, J6 | J2, J5 | — |
-| Total | 38 | 15 | 0 |
+| J | J1, J2, J3, J4, J6 | J5 | — |
+| Total | 41 | 12 | 0 |
 
 ### 25/12/2026 — B4/B5/J2, diagnóstico local sobre 503a699
 

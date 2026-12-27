@@ -1,5 +1,7 @@
 # CI incremental do Trofia
 
+27/12/2026 — Trofia-Principal. #392 integrado em 39cd01a. Main 52082268171 verde: legado 211 limpos em 221, dez exceções; Vite 221/221 e CSP; nenhum ausente ou erro global. Preflight 52082268240, Pages 52092594390 e relatório 52092594423 verdes. A comparação consultiva retornou full, sem reutilização. Cadência: 17 mudanças técnicas, janela de 15 dias, referência 11/01/2027 10:07:49 UTC se nada mudar. Nova leitura local dos registros da API após a execução original indicou matched entre 52071559435 e 52082268171. Causa da diferença não isolada. Nenhuma dispensa automática. B4 seleciona falhas e consumidores; B5 ainda não substitui nova aprovação integral.
+
 27/12/2026 — #389 e #390 integrados até e07c564, revisão 51980806258, main 52014559035 e Pages 52026021612 verdes. O recorte após correção é diagnóstico local, o relatório de cadência é consultivo, o gate integral segue obrigatório. Evidências e métricas nos registros da frente Principal.
 
 ### Candidato local após #390 — 27/12/2026
