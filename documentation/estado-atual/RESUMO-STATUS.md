@@ -4,9 +4,11 @@
 
 ### [CI-OPT-INTEGRADO] - Continuação dos três lotes após #390
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído no escopo do #392 — **Chat:** Trofia-Principal.
 - **Data de início:** 26/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 27/12/2026.
+- **Resultado:** 27/12/2026 — Trofia-Principal. #392 integrado em 39cd01a. Main 52082268171 verde: legado 211 limpos em 221, dez exceções; Vite 221/221 e CSP; nenhum ausente ou erro global. Preflight 52082268240, Pages 52092594390 e relatório 52092594423 verdes. A comparação consultiva retornou full, sem reutilização. Cadência: 17 mudanças técnicas, janela de 15 dias, referência 11/01/2027 10:07:49 UTC se nada mudar.
+- **Alinhamento:** concluídos A7, B4 e J2, sem aprovar por soma de testes. Com este registro integrado, 41/53 concluídas, 12 em andamento e zero não iniciadas; ver CI_OPT_POLITICAS.
 - **Propósito:** evitar reexecuções redundantes preservando o gate obrigatório e a publicação.
 - **O que se planeja fazer:** priorizar B4/B5/J2 (recorte de falhas de PR, impacto e custo), C5/C6/C8/F2 (procedência, comparação pós-merge e substituição conservadora); avaliar no mesmo lote A7/D3/D4/D5/H3/I2 (preparações, legado, cache e ordem), E5/E8/J5 (isolamento, periodicidade e ganho). Sem segunda conta, retirada do legado ou dispensa sem evidência.
 - **Recursos/arquivos principais envolvidos:** scripts/ci-*, testes unitários, workflows e CI_OPT_POLITICAS.

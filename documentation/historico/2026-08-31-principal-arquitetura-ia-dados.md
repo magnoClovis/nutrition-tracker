@@ -1,5 +1,21 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-INTEGRADO] - Revisão #392 (27/12/2026)
+
+- **Status:** concluído no escopo do #392.
+- **Data de início:** 27/12/2026, 06:53:31 UTC em bf9b1fc; merge 39cd01a às 08:35:22 UTC.
+- **Data de conclusão:** 27/12/2026.
+- **Propósito:** diminuir custo de navegação, medir repetição e verificar equivalência.
+- **O que se planeja fazer:** validar integração, cadência, comparação e publicação Web.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, workflows ci e ci-duration, smoke de navegação e unitários.
+- **O que foi feito:** preflight 52071559437 e CI 52071559435 verdes na primeira tentativa. Jobs 161007438566 e 161020345938 em d8503db, árvore a6baeab também no merge. Legado 211/221 limpos, dez exceções modulares revisadas. Vite 221/221 e CSP, nenhum ausente ou erro global. Agregador 161036161989 aprovado. Busca de consumidores de ci-preparation, observações, seleção de specs, gate integral e workflow_run. Mapas e unitários atualizados, sem alteração no produto.
+- **Pós-merge:** 27/12/2026 — Trofia-Principal. #392 integrado em 39cd01a. Main 52082268171 verde: legado 211 limpos em 221, dez exceções; Vite 221/221 e CSP; nenhum ausente ou erro global. Preflight 52082268240, Pages 52092594390 e relatório 52092594423 verdes. A comparação consultiva retornou full, sem reutilização. Cadência: 17 mudanças técnicas, janela de 15 dias, referência 11/01/2027 10:07:49 UTC se nada mudar.
+- **Alinhamento:** A7 (preparação da abertura de abas), B4 (seleção após correção) e J2 (medição do custo) entregues. A contraprova não substitui aprovação integral e duração de casos fora da seleção não equivale a economia. B5, C8 e J5 continuam abertos.
+- **PRs/commits relacionados:** #392, bf9b1fc, 39cd01a.
+
+Tempo decorrido: 1 h 41 min 51 s (6111 s)
+Minutos de CI: 87 min 08 s (5228 s; leve 29 s; pesada 5199 s; união 5199 s; sobreposição 29 s)
+
 ### CI-OPT-INTEGRADO — 27/12/2026, base ac88e24
 
 A/B autenticado serial em d2bbaf2: 100/100, quatro grupos de 25 incluindo preparação, zero falhas, pulos ou instabilidade. Mesmos 24 IDs por ambiente. Vite 154.645 → 104.053 ms; legado 135.567 → 91.555 ms (arredondados). Uma amostra por variante, sem extrapolar para a CI integral. A7 reduz movimento somente na abertura dos 24 casos, restaura inclusive em erro. PR #390, run 51958551254 em 1092d81, tentativas 1 e 2, artefato 17919707994: reprodução do filtro com inventário local equivalente por ID. Vite: preparação + falha 100.617 ms, demais 219 casos limpos 2.948.404 ms na repetição. Duração acumulada, não economia realizada; não dispensa o gate. O controle #381 não forneceu os dois snapshots necessários. E8: uma consulta Git limitada a dez commits técnicos na primeira linha de pais, em vez de inspecionar cada commit separadamente. 1.896/1.896 unitários. Sem mudanças no produto. Integração e métricas remotas pendentes.
