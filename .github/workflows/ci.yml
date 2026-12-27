@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  schedule:
+    - cron: '17 3 * * *'
   push:
     branches: [main]
     # Documentation-only changes have their own preflight.
@@ -21,10 +23,13 @@ permissions:
 
 jobs:
   plan:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      mode: ${{ steps.scope.outputs.mode }}
+      mode: ${{ steps.scope.outputs.mode || steps.periodic.outputs.mode }}
       specs: ${{ steps.scope.outputs.specs }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -35,7 +40,13 @@ jobs:
         with:
           node-version: 24.18.0
       - id: scope
+        if: github.event_name != 'schedule'
         run: node scripts/ci-incremental.js
+      - id: periodic
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-periodic.cjs
 
   quick:
     name: Draft - preflight and unit tests (partial)
@@ -92,7 +103,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium --only-shell
       - run: npm run build:vite
-      - name: Run selected legacy and Vite specs
+      - name: Run selected Vite and legacy specs
         env:
           SELECTED_SPECS: ${{ needs.plan.outputs.specs }}
           NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
@@ -332,7 +343,7 @@ jobs:
   integral:
     name: Trofia - integral
     needs: [plan, test, vite-smoke]
-    if: always() && (needs.plan.outputs.mode == 'full' || github.event_name == 'push' || github.event.pull_request.draft != true)
+    if: always() && (needs.plan.outputs.mode == 'full' || github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.draft != true))
     runs-on: ubuntu-latest
     steps:
       - name: Require both complete jobs on this revision

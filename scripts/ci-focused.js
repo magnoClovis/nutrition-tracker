@@ -77,6 +77,14 @@ async function publicPair(specs, launch, source=process.env) {
   if (results.some(r=>r.status!=='fulfilled'||r.value!==0)) throw Error('Public matrix failed');
 }
 
+// Production Vite first for focused authenticated drafts. Never overlap
+// accounts. Preserve the existing order for public rollback and direct calls.
+function runDraft(specs,execute=run){
+  if(!Array.isArray(specs)||!specs.length) throw Error('Empty selection');
+  const publicOnly=specs.every(require('./ci-incremental').isPublic);
+  for(const suite of publicOnly?['legacy','vite']:['vite','legacy'])execute(suite,specs);
+}
+
 if (require.main === module) {
   if (process.env.GITHUB_ACTIONS === 'true') {
     const specs = JSON.parse(process.env.SELECTED_SPECS);
@@ -103,10 +111,10 @@ if (require.main === module) {
       })).then(()=>{
         require('node:assert/strict').deepEqual(inventories[0],inventories[1]);
       }).catch(()=>{console.error('Public matrix failed');process.exitCode=1;});
-    } else for (const suite of ['legacy', 'vite']) run(suite, specs);
+    } else runDraft(specs);
   } else {
     const [suite, spec, project] = process.argv.slice(2);
     run(suite, [spec], project);
   }
 }
-module.exports = {argumentsFor,publicPair,verifyPublic};
+module.exports = {argumentsFor,publicPair,verifyPublic,runDraft};

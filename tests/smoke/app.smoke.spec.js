@@ -188,7 +188,7 @@ test.describe('authenticated app smoke tests', () => {
       { key: 'week', tutorial: 'tab-semana', label: language.week, screen: '[data-screen="semana"]' },
       { key: 'metrics', tutorial: 'tab-metricas', label: language.metrics, screen: '[data-screen="metricas"]', content: language.metricText }
     ]) {
-      test(`opens the ${tab.key} tab in ${language.name}`, async ({ page }) => {
+      test(`opens the ${tab.key} tab in ${language.name}`, async ({ page },info) => {
         // Navigation uses the device locale of this restored session. Keep
         // language-switch and persistence tests on their real reload paths.
         await page.addInitScript(code => {
@@ -196,7 +196,8 @@ test.describe('authenticated app smoke tests', () => {
             localStorage.setItem('appLang', code);
           }
         }, language.code);
-        const errors = await openApp(page);
+        const errors = await require('./ci-preparation.cjs').openNavigation(
+          page,openApp,info,process.env.TROFIA_NAV_PREPARATION);
         expect(await page.evaluate(() => localStorage.getItem('appLang'))).toBe(language.code);
         // PT and ES share three labels. The diary accent distinguishes them.
         await expect(page.locator('[data-tutorial="tab-diario"]:visible'))

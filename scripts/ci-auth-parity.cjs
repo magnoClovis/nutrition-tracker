@@ -132,4 +132,41 @@ function compareCompact(pair,left,right){
   check(!reviewed.size);
   return {matched:a.size,commonClean,modularOnly,skipReasonsVerified:false,retire:false};
 }
-module.exports={compare,collect,compareCompact,locations};
+// Validate the full report, not just totals: a skipped setup or a different
+// skipped case is not interchangeable with the reviewed Vite-only contracts.
+function partition(runtime,report,diagnostic=false){
+  check(['legacy','vite'].includes(runtime)&&report.config.metadata.trofiaRuntime===runtime);
+  const {rows,globalErrors}=analyze(report);
+  check(!globalErrors);
+  const pending=new Map(),ignored=[];
+  if(runtime==='legacy')for(const [key,entry] of locations()){
+    if(entry.reason)for(const project of ['desktop-chromium','mobile-chromium'])
+      pending.set(project+':'+key,entry);
+  }
+  let index=0,setup=0;
+  function visit(s){
+    for(const spec of s.specs)for(const t of spec.tests){
+      const row=rows[index++];
+      if(t.projectId==='auth-setup'){check(spec.file==='auth.setup.js');setup++;}
+      else check(['desktop-chromium','mobile-chromium'].includes(t.projectId));
+      const key=t.projectId+':'+spec.file+':'+spec.line;
+      const entry=pending.get(key);
+      if(!entry)check(row.clean||(diagnostic&&t.projectId!=='auth-setup'&&
+        row.status==='unexpected'&&row.outcomes.length===1&&['failed','timedOut'].includes(row.outcomes[0])));
+      else{
+        const notes=t.annotations.filter(a=>a.type==='skip'||a.type==='fixme');
+        check(entry.title===spec.title&&notes.length===1&&notes[0].type==='skip'&&
+          notes[0].description===entry.reason&&row.status==='skipped'&&
+          row.outcomes.length===1&&row.outcomes[0]==='skipped'&&!t.results[0].error&&
+          !t.results[0].errors?.length&&(t.results[0].retry??0)===0);
+        pending.delete(key);
+        ignored.push(row.id);
+      }
+    }
+    for(const child of s.suites||[])visit(child);
+  }
+  report.suites.forEach(visit);
+  check(setup===1&&!pending.size);
+  return ignored.sort();
+}
+module.exports={compare,collect,compareCompact,locations,partition};

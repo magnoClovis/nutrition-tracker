@@ -18,7 +18,7 @@ map('backup-modal.js firebase-backup-internal.js firebase-backup-merge-internal.
 map('choice-field.js', 'choice-field.visual pantry-choice-field.visual profile-choice-field.visual metrics-choice-field.visual');
 map('searchable-choice-field.js', 'searchable-choice-field.visual pantry-choice-field.visual');
 map('tests/smoke/meal-suggestion-pantry.js', 'choice-field.visual selection-controls.visual');
-map('tests/smoke/ci-preparation.cjs','backup-preview-diagnostic desktop-diary.visual temporal-field.visual');
+map('tests/smoke/ci-preparation.cjs','app.smoke backup-preview-diagnostic desktop-diary.visual temporal-field.visual');
 
 const specPattern = /^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/;
 const isPublic = file => /^tests\/smoke\/(initial-loading|registration-progressive)\.visual\.spec\.js(:\d+)?$/.test(file);

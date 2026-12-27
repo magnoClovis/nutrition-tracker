@@ -38,20 +38,33 @@ function rehearsal(runtime,report,config,discover,source,onVerified,affected=[])
     }));
     const target={inventory,ids:inventory.map(i=>i.id)};
     let filter;
-    const plan=verifyFilter(diagnosticPlan(report,target,invalidate),target,list,flags=>{
+    const obligations=diagnosticPlan(report,target,invalidate);
+    // Exclusions are diagnostic only. Never count them as passes or feed
+    // them into reconcile(). A touched contract remains an obligation.
+    let excluded=[];
+    if(runtime==='legacy'&&obligations.mode==='candidate'&&
+       analyze(report).rows.some(row=>row.status==='unexpected')){
+      try{
+        const reviewed=require('./ci-auth-parity.cjs').partition(runtime,report,true);
+        excluded=reviewed.filter(id=>!invalidate.has(id)&&obligations.ids.includes(id));
+        obligations.ids=obligations.ids.filter(id=>!excluded.includes(id));
+      }catch{ /* Keep every unresolved obligation, including unreviewed skips. */ }
+    }
+    const plan=verifyFilter(obligations,target,list,flags=>{
       filter=flags.slice(2);
       return discover(flags);
     });
     if(plan.mode!=='candidate') return fallback;
     const selected=new Set(plan.ids);
     const rows=analyze(report).rows;
-    const outside=rows.filter(r=>!selected.has(r.id));
+    const outside=rows.filter(r=>!selected.has(r.id)&&!excluded.includes(r.id));
     const outsideCaseMs=outside.reduce((n,r)=>n+r.durationMs,0);
     if(!Number.isSafeInteger(outsideCaseMs))return fallback;
     if(onVerified)onVerified({filter,ids:plan.ids});
     return {mode:'diagnostic',reuse:false,expected:inventory.length,selected:selected.size,
       missing:inventory.length-rows.length,notClean:rows.filter(r=>!r.clean).length,
       cleanIncluded:rows.filter(r=>r.clean&&selected.has(r.id)).length,
+      ...(excluded.length?{reviewedExclusions:excluded.length}:{}),
       outsideFilter:outside.length,outsideCaseMs,savingsMs:null};
   } catch {return fallback;}
 }

@@ -8,6 +8,7 @@ on:
 permissions:
   actions: read
   contents: read
+  pull-requests: read
 
 jobs:
   compare:
@@ -34,3 +35,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ github.event.workflow_run.id }}
         run: node scripts/ci-duration-history.cjs "$SOURCE_RUN"
+      - name: Cross-check merged PR against main (advisory)
+        if: always() && !cancelled() && github.event.workflow_run.run_attempt == 1
+        timeout-minutes: 2
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id }}
+        run: node scripts/ci-integrated-review.cjs "$SOURCE_RUN"

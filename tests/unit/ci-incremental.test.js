@@ -144,6 +144,20 @@ test('only an isolated document title selects orchestration and splash in draft'
   assert.equal(inspect(after,'index.html\0firestore.rules\0').mode,'full');
 });
 
+test('focused draft checks Vite first, retaining both scopes and failing on either error',()=>{
+  const {runDraft}=require('../../scripts/ci-focused');
+  for(const specs of [[smoke],[splash,smoke],[splash]]){
+    const calls=[];
+    runDraft(specs,(suite,files)=>{assert.deepEqual(files,specs);calls.push(suite);});
+    assert.deepEqual(calls,specs.includes(smoke)?['vite','legacy']:['legacy','vite']);
+  }
+  for(const fail of ['vite','legacy']){
+    const calls=[];
+    assert.throws(()=>runDraft([smoke],suite=>{calls.push(suite);if(suite===fail)throw Error('failed');}));
+    assert.deepEqual(calls,fail==='vite'?['vite']:['vite','legacy']);
+  }
+});
+
 test('public pair isolates output, drops credentials, waits for both and propagates failures',async()=>{
   const {publicPair}=require('../../scripts/ci-focused');
   const started=[];

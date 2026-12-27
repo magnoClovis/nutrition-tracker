@@ -1,5 +1,7 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+27/12/2026 — Candidato: partition verifica individualmente as dez exceções modulares em dois dispositivos por arquivo, título, linha e motivo, com preparação única. A prévia de falha pode separá-las de casos aprovados; não remove casos afetados pelo diff. Em dúvida, manter obrigações. Um resumo antigo com 211 limpos de 221 não comprova os dez motivos. A bateria legada continua obrigatória.
+
 26/12/2026 — ci-smoke-observation reutiliza a descoberta e emite CI_OPT_MAINTENANCE com contagens de linhas por padrão, não número de execuções. Amostra Vite: 28 arquivos, 16 linhas com reload, 4 com espera fixa, 4 com sinais específicos de runtime e 2 com newContext. As esperas incluem restauração de fixtures e observação de prévia; não remover automaticamente. Sem novo Playwright ou nomes de cenários no resumo. Reverter retirando a chamada maintenance. A equivalência de asserções ainda exige revisão.
 
 26/12/2026 — Piloto local. O seletor choice-field:46 já não encontrava o teste (:34). ci-auth-parity.cjs resolve seis títulos exatos por arquivo e verifica a identidade no relatório. Ausência ou duplicidade bloqueia o recorte. --list: 13 casos em quatro arquivos por ambiente, incluindo preparação. ci-legacy-review discrimina campos divergentes sem expor valores; ci-field-batch bloqueia execução em divergência. Descoberta repetida: 221 comuns, zero diferenças nessa amostra. Não equivale a execução nem permite aposentar o legado.

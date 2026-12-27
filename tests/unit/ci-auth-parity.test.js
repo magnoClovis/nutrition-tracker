@@ -47,6 +47,47 @@ test('capture Vite in memory before legacy clears the shared directory',()=>{
   assert.throws(()=>collect(()=>fixture('legacy')));
 });
 
+test('complete observations classify only exact annotated legacy exceptions',()=>{
+  const {partition}=require('../../scripts/ci-auth-parity.cjs');
+  assert.equal(partition('legacy',fixture('legacy')).length,10);
+  assert.deepEqual(partition('vite',fixture('vite')),[]);
+  for(const mutate of [s=>s[1].tests[0].annotations[0].description='other',
+    s=>s[1].tests[0].annotations[0].type='fixme',s=>s.shift(),s=>s.splice(1,1),
+    s=>s[1].tests[0].results.push({duration:2,status:'skipped'}),
+    s=>s[0].tests[0].status='skipped',s=>s[1].title='other']){
+    const r=fixture('legacy');mutate(r.suites[0].specs);
+    assert.throws(()=>partition('legacy',r));
+  }
+});
+
+test('diagnostic legacy replay separates reviewed exceptions from passes, always includes setup',()=>{
+  const {rehearsal}=require('../../scripts/ci-retry-preview.cjs');
+  const report=fixture('legacy'),specs=report.suites[0].specs;
+  for(const s of specs)s.tests[0].projectName=s.tests[0].projectId;
+  const failed=specs[6].tests[0];
+  failed.status='unexpected';failed.results[0].status='failed';
+  const config={metadata:report.config.metadata,projects:['auth-setup','desktop-chromium','mobile-chromium']
+    .map(name=>({name,dependencies:name==='auth-setup'?[]:['auth-setup']}))};
+  function discover(flags){
+    const list=structuredClone(report);
+    list.suites[0].title='sample.spec.js';
+    for(const s of list.suites[0].specs){
+      s.tests[0].results=[];s.title??='setup';
+    }
+    if(flags.length>2)list.suites[0].specs=list.suites[0].specs.filter(s=>
+      new RegExp(flags[3]).test([s.tests[0].projectId,'sample.spec.js',s.title].join(' ')));
+    return list;
+  }
+  const run=()=>rehearsal('legacy',report,config,discover,()=>'',undefined);
+  const out=run();
+  assert.equal(out.selected,2);
+  assert.equal(out.reviewedExclusions,10);
+  assert.equal(out.outsideFilter,1);
+  assert.equal(out.reuse,false);
+  specs[1].tests[0].annotations[0].description='not reviewed';
+  assert.equal(run().selected,12);
+});
+
 function fixture(runtime) {
   const specs=[];
   function add(file,line,projectId,description) {

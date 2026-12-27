@@ -2,6 +2,13 @@
 
 27/12/2026 — #389 e #390 integrados até e07c564, revisão 51980806258, main 52014559035 e Pages 52026021612 verdes. O recorte após correção é diagnóstico local, o relatório de cadência é consultivo, o gate integral segue obrigatório. Evidências e métricas nos registros da frente Principal.
 
+### Candidato local após #390 — 27/12/2026
+
+- Para artefato de PR use TROFIA_RETRY_SOURCE=pr no processo de node scripts/ci-retry-local.cjs vite ID TENTATIVA --preview. Omitir para main. --run e --run-after-fix SHA_ORIGINAL somente com fila livre e coordenador; --cost também aceita PR com tentativa seguinte do mesmo run, SHA, branch, árvore, ambiente e inventário, logs de ambos os jobs e snapshots íntegros. Exigir árvore limpa, job e JSON correspondentes, mesmo repositório, commit de integração com segundo pai igual ao head e árvore igual à origem. Recusar combinação de bases, relatório adulterado ou ausência de evidência. Não importar resultado do recorte como aprovação.
+- Vite vem primeiro nos drafts focados autenticados para expor falhas do ambiente distribuído mais cedo. Se falhar, o draft falha. Ordem da integral inalterada.
+- ci-duration.yml consulta PR e jobs em leitura. ci-integrated-review.cjs RUN_MAIN distingue full, divergent e matched, sem reutilizar nem publicar. Só primeira tentativa, repositório interno, duas árvores e pais correspondentes, checkout dos dois jobs, versão da suíte, inventário, ambiente, dependências, build, workflow e exceções verificadas. A saída é consultiva; a prova independente de integridade ainda é necessária.
+- O evento schedule de ci.yml consulta às 03:17 UTC; não é publicação Pages. A partir da última integral verde de main confirmada: 30 dias ou 15 com pelo menos dez alterações técnicas na janela anterior de 15 dias. Consulta leve não reinicia a data. Sem evidência segura, revisar manualmente; com fila ocupada, adiar. Os jobs pesados mantêm o grupo exclusivo. Reversão: remover evento e etapa periodic juntos, reverter modo de plan; para comparação remover só a etapa consultiva e leitura de PRs.
+
 ### Consolidação no #390 — 26/12/2026, validação pendente
 
 - Ordem: coletar preflight, unitários, Worker e Functions. Instalar Chromium no job legado somente com os quatro verdes. Na falta de sucesso explícito de qualquer verificação obrigatória, o job falha; o agregador ainda exige os dois jobs completos. Em ci-run-timing.cjs, ausência por falha anterior comprovada significa blockedBeforeBrowser e durações nulas, não zero. Não usar esse caso para calcular economia.

@@ -1,7 +1,7 @@
 'use strict';
 // Offline shell only: no Firebase, app bundle, server or authenticated storage.
 const {chromium}=require('@playwright/test');
-const {prepareTemporal}=require('../tests/smoke/ci-preparation.cjs');
+const {prepareTemporal,openNavigation}=require('../tests/smoke/ci-preparation.cjs');
 const {setAppLanguage}=require('../tests/smoke/test-helpers');
 const assert=require('node:assert/strict');
 const html=require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../index.html'),'utf8');
@@ -21,10 +21,17 @@ async function sample(browser,width,mode){
       window.storage={set:async(k,v)=>localStorage.setItem(k,v)};
       window.addEventListener('DOMContentLoaded',()=>window.hideInitialLoading());
     });
-    await prepareTemporal(page,info,'open',async()=>{
+    const open=async()=>{
       await page.goto(url,{waitUntil:'domcontentloaded'});
       await page.locator('#loading').waitFor({state:'detached',timeout:15000});
-    },mode);
+    };
+    if(process.argv[2]==='--navigation'){
+      await openNavigation(page,open,info,mode);
+      assert.equal(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),false);
+      assert.equal(loads,1);
+      return {width,mode,loads,ms:JSON.parse(info.annotations[0].description).ms};
+    }
+    await prepareTemporal(page,info,'open',open,mode);
     for(const lang of ['pt','en','es']){
       await prepareTemporal(page,info,lang,()=>setAppLanguage(page,lang),mode);
       assert.deepEqual(await page.evaluate(()=>[localStorage.appLang,localStorage.language,
