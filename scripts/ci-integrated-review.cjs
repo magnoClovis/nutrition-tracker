@@ -41,8 +41,7 @@ function review(repo,id,api,log,diagnose=()=>{}){
     const run=candidates.sort((a,b)=>b.id-a.id)[0];
     check(run.run_attempt===1&&run.conclusion==='success'&&Number.isSafeInteger(run.id)&&run.id>0);
     const pair=['legacy','vite'].map(runtime=>{
-      phase='pr-'+runtime;
-      return source(repo,run,runtime,api,log,'success');
+      return source(repo,run,runtime,api,log,'success',step=>{phase='pr-'+runtime+'-'+step;});
     });
     phase='structure';
     const proof=structuralProof(repo,pr.number,run.id,pair[0].checkout,api,(_,sha)=>{
@@ -54,7 +53,9 @@ function review(repo,id,api,log,diagnose=()=>{}){
     const first=comparePair(pair,proof.tree,pair[0].checkout);
     phase='main-jobs';
     const jobs=api('actions/runs/'+id+'/attempts/1/jobs?per_page=100');
-    const actual=['legacy','vite'].map(runtime=>observation(repo,main,runtime,jobs,log,'success'));
+    const actual=['legacy','vite'].map(runtime=>observation(repo,main,runtime,jobs,log,'success',
+      step=>{phase='main-'+runtime+'-'+step;}));
+    phase='compare';
     const second=comparePair(actual,proof.tree,main.head_sha);
     const differences=identical.filter(k=>pair.some((x,i)=>x[k]!==actual[i][k]));
     if(!first||!second||JSON.stringify(pair[0].reviewedSkips)!==JSON.stringify(actual[0].reviewedSkips))

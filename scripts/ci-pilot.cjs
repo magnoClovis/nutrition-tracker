@@ -92,9 +92,13 @@ async function dispatch(groups,workers,adapter) {
   const plan = structuredClone(groups);
   if (!waves(plan,workers)) return {status:'invalid'};
   for (const g of plan) {
-    if (g.authenticated === false) continue;
+    if (g.authenticated === false) {
+      if(g.isolation!=null)return {status:'invalid'};
+      continue;
+    }
     const ids = ['account','port','directory','fixture'].map(key=>g.isolation?.[key]);
-    if (g.authenticated !== true || new Set(ids).size!==4 || !ids.every(id=>g.resources.includes(id)))
+    if (g.authenticated !== true || new Set(ids).size!==4 || !ids.every(id=>g.resources.includes(id)) ||
+        new Set(g.resources).size!==g.resources.length)
       return {status:'invalid'};
   }
   const pending = new Map(plan.map(g=>[g.id,g]));
@@ -127,4 +131,50 @@ async function dispatch(groups,workers,adapter) {
   return {status:'review',completed};
 }
 
-module.exports = {periodic,obsoleteDrafts,replacement,cacheTrial,alerts,dispatch};
+// Sandbox only: exercise the real local lock protocol, never the default
+// account lock or remote lease. Every rehearsal owns a fresh private root.
+function rehearsalLocks(){
+  const fs=require('node:fs'),path=require('node:path');
+  const {acquireLocalLock,releaseLocalLock}=require('../tests/smoke/authenticated-suite-coordinator');
+  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'trofia-ci-isolation-'));
+  const keys=new Set();
+  let closed=false;
+  function acquire(id,resources){
+    if(closed||!Array.isArray(resources)||!resources.length||
+       !resources.every(k=>typeof k==='string'&&/^[a-f0-9]{64}$/.test(k))||
+       new Set(resources).size!==resources.length)throw Error('Invalid rehearsal');
+    const locks=[];
+    function release(){
+      for(const lock of locks.reverse()){
+        releaseLocalLock(lock);
+        if(fs.existsSync(lock.lockPath))throw Error('Unconfirmed rehearsal release');
+      }
+      locks.length=0;
+      return true;
+    }
+    try{
+      for(const key of [...resources].sort()){
+        keys.add(key);
+        locks.push(acquireLocalLock({env:{LOCALAPPDATA:path.join(root,key)}}));
+      }
+      return release;
+    }catch(error){
+      release();
+      if(error.code==='authenticated-smoke-local-run-active')return null;
+      throw error;
+    }
+  }
+  function close(){
+    if(closed)return;
+    for(const key of keys){
+      const folder=path.join(root,key);
+      fs.rmdirSync(path.join(folder,'Trofia'));
+      fs.rmdirSync(folder);
+      keys.delete(key);
+    }
+    fs.rmdirSync(root);
+    closed=true;
+  }
+  return {acquire,close};
+}
+module.exports = {periodic,obsoleteDrafts,replacement,cacheTrial,alerts,dispatch,rehearsalLocks};

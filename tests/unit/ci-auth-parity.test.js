@@ -28,6 +28,22 @@ test('compact parity requires exact inventories and never claims skip reasons',(
   });
   assert.deepEqual(compareCompact(pair,...lists),{matched:13,commonClean:3,modularOnly:10,
     skipReasonsVerified:false,retire:false});
+  const {digest}=require('../../scripts/ci-job-proof.cjs');
+  pair.sha='a'.repeat(40);
+  const inventory=digest(pair.legacy.cases.map(c=>c.id).sort());
+  const jobs=['legacy','vite'].map(runtime=>({
+    runtime,checkout:pair.sha,tree:'b'.repeat(40),inventoryDigest:inventory,observedIds:inventory,
+    expected:13,observed:13,clean:runtime==='vite'?13:3,pending:runtime==='vite'?0:10,
+    allClean:runtime==='vite',reviewedSkips:pair[runtime].cases.filter(c=>c.kind==='other').map(c=>c.id).sort(),
+    environment:inventory,dependencies:inventory,suiteSources:inventory,workflow:inventory,buildInputs:inventory
+  }));
+  const real=compareCompact(pair,...lists,jobs);
+  assert.ok(real.skipReasonsVerified&&!real.retire);
+  for(const change of [j=>j[0].reviewedSkips[0]=digest('unexpected'),j=>j[1].tree='x',
+    j=>j[1].checkout='x',j=>j[0].missing=1,j=>j[1].observedIds=digest('other')]){
+    const copy=structuredClone(jobs);change(copy);
+    assert.throws(()=>compareCompact(pair,...lists,copy));
+  }
   for(const mutate of [p=>p.vite.runId++,p=>p.legacy.cases.pop(),p=>p.vite.cases[2].id='other',
     p=>p.legacy.cases[0].kind='other',p=>p.legacy.cases[1].kind='failure']){
     const copy=structuredClone(pair);mutate(copy);

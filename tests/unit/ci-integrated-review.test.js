@@ -53,9 +53,11 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
     const git=(cmd,...args)=>{
       if(cmd==='rev-parse')return sha;
       if(cmd==='merge-base')return before;
-      if(cmd==='diff')return ['index.html',...(patch.docs||[])].map(file=>
+      if(cmd==='diff')return ['index.html',...(patch.docs||[]),...(args.at(-1)===head&&patch.extraHead?['README.txt']:[])].map(file=>
         (args.includes('--raw')?':100644 100644 '+before+' '+head+' M\0':'')+file+'\0').join('');
       if(cmd==='show'&&args[0]==='-s')return [tree,before,head].join(' ');
+      if(patch.color)return '<head>\n  <title>App</title>\n  <meta name="theme-color" content="'+
+        (args[0].startsWith(before)?'#123456':patch.color)+'"/>\n</head>';
       return '<head>\n  <title>'+(args[0].startsWith(before)?'Old':'New')+'</title>\n</head>';
     };
     return candidate({repo:'org/repo',sha,before,git,now:Date.parse(when),
@@ -63,8 +65,19 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
       log:id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(f.logs[id]),...patch});
   };
   assert.deepEqual(check(),{mode:'integration',pr:7,run:1});
+  assert.equal(check({color:'#abcdef'}).mode,'integration');
+  assert.equal(check({color:'red'}).mode,'full');
+  assert.equal(check({color:'#abcdef',recent:()=>false}).mode,'full');
+  for(const key of ['environment','workflow','dependencies','suiteSources','buildInputs']){
+    const phases=[];
+    assert.equal(check({diagnose:p=>phases.push(p)},f=>f.logs[12][key]=digest('changed')).mode,'full');
+    assert.deepEqual(phases,[key]);
+  }
   assert.equal(check({docs:['documentation/historico/registro.md','documentation/estado-atual/RESUMO-STATUS.md']}).mode,'integration');
   assert.equal(check({docs:['documentation/PADRAO-DOCUMENTACAO.md']}).mode,'full');
+  assert.equal(check({extraHead:true}).mode,'full');
+  for(const key of ['globalErrors','missing'])
+    assert.equal(check({},f=>delete f.logs[11][key]).mode,'full');
   for(const patch of [{recent:()=>false},{inputs:{}},{sha:head},{before:head},{api:()=>null},
     {now:Date.parse(when)+86400001},{git:()=>''}])assert.equal(check(patch).mode,'full');
   for(const mutate of [f=>f.logs[12].environment=digest('other'),f=>f.logs[11].reviewedSkips.pop(),
@@ -73,6 +86,14 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
     assert.equal(check({},mutate).mode,'full');
 });
 
+test('fallback separates unavailable logs from invalid evidence without forwarding raw errors',()=>{
+  const {data}=fixture();
+  for(const [log,stage] of [[()=>{throw Error('private');},'log-read'],[()=>'invalid','log-check']]){
+    const phases=[];
+    assert.deepEqual(review(data['actions/runs/2'].repository.full_name,2,p=>data[p],log,p=>phases.push(p)),{mode:'full',reuse:false,publish:false});
+    assert.deepEqual(phases,['pr-legacy-'+stage]);
+  }
+});
 test('correlate both provider jobs without authorizing reuse or publishing',()=>{
   const f=fixture();
   assert.deepEqual(f.read(),{mode:'matched',reuse:false,publish:false,pr:7,run:1,differences:[]});

@@ -1,6 +1,34 @@
 const {decide}=require('../../scripts/ci-periodic.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
+test('calendar checks live branch again and defers concurrent or incomplete queues',()=>{
+  const {schedule}=require('../../scripts/ci-periodic.cjs');
+  const repo='org/repo',sha='a'.repeat(40),repository={full_name:repo};
+  const env={GITHUB_EVENT_NAME:'schedule',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:repo,
+    GITHUB_SHA:sha,GITHUB_RUN_ID:'22'};
+  const at=new Date(now-16*day).toISOString();
+  const run={id:1,run_attempt:1,event:'push',head_branch:'main',head_sha:sha,repository,
+    head_repository:repository,path:'.github/workflows/ci.yml',status:'completed',conclusion:'success',
+    run_started_at:at,updated_at:at};
+  const jobs=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']
+    .map(name=>({name,run_id:1,head_sha:sha,status:'completed',conclusion:'success',run_attempt:1,
+      started_at:at,completed_at:at}));
+  function runAt(state,count=10){
+    let reads=0;
+    return schedule(env,now,(cmd,arg,path)=>{
+      if(cmd==='git')return arg==='rev-parse'?sha:Array.from({length:count},(_,i)=>String(i).repeat(40)).join('\n');
+      if(path.endsWith('branches/main'))return JSON.stringify({commit:{sha:++reads>1&&state==='changed'?'b'.repeat(40):sha}});
+      if(path.includes('workflows/ci.yml'))return JSON.stringify({workflow_runs:[run,{id:22}]});
+      if(path.includes('/jobs?'))return JSON.stringify({total_count:4,jobs});
+      const active=path.includes('status='+state+'&');
+      return JSON.stringify({total_count:active||state==='incomplete'?1:0,workflow_runs:active?[{id:7}]:[]});
+    });
+  }
+  assert.equal(runAt('free',9),'recent');
+  assert.equal(runAt('free'),'full');
+  for(const state of ['changed','incomplete','in_progress','queued','pending','waiting','requested'])
+    assert.equal(runAt(state),'busy');
+});
 const now=Date.parse('2026-12-26T17:00:00Z'),day=86400000;
 function check(age,count,patch={},modify=()=>{}){
   const at=new Date(now-age*day).toISOString();

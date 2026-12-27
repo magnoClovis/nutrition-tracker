@@ -36,7 +36,7 @@ function run(suite, specs, project) {
   execFileSync(process.execPath, [require.resolve('@playwright/test/cli'), ...args], {stdio: 'inherit', env});
 }
 
-// Only the two reviewed public specs. The runtimes serve distinct ports;
+// Only reviewed public specs. The runtimes serve distinct ports;
 // override the default shared output and reporters before starting either.
 function verifyPublic(runtime,specs,report,list){
   if(report.config.metadata.trofiaRuntime!==runtime || report.config.workers!==1)
@@ -83,7 +83,12 @@ function runDraft(specs,execute=run,runtime='both'){
   if(!Array.isArray(specs)||!specs.length) throw Error('Empty selection');
   const publicOnly=specs.every(require('./ci-incremental').isPublic);
   const suites=publicOnly?['legacy','vite']:runtime==='vite'?['vite']:['vite','legacy'];
-  for(const suite of suites)execute(suite,specs);
+  for(const suite of suites){
+    if(!publicOnly&&suite==='legacy'&&runtime==='mixed'){
+      const keep=require('./ci-incremental').legacySubset(specs);
+      execute(suite,keep.length?keep:specs);
+    }else execute(suite,specs);
+  }
 }
 
 if (require.main === module) {
@@ -103,7 +108,10 @@ if (require.main === module) {
           {env:{...env,PLAYWRIGHT_JSON_OUTPUT_FILE:file},stdio:'inherit'});
         child.once('error',reject);
         child.once('close',code=>{
-          if(code!==0)return resolve(code);
+          if(code!==0){
+            if(code===1)require('./ci-public-replay.cjs').countercheck(runtime,file,specs);
+            return resolve(code);
+          }
           try{
             inventories.push(verifyPublic(runtime,specs,JSON.parse(fs.readFileSync(file,'utf8')),list));
             resolve(code);

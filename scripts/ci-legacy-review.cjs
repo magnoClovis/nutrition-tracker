@@ -128,4 +128,61 @@ function maintenance(list,read){
   }
   return totals;
 }
-module.exports = {audit,retirementTrial,maintenance,runtimeSpecific};
+// Estimate the exposure of a smaller legacy lane. Not an executable selector:
+// fixture side effects and shared helpers still require manual review.
+function exposure(list,cases,read){
+  const rows=inventory(list),ids=analyze(list).rows;
+  const byId=new Map(cases.map(c=>[c.id,c]));
+  if(byId.size!==cases.length||rows.size!==cases.length)throw Error('Incomplete timing data');
+  const keep=new Map(),result={preserved:0,review:0,reviewCaseMs:0,retire:false};
+  let index=0;
+  for(const {file} of rows.values()){
+    const sample=byId.get(ids[index++].id);
+    if(!sample||!Number.isSafeInteger(sample.durationMs)||sample.durationMs<0||
+       !['clean','other'].includes(sample.kind))throw Error('Invalid sample');
+    if(!keep.has(file))keep.set(file,runtimeSpecific(read(file))||
+      ['auth.setup.js','initial-loading.visual.spec.js','app-orchestration.spec.js','app.smoke.spec.js'].includes(file));
+    if(keep.get(file)||sample.kind!=='clean')result.preserved++;
+    else {result.review++;result.reviewCaseMs+=sample.durationMs;}
+  }
+  if(!Number.isSafeInteger(result.reviewCaseMs))throw Error('Invalid total');
+  return result;
+}
+// Triage only. Scan local CommonJS dependencies without executing helpers.
+// A shared import is not proof that the platform-specific branch executed.
+function reviewCases(list,cases,read){
+  const expected=exposure(list,cases,read);
+  const entries=[...inventory(list).values()],samples=new Map(cases.map(c=>[c.id,c]));
+  const sources=new Map();
+  function source(file){
+    if(!sources.has(file))sources.set(file,read(file));
+    return sources.get(file);
+  }
+  function dependencies(file,seen){
+    if(seen.has(file))return;
+    seen.add(file);
+    const text=source(file);
+    if(/\brequire\s*\(\s*[^'"\s]|\bimport\s*\(/.test(text))seen.add('?');
+    for(const [,name] of text.matchAll(/\brequire\s*\(\s*['"](\.[^'"]+)['"]\s*\)/g)){
+      if(name==='../../firebase-config-internal.js'){seen.add('firebase-config-internal.js (root)');continue;}
+      if(!/^\.\/[a-z0-9.-]+$/.test(name)){seen.add('?');continue;}
+      const child=name.slice(2)+(/\.(c?js)$/.test(name)?'':'.js');
+      try{dependencies(child,seen);}catch{seen.delete(child);seen.add('?');}
+    }
+  }
+  const result=[];
+  for(const [i,row] of analyze(list).rows.entries()){
+    const {file}=entries[i],sample=samples.get(row.id);
+    if(sample.kind!=='clean'||runtimeSpecific(source(file))||
+       ['auth.setup.js','initial-loading.visual.spec.js','app-orchestration.spec.js','app.smoke.spec.js'].includes(file))continue;
+    const deps=new Set();
+    dependencies(file,deps);
+    deps.delete(file);
+    const indirect=[...deps].filter(d=>d==='?'||d.endsWith(' (root)')||runtimeSpecific(source(d))).sort();
+    result.push({id:row.id,file,project:row.project,caseMs:sample.durationMs,indirect});
+  }
+  if(result.length!==expected.review||result.reduce((n,r)=>n+r.caseMs,0)!==expected.reviewCaseMs)
+    throw Error('Partial case review');
+  return result;
+}
+module.exports = {audit,retirementTrial,maintenance,runtimeSpecific,exposure,reviewCases};

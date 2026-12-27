@@ -2,6 +2,10 @@
 // Schedule events only. Insufficient history is not proof of a missed deadline.
 const day=86400000;
 function check(ok){if(!ok)throw Error('Incomplete schedule history');}
+function deadline(end,count){
+  check(Number.isSafeInteger(end)&&end>0&&Number.isSafeInteger(count)&&count>=0);
+  return end+(count>=10?15:30)*day;
+}
 function shortIntegration(run,page){
   if(run.event!=='push'||run.run_attempt!==1||run.conclusion!=='success'||page.total_count!==page.jobs.length)return false;
   const pass=['plan','Main - verified title integration'];
@@ -46,8 +50,7 @@ function decide(now,repo,sha,records,readJobs,changes){
     if(age<15*day)return 'recent';
     check(/^[a-f0-9]{40}$/.test(run.head_sha));
     const count=changes(end,run.head_sha);
-    check(Number.isSafeInteger(count)&&count>=0);
-    return age>=(count>=10?15:30)*day?'full':'recent';
+    return now>=deadline(end,count)?'full':'recent';
   }
   return 'review';
 }
@@ -62,12 +65,12 @@ function activity(exec,end,ref){
   check(ids.length<=10&&new Set(ids).size===ids.length&&ids.every(id=>/^[a-f0-9]{40}$/.test(id)));
   return ids.length;
 }
-function schedule(env,now=Date.now()){
+function schedule(env,now=Date.now(),execute){
   const repo=env.GITHUB_REPOSITORY,sha=env.GITHUB_SHA;
   check(env.GITHUB_EVENT_NAME==='schedule'&&env.GITHUB_REF==='refs/heads/main'&&
     /^[\w-]+\/[\w.-]+$/.test(repo)&&/^[1-9]\d*$/.test(env.GITHUB_RUN_ID));
-  const exec=(cmd,...args)=>require('node:child_process').execFileSync(cmd,args,
-    {encoding:'utf8',timeout:15000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']});
+  const exec=execute||((cmd,...args)=>require('node:child_process').execFileSync(cmd,args,
+    {encoding:'utf8',timeout:15000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
   const api=path=>JSON.parse(exec('gh','api','repos/'+repo+'/'+path));
   check(api('branches/main').commit.sha===sha&&exec('git','rev-parse','HEAD').trim()===sha);
   const runs=api('actions/workflows/ci.yml/runs?branch=main&per_page=100').workflow_runs
@@ -93,4 +96,4 @@ if(require.main===module){
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'mode='+(action==='full'?'full':'defer')+'\nspecs=[]\n');
   if(action==='review')console.log('::warning::Review full CI history. No authenticated tests started.');
 }
-module.exports={decide,schedule,activity,shortIntegration};
+module.exports={decide,schedule,activity,shortIntegration,deadline};

@@ -93,7 +93,7 @@ if (require.main===module) {
 }
 // Compact artifacts lack skip reasons. Match reviewed locations, but never
 // mistake an "other" result for proof of the reason or equivalent assertions.
-function compareCompact(pair,left,right){
+function compareCompact(pair,left,right,observations,read){
   check(pair.legacy.runId===pair.vite.runId);
   const index=(report,runtime)=>{
     const {rows,globalErrors}=analyze(report);
@@ -115,7 +115,7 @@ function compareCompact(pair,left,right){
   const a=index(left,'legacy'),b=index(right,'vite');
   check(a.size===b.size);
   const reviewed=new Set();
-  for(const [location,{reason}] of locations())if(reason)
+  for(const [location,{reason}] of locations(read))if(reason)
     for(const project of ['desktop-chromium','mobile-chromium'])reviewed.add(project+':'+location);
   let commonClean=0,modularOnly=0;
   for(const [id,x] of a){
@@ -130,7 +130,17 @@ function compareCompact(pair,left,right){
     }
   }
   check(!reviewed.size);
-  return {matched:a.size,commonClean,modularOnly,skipReasonsVerified:false,retire:false};
+  if(observations){
+    const {digest}=require('./ci-job-proof.cjs');
+    const [legacy,vite]=observations;
+    check(observations.length===2&&/^[a-f0-9]{40}$/.test(pair.sha)&&legacy.checkout===pair.sha&&vite.checkout===pair.sha&&
+      require('./ci-integrated-review.cjs').comparePair(observations,legacy.tree,pair.sha));
+    const skipped=[...a].filter(([,v])=>v.kind==='other').map(([id])=>id).sort();
+    check(legacy.expected===a.size&&legacy.inventoryDigest===digest([...a.keys()].sort())&&
+      JSON.stringify(skipped)===JSON.stringify(legacy.reviewedSkips));
+    for(const key of ['workflow','dependencies','suiteSources','buildInputs'])check(legacy[key]===vite[key]);
+  }
+  return {matched:a.size,commonClean,modularOnly,skipReasonsVerified:!!observations,retire:false};
 }
 // Validate the full report, not just totals: a skipped setup or a different
 // skipped case is not interchangeable with the reviewed Vite-only contracts.
