@@ -17,6 +17,7 @@ const {
 test.describe('authenticated ChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   async function openAddScreen(page) {
     await dismissTutorialIfVisible(page);

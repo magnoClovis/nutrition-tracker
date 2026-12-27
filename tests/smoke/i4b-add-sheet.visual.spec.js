@@ -21,8 +21,9 @@ const {
 test.describe('I4-B Add sheet orchestration', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
-  async function openIsolatedApp(browser, baseURL, viewport) {
+  async function openIsolatedApp(browser, baseURL, viewport, firstReader = false) {
     const context = await browser.newContext({
       baseURL,
       viewport,
@@ -31,9 +32,15 @@ test.describe('I4-B Add sheet orchestration', () => {
     await installCiAppCheckForContext(context);
     const page = await context.newPage();
     await interceptOptionalExternalApis(page);
-    const errors = await openApp(page);
-    await dismissTutorialIfVisible(page);
-    return { context, errors, page };
+    if (firstReader) require('./auth-retry.cjs').track(page, test.info(), AUTH_STATE_PATH, AUTH_STATE_PATH);
+    try {
+      const errors = await openApp(page);
+      await dismissTutorialIfVisible(page);
+      return { context, errors, page };
+    } catch (error) {
+      await context.close();
+      throw error;
+    }
   }
 
   async function openManualAdd(page, route = 'manual', action) {
@@ -215,7 +222,7 @@ test.describe('I4-B Add sheet orchestration', () => {
   });
 
   async function exerciseRecentMeal(browser, baseURL, verifyPersistence, mobile = false) {
-    const snapshotReader = await openIsolatedApp(browser, baseURL);
+    const snapshotReader = await openIsolatedApp(browser, baseURL, undefined, true);
     const dates = await snapshotReader.page.evaluate(() => {
       const today = window.DateUtils.localToday();
       return Array.from({length: 14}, (_, i) => window.DateUtils.addCivilDays(today, -i - 1));

@@ -3,10 +3,68 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const retry = require('../smoke/backup-retry.cjs');
-const env = {TROFIA_BACKUP_RETRY:'1', GITHUB_ACTIONS:'true', GITHUB_JOB:'test',
+const retry = require('../smoke/auth-retry.cjs');
+const env = {TROFIA_AUTH_RETRY:'1', GITHUB_ACTIONS:'true', GITHUB_JOB:'test',
   GITHUB_RUN_ID:'123', GITHUB_RUN_ATTEMPT:'1', GITHUB_SHA:'a'.repeat(40)};
 const project = {name:'desktop-chromium'};
+test('one permission per case, four per job; a fifth incident blocks approval', t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'trofia-auth-permit-'));
+  t.after(()=>fs.rmdirSync(dir));
+  const runtime={...project,outputDir:dir};
+  const reporter=new retry();
+  for(const [key,value] of Object.entries(env)){
+    const old=process.env[key];
+    t.after(()=>{if(old===undefined)delete process.env[key];else process.env[key]=old;});
+    process.env[key]=value;
+  }
+  const notices=[];
+  reporter.notify=note=>notices.push(note);
+  for(let n=0;n<5;n++){
+    const item={...scenario,id:'case'+n,parent:{project:()=>runtime}};
+    const info={testId:item.id,project:runtime,retry:1};
+    reporter.onTestEnd(item,result);
+    if(n===4)assert.throws(()=>retry.consume(info,env));
+    else {
+      retry.consume(info,env);
+      reporter.onTestEnd(item,{retry:1,status:'passed',errors:[]});
+      assert.equal(reporter.onEnd({status:'passed'}),undefined);
+    }
+  }
+  assert.equal(notices.length,4);
+  assert.deepEqual(reporter.onEnd({status:'passed'}),{status:'failed'});
+});
+test('transient startup requires a single visible overlay and bounded evidence',()=>{
+  const boot='bootstrap-dom loading=true hidden=false hide-requested=true app-main=true root-content=true document=complete phase=';
+  const faults=Object.assign([],{diagnostics:[]});
+  const fade={running:true,elapsed:1250,end:2240};
+  assert.equal(retry.transient(boot+'splash-hide',faults,fade),true);
+  for(const patch of [{running:false},{elapsed:-1},{elapsed:2240},{end:3000},{end:NaN}])
+    assert.equal(retry.transient(boot+'splash-hide',faults,{...fade,...patch}),false);
+  const response='phase=bootstrap source=response kind=http-error domain=firestore.googleapis.com path=/ method=GET status=';
+  for(const status of [401,403,429,500,502,503,504]){
+    faults.diagnostics=[response+status];
+    for(const phase of ['preferences','daily-hydration'])
+      assert.equal(retry.transient(boot+phase,faults,null),[502,503,504].includes(status));
+    for(const phase of ['profile-error','bootstrap-error','app-check-error','auth-restore'])
+      assert.equal(retry.transient(boot+phase,faults,fade),false);
+  }
+  faults.diagnostics.push(response+403);
+  assert.equal(retry.transient(boot+'preferences',faults,null),false);
+  faults.push('critical');
+  assert.equal(retry.transient(boot+'splash-hide',faults,fade),false);
+});
+test('reject missing proof, foreign cases, retries and additional teardown errors',()=>{
+  const attempt={retry:0,status:'failed',errors:[{message:'app-bootstrap-failed; sanitized diagnostics:'}],
+    annotations:[{type:'ci-initial-transient'},{type:'ci-authenticated-scope'}]};
+  for(const bad of [{retry:1},{status:'timedOut'},{errors:[...attempt.errors,{}]},
+    {annotations:attempt.annotations.slice(0,1)},{annotations:attempt.annotations.slice(1)},
+    {errors:[{message:'assertion failed'}]}])
+    assert.equal(retry.authorize(scenario,{...attempt,...bad},env),false);
+  assert.equal(retry.authorize({...scenario,location:{file:'auth.setup.js'}},attempt,env),false);
+  const reporter=new retry();
+  reporter.pending.add('missing');
+  assert.deepEqual(reporter.onEnd({status:'passed'}),{status:'failed'});
+});
 const scenario = {parent:{project:()=>project},id:'backup',expectedStatus:'passed',retries:1,
   timeout:90000,location:{file:'authenticated-flows.spec.js'},
   title:'exports, previews, imports, and verifies a real backup round trip'};
@@ -15,7 +73,7 @@ const result = {status:'timedOut',retry:0,errors:[{message:'Test timeout of 9000
 
 test('backup replay requires scoped CI, exact timeout and confirmed restoration',()=>{
   for (const change of [{GITHUB_JOB:'quick'},{GITHUB_ACTIONS:''},{GITHUB_RUN_ATTEMPT:'2'},
-    {TROFIA_BACKUP_RETRY:''},{GITHUB_SHA:''},{GITHUB_RUN_ID:''}])
+    {TROFIA_AUTH_RETRY:''},{GITHUB_SHA:''},{GITHUB_RUN_ID:''}])
     assert.equal(retry.enabled({...env,...change}),false);
   for (const change of [{status:'failed'},{retry:1},{annotations:[]},{errors:[]},
     {errors:[...result.errors,{}]},{errors:[{message:'Timeout waiting for assertion'}]}])

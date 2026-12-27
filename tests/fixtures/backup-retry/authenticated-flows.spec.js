@@ -1,5 +1,5 @@
 const {test:base,expect}=require('@playwright/test');
-const retry=require('../../smoke/backup-retry.cjs');
+const retry=require('../../smoke/auth-retry.cjs');
 const test=base.extend({
   state: async ({}, use, info)=>{
     await use({});

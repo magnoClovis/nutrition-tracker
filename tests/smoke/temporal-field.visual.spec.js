@@ -15,6 +15,7 @@ const {
 test.describe('authenticated TemporalField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   const prepareThemes = require('./ui-field-preparation.cjs');
 

@@ -17,6 +17,7 @@ const {
 test.describe('authenticated GenericDialog visual and accessibility contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   const template = JSON.stringify([{
     id: 's9-template',

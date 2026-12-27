@@ -18,7 +18,7 @@ module.exports = defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [
-    ['./tests/smoke/backup-retry.cjs'],
+    ['./tests/smoke/auth-retry.cjs'],
     ['list'],
     ['html', { open: 'never' }],
     ['json', { outputFile: 'test-results/playwright-results.json' }]

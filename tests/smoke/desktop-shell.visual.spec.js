@@ -15,6 +15,7 @@ const prepareThemes = require('./ui-field-preparation.cjs');
 test.describe('authenticated desktop shell and navigation geometry', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
 
   async function expectAlignedNavigation(page, expectedPlacement) {

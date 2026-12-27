@@ -15,6 +15,7 @@ const {
 test.describe('I4-A Diary creation menu', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   async function openCreateMenu(page) {
     await dismissTutorialIfVisible(page);

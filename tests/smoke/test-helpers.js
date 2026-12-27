@@ -206,14 +206,30 @@ async function restoreFixtureActions(actions) {
 }
 
 async function openApp(page) {
+  const retry = require('./auth-retry.cjs');
+  const initial = retry.begin(page);
+  let waitingForOverlay = false;
   const errors = collectCriticalErrors(page);
   criticalErrorsByPage.set(page, errors);
   try {
     await page.goto('index.html', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#root')).toBeVisible();
+    waitingForOverlay = true;
     await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-  } catch {
+  } catch (error) {
     const state = await readSafeBootstrapState(page);
+    if (initial && waitingForOverlay && error.matcherResult?.name === 'toHaveCount' &&
+        error.matcherResult.actual === 1 && error.matcherResult.expected === 0) {
+      const fade = await page.evaluate(() => {
+        const layer = document.getElementById('loading');
+        const animation = layer?.getAnimations().find(a => a.animationName === 'brandFade');
+        if (!animation || !layer.classList.contains('is-ready')) return null;
+        return {running: animation.playState === 'running', elapsed: animation.currentTime,
+          end: animation.effect?.getComputedTiming().endTime};
+      }).catch(() => null);
+      if (retry.transient(state, errors, fade))
+        initial.annotations.push({type:'ci-initial-transient'});
+    }
     throw new Error(`app-bootstrap-failed; sanitized diagnostics:\n${state}\n${formatSafeDiagnostics(errors)}`);
   }
   setCriticalErrorPhase(errors, 'scenario');

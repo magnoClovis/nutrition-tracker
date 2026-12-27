@@ -19,6 +19,7 @@ const {
 test.describe('Vite backup preview diagnostics', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({storageState: AUTH_STATE_PATH});
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   test('reports preview settlement and Firestore reads without importing', async ({page}, testInfo) => {
     test.setTimeout(90000);

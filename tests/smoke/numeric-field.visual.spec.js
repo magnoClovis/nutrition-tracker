@@ -14,6 +14,7 @@ const {
 test.describe('authenticated NumericField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   const food = {
     id: 'numeric-field-food',

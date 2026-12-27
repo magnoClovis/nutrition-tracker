@@ -16,6 +16,7 @@ const {
 test.describe('authenticated Metrics ChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   async function openNutritionProfile(page, labels = { metrics: /M.tricas/i, goals: 'Metas' }) {
     await clickByTutorialKeyOrText(page, 'tab-metricas', labels.metrics);

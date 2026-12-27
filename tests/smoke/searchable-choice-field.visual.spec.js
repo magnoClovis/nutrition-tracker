@@ -16,6 +16,7 @@ const {
 test.describe('authenticated SearchableChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   const fixture = {
     pantry_v2: JSON.stringify(Array.from({ length: 14 }, (_, index) => ({

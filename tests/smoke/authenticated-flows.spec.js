@@ -55,6 +55,7 @@ async function waitForSession(page) {
 test.describe('authenticated critical data flows', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   async function readStorage(page, key) {
     return page.evaluate(async (storageKey) => {
@@ -282,10 +283,8 @@ test.describe('authenticated critical data flows', () => {
   });
 
   test.describe(() => {
-    const backupRetry = require('./backup-retry.cjs');
-    test.describe.configure({ timeout: 90000, retries: backupRetry.enabled() ? 1 : 0 });
+    test.describe.configure({ timeout: 90000 });
     test('exports, previews, imports, and verifies a real backup round trip', async ({ page, mealFixture }, testInfo) => {
-      backupRetry.consume(testInfo);
       await interceptOptionalExternalApis(page);
       const errors = await openApp(page);
       setCriticalErrorPhase(errors, 'backup-round-trip');

@@ -4,7 +4,7 @@ module.exports = {
   ...baseConfig,
   metadata: {trofiaRuntime:'vite'},
   reporter: [
-    ['./tests/smoke/backup-retry.cjs'],
+    ['./tests/smoke/auth-retry.cjs'],
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report/vite' }],
     ['json', { outputFile: 'test-results/vite-playwright-results.json' }]

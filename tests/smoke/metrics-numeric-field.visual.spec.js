@@ -15,6 +15,7 @@ const {
 test.describe('authenticated Metrics weigh-in visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   // Keep the original loading assertions. On failure, distinguish a late
   // hydration from an overlay whose animation did not finish in Chromium.

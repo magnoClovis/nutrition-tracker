@@ -17,6 +17,7 @@ const {
 test.describe('authenticated CheckboxField and SliderField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   async function openMealSuggestionControls(page, diaryLabel = /Di.rio|Diary/i) {
     await clickByTutorialKeyOrText(page, 'tab-diario', diaryLabel);

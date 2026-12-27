@@ -7,6 +7,8 @@
 - **Data de conclusão:** não concluído.
 - **Propósito:** evitar repetir a matriz inteira quando só o backup esgota o tempo e o estado foi restaurado.
 - **O que se planeja fazer:** separar restauração do prazo do cenário, verificar a nota, habilitar uma contraprova no próprio job, testar recusa e instabilidade, validar legado e Vite sem dispensar CSP ou integral.
+- **Resultado da ampliação:** 118/221 casos configurados por ambiente, 18 arquivos; primeira abertura sob condições restritas e backup verificado. 1.920 unitários e ensaio Chromium offline com duas recuperações e um vizinho sem repetição. Sem prova autenticada do lote ainda.
+- **Ampliação aprovada:** avaliar os 18 arquivos autenticados, limitar a repetição à primeira abertura com evidência transitória ou restauração comprovada, preservar contratos e testar recusas sem a conta.
 - **Recursos/arquivos principais envolvidos:** authenticated-flows.spec.js, testes de contrato, relatório Playwright e CI_INCREMENTAL.
 - **Evidência local:** cenário de backup isolado por projeto; sem mudança de prazo, produto ou conta. Matriz de 221 IDs por ambiente preservada. Ver CI_INCREMENTAL. Não integra #396; falta validação autenticada.
 - **O que foi feito:** #396 tentativa 1, legado desktop 90.060 ms, página fechada ao restaurar; 210 aprovados, dez exceções, contraprova isolada 2/2 em 58,7 s. Subetapa do atraso e restauração original não comprovadas.

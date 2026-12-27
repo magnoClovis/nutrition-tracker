@@ -254,7 +254,7 @@ jobs:
         id: smoke
         continue-on-error: true
         env:
-          TROFIA_BACKUP_RETRY: '1'
+          TROFIA_AUTH_RETRY: '1'
           NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
           NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
           FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
@@ -354,7 +354,7 @@ jobs:
       - name: Run Vite Playwright smoke tests and CSP
         id: vite_smoke
         env:
-          TROFIA_BACKUP_RETRY: '1'
+          TROFIA_AUTH_RETRY: '1'
           NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
           NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
           FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
