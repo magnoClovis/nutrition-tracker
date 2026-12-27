@@ -1,5 +1,11 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+27/12/2026 — #394 integrado em 1c143fe. CI 52094676531, primeira tentativa, ambos os jobs e agregador aprovados. Sem evidência de disparo de rota curta por título, de substituição de draft ou de repetição por falha nesta revisão integral. Main 52104412395 (84 min 03 s), preflight 52104412534, Pages 52114240460 e auditoria 52114240466 verdes. Auditoria conservadora em pr-legacy; comparação local coincidente, sem reuso ou publicação pelo comparador.
+
+**Saldo pós-#394: 46/53 entregues por contrato, sete em andamento, zero não iniciadas.** D3 inventário das diferenças; J5 medida A/B do shell; I2 Vite primeiro nos recortes focados; C6 promoção restrita a mapas concordantes no rascunho; F2 proteção antes da execução focada, nunca cancelamento em curso. Estes três últimos têm implementação e testes de contrato, não comprovação de economia em uso remoto. Não confundir com reuso da aprovação.
+
+Continuam B5 contraprova seletiva, C8 equivalência pós-merge, D4/D5 paridade e retirada, E5 isolamento autenticado, E8 periodicidade e H3 comparação de cache de binários. Abaixo, planejamento histórico.
+
 ### CI-OPT-CONSOLIDADO — proposta local de 27/12, 41/53 integradas, 12 em andamento
 
 | IDs | Entrega e verificação pendente |

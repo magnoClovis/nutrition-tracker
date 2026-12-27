@@ -1,6 +1,6 @@
 # CI incremental do Trofia
 
-### 27/12/2026 — candidato consolidado posterior ao #392, não publicado
+### 27/12/2026 — #394 integrado em 1c143fe; rotas condicionais não acionadas pela revisão integral
 
 - Revisão técnica: ambos os jobs completos e agregador continuam obrigatórios. Mudança estrutural, segurança, dados ou infraestrutura nunca toma a rota curta pós-merge. Em rascunho focado, somente impacto cumulativo R1/R2 com seleção idêntica entre os dois mapas, lista explícita e sem indícios específicos do legado admite Vite sozinho. Em dúvida executar ambos. Não transportar aprovações entre SHAs.
 - F2: antes do Playwright focado, consultar o PR no mesmo repositório, número e branches. Pular apenas se já fechado ou head substituído. Se a consulta falhar, manter o teste. Nenhum cancelamento, limpeza de outro job ou liberação forçada de conta.
