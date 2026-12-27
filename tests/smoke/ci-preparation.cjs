@@ -61,4 +61,21 @@ async function prepareTemporal(page, info, phase, action, mode='reduced') {
     }
   }
 }
-module.exports = {prepareBackup,backupMode,diaryLayouts,prepareTemporal};
+// Only the 3 locales x 4 tabs. No preference persists into navigation.
+async function openNavigation(page,open,info,mode='reduced'){
+  if(!['baseline','reduced'].includes(mode))throw Error('Invalid navigation mode');
+  const started=performance.now();
+  if(mode==='reduced')await page.emulateMedia({reducedMotion:'reduce'});
+  let failed=false;
+  try{return await open(page);}
+  catch(error){failed=true;throw error;}
+  finally{
+    if(mode==='reduced'){
+      try{await page.emulateMedia({reducedMotion:null});}
+      catch(error){if(!failed)throw error;}
+    }
+    info.annotations.push({type:'navigation-open',
+      description:JSON.stringify({mode,ms:Math.round(performance.now()-started)})});
+  }
+}
+module.exports = {prepareBackup,backupMode,diaryLayouts,prepareTemporal,openNavigation};

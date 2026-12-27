@@ -2,6 +2,22 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {prepareBackup,backupMode} = require('../smoke/ci-preparation.cjs');
 
+test('navigation restores motion on success or error without changing locale or retrying',async()=>{
+  const {openNavigation}=require('../smoke/ci-preparation.cjs');
+  for(const mode of [undefined,'baseline','reduced'])for(const fail of [true,false]){
+    const calls=[],info={annotations:[]};
+    const page={emulateMedia:async v=>calls.push(v.reducedMotion)};
+    const result=openNavigation(page,async p=>{
+      assert.equal(p,page);calls.push('open');
+      if(fail)throw Error('boot');
+      return 42;
+    },info,mode);
+    if(fail)await assert.rejects(result,/boot/);else assert.equal(await result,42);
+    assert.deepEqual(calls,mode==='baseline'?['open']:['reduce','open',null]);
+    assert.equal(JSON.parse(info.annotations[0].description).mode,mode??'reduced');
+  }
+});
+
 test('TemporalField keeps each locale reload and restores motion before assertions',async()=>{
   const {prepareTemporal}=require('../smoke/ci-preparation.cjs');
   for(const mode of [undefined,'baseline','reduced']){

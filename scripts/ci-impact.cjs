@@ -69,7 +69,7 @@ function classify(changes) {
     if (change.status !== 'M') return full();
     if (file === 'tests/smoke/ci-preparation.cjs') {
       level = Math.max(level,3);
-      ['backup-preview-diagnostic','desktop-diary.visual','temporal-field.visual'].forEach(include);
+      ['app.smoke','backup-preview-diagnostic','desktop-diary.visual','temporal-field.visual'].forEach(include);
       continue;
     }
     if (file === 'tests/smoke/ui-field-preparation.cjs') {

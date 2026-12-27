@@ -83,6 +83,19 @@ test('retry demo confines Playwright cleanup to its own ignored directory',()=>{
   assert.notEqual(config.outputDir,path.resolve(__dirname,'../../test-results'));
 });
 
+test('PR retry cost rejects a mismatched checkout, inventory, environment or suite',()=>{
+  const {bindSnapshot}=require('../../scripts/ci-retry-local.cjs');
+  const {digest}=require('../../scripts/ci-job-proof.cjs');
+  const ids=digest(['a','b']);
+  const item={tree:'tree',observedIds:ids,inventoryDigest:ids,missing:0,expected:2,observed:2,
+    clean:1,environment:'os',dependencies:'deps',buildInputs:'inputs',runtime:'vite',workflow:'wf',suiteSources:'suite'};
+  const snap={cases:[{id:'b',kind:'clean'},{id:'a',kind:'failure'}],
+    environment:digest(['os','deps','inputs']),suiteDigest:digest(['vite','wf','suite',ids])};
+  bindSnapshot(item,snap,'tree');
+  for(const key of Object.keys(item))assert.throws(()=>bindSnapshot({...item,[key]:'changed'},snap,'tree'));
+  assert.throws(()=>bindSnapshot(item,{...snap,cases:[snap.cases[0],snap.cases[0]]},'tree'));
+});
+
 test('accept only the matching failed main push and bounded artifact',()=>{
   const repository={full_name:'owner/name'};
   const run={id:1,head_sha:sha,run_attempt:1,event:'push',head_branch:'main',status:'completed',
@@ -91,6 +104,12 @@ test('accept only the matching failed main push and bounded artifact',()=>{
     expired:false,size_in_bytes:100,digest:'sha256:'+'1'.repeat(64)};
   const verify=(r,m)=>verifyArtifact({...meta,...m},{...run,...r},'vite',1,repository.full_name,sha);
   verify();
+  const pr={...run,event:'pull_request',head_branch:'feature'};
+  assert.throws(()=>verifyArtifact(meta,pr,'vite',1,repository.full_name,sha));
+  verifyArtifact(meta,pr,'vite',1,repository.full_name,sha,true);
+  assert.throws(()=>verifyArtifact(meta,run,'vite',1,repository.full_name,sha,true));
+  assert.throws(()=>verifyArtifact(meta,{...pr,head_repository:{full_name:'fork/repo'}},
+    'vite',1,repository.full_name,sha,true));
   for(const patch of [{event:'pull_request'},{head_branch:'other'},{head_sha:'x'},{run_attempt:2},
     {path:'other'},{head_repository:{full_name:'other'}},{conclusion:'success'}])
     assert.throws(()=>verify(patch));

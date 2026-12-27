@@ -1,5 +1,7 @@
 # CI-OPT-UI — preparação de campos
 
+27/12/2026 — Piloto Principal, isolado em app.smoke.spec.js e ci-preparation.cjs: TROFIA_NAV_PREPARATION=reduced reduz movimento somente na abertura dos 24 casos de abas, restaurando antes da interação. Agora padrão reduced, reversível com TROFIA_NAV_PREPARATION=baseline. Não muda produto nem testes de animação. Comparação: node scripts/ci-temporal-timing.cjs --navigation BASE.json REDUCED.json. A/B autenticado serial em d2bbaf2: 100/100, quatro grupos de 25 incluindo preparação, zero falhas, pulos ou instabilidade. Mesmos 24 IDs por ambiente. Vite 154.645 → 104.053 ms; legado 135.567 → 91.555 ms (arredondados). Uma amostra por variante, sem extrapolar para a CI integral.
+
 ## 26/12/2026 — extensão local pelo Principal, base 067208f
 
 26/12/2026 — A/B local 87c380f: 68/68 limpos (quatro rodadas de 17, IDs pareados). Legado 388901,964 → 334914,945 ms; Vite 395766,811 → 350320,354 ms. Uma amostra por variante, sem inferir ganho da CI inteira. Gate remoto pendente.

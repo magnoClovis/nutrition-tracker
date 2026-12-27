@@ -47,9 +47,51 @@ function compare(before,after){
 }
 if(require.main===module){
   try{
-    check(process.argv.length===4);
-    console.log(JSON.stringify(compare(...process.argv.slice(2).map(f=>
+    const nav=process.argv[2]==='--navigation';
+    check(process.argv.length===(nav?5:4));
+    console.log(JSON.stringify((nav?compareNavigation:compare)(...process.argv.slice(nav?3:2).map(f=>
       JSON.parse(require('node:fs').readFileSync(f,'utf8'))))));
   }catch{console.error('Temporal comparison unavailable');process.exitCode=1;}
 }
-module.exports={timing,compare};
+function navigation(report){
+  const {rows,globalErrors}=analyze(report);
+  const runtime=report.config.metadata.trofiaRuntime;
+  check(!globalErrors&&['legacy','vite'].includes(runtime));
+  const selected=new Map();
+  let index=0,mode;
+  function visit(s){
+    for(const spec of s.specs)for(const test of spec.tests){
+      const row=rows[index++];
+      if(spec.file!=='app.smoke.spec.js'||!/^opens the (diary|foods|week|metrics) tab in (Portuguese|English|Spanish)$/.test(spec.title))continue;
+      const key=test.projectId+':'+spec.title;
+      check(row.clean&&['desktop-chromium','mobile-chromium'].includes(test.projectId)&&!selected.has(key));
+      const notes=test.annotations.filter(x=>x.type==='navigation-open');
+      check(notes.length===1);
+      const data=JSON.parse(notes[0].description);
+      mode??=data.mode;
+      check(['baseline','reduced'].includes(mode)&&data.mode===mode&&Number.isSafeInteger(data.ms)&&
+        data.ms>=0&&data.ms<=row.durationMs+1);
+      selected.set(key,{id:row.id,ms:data.ms,duration:row.durationMs});
+    }
+    for(const child of s.suites||[])visit(child);
+  }
+  report.suites.forEach(visit);
+  check(selected.size===24);
+  return {runtime,mode,selected};
+}
+function compareNavigation(before,after){
+  const a=navigation(before),b=navigation(after);
+  check(a.runtime===b.runtime&&a.mode==='baseline'&&b.mode==='reduced');
+  const projects={};
+  for(const [key,left] of a.selected){
+    const right=b.selected.get(key);
+    check(right?.id===left.id);
+    const group=projects[key.split(':')[0]]??={cases:0,openMs:[0,0],caseMs:[0,0]};
+    group.cases++;
+    group.openMs[0]+=left.ms;group.openMs[1]+=right.ms;
+    group.caseMs[0]+=left.duration;group.caseMs[1]+=right.duration;
+    check([...group.openMs,...group.caseMs].every(Number.isSafeInteger));
+  }
+  return {runtime:a.runtime,projects,savingsMs:null};
+}
+module.exports={timing,compare,compareNavigation};

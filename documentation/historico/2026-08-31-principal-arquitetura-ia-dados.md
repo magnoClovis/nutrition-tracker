@@ -1,5 +1,9 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### CI-OPT-INTEGRADO — 27/12/2026, base ac88e24
+
+A/B autenticado serial em d2bbaf2: 100/100, quatro grupos de 25 incluindo preparação, zero falhas, pulos ou instabilidade. Mesmos 24 IDs por ambiente. Vite 154.645 → 104.053 ms; legado 135.567 → 91.555 ms (arredondados). Uma amostra por variante, sem extrapolar para a CI integral. A7 reduz movimento somente na abertura dos 24 casos, restaura inclusive em erro. PR #390, run 51958551254 em 1092d81, tentativas 1 e 2, artefato 17919707994: reprodução do filtro com inventário local equivalente por ID. Vite: preparação + falha 100.617 ms, demais 219 casos limpos 2.948.404 ms na repetição. Duração acumulada, não economia realizada; não dispensa o gate. O controle #381 não forneceu os dois snapshots necessários. E8: uma consulta Git limitada a dez commits técnicos na primeira linha de pais, em vez de inspecionar cada commit separadamente. 1.896/1.896 unitários. Sem mudanças no produto. Integração e métricas remotas pendentes.
+
 ### CI-OPT — resultados integrados das revisões #389 e #390 (27/12/2026)
 
 **#389 — piloto de repetição e custo.** Primeiro commit 25/12 12:18:08 UTC, merge 067208f em 26/12 08:01:57 UTC. Preflight 51792187194, draft 51792187167 (falha e recuperação de Vite) e revisão 51812798599 verde em 0cf6cb6. Main 51919033430 verde na terceira tentativa; Pages 51947900451 verde. Recorte coordenado 2/2, não dispensa o gate. B4/B5/J2 seguem em evolução.
@@ -11,6 +15,19 @@ Minutos de CI: 298 min 43 s (17923 s; leve 27 s; pesada 17896 s; união 17896 s;
 
 Tempo decorrido: 11 h 48 min 16 s (42496 s)
 Minutos de CI: 255 min 49 s (15349 s; leve 51 s; pesada 15298 s; união 15299 s; sobreposição 50 s)
+
+### [CI-OPT-INTEGRADO] - Continuação após #390
+
+- **Status:** em andamento.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge
+- **Minutos de CI:** 0 min; não iniciado
+- **Propósito:** diminuir o custo da repetição e verificar se PR e main testaram o mesmo conteúdo.
+- **O que se planeja fazer:** consolidar recorte autenticado de falha, comparação pós-merge, navegação, prioridade e calendário antes de validar remotamente.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, app.smoke, ci-preparation, testes de contrato, ci.yml e ci-duration.yml.
+- **O que foi feito:** 26–27/12, cópia isolada e07c564. #381, 51293329131/1, artefato 17653733112 vinculado ao checkout fd5ac72, à árvore da cabeça e ao relatório pelo digest. Corrigida a derivação da identidade do job para o formato de pares chave/valor do produtor. Prévia sobre inventário local, não execução de #381: 4 de 221 (3 falhas e setup), 217 fora; 3.552.349 ms acumulados, não economia de parede. Controle offline 3→1 sem aprovação. #385: 51593403670 versus 51611306985, faltou a evidência específica das exceções. Recusado reuso. Sem alteração de produto, Play, publicação, conta ou UIUX. Busca de consumidores por verifyArtifact, previewLocal, ci-preparation, runDraft, CI_OPT_OBSERVATION, workflow_run, schedule e Trofia - integral em scripts, workflows, smoke e unitários. Primeiro ensaio 1.893/1.894 porque a instalação isolada ignorou postinstall; aplicado o postinstall existente apenas na dependência instalada da cópia. Nova execução 1.894/1.894, zero pulos. Sem validação autenticada nesta etapa.
+- **PRs/commits relacionados:** base #390, sem novo PR até consolidar e conferir a fila.
 
 26/12/2026 — #390, lote consolidado localmente, sem aprovação remota transferida. Par público 1+1: legado 26/26 em 126.891,581 ms e Vite 26/26 em 126.116,414 ms, simultâneos, sem skips ou flaky, IDs conferidos com a descoberta. Sem ganho de tempo global demonstrado. TemporalField no Vite: controle autenticado 3/3, preparação desktop 14.464 → 5.504 ms e móvel 14.797 → 4.614 ms; casos 19.911 → 9.839 e 19.045 → 8.751 ms. Com a redução também no legado, usar reduced na preparação, restaurar movimento antes das interações. Reverter com TROFIA_TEMPORAL_PREPARATION=baseline. Alvos A4, A6, A8, C5, E1, E3 e E9. Manter 31/53 concluídas e 22 abertas até comprovação e integração; I2 e repetição após correção continuam parciais.
 

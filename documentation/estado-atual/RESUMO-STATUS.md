@@ -2,6 +2,16 @@
 
 27/12/2026 — Trofia-Principal. #389 (067208f) e #390 (e07c564) integrados. Main 51919033430 e 52014559035, Pages 51947900451 e 52026021612 verdes. No escopo do #390: A4 agrupamento por tema, A6 preparação temporal, A8 medição por fase, C5 título e consumidores, E1 par público 1+1, E3 inventário de manutenção e E9 calendário consultivo. Com a integração deste registro: 38 feitas, 15 em progresso, zero não iniciadas. Os três lotes continuam em andamento. Não significa retirar o legado, publicar automaticamente por calendário ou aprovar resultados parciais. Registros anteriores são históricos.
 
+### [CI-OPT-INTEGRADO] - Continuação dos três lotes após #390
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar reexecuções redundantes preservando o gate obrigatório e a publicação.
+- **O que se planeja fazer:** priorizar B4/B5/J2 (recorte de falhas de PR, impacto e custo), C5/C6/C8/F2 (procedência, comparação pós-merge e substituição conservadora); avaliar no mesmo lote A7/D3/D4/D5/H3/I2 (preparações, legado, cache e ordem), E5/E8/J5 (isolamento, periodicidade e ganho). Sem segunda conta, retirada do legado ou dispensa sem evidência.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-*, testes unitários, workflows e CI_OPT_POLITICAS.
+- **O que foi feito:** base ac88e24 após #391. Em 27/12, 1.896 unitários verdes, navegação autenticada 100/100, redução na abertura ativada nesse recorte. #390: diagnóstico identifica 2/221 obrigatórios na repetição Vite; demais 219 limpos na segunda tentativa, sem aprovação seletiva. Prévia #381 selecionou 4/221; comparação #385 recusou reuso por ausência de registro das exceções. Calendário, navegação e ordem de draft preparados localmente, sem dispensar CI. Este agrupamento não cria itens adicionais nas 53 entregas.
+
 26/12/2026 — #390, lote consolidado localmente, sem aprovação remota transferida. Par público 1+1: legado 26/26 em 126.891,581 ms e Vite 26/26 em 126.116,414 ms, simultâneos, sem skips ou flaky, IDs conferidos com a descoberta. Sem ganho de tempo global demonstrado. TemporalField no Vite: controle autenticado 3/3, preparação desktop 14.464 → 5.504 ms e móvel 14.797 → 4.614 ms; casos 19.911 → 9.839 e 19.045 → 8.751 ms. Com a redução também no legado, usar reduced na preparação, restaurar movimento antes das interações. Reverter com TROFIA_TEMPORAL_PREPARATION=baseline. Alvos A4, A6, A8, C5, E1, E3 e E9. Manter 31/53 concluídas e 22 abertas até comprovação e integração; I2 e repetição após correção continuam parciais.
 
 26/12/2026 — Trofia-Principal: consolidar os três lotes abaixo no #390 a pedido do usuário. Revisão 51976505001 cancelada por decisão de agrupamento, não por falha de produto. Antes do único envio, validar preparação, concorrência pública, classificação, custos de repetição e ordenação: não iniciar smoke caro com pré-requisito vermelho; qualquer etapa obrigatória ausente continua reprovando. Sem mudança no produto ou na publicação.

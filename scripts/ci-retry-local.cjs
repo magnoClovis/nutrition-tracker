@@ -68,10 +68,10 @@ function replay(runtime,original,adapter){
     return {...plan,mode:'checked',repeatedMs,approved:false};
   }catch{return {mode:started?'unresolved':'full',reuse:false,approved:false};}
 }
-function verifyArtifact(meta,run,runtime,attempt,repo,sha){
+function verifyArtifact(meta,run,runtime,attempt,repo,sha,pr=false){
   check(['legacy','vite'].includes(runtime)&&Number.isSafeInteger(attempt)&&attempt>0&&
     Number.isSafeInteger(run.id)&&run.id>0&&run.run_attempt===attempt&&run.status==='completed'&&
-    run.event==='push'&&run.head_branch==='main'&&
+    (pr ? run.event==='pull_request' : run.event==='push'&&run.head_branch==='main')&&
     run.conclusion==='failure'&&run.path==='.github/workflows/ci.yml'&&
     run.repository.full_name===repo&&run.head_repository.full_name===repo&&run.head_sha===sha&&
     meta.workflow_run.id===run.id&&meta.workflow_run.head_sha===sha&&
@@ -80,6 +80,15 @@ function verifyArtifact(meta,run,runtime,attempt,repo,sha){
     meta.size_in_bytes<=32000000&&/^sha256:[a-f0-9]{64}$/.test(meta.digest));
 }
 const options={maxBuffer:32000000,timeout:30000,stdio:['pipe','pipe','pipe']};
+function bindSnapshot(item,snap,tree){
+  const {digest}=require('./ci-job-proof.cjs');
+  const ids=digest(snap.cases.map(c=>c.id).sort());
+  check(item.tree===tree&&item.observedIds===ids&&item.inventoryDigest===ids&&
+    item.missing===0&&item.observed===snap.cases.length&&item.expected===snap.cases.length&&
+    item.clean===snap.cases.filter(c=>c.kind==='clean').length&&
+    snap.environment===digest([item.environment,item.dependencies,item.buildInputs])&&
+    snap.suiteDigest===digest([item.runtime,item.workflow,item.suiteSources,ids]));
+}
 function readArtifact(runtime,id,attempt,sha,adapter){
   check(Number.isSafeInteger(id)&&id>0&&Number.isSafeInteger(attempt)&&attempt>0);
   const api=path=>execFileSync('gh',['api','repos/{owner}/{repo}/actions/'+path],options);
@@ -88,11 +97,22 @@ function readArtifact(runtime,id,attempt,sha,adapter){
   check(meta.id===id&&Number.isSafeInteger(runId)&&runId>0);
   const run=JSON.parse(api('runs/'+runId+'/attempts/'+attempt));
   const repo=execFileSync('gh',['repo','view','--json','nameWithOwner','--jq','.nameWithOwner'],options).toString().trim();
-  verifyArtifact(meta,run,runtime,attempt,repo,sha);
+  verifyArtifact(meta,run,runtime,attempt,repo,sha,!!adapter.prTree);
+  const {source,digest}=require('./ci-job-proof.cjs');
+  const proof=info=>source(repo,info,runtime,
+      path=>JSON.parse(execFileSync('gh',['api','repos/'+repo+'/'+path],options)),
+      job=>api('jobs/'+job+'/logs').toString('utf8'),info.conclusion);
+  let item;
+  if(adapter.prTree){
+    item=proof(run);
+    check(item.tree===adapter.prTree);
+  }
   adapter.snapshots=()=>{
     const second=JSON.parse(api('runs/'+runId+'/attempts/'+(attempt+1)));
     check(second.id===runId&&second.run_attempt===attempt+1&&second.head_sha===sha&&
       second.workflow_id===run.workflow_id&&second.status==='completed'&&
+      second.head_branch===run.head_branch&&second.event===run.event&&second.path===run.path&&
+      second.head_repository.full_name===repo&&
       ['success','failure'].includes(second.conclusion)&&second.repository.full_name===repo);
     const data=JSON.parse(api('runs/'+runId+'/artifacts?per_page=100'));
     check(data.total_count===data.artifacts.length);
@@ -106,11 +126,14 @@ function readArtifact(runtime,id,attempt,sha,adapter){
       const snap=extract(a,base+'.json');
       check(snap.runId===runId&&snap.endedAt>=Date.parse(info.run_started_at)&&
         snap.endedAt<=Date.parse(info.updated_at)+999);
+      if(item)bindSnapshot(info===run?item:proof(info),snap,adapter.prTree);
       return snap;
     }
     return {first:snapshot(run),next:snapshot(second)};
   };
-  return extract(meta,'test-results/'+(runtime==='vite'?'vite-':'')+'playwright-results.json');
+  const report=extract(meta,'test-results/'+(runtime==='vite'?'vite-':'')+'playwright-results.json');
+  if(item)check(digest(report)===item.reportDigest);
+  return report;
   function extract(meta,name){
   const zip=api('artifacts/'+meta.id+'/zip');
   check(zip.length===meta.size_in_bytes&&meta.digest==='sha256:'+createHash('sha256').update(zip).digest('hex'));
@@ -136,7 +159,13 @@ if(require.main===module){
       const affected=require('./ci-retry-preview.cjs').afterFix(path,sha,git);
       adapter.preview=(...args)=>previewLocal(...args,affected);
     }
-    const original=readArtifact(runtime,Number(id),Number(attempt),changed?path:sha,mode==='--cost'?adapter:{});
+    const base=changed?path:sha;
+    const input=mode==='--cost'?adapter:{};
+    if(process.env.TROFIA_RETRY_SOURCE){
+      check(process.env.TROFIA_RETRY_SOURCE==='pr');
+      input.prTree=git('rev-parse',base+'^{tree}');
+    }
+    const original=readArtifact(runtime,Number(id),Number(attempt),base,input);
     if(mode==='--compare')adapter.execute=()=>({code:0,report:JSON.parse(readFileSync(path,'utf8'))});
     if(mode==='--run'||changed)adapter.execute=args=>{
       const {resolve,dirname}=require('node:path');
@@ -164,4 +193,4 @@ if(require.main===module){
     if(!['checked','diagnostic','measured'].includes(result.mode))process.exitCode=1;
   }catch{console.error('Retry unavailable; retain full gate.');process.exitCode=1;}
 }
-module.exports={exact,replay,verifyArtifact,measure};
+module.exports={exact,replay,verifyArtifact,measure,readArtifact,bindSnapshot};

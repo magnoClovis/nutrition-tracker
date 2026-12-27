@@ -64,6 +64,10 @@ if(require.main===module){
     const git=ref=>execFileSync('git',['rev-parse','--verify',ref],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
     const list=discover(runtime);
     const item=observe(runtime,report,process.env,readFileSync,git,list);
+    if(!item.missing){
+      try { item.reviewedSkips=require('./ci-auth-parity.cjs').partition(runtime,report); }
+      catch { item.reviewedSkips=null; }
+    }
     console.log('CI_OPT_OBSERVATION '+JSON.stringify(item));
     try {
       console.log('CI_OPT_TEMPORAL '+JSON.stringify(require('./ci-temporal-timing.cjs').timing(report)));
