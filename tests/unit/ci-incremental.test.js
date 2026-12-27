@@ -139,11 +139,33 @@ test('only an isolated document title selects orchestration and splash in draft'
     return args.includes('--raw')?':100644 100644 '+base.sha+' '+head.sha+' M\0index.html\0':paths;
   });
   assert.equal(inspect(after).mode,'focused');
+  assert.equal(inspect(after,'index.html\0documentation/estado-atual/RESUMO-STATUS.md\0').mode,'focused');
+  const {titleScope}=require('../../scripts/ci-impact.cjs');
+  for (const other of ['documentation/PADRAO-DOCUMENTACAO.md','documentation/historico/../foo.md',
+    'tests/unit/ci-impact.test.js','index.html','documentation/estado-atual/x.js']) {
+    assert.equal(titleScope(['index.html',other]),false);
+  }
   assert.deepEqual(inspect(after).specs,['tests/smoke/app-orchestration.spec.js',splash]);
   assert.equal(inspect(after+'\n<script></script>').mode,'full');
   assert.equal(inspect(after,'index.html\0firestore.rules\0').mode,'full');
 });
 
+test('only mapped draft checks without runtime branches may defer legacy to the full gate',()=>{
+  const {draftRuntime}=require('../../scripts/ci-incremental');
+  const {runDraft}=require('../../scripts/ci-focused');
+  const planFor=(name,risk='R2',other=event)=>{
+    const specs=['tests/smoke/'+name+'.spec.js'];
+    return draftRuntime(other,{mode:'focused',specs},()=>({risk,mode:'advisory',specs}));
+  };
+  assert.equal(planFor('desktop-shell.visual'),'vite');
+  assert.equal(planFor('desktop-shell.visual','R3'),'both');
+  assert.equal(planFor('desktop-shell.visual','R2',{}),'both');
+  for(const name of ['choice-field.visual','temporal-field.visual','authenticated-flows','backup-preview-diagnostic','i4b-add-sheet.visual'])
+    assert.equal(planFor(name),'both');
+  const calls=[];
+  runDraft(['tests/smoke/desktop-shell.visual.spec.js'],s=>calls.push(s),'vite');
+  assert.deepEqual(calls,['vite']);
+});
 test('focused draft checks Vite first, retaining both scopes and failing on either error',()=>{
   const {runDraft}=require('../../scripts/ci-focused');
   for(const specs of [[smoke],[splash,smoke],[splash]]){
@@ -198,6 +220,19 @@ test('parallel public run requires both devices, the expected runtime and clean 
   assert.throws(()=>check(tests));
 });
 
+test('only a confirmed stale or closed same-repository draft may release its slot before smoke',()=>{
+  const {current}=require('../../scripts/ci-draft-current.cjs');
+  const repo='org/repo',ref={repo:{full_name:repo},sha:'a'.repeat(40)};
+  const old={number:1,draft:true,state:'open',head:{...ref,ref:'feature'},base:{...ref,ref:'main'}};
+  const live={...old,head:{...old.head,sha:'b'.repeat(40)}};
+  const run=p=>current({pull_request:old},p,repo);
+  assert.ok(run(old));
+  assert.equal(run(live),false);
+  assert.equal(run({...old,state:'closed'}),false);
+  assert.ok(run({...live,number:2}));
+  assert.ok(run({...live,head:{...live.head,repo:{full_name:'fork/repo'}}}));
+  assert.ok(current({pull_request:{...old,draft:false}},live,repo));
+});
 test('only authenticated jobs use the shared queue and the final check requires both jobs', () => {
   const workflow = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
   assert.match(workflow, /types: .*ready_for_review/);

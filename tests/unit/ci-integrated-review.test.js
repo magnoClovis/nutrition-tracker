@@ -36,6 +36,43 @@ function fixture(){
     {total_count:1,workflow_runs:[data['actions/runs/1']]};
   return {data,logs,read:()=>review(repo,2,p=>data[p],id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(logs[id]))};
 }
+test('only a fresh verified first-attempt same-tree title merge can use the integration job',()=>{
+  const {candidate}=require('../../scripts/ci-main-integration.cjs');
+  const [sha,head,before,tree]=['a','b','c','e'].map(x=>x.repeat(40));
+  const when='2026-12-26T14:00:00Z';
+  const check=(patch={},mutate=()=>{})=>{
+    const f=fixture();
+    const jobs=f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs;
+    for(const job of jobs){
+      job.runner_name='runner';job.labels=['windows-2022'];
+      const steps=job.id===11?['Run preflight','Run unit tests','Run Worker tests','Run Functions emulator tests',
+        'Run legacy Playwright smoke tests','Fail job when a verification failed']:['Run Vite Playwright smoke tests and CSP'];
+      for(const name of steps)job.steps.push({name,status:'completed',conclusion:'success'});
+    }
+    mutate(f);
+    const git=(cmd,...args)=>{
+      if(cmd==='rev-parse')return sha;
+      if(cmd==='merge-base')return before;
+      if(cmd==='diff')return ['index.html',...(patch.docs||[])].map(file=>
+        (args.includes('--raw')?':100644 100644 '+before+' '+head+' M\0':'')+file+'\0').join('');
+      if(cmd==='show'&&args[0]==='-s')return [tree,before,head].join(' ');
+      return '<head>\n  <title>'+(args[0].startsWith(before)?'Old':'New')+'</title>\n</head>';
+    };
+    return candidate({repo:'org/repo',sha,before,git,now:Date.parse(when),
+      inputs:f.logs[11],recent:()=>true,api:p=>p==='branches/main'?{commit:{sha}}:f.data[p],
+      log:id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(f.logs[id]),...patch});
+  };
+  assert.deepEqual(check(),{mode:'integration',pr:7,run:1});
+  assert.equal(check({docs:['documentation/historico/registro.md','documentation/estado-atual/RESUMO-STATUS.md']}).mode,'integration');
+  assert.equal(check({docs:['documentation/PADRAO-DOCUMENTACAO.md']}).mode,'full');
+  for(const patch of [{recent:()=>false},{inputs:{}},{sha:head},{before:head},{api:()=>null},
+    {now:Date.parse(when)+86400001},{git:()=>''}])assert.equal(check(patch).mode,'full');
+  for(const mutate of [f=>f.logs[12].environment=digest('other'),f=>f.logs[11].reviewedSkips.pop(),
+    f=>f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[1].steps.pop(),
+    f=>f.data['actions/runs/1'].run_attempt++,f=>f.data['pulls/7'].merged=false])
+    assert.equal(check({},mutate).mode,'full');
+});
+
 test('correlate both provider jobs without authorizing reuse or publishing',()=>{
   const f=fixture();
   assert.deepEqual(f.read(),{mode:'matched',reuse:false,publish:false,pr:7,run:1,differences:[]});

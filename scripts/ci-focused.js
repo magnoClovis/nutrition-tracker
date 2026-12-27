@@ -79,10 +79,11 @@ async function publicPair(specs, launch, source=process.env) {
 
 // Production Vite first for focused authenticated drafts. Never overlap
 // accounts. Preserve the existing order for public rollback and direct calls.
-function runDraft(specs,execute=run){
+function runDraft(specs,execute=run,runtime='both'){
   if(!Array.isArray(specs)||!specs.length) throw Error('Empty selection');
   const publicOnly=specs.every(require('./ci-incremental').isPublic);
-  for(const suite of publicOnly?['legacy','vite']:['vite','legacy'])execute(suite,specs);
+  const suites=publicOnly?['legacy','vite']:runtime==='vite'?['vite']:['vite','legacy'];
+  for(const suite of suites)execute(suite,specs);
 }
 
 if (require.main === module) {
@@ -111,7 +112,7 @@ if (require.main === module) {
       })).then(()=>{
         require('node:assert/strict').deepEqual(inventories[0],inventories[1]);
       }).catch(()=>{console.error('Public matrix failed');process.exitCode=1;});
-    } else runDraft(specs);
+    } else runDraft(specs,run,process.env.TROFIA_DRAFT_RUNTIME);
   } else {
     const [suite, spec, project] = process.argv.slice(2);
     run(suite, [spec], project);

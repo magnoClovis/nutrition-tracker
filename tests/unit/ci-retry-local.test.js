@@ -24,6 +24,20 @@ test('measure only comparable full attempts and preserve failures among extras',
     {endedAt:1},{cases:next.cases.slice(1)},{cases:[next.cases[0],next.cases[0]]}])
     assert.throws(()=>cost(patch));
 });
+test('reviewed legacy skips are not counted as passes or redundant work',()=>{
+  const {measure}=require('../../scripts/ci-retry-local.cjs');
+  const original=structuredClone(report);
+  const t=original.suites[0].specs[1].tests[0];
+  t.status='skipped';t.results[0].status='skipped';
+  const first={version:1,runId:1,environment:'a'.repeat(64),suiteDigest:'b'.repeat(64),
+    endedAt:1,cases:ids.map((id,i)=>({id,durationMs:7,kind:i?'other':'clean'}))};
+  const next=structuredClone(first);next.endedAt=2;
+  assert.throws(()=>measure(original,[ids[0]],first,next));
+  assert.deepEqual(measure(original,[ids[0]],first,next,[ids[1]]),{
+    requiredMs:7,extraMs:0,extraNotClean:0,requiredNotClean:0,outsideSelection:'not-applicable',savingsMs:null});
+  next.cases[1].kind='failure';
+  assert.throws(()=>measure(original,[ids[0]],first,next,[ids[1]]));
+});
 test('exact retry requires every project and only clean first passes',()=>{
   assert.equal(exact('vite',ids,report),14);
   assert.throws(()=>exact('legacy',ids,report));

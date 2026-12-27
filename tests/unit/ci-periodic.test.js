@@ -40,6 +40,30 @@ test('light daily checks never reset 15/30-day deadlines',()=>{
   assert.throws(()=>check(31,11,{},jobs=>jobs[1].head_sha='b'.repeat(40)));
   assert.throws(()=>check(31,11,{run_attempt:2}));
 });
+test('a later successful partial retry does not freeze or renew the previous full deadline',()=>{
+  const repo='org/repo',repository={full_name:repo},sha='a'.repeat(40);
+  const run={id:1,head_sha:sha,run_attempt:1,event:'push',head_branch:'main',repository,head_repository:repository,
+    status:'completed',conclusion:'success',path:'.github/workflows/ci.yml',updated_at:new Date(now-31*day).toISOString()};
+  run.run_started_at=run.updated_at;
+  const retry={...run,id:2,run_attempt:2,updated_at:new Date(now).toISOString()};
+  const jobs=r=>{
+    const names=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'].slice(r.id===2?2:0);
+    return {total_count:names.length,jobs:names.map(name=>({name,run_id:r.id,head_sha:sha,status:'completed',
+      conclusion:'success',run_attempt:r.run_attempt,started_at:r.updated_at,completed_at:r.updated_at}))};
+  };
+  assert.equal(decide(now,repo,sha,[retry,run],jobs,()=>0),'full');
+  assert.equal(decide(now,repo,sha,[retry],jobs,()=>0),'review');
+});
+test('a successful integration is never a new full baseline',()=>{
+  const {shortIntegration}=require('../../scripts/ci-periodic.cjs');
+  const run={id:9,head_sha:'a'.repeat(40),run_attempt:1,event:'push',conclusion:'success'};
+  const jobs=['plan','Main - verified title integration','Trofia - integral',
+    'Preflight, unit and legacy Playwright','Vite Playwright and CSP'].map((name,i)=>({
+      name,run_id:9,head_sha:run.head_sha,run_attempt:1,status:'completed',conclusion:i<2?'success':'skipped'}));
+  assert.ok(shortIntegration(run,{jobs,total_count:5}));
+  jobs[1].conclusion='failure';
+  assert.ok(!shortIntegration(run,{jobs,total_count:5}));
+});
 test('schedule is not a Pages push and cannot approve a deferred run',()=>{
   const read=f=>require('node:fs').readFileSync('.github/workflows/'+f+'.yml','utf8');
   assert.match(read('ci'),/if: github.event_name == 'schedule'[\s\S]+run: node scripts\/ci-periodic.cjs/);

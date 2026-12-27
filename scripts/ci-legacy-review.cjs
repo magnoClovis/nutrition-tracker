@@ -58,13 +58,17 @@ function audit(legacy,vite,read) {
   return summary;
 }
 
+function runtimeSpecific(source){
+  return typeof source!=='string'||!source.trim()||
+    /legacyDish|requireModular|trofiaRuntime|usesFrozenLegacyLoader|\b876[56]\b|index\.legacy\.html|script\[src\*=["']app\.js/i.test(source);
+}
 function hintsFor(source) {
     if (typeof source !== 'string' || !source.trim()) throw Error('Missing source');
     const hints = [];
     for (const [kind,re] of [
       ['credentials',/test\.skip\(\s*!hasCredentials/g],
       ['skip',/test\.(?:skip|fixme)\((?!\s*!hasCredentials)/g],
-      ['runtime',/usesFrozenLegacyLoader|\b876[56]\b|index\.legacy\.html|script\[src\*=["']app\.js/g],
+      ['runtime',/legacyDish|requireModular|trofiaRuntime|usesFrozenLegacyLoader|\b876[56]\b|index\.legacy\.html|script\[src\*=["']app\.js/gi],
       ['fixed-wait',/\.waitForTimeout\s*\(/g],
       ['reload',/\.reload\s*\(/g],
       ['context',/\.newContext\s*\(/g],
@@ -124,4 +128,4 @@ function maintenance(list,read){
   }
   return totals;
 }
-module.exports = {audit,retirementTrial,maintenance};
+module.exports = {audit,retirementTrial,maintenance,runtimeSpecific};

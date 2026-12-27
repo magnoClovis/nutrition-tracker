@@ -1,5 +1,19 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-CONSOLIDADO] - Pacote único após #392
+
+- **Status:** em andamento.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar reexecução sem confirmação indevida.
+- **O que se planeja fazer:** consolidar frentes remanescentes e confrontar evidência local/remota.
+- **Recursos/arquivos principais envolvidos:** ci.yml, scripts/ci-*, testes unitários, desktop-shell e ci-preparation.
+- **O que foi feito:** pesquisa por jobs, caminhos, seletores, legacyDish, requireModular, ci-preparation e filtros. Mapas de impacto e testes consumidores atualizados. Contraprova com falha sintética em relatório de initial-loading e Chromium real selecionou um único caso, 1.760 ms, approved=false. 1.906 unitários aprovados, inclusive recusa por deriva de árvore, jobs, calendário ou seleção. 221 IDs em cada ambiente. Sem mudança no runtime Web ou Android; iOS não aplicável.
+- **Alinhamento:** parcial, A/B autenticado concluído; pendente prova remota. Conferidos consumidores de titleScope no rascunho e integração, incluindo registros Markdown e recusa de governança ou arquivos técnicos mistos. Reversão e critérios em CI_INCREMENTAL e CI_OPT_UI_CAMPOS.
+- **PRs/commits relacionados:** base local bf9b1fc (#392), nenhum envio deste pacote. Base atualizada em b65ccf2. A/B autenticado serial aprovado em 27/12: 12/12, 3 IDs iguais por ambiente e variante, sem skips, instabilidade ou erros globais. Vite 112.966 → 65.088 ms, legado 110.948 → 64.286 ms (arredondados, com preparação). Uma amostra por variante, sem extrapolar para a CI integral. Padrão by-theme; reversão com TROFIA_SHELL_LAYOUT_MODE=baseline. O comparador agora registra somente a fase da recusa, sem exibir logs ou credenciais.
+
 ### [CI-OPT-INTEGRADO] - Revisão #392 (27/12/2026)
 
 - **Status:** concluído no escopo do #392.

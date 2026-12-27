@@ -18,7 +18,7 @@ map('backup-modal.js firebase-backup-internal.js firebase-backup-merge-internal.
 map('choice-field.js', 'choice-field.visual pantry-choice-field.visual profile-choice-field.visual metrics-choice-field.visual');
 map('searchable-choice-field.js', 'searchable-choice-field.visual pantry-choice-field.visual');
 map('tests/smoke/meal-suggestion-pantry.js', 'choice-field.visual selection-controls.visual');
-map('tests/smoke/ci-preparation.cjs','app.smoke backup-preview-diagnostic desktop-diary.visual temporal-field.visual');
+map('tests/smoke/ci-preparation.cjs','app.smoke backup-preview-diagnostic desktop-diary.visual desktop-shell.visual temporal-field.visual');
 
 const specPattern = /^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/;
 const isPublic = file => /^tests\/smoke\/(initial-loading|registration-progressive)\.visual\.spec\.js(:\d+)?$/.test(file);
@@ -67,7 +67,7 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
     const files = git('diff', '--no-renames', '--name-only', '-z', range, '--').split('\0').filter(Boolean);
     if (files.some(file => !fs.existsSync(file))) return full('remoção ou renomeação');
     // Narrow only the isolated document title, never an SVG title or a mixed PR.
-    if (files.length===1 && files[0]==='index.html') {
+    if (require('./ci-impact.cjs').titleScope(files)) {
       const impact=require('./ci-impact.cjs').fromGit(base,head,git);
       if (impact.risk==='R1' && impact.mode==='advisory' && impact.specs.length &&
           impact.specs.every(file=>fs.existsSync(file))) return select(impact.specs,true);
@@ -78,6 +78,25 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
   } catch {
     return full('histórico indisponível');
   }
+}
+
+// Only reviewed, modified test files with no runtime-specific contracts.
+// The final PR, release, shared helpers and uncertain diffs always retain both.
+function draftRuntime(event,current,inspect=require('./ci-impact.cjs').fromGit){
+  const pr=event.pull_request;
+  if(pr?.draft!==true||current.mode!=='focused'||!current.specs.length)return 'both';
+  try{
+    const impact=inspect(pr.base.sha,pr.head.sha);
+    if(impact.mode!=='advisory'||!['R1','R2'].includes(impact.risk)||
+      JSON.stringify(current.specs)!==JSON.stringify(impact.specs))return 'both';
+    const safe=new Set(['desktop-shell.visual','generic-dialog.visual','metrics-numeric-field.visual',
+      'numeric-field.visual','searchable-choice-field.visual','selection-controls.visual',
+      'app-orchestration','initial-loading.visual'].map(n=>'tests/smoke/'+n+'.spec.js'));
+    for(const spec of current.specs){
+      if(!safe.has(spec)||require('./ci-legacy-review.cjs').runtimeSpecific(fs.readFileSync(spec,'utf8')))return 'both';
+    }
+    return 'vite';
+  }catch{return 'both';}
 }
 
 // Compare the cumulative analysis with the active gate. Do not promote a
@@ -102,10 +121,13 @@ function shadow(event,current,inspect=require('./ci-impact.cjs').fromGit) {
 if (require.main === module) {
   const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
   const {mode, reason, specs} = plan(event);
+  const runtime=draftRuntime(event,{mode,specs});
+  fs.appendFileSync(process.env.GITHUB_OUTPUT,'runtime='+runtime+'\n');
   const summary = ['### CI: ' + mode, reason, ...specs.map(file => '- ' + file)];
+  if(runtime==='vite')summary.push('Vite primeiro e exclusivo neste recorte; revisão integral mantém os dois ambientes.');
   summary.push(...shadow(event,{mode,specs}));
   if (mode !== 'full') summary.push('Parcial: não autoriza merge. Marque pronto para revisão para executar a matriz integral.');
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
   fs.appendFileSync(process.env.GITHUB_OUTPUT, 'mode=' + mode + '\nspecs=' + JSON.stringify(specs) + '\n');
 }
-module.exports = {select, plan, isPublic,shadow};
+module.exports = {select, plan, isPublic,shadow,draftRuntime};

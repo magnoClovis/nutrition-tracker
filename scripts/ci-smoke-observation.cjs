@@ -39,21 +39,29 @@ function observe(runtime,report,env,read,git,list) {
   if (![checkout,tree].every(x=>/^[0-9a-f]{40}$/.test(x)) || checkout!==env.GITHUB_SHA)
     throw Error('checkout');
   const {rows,globalErrors}=analyze(report);
-  const files=paths=>digest(JSON.stringify(paths.map(path=>[path,digest(read(path))])));
   const inventory=rows.map(r=>r.id).sort();
+  return {version:2,runtime,checkout,tree,trusted:false,...coverage(runtime,list,report),
+    ...fingerprint(env,read,git),
+    job:digest(JSON.stringify(values(['GITHUB_REPOSITORY','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_JOB']))),
+    observedIds:digest(JSON.stringify(inventory)),reportDigest:digest(JSON.stringify(report)),
+    observed:rows.length,clean:rows.filter(r=>r.clean).length,globalErrors};
+}
+function fingerprint(env,read,git){
+  const values=keys=>keys.map(k=>{
+    if(typeof env[k]!=='string'||!env[k].trim())throw Error('missing input');
+    return [k,env[k]];
+  });
+  const files=paths=>digest(JSON.stringify(paths.map(path=>[path,digest(read(path))])));
   // IDs can remain identical when assertions, fixtures or shared setup change.
   const sources=['tests','scripts','playwright.config.js','playwright.vite.config.js','package.json']
     .map(path=>git('HEAD:'+path));
   if(!sources.every(id=>typeof id==='string' && /^[a-f0-9]{40}$/.test(id))) throw Error('sources');
-  return {version:2,runtime,checkout,tree,trusted:false,...coverage(runtime,list,report),
+  return {
     suiteSources:digest(JSON.stringify(sources)),
-    job:digest(JSON.stringify(values(['GITHUB_REPOSITORY','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_JOB']))),
     workflow:files(['.github/workflows/ci.yml']),
     dependencies:files(['package-lock.json','worker/package-lock.json','functions/package-lock.json']),
     environment:digest(JSON.stringify([process.version,values(['RUNNER_OS','RUNNER_ARCH','ImageOS','ImageVersion'])])),
-    buildInputs:digest(JSON.stringify(values(['VITE_FIREBASE_WEB_APP_ID','VITE_RECAPTCHA_ENTERPRISE_SITE_KEY']))),
-    observedIds:digest(JSON.stringify(inventory)),reportDigest:digest(JSON.stringify(report)),
-    observed:rows.length,clean:rows.filter(r=>r.clean).length,globalErrors};
+    buildInputs:digest(JSON.stringify(values(['VITE_FIREBASE_WEB_APP_ID','VITE_RECAPTCHA_ENTERPRISE_SITE_KEY'])))};
 }
 if(require.main===module){
   try {
@@ -65,7 +73,7 @@ if(require.main===module){
     const list=discover(runtime);
     const item=observe(runtime,report,process.env,readFileSync,git,list);
     if(!item.missing){
-      try { item.reviewedSkips=require('./ci-auth-parity.cjs').partition(runtime,report); }
+      try { item.reviewedSkips=require('./ci-auth-parity.cjs').partition(runtime,report,runtime==='legacy'&&report.stats.unexpected>0); }
       catch { item.reviewedSkips=null; }
     }
     console.log('CI_OPT_OBSERVATION '+JSON.stringify(item));
@@ -141,4 +149,4 @@ function reviewAttempts(context,target,list,first,next,original,repeat,lookup) {
     return require('./ci-smoke-report.cjs').reconcile(original,repeat,target,()=>proof);
   } catch {return full;}
 }
-module.exports={observe,discover,coverage,compareAttempts,reviewAttempts};
+module.exports={observe,discover,coverage,compareAttempts,reviewAttempts,fingerprint};

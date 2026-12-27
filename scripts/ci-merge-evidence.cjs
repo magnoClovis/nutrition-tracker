@@ -49,7 +49,8 @@ function assess(target, lookup, read=githubCommit) {
 
 function completeJobs(jobs) {
   const required=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
-  const draft=['Draft - preflight and unit tests (partial)','Draft - affected Playwright specs (partial)'];
+  const draft=['Draft - preflight and unit tests (partial)','Draft - affected Playwright specs (partial)',
+    'Main - verified title integration'];
   return Array.isArray(jobs) && new Set(jobs.map(j=>j.name)).size===jobs.length &&
     required.every(name=>jobs.some(j=>j.name===name && j.conclusion==='success')) &&
     jobs.every(j=>required.includes(j.name) || (draft.includes(j.name) && j.conclusion==='skipped'));

@@ -1,5 +1,16 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### CI-OPT-CONSOLIDADO — proposta local de 27/12, 41/53 integradas, 12 em andamento
+
+| IDs | Entrega e verificação pendente |
+|---|---|
+| A7/I2/J5 | Shell por tema: A/B 12/12, ativado no candidato. Vite prioritário nos rascunhos focados. |
+| B4/B5/J2 | Contraprova automática pública nos dois ambientes sem ocultar falha; custo distingue pulos revisados. Nenhuma aprovação por soma de resultados. |
+| C6/C8/F2 | Impacto cumulativo R1/R2, validação de integração após título isolado com registros Markdown restritos e proteção de rascunho obsoleto. Falta evidência remota. |
+| D3/D4/D5 | Cinco specs com desvios específicos; redução só no recorte revisado de draft. Retirada total sem prova de efeitos não autorizada pelo diagnóstico. |
+| E5/E8 | Sem paralelismo de escrita na mesma conta. Contraprova pública isolada. Cadência preserva última integral. Validar próximo evento real. |
+| H3 | Cache npm distingue os três locks nos jobs que os instalam. Não adicionar cache de binários com mediana de instalação de 7 s sem ganho demonstrado. |
+
 27/12/2026 — Trofia-Principal. #392 integrado em 39cd01a. Main 52082268171 verde: legado 211 limpos em 221, dez exceções; Vite 221/221 e CSP; nenhum ausente ou erro global. Preflight 52082268240, Pages 52092594390 e relatório 52092594423 verdes. A comparação consultiva retornou full, sem reutilização. Cadência: 17 mudanças técnicas, janela de 15 dias, referência 11/01/2027 10:07:49 UTC se nada mudar.
 
 Após integração deste registro: 41/53 concluídas, 12 em andamento. A7: preparação das abas em três idiomas, quatro abas e duas larguras, restauração de movimento antes das interações. B4: seleção de falhas e consumidores afetados após correção com recusa em caso de dúvida. J2: custo observado das repetições em PR e main. Permanecem B5, C6, C8, D3–D5, E5, E8, F2, H3, I2 e J5. Os registros datados abaixo são históricos.

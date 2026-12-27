@@ -69,7 +69,7 @@ function classify(changes) {
     if (change.status !== 'M') return full();
     if (file === 'tests/smoke/ci-preparation.cjs') {
       level = Math.max(level,3);
-      ['app.smoke','backup-preview-diagnostic','desktop-diary.visual','temporal-field.visual'].forEach(include);
+      ['app.smoke','backup-preview-diagnostic','desktop-diary.visual','desktop-shell.visual','temporal-field.visual'].forEach(include);
       continue;
     }
     if (file === 'tests/smoke/ui-field-preparation.cjs') {
@@ -128,4 +128,10 @@ function fromGit(base, head, readGit) {
   } catch { return full(); }
 }
 if (require.main === module) console.log(JSON.stringify(fromGit(process.argv[2],process.argv[3])));
-module.exports = {classify,fromGit};
+// Required status/history records do not change the runtime scope.
+function titleScope(files) {
+  return files.filter(file=>file==='index.html').length===1 &&
+    files.every(file=>file==='index.html'||file==='README.md'||
+      /^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(file));
+}
+module.exports = {classify,fromGit,titleScope};

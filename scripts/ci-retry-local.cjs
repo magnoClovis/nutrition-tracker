@@ -16,31 +16,34 @@ function exact(runtime,ids,report){
   check(Number.isSafeInteger(ms));
   return ms;
 }
-function measure(original,ids,first,next){
+function measure(original,ids,first,next,reviewed=[]){
   const {rankSnapshots}=require('./ci-efficiency.cjs');
   rankSnapshots(first);
   rankSnapshots(next);
   const {rows,globalErrors}=analyze(original);
   const expected=new Map(rows.map(r=>[r.id,r]));
   const required=new Set(ids);
+  const excluded=new Set(reviewed);
+  check(excluded.size===reviewed.length&&reviewed.every(id=>!required.has(id)&&expected.get(id)?.status==='skipped'));
   check(!globalErrors&&required.size===ids.length&&required.size>0&&
     first.runId===next.runId&&first.environment===next.environment&&
     first.suiteDigest===next.suiteDigest&&first.endedAt<next.endedAt&&
     first.cases.length===rows.length&&next.cases.length===rows.length);
   for(const c of first.cases){
     const r=expected.get(c.id);
-    check(r&&r.durationMs===c.durationMs&&(r.clean||required.has(c.id))&&
+    check(r&&r.durationMs===c.durationMs&&(r.clean||required.has(c.id)||excluded.has(c.id))&&
       c.kind===(r.clean?'clean':['flaky','unexpected'].includes(r.status)?'failure':'other'));
   }
   let requiredMs=0,extraMs=0,extraNotClean=0,requiredNotClean=0;
   for(const c of next.cases){
     check(expected.delete(c.id));
+    if(excluded.delete(c.id)){check(c.kind==='other');continue;}
     if(required.delete(c.id)){requiredMs+=c.durationMs;if(c.kind!=='clean')requiredNotClean++;}
     else {extraMs+=c.durationMs;if(c.kind!=='clean')extraNotClean++;}
   }
-  check(!required.size&&!expected.size&&Number.isSafeInteger(requiredMs+extraMs));
+  check(!required.size&&!expected.size&&!excluded.size&&Number.isSafeInteger(requiredMs+extraMs));
   // Every case outside the selection was clean in the source attempt.
-  const outsideSelection=extraNotClean?'new-non-clean':next.cases.length===ids.length?'not-applicable':'clean';
+  const outsideSelection=extraNotClean?'new-non-clean':next.cases.length===ids.length+reviewed.length?'not-applicable':'clean';
   return {requiredMs,extraMs,extraNotClean,requiredNotClean,outsideSelection,savingsMs:null};
 }
 function replay(runtime,original,adapter){
@@ -54,8 +57,10 @@ function replay(runtime,original,adapter){
     check(plan.mode==='diagnostic'&&plan.reuse===false&&selection.ids.length===plan.selected&&
       selection.filter.length===2&&selection.filter[0]==='--grep'&&adapter.tree()===tree);
     if(adapter.snapshots){
-      const {first,next}=adapter.snapshots();
-      const cost=measure(original,selection.ids,first,next);
+      const {first,next,verifiedSkips}=adapter.snapshots();
+      const reviewed=plan.reviewedExclusions?require('./ci-auth-parity.cjs').partition(runtime,original,true):[];
+      if(reviewed.length)check(JSON.stringify(verifiedSkips)===JSON.stringify(reviewed));
+      const cost=measure(original,selection.ids,first,next,reviewed);
       check(adapter.tree()===tree);
       return {...plan,mode:'measured',cost,approved:false};
     }
@@ -116,6 +121,7 @@ function readArtifact(runtime,id,attempt,sha,adapter){
       ['success','failure'].includes(second.conclusion)&&second.repository.full_name===repo);
     const data=JSON.parse(api('runs/'+runId+'/artifacts?per_page=100'));
     check(data.total_count===data.artifacts.length);
+    const other=item?proof(second):null;
     function snapshot(info){
       const base='ci-duration-'+runtime;
       const matches=data.artifacts.filter(a=>a.name===base+'-'+runId+'-'+info.run_attempt);
@@ -126,10 +132,15 @@ function readArtifact(runtime,id,attempt,sha,adapter){
       const snap=extract(a,base+'.json');
       check(snap.runId===runId&&snap.endedAt>=Date.parse(info.run_started_at)&&
         snap.endedAt<=Date.parse(info.updated_at)+999);
-      if(item)bindSnapshot(info===run?item:proof(info),snap,adapter.prTree);
+      if(item)bindSnapshot(info===run?item:other,snap,adapter.prTree);
       return snap;
     }
-    return {first:snapshot(run),next:snapshot(second)};
+    const first=snapshot(run),next=snapshot(second);
+    if(item&&runtime==='legacy'){
+      check(JSON.stringify(item.reviewedSkips)===JSON.stringify(other.reviewedSkips));
+      return {first,next,verifiedSkips:other.reviewedSkips};
+    }
+    return {first,next};
   };
   const report=extract(meta,'test-results/'+(runtime==='vite'?'vite-':'')+'playwright-results.json');
   if(item)check(digest(report)===item.reportDigest);
