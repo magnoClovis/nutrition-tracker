@@ -3,7 +3,7 @@
 ### CI-OPT-PROVAS — 27/12/2026, local sobre 996dcd8
 
 E5: ensaio com dois grupos simulados. Conta, porta, diretório ou fixture em comum, individualmente, limitou o pico a um; todos independentes permitiram dois. Bloquear inventário duplicado ou isolamento autenticado declarado público. Não provisiona contas, não altera a concorrência real.
-E8: teste de ponta a ponta do decisor com executor simulado no 16º dia: nove mudanças devolvem recent, dez permitem full, fila ocupada, incompleta ou mudança de main devolve busy. Nenhum disparo. B5/C8 em CI_INCREMENTAL e D4/D5 em CI_OPT_LEGADO. Não altera o total formal de 41/53 anterior ao #394.
+E8: teste de ponta a ponta do decisor com executor simulado no 16º dia: nove mudanças devolvem recent, dez permitem full, fila ocupada, incompleta ou mudança de main devolve busy. Nenhum disparo. B5/C8 em CI_INCREMENTAL e D4/D5 em CI_OPT_LEGADO. Não altera o total formal de 41/53 anterior ao #394. Conferência adicional com jobs de 52082268171 e git rev-list limitado a dez mudanças: com relógio simulado, recent no dia 14 e full nos dias 15 e 30. O relatório agora usa a mesma referência temporal do agendador (fim da integral), inclusive no limite de 15 dias. Não confirma disparo real por cron.
 
 ### CI-OPT-CONSOLIDADO — proposta local de 27/12, 41/53 integradas, 12 em andamento
 

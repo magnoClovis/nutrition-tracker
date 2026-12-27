@@ -53,7 +53,7 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
     const git=(cmd,...args)=>{
       if(cmd==='rev-parse')return sha;
       if(cmd==='merge-base')return before;
-      if(cmd==='diff')return ['index.html',...(patch.docs||[])].map(file=>
+      if(cmd==='diff')return ['index.html',...(patch.docs||[]),...(args.at(-1)===head&&patch.extraHead?['README.txt']:[])].map(file=>
         (args.includes('--raw')?':100644 100644 '+before+' '+head+' M\0':'')+file+'\0').join('');
       if(cmd==='show'&&args[0]==='-s')return [tree,before,head].join(' ');
       return '<head>\n  <title>'+(args[0].startsWith(before)?'Old':'New')+'</title>\n</head>';
@@ -70,6 +70,9 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
   }
   assert.equal(check({docs:['documentation/historico/registro.md','documentation/estado-atual/RESUMO-STATUS.md']}).mode,'integration');
   assert.equal(check({docs:['documentation/PADRAO-DOCUMENTACAO.md']}).mode,'full');
+  assert.equal(check({extraHead:true}).mode,'full');
+  for(const key of ['globalErrors','missing'])
+    assert.equal(check({},f=>delete f.logs[11][key]).mode,'full');
   for(const patch of [{recent:()=>false},{inputs:{}},{sha:head},{before:head},{api:()=>null},
     {now:Date.parse(when)+86400001},{git:()=>''}])assert.equal(check(patch).mode,'full');
   for(const mutate of [f=>f.logs[12].environment=digest('other'),f=>f.logs[11].reviewedSkips.pop(),

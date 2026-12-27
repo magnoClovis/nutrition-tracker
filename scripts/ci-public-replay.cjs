@@ -19,14 +19,20 @@ function select(report,list,runtime){
     }
   }
   check(failed.size>0&&failed.size<=4);
-  let index=0;
+  let index=0,deferred=0;
   function visit(s,parents){
     const path=[...parents,s.title];
     for(const spec of s.specs)for(const test of spec.tests){
       const row=b.rows[index++];
       check(!row.outcomes.length);
       if(!failed.has(row.id))continue;
-      check(isPublic('tests/smoke/'+spec.file)&&spec.file===path[0]&&
+      if(!isPublic('tests/smoke/'+spec.file)){
+        check(test.projectId!=='auth-setup');
+        deferred++;
+        failed.delete(row.id);
+        continue;
+      }
+      check(spec.file===path[0]&&
         ['desktop-chromium','mobile-chromium'].includes(test.projectId)&&test.projectId===test.projectName);
       selectors.push([test.projectId,...path,spec.title].join(' ').replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
     }
@@ -34,19 +40,19 @@ function select(report,list,runtime){
   }
   list.suites.forEach(s=>visit(s,[]));
   const grep='^(?:'+selectors.join('|')+')$';
-  check(selectors.length===failed.size&&grep.length<=7000);
-  return {ids:[...failed],grep};
+  check(failed.size>0&&selectors.length===failed.size&&grep.length<=7000);
+  return {ids:[...failed],grep,deferred};
 }
 function replay(report,runtime,execute){
   check(['legacy','vite'].includes(runtime));
-  const {ids,grep}=select(report,execute(['--list']),runtime);
+  const {ids,grep,deferred}=select(report,execute(['--list']),runtime);
   const args=['--no-deps','--workers=1','--grep',grep];
   const list=execute([...args,'--list']);
   const b=analyze(list);
   check(list.config.metadata.trofiaRuntime===runtime&&!b.globalErrors&&b.rows.length===ids.length&&
     b.rows.every(r=>!r.outcomes.length&&ids.includes(r.id)));
   const repeatedMs=exact(runtime,ids,execute(args));
-  return {selected:ids.length,repeatedMs,approved:false};
+  return {selected:ids.length,repeatedMs,approved:false,...(deferred?{deferred}:{})};
 }
 function command(runtime,specs,args){
   if(specs){

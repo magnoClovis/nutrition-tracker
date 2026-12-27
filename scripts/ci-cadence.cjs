@@ -1,7 +1,7 @@
 'use strict';
 // Read-only: never schedule, cancel, approve or publish from this report.
 const {execFileSync}=require('node:child_process');
-const {periodic}=require('./ci-pilot.cjs');
+const {deadline}=require('./ci-periodic.cjs');
 const check=value=>{if(!value)throw Error('Incomplete cadence evidence');};
 const day=86400000;
 const required=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
@@ -23,18 +23,19 @@ function cadence(now,repo,run,jobs,commits){
   }
   const last=Date.parse(run.updated_at);
   check(last>=commits[0].at&&last<=now);
-  const history=commits.map(({sha,at,files})=>{
+  const seen=new Map();
+  for(const {sha,at,files} of commits){
+    check(/^[a-f0-9]{40}$/.test(sha)&&Number.isSafeInteger(at)&&at>0&&at<=last);
     check(Array.isArray(files)&&files.every(f=>typeof f==='string'&&f.length));
     const technical=files.some(f=>!(/^(documentation\/.+|[^/]+\.(md|txt))$/.test(f)));
-    return {sha,at,technical,type:'merge',branch:'main'};
-  });
-  history.push({type:'validation',sha:run.head_sha,at:last,branch:'main',
-    integral:true,verified:true,conclusion:'success'});
-  const result=periodic({now,complete:true,critical:false,release:false,incident:false,free:false},history);
-  check(result.action!=='review');
-  const days=result.technicalMerges>=10?15:30;
-  return {run:run.id,technicalChanges:result.technicalMerges,days,due:result.due,
-    referenceDeadline:new Date(last+days*day).toISOString(),advisory:true};
+    const previous=seen.get(sha);
+    check(!previous||(previous.at===at&&previous.technical===technical));
+    seen.set(sha,{at,technical});
+  }
+  const technicalChanges=[...seen.values()].filter(c=>c.technical&&last-c.at<=15*day).length;
+  const reference=deadline(last,technicalChanges);
+  return {run:run.id,technicalChanges,days:(reference-last)/day,due:now>=reference,
+    referenceDeadline:new Date(reference).toISOString(),advisory:true};
 }
 if(require.main===module){
   try{
@@ -66,7 +67,7 @@ if(require.main===module){
     const commits=[];
     for(const entry of log){
       const [sha,time]=entry.split(' ');
-      if(commits.length&&now-Number(time)*1000>=15*day)continue;
+      if(commits.length&&Date.parse(run.updated_at)-Number(time)*1000>15*day)continue;
       const files=git('show','--format=','--diff-merges=first-parent','--no-renames','--name-only','-z',sha);
       commits.push({sha,at:Number(time)*1000,files:files.split('\0').filter(Boolean)});
     }

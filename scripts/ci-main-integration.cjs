@@ -14,9 +14,10 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{
     check(/^[\w-]+\/[\w.-]+$/.test(repo)&&[sha,before].every(s=>/^[a-f0-9]{40}$/.test(s)));
     const [tree,parent,head,...extra]=git('show','-s','--format=%T %P',sha).trim().split(' ');
     check(!extra.length&&parent===before&&/^[a-f0-9]{40}$/.test(head)&&git('rev-parse','HEAD').trim()===sha);
-    const paths=git('diff','--no-renames','--name-only','-z',before,sha).split('\0');
-    check(paths.pop()===''&&titleScope(paths));
-    for(const ref of [head,sha])check(fromGit(before,ref,git).risk==='R1');
+    for(const ref of [sha,head]){
+      const paths=git('diff','--no-renames','--name-only','-z',before,ref).split('\0');
+      check(paths.pop()===''&&titleScope(paths)&&fromGit(before,ref,git).risk==='R1');
+    }
     check(git('merge-base','--all',before,head).trim()===before);
     phase='pull-request';
     const prs=api('commits/'+sha+'/pulls');
@@ -25,6 +26,7 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{
     check(history.total_count===history.workflow_runs.length);
     const run=history.workflow_runs.filter(r=>r.head_sha===head&&r.head_branch===pr.head.ref).sort((a,b)=>b.id-a.id)[0];
     check(run.run_attempt===1&&run.conclusion==='success'&&Date.parse(run.run_started_at)>=now-86400000&&
+      Date.parse(run.run_started_at)<=Date.parse(run.updated_at)&&
       Date.parse(run.updated_at)<=now&&api('pulls/'+pr.number).merge_commit_sha===sha);
     phase='observations';
     const pair=['legacy','vite'].map(runtime=>source(repo,run,runtime,api,log,'success'));
@@ -36,7 +38,8 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{
     });
     check(proof.mode==='structural-match'&&!proof.carried&&proof.tree===tree&&proof.base===before&&proof.head===head);
     phase='inventory';
-    check(comparePair(pair,tree,checkout));
+    check(comparePair(pair,tree,checkout)&&pair.every(item=>item.missing===0&&item.globalErrors===0&&
+      Number.isSafeInteger(item.expected)&&Number.isSafeInteger(item.clean)));
     phase='steps';
     const jobs=api('actions/runs/'+run.id+'/attempts/1/jobs?per_page=100').jobs;
     for(const [name,steps] of [

@@ -1,6 +1,6 @@
 # CI incremental do Trofia
 
-27/12/2026 — CI-OPT-PROVAS, complemento local ao #394. B5: no quick público, só no primeiro disparo e saída 1, repetir diagnóstico mantendo specs originais, sem login, um worker por ambiente e saída original inalterada. Descoberta e conferência por ID; nunca aprovar por soma. C8: registrar apenas a fase da recusa (inclusive qual dimensão de equivalência divergiu), sem dados do ambiente; manter integral. Sem mudar o workflow, a regra para título ou Pages.
+27/12/2026 — CI-OPT-PROVAS, complemento local ao #394. B5: no quick público, só no primeiro disparo e saída 1, repetir diagnóstico mantendo specs originais, sem login, um worker por ambiente e saída original inalterada. Descoberta e conferência por ID; nunca aprovar por soma. C8: registrar apenas a fase da recusa (inclusive qual dimensão de equivalência divergiu), sem dados do ambiente; manter integral. Sem mudar o workflow, a regra para título ou Pages. Se houver falhas públicas e privadas juntas, executar somente o recorte público com as demais pendentes (deferred); falha de setup impede o recorte. Para a integração curta conferir os caminhos no head e no merge e exigir zero explícito de ausentes e erros globais. Draft R2 misto exige igualdade entre mapas; Vite completo no recorte e legado nas specs fora da lista segura ou com condicionais próprias. R3 ou incerteza: manter ambos.
 
 ### 27/12/2026 — candidato consolidado posterior ao #392, não publicado
 

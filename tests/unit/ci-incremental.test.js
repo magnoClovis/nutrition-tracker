@@ -166,6 +166,21 @@ test('only mapped draft checks without runtime branches may defer legacy to the 
   runDraft(['tests/smoke/desktop-shell.visual.spec.js'],s=>calls.push(s),'vite');
   assert.deepEqual(calls,['vite']);
 });
+test('mixed R2 draft preserves legacy-specific specs and runs all affected cases on Vite',()=>{
+  const {draftRuntime}=require('../../scripts/ci-incremental');
+  const {runDraft}=require('../../scripts/ci-focused');
+  const specs=['desktop-shell','numeric-field','temporal-field'].map(n=>'tests/smoke/'+n+'.visual.spec.js');
+  const current=select(specs,true);
+  const inspect=()=>require('../../scripts/ci-impact.cjs').classify(specs.map(path=>({path,status:'M'})));
+  const runtime=draftRuntime(event,current,inspect);
+  assert.equal(runtime,'mixed');
+  const calls=[];
+  runDraft(specs,(suite,files)=>calls.push([suite,files]),runtime);
+  assert.deepEqual(calls,[['vite',specs],['legacy',[specs[2]]]]);
+  assert.equal(draftRuntime({},current,inspect),'both');
+  assert.equal(draftRuntime(event,current,()=>({...inspect(),risk:'R3'})),'both');
+  assert.equal(draftRuntime(event,current,()=>({...inspect(),specs:specs.slice(1)})),'both');
+});
 test('focused draft checks Vite first, retaining both scopes and failing on either error',()=>{
   const {runDraft}=require('../../scripts/ci-focused');
   for(const specs of [[smoke],[splash,smoke],[splash]]){

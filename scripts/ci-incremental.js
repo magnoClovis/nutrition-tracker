@@ -81,6 +81,13 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
 }
 
 // Only reviewed, modified test files with no runtime-specific contracts.
+function legacySubset(specs){
+  const safe=new Set(['desktop-shell.visual','generic-dialog.visual','metrics-numeric-field.visual',
+    'numeric-field.visual','searchable-choice-field.visual','selection-controls.visual',
+    'app-orchestration','initial-loading.visual'].map(n=>'tests/smoke/'+n+'.spec.js'));
+  return specs.filter(file=>!safe.has(file)||
+    require('./ci-legacy-review.cjs').runtimeSpecific(fs.readFileSync(file,'utf8')));
+}
 // The final PR, release, shared helpers and uncertain diffs always retain both.
 function draftRuntime(event,current,inspect=require('./ci-impact.cjs').fromGit){
   const pr=event.pull_request;
@@ -89,13 +96,9 @@ function draftRuntime(event,current,inspect=require('./ci-impact.cjs').fromGit){
     const impact=inspect(pr.base.sha,pr.head.sha);
     if(impact.mode!=='advisory'||!['R1','R2'].includes(impact.risk)||
       JSON.stringify(current.specs)!==JSON.stringify(impact.specs))return 'both';
-    const safe=new Set(['desktop-shell.visual','generic-dialog.visual','metrics-numeric-field.visual',
-      'numeric-field.visual','searchable-choice-field.visual','selection-controls.visual',
-      'app-orchestration','initial-loading.visual'].map(n=>'tests/smoke/'+n+'.spec.js'));
-    for(const spec of current.specs){
-      if(!safe.has(spec)||require('./ci-legacy-review.cjs').runtimeSpecific(fs.readFileSync(spec,'utf8')))return 'both';
-    }
-    return 'vite';
+    const keep=legacySubset(current.specs);
+    if(!keep.length)return 'vite';
+    return impact.risk==='R2'&&keep.length<current.specs.length?'mixed':'both';
   }catch{return 'both';}
 }
 
@@ -125,9 +128,10 @@ if (require.main === module) {
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'runtime='+runtime+'\n');
   const summary = ['### CI: ' + mode, reason, ...specs.map(file => '- ' + file)];
   if(runtime==='vite')summary.push('Vite primeiro e exclusivo neste recorte; revisão integral mantém os dois ambientes.');
+  if(runtime==='mixed')summary.push('Vite: todo o recorte. Legado neste draft: '+legacySubset(specs).join(', ')+'. Revisão integral preservada.');
   summary.push(...shadow(event,{mode,specs}));
   if (mode !== 'full') summary.push('Parcial: não autoriza merge. Marque pronto para revisão para executar a matriz integral.');
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
   fs.appendFileSync(process.env.GITHUB_OUTPUT, 'mode=' + mode + '\nspecs=' + JSON.stringify(specs) + '\n');
 }
-module.exports = {select, plan, isPublic,shadow,draftRuntime};
+module.exports = {select, plan, isPublic,shadow,draftRuntime,legacySubset};

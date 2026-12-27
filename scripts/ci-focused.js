@@ -83,7 +83,12 @@ function runDraft(specs,execute=run,runtime='both'){
   if(!Array.isArray(specs)||!specs.length) throw Error('Empty selection');
   const publicOnly=specs.every(require('./ci-incremental').isPublic);
   const suites=publicOnly?['legacy','vite']:runtime==='vite'?['vite']:['vite','legacy'];
-  for(const suite of suites)execute(suite,specs);
+  for(const suite of suites){
+    if(!publicOnly&&suite==='legacy'&&runtime==='mixed'){
+      const keep=require('./ci-incremental').legacySubset(specs);
+      execute(suite,keep.length?keep:specs);
+    }else execute(suite,specs);
+  }
 }
 
 if (require.main === module) {

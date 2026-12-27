@@ -36,6 +36,30 @@ test('public countercheck validates exact discovery before executing a single is
   assert.equal(calls,3);
   assert.deepEqual(result,{selected:1,repeatedMs:12,approved:false});
 });
+test('a mixed failure keeps private failures pending without launching their projects',()=>{
+  function mixed(status){
+    const r=fixture(status), s=structuredClone(r.suites[0]);
+    s.title=s.specs[0].file='authenticated-flows.spec.js';
+    s.specs[0].id='private';
+    r.suites.push(s);
+    return r;
+  }
+  const replayed=replay(mixed('failed'),'vite',args=>{
+    if(args.length===1)return mixed();
+    assert.ok(args.includes('--no-deps'));
+    assert.ok(!args[args.indexOf('--grep')+1].includes('authenticated'));
+    return fixture(args.includes('--list')?null:'passed');
+  });
+  assert.deepEqual(replayed,{selected:1,deferred:1,repeatedMs:12,approved:false});
+  const setup=mixed();
+  setup.suites[1].specs[0].tests[0].projectId='auth-setup';
+  const original=structuredClone(setup);
+  for(const suite of original.suites){
+    const t=suite.specs[0].tests[0];
+    t.status='unexpected';t.results=[{status:'failed',duration:1}];
+  }
+  assert.throws(()=>replay(original,'vite',()=>setup));
+});
 test('refuse private, ambiguous or incomplete discovery without invoking the browser',()=>{
   for(const change of [r=>r.errors.push({}),r=>r.suites[0].specs[0].id='other',
     r=>r.suites[0].specs[0].file=r.suites[0].title='authenticated-flows.spec.js',
