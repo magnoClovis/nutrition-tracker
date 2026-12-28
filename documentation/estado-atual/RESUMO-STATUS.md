@@ -3980,6 +3980,8 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 
 ### [CI-OPT-UNICA] - Uma matriz por conteúdo integrado
 
+- 28/12/2026 — Complemento B5/E5 após #405 (4495c87, preflight main 52281030857 verde). Sessão Vite via SDK e legado via campos REST na origem própria, rejeitando identidade duplicada ou divergente antes da concorrência. Repetição limitada à primeira espera de sessão em RV-36 e dois fluxos de medições, antes das mutações. Prazo global esgotado ou timeout sem causa confirmada: repetir para diagnóstico, não aprovar automaticamente. Timeout específico do waitForFunction só recuperável com evidência exclusiva 502/503/504 do Firestore no bootstrap, sem erro crítico. Preservados limite de quatro, autorização única, restauração e bloqueio de falhas funcionais. Provas sintéticas não substituem recuperação remota ou comparação A/B. Reversão: remover chamadas initialSession e manter piloto desligado.
+
 - **Diagnóstico B5:** recusa de repetição sem permissão agora aponta para a falha original no candidato local. Sem novo retry nem mudança de limite.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

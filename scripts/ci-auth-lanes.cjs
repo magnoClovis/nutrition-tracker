@@ -18,15 +18,31 @@ function guard(valid){
   if(!valid)throw Object.assign(Error('Missing account isolation'),{code:'ISOLATION'});
 }
 function identity(state,origin,email){
+  const legacy=origin==='http://127.0.0.1:8765';
+  guard(legacy||origin==='http://127.0.0.1:8766');
+  guard(state.origins.filter(entry=>entry.origin===origin).length===1);
   const users=[];
   function collect(key,value){
     if(!String(key).startsWith('firebase:authUser:'))return;
+    guard(!legacy);
     const user=typeof value==='string'?JSON.parse(value):value;
-    guard(typeof user?.uid==='string' && user.uid.trim() && user.email?.toLowerCase()===email);
+    guard(typeof user?.uid==='string' && user.uid.trim() && user.uid===user.uid.trim() && user.email?.toLowerCase()===email);
     users.push(user.uid);
   }
   for(const entry of state.origins){
     if(entry.origin!==origin)continue;
+    // The legacy REST adapter persists a tuple, not a Firebase SDK record.
+    function field(name){
+      const rows=entry.localStorage.filter(item=>item.name===name);
+      guard(rows.length===1 && typeof rows[0].value==='string' && rows[0].value.trim());
+      return rows[0].value;
+    }
+    if(legacy){
+      const uid=field('fb_uid');
+      guard(uid===uid.trim() && field('fb_email').toLowerCase()===email);
+      field('fb_refresh');
+      users.push(uid);
+    }
     for(const item of entry.localStorage)collect(item.name,item.value);
     for(const db of entry.indexedDB||[])for(const store of db.stores)
       for(const row of store.records)collect(row.value?.fbase_key,row.value?.value);

@@ -87,12 +87,24 @@ function simulation(fault){
     const vite=file.endsWith('user.json');
     const value={uid:vite||fault==='same'?'a':'b',email:vite?env.NUTRITION_TEST_EMAIL:env.NUTRITION_TEST_SECONDARY_EMAIL};
     const name='firebase:authUser:stub';
-    return {origins:[{origin:'http://127.0.0.1:'+(vite?8766:8765),
-      localStorage:vite?[]:[{name,value:JSON.stringify(value)}],
+    const tuple=[{name:'fb_uid',value:value.uid},{name:'fb_email',value:fault==='email'?'wrong':value.email},
+      {name:'fb_refresh',value:'stub'}];
+    if(fault==='missing')tuple.pop();
+    if(fault==='duplicate')tuple.push(tuple[0]);
+    if(fault==='mixed')tuple.push({name,value:JSON.stringify(value)});
+    return {origins:[{origin:'http://127.0.0.1:'+(vite||fault==='origin'?8766:8765),
+      localStorage:vite?[]:tuple,
       indexedDB:vite?[{stores:[{records:[{value:{fbase_key:name,value}}]}]}]:[]}]};
   }
   return {calls,execute,read};
 }
+test('invalid legacy REST state prevents either project from starting',async()=>{
+  for(const fault of ['missing','duplicate','mixed','email','origin']){
+    const s=simulation(fault);
+    await assert.rejects(parallel(specs,env,s.execute,s.read),{code:'ISOLATION'});
+    assert.equal(s.calls.length,2);
+  }
+});
 test('sequential setup, independent session formats and simultaneous project start',async()=>{
   const s=simulation();
   const timing=await parallel(specs,env,s.execute,s.read);

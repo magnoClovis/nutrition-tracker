@@ -2400,6 +2400,8 @@ Em 29/09/2026, o responsável aprovou registrar a sequência ORG-0 a ORG-7 antes
 
 ### [CI-OPT-UNICA] - Uma matriz por conteúdo integrado
 
+- 28/12/2026 — Complemento B5/E5 após #405 (4495c87, preflight main 52281030857 verde). Sessão Vite via SDK e legado via campos REST na origem própria, rejeitando identidade duplicada ou divergente antes da concorrência. Repetição limitada à primeira espera de sessão em RV-36 e dois fluxos de medições, antes das mutações. Prazo global esgotado ou timeout sem causa confirmada: repetir para diagnóstico, não aprovar automaticamente. Timeout específico do waitForFunction só recuperável com evidência exclusiva 502/503/504 do Firestore no bootstrap, sem erro crítico. Preservados limite de quatro, autorização única, restauração e bloqueio de falhas funcionais. Provas sintéticas não substituem recuperação remota ou comparação A/B. Reversão: remover chamadas initialSession e manter piloto desligado.
+
 - **28/12:** inspecionados consume, permit, reporter e testes de uso único após 52252729457. ENOENT de permissão ausente vira diagnóstico explícito sem caminho; mantidos bloqueio e erro inicial. Não amplia autorizações.
 
 - **Status:** em andamento.
