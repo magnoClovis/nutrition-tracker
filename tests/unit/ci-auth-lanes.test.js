@@ -1,0 +1,70 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {eligible,parallel}=require('../../scripts/ci-auth-lanes.cjs');
+const {lockFilePath}=require('../smoke/authenticated-suite-coordinator');
+const specs=['tests/smoke/temporal-field.visual.spec.js'];
+const env={GITHUB_ACTIONS:'true',GITHUB_JOB:'focused',TROFIA_AUTH_PARALLEL:'1',
+  TROFIA_DRAFT_RUNTIME:'both',FIREBASE_APPCHECK_DEBUG_TOKEN:'stub',
+  NUTRITION_TEST_EMAIL:'a@example.invalid',NUTRITION_TEST_PASSWORD:'first',
+  NUTRITION_TEST_SECONDARY_EMAIL:'b@example.invalid',NUTRITION_TEST_SECONDARY_PASSWORD:'second'};
+
+test('only reviewed focused jobs split their runner mutex, never a local lease',()=>{
+  assert.ok(eligible(specs,env));
+  assert.ok(!eligible(['tests/smoke/authenticated-flows.spec.js'],env));
+  const second={...env,TROFIA_AUTH_LANE:'secondary'};
+  assert.notEqual(lockFilePath(second),lockFilePath(env));
+  for(const key of ['GITHUB_ACTIONS','GITHUB_JOB','TROFIA_AUTH_PARALLEL']){
+    const off={...second,[key]:''};
+    assert.ok(!eligible(specs,off));
+    assert.equal(lockFilePath(off),lockFilePath(env));
+  }
+  assert.ok(!eligible(specs,{...env,TROFIA_DRAFT_RUNTIME:'mixed'}));
+});
+
+function simulation(fault){
+  const files=new Map(),calls=[];
+  async function execute(args,child){
+    const vite=args[1].includes('vite'),setup=args.includes('--project=auth-setup');
+    assert.ok(!Object.keys(child).some(k=>k.includes('SECONDARY')));
+    assert.equal(child.NUTRITION_TEST_PASSWORD,vite?'first':'second');
+    assert.equal(args.includes('--no-deps'),!setup);
+    calls.push(args.find(a=>a.startsWith('--output=')));
+    if(!setup){
+      await new Promise(resolve=>setImmediate(resolve));
+      assert.equal(calls.length,4);
+      if(vite && fault==='failure')throw Error('failure');
+    }
+    const tests=Array.from({length:setup?1:4},(_,i)=>({id:String(i),tests:[{
+      projectId:setup?'auth-setup':i%2?'desktop-chromium':'mobile-chromium',
+      expectedStatus:'passed',status:'expected',results:[{duration:1,status:fault==='skip'?'skipped':'passed'}]}]}));
+    files.set(child.PLAYWRIGHT_JSON_OUTPUT_FILE,{errors:[],suites:[{specs:tests}],
+      config:{metadata:{trofiaRuntime:vite?'vite':'legacy'}}});
+  }
+  function read(file){
+    if(files.has(file))return files.get(file);
+    const vite=file.endsWith('user.json');
+    const value={uid:vite||fault==='same'?'a':'b',email:vite?env.NUTRITION_TEST_EMAIL:env.NUTRITION_TEST_SECONDARY_EMAIL};
+    const name='firebase:authUser:stub';
+    return {origins:[{origin:'http://127.0.0.1:'+(vite?8766:8765),
+      localStorage:vite?[]:[{name,value:JSON.stringify(value)}],
+      indexedDB:vite?[{stores:[{records:[{value:{fbase_key:name,value}}]}]}]:[]}]};
+  }
+  return {calls,execute,read};
+}
+test('sequential setup, independent session formats and simultaneous project start',async()=>{
+  const s=simulation();
+  await parallel(specs,env,s.execute,s.read);
+  assert.equal(new Set(s.calls).size,4);
+});
+test('refuse missing credentials, account alias, skipped setup and failure on either side',async()=>{
+  for(const email of ['',env.NUTRITION_TEST_EMAIL.toUpperCase()]){
+    const s=simulation();
+    await assert.rejects(parallel(specs,{...env,NUTRITION_TEST_SECONDARY_EMAIL:email},s.execute,s.read));
+    assert.equal(s.calls.length,0);
+  }
+  for(const [fault,n] of [['same',2],['skip',1],['failure',4]]){
+    const s=simulation(fault);
+    await assert.rejects(parallel(specs,env,s.execute,s.read));
+    assert.equal(s.calls.length,n);
+  }
+});

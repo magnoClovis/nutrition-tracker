@@ -1,5 +1,10 @@
 # Smoke tests
 
+Focused draft pilot (off by default): see documentation/estado-atual/CI_OPT_POLITICAS.md.
+Only the isolated focused CI runner may split its local mutex. Never share
+playwright/.auth/user-secondary.json or upload the session directory. Keep
+local runs serial and use the standard account coordinator.
+
 These tests are intentionally small and separate from the app code. They catch
 the failures that have caused most regressions so far: boot errors, blank tabs,
 language persistence, settings, backup, and logout.

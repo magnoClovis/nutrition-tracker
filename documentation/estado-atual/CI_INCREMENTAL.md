@@ -1,5 +1,7 @@
 # CI incremental do Trofia
 
+28/12/2026 — CI-OPT-PROVA-400 local: recorte público de CSS restrito a Vite em draft R2 revisado (CI_OPT_LEGADO). Piloto E5 optativo no job focused, após freshness, limitado a duas contas independentes e três specs de campos (CI_OPT_POLITICAS). Sem modificação da matriz final, da publicação ou da fila externa.
+
 27/12/2026 — CI-OPT-PROVA-400. Executar node scripts/ci-retry-controls.cjs apenas localmente. Processo filho com ambiente restrito e saída própria, sem servidor do app. Atrasos induzidos no backup e no primeiro carregamento: dois flaky recuperados, um vizinho passou uma única vez. Erro de limpeza e asserção: saída 1, nenhuma permissão; segundo timeout: saída 1 após uma permissão. Falhas esperadas apenas nas fixtures; não somar ao CI remoto.
 
 Reprodução consultiva com registros do #398: árvores e insumos históricos coincidentes, sem reuso ou publicação. Ensaio contrafactual com diff de título, referência de main e insumos reproduzidos em memória: integração curta; calendário vencido, ambiente divergente ou log vazio: integral. Não equivale a uma integração curta remota e não reclassifica o #398.

@@ -29,6 +29,18 @@ test('duration triage joins exact reporter and case identities without waiving a
   assert.throws(()=>prioritize(list,data,log(true),''));
 });
 
+test('poll control only pairs failed direct attempts with a clean terminal at the same position',()=>{
+  const {pollSample}=require('../../scripts/ci-assertion-parity.cjs');
+  const fail={...step(2),error:Error('private')};
+  const run=(steps,patch={})=>pollSample(item,{steps:[{...step(1),title:'Expect "poll private"',steps}],
+    status:'passed',errors:[],retry:0,...patch},__dirname)[1];
+  assert.ok(run([step(2)]));
+  assert.equal(run([fail,fail,step(2)]),run([step(2)]));
+  for(const steps of [[fail,step(3)],[fail,fail],[fail,step(2),step(2)],[{...fail,steps:[step(2)]},step(2)]])
+    assert.equal(run(steps),null);
+  assert.equal(run([fail,step(2)],{retry:1}),null);
+});
+
 test('poll attempts, caught errors and skips stay unverified with safe diagnostic codes',()=>{
   const poll={...step(1),title:'Expect "poll private"',steps:[{...step(2),error:Error('private')},step(2)]};
   for(const [steps,status,codes] of [

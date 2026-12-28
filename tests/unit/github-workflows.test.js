@@ -82,7 +82,7 @@ test('duration uploads stay separate from raw failure reports and never grant ap
 
 test('only the isolated public selection can request four workers',()=>{
   assert.equal(ci.split('TROFIA_PUBLIC_WORKERS:').length,2);
-  assert.match(ci,/if: needs\.plan\.outputs\.mode == 'public'\s+env:\s+TROFIA_PUBLIC_WORKERS: '2'\s+SELECTED_SPECS:[^\n]+\s+run: node scripts\/ci-focused\.js/);
+  assert.match(ci,/if: needs\.plan\.outputs\.mode == 'public'\s+env:\s+TROFIA_DRAFT_RUNTIME: \$\{\{ needs\.plan\.outputs\.runtime \}\}\s+TROFIA_PUBLIC_WORKERS: '2'\s+SELECTED_SPECS:[^\n]+\s+run: node scripts\/ci-focused\.js/);
 });
 
 test('runs authenticated verification only in CI for each SHA', () => {

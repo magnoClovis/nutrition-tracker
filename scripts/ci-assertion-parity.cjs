@@ -5,6 +5,26 @@ const {createHash}=require('node:crypto');
 const hash=parts=>createHash('sha256').update(JSON.stringify(parts)).digest('hex');
 const check=ok=>{if(!ok)throw Error('Incomplete assertion sample');};
 const marker='CI_OPT_ASSERTIONS ';
+// Separate diagnostic only. Collapse a repeated direct leaf of a successful
+// poll if every failed attempt points to the exact final assertion.
+function pollSample(test,result,root){
+  function normalize(steps){
+    return steps.map(step=>{
+      const children=step.steps||[];
+      if(step.category==='expect' && /^Expect "poll /.test(step.title) &&
+          !step.error && children.length>1){
+        const last=children.at(-1);
+        const same=child=>child.category==='expect'&&!child.steps?.length &&
+          child.location?.file===last.location?.file && child.location?.line===last.location?.line &&
+          child.location?.column===last.location?.column;
+        if(!last.error && same(last) && children.slice(0,-1).every(c=>c.error&&same(c)))
+          return {...step,steps:[last]};
+      }
+      return {...step,steps:normalize(children)};
+    });
+  }
+  return sample(test,{...result,steps:normalize(result.steps)},root);
+}
 function sample(test,result,root,diagnose=()=>{}){
   const project=test.parent.project().name;
   if(!['desktop-chromium','mobile-chromium'].includes(project))return;
@@ -105,4 +125,4 @@ function prioritize(list,review,legacy,vite){
   }
   return {groups:[...groups.values()].sort((a,b)=>b.caseMs-a.caseMs),retire:false};
 }
-module.exports={sample,compare,marker,prioritize};
+module.exports={sample,compare,marker,prioritize,pollSample};

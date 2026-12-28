@@ -30,7 +30,8 @@ const scopes = new Map([
 const fieldConsumers = ['choice-field','desktop-shell','generic-dialog','i4b-add-sheet',
   'metrics-choice-field','metrics-numeric-field','numeric-field','pantry-choice-field',
   'searchable-choice-field','selection-controls','temporal-field'].map(name=>name+'.visual');
-const localSpecs = new Set([...fieldConsumers,...[...scopes.values()].flat().filter(x => !x.endsWith('.js'))]);
+const cssFixtures = ['embedded-camera-hotfix','manual-meal-result','meal-result-sheet'].map(n=>n+'.visual');
+const localSpecs = new Set([...cssFixtures,...fieldConsumers,...[...scopes.values()].flat().filter(x => !x.endsWith('.js'))]);
 const full = () => ({risk:'R5', mode:'full', specs:[]});
 
 function presentationOnly(before, after) {

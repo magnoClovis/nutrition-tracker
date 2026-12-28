@@ -27,6 +27,8 @@ function run(suite, specs, project) {
   const args = argumentsFor(suite, specs, project,Number(process.env.TROFIA_PUBLIC_WORKERS || 2));
   const publicOnly = specs.every(require('./ci-incremental').isPublic);
   const env = {...process.env};
+  delete env.NUTRITION_TEST_SECONDARY_EMAIL;
+  delete env.NUTRITION_TEST_SECONDARY_PASSWORD;
   if (publicOnly) {
     env.TROFIA_PUBLIC_SMOKE = '1';
     for (const key of ['NUTRITION_TEST_EMAIL', 'NUTRITION_TEST_PASSWORD', 'FIREBASE_APPCHECK_DEBUG_TOKEN', 'TROFIA_CI_APP_CHECK_TOKEN']) delete env[key];
@@ -70,15 +72,16 @@ async function publicPair(specs, launch, source=process.env) {
   const env = {...source,TROFIA_PUBLIC_SMOKE:'1'};
   for (const k of Object.keys(env))
     if (/NUTRITION_TEST|APPCHECK|APP_CHECK|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML/i.test(k)) delete env[k];
-  const commands=['legacy','vite'].map(runtime=>[
+  const single=source.TROFIA_DRAFT_RUNTIME==='vite' && require('./ci-incremental').publicCssOnly(specs);
+  const commands=(single?['vite']:['legacy','vite']).map(runtime=>[
     ...argumentsFor(runtime,specs,undefined,1),'--reporter=list','--output=test-results/public-'+runtime
   ]);
   const results=await Promise.allSettled(commands.map(async args=>launch(args,env)));
   if (results.some(r=>r.status!=='fulfilled'||r.value!==0)) throw Error('Public matrix failed');
+  return commands.length;
 }
 
-// Production Vite first for focused authenticated drafts. Never overlap
-// accounts. Preserve the existing order for public rollback and direct calls.
+// Serial default. Preserve the existing order for public rollback and direct calls.
 function runDraft(specs,execute=run,runtime='both'){
   if(!Array.isArray(specs)||!specs.length) throw Error('Empty selection');
   const publicOnly=specs.every(require('./ci-incremental').isPublic);
@@ -117,9 +120,15 @@ if (require.main === module) {
             resolve(code);
           }catch(error){reject(error);}
         });
-      })).then(()=>{
-        require('node:assert/strict').deepEqual(inventories[0],inventories[1]);
+      })).then(count=>{
+        require('node:assert/strict').equal(inventories.length,count);
+        if(count===2)require('node:assert/strict').deepEqual(inventories[0],inventories[1]);
       }).catch(()=>{console.error('Public matrix failed');process.exitCode=1;});
+    } else if(require('./ci-auth-lanes.cjs').eligible(specs,process.env)){
+      require('./ci-auth-lanes.cjs').parallel(specs,process.env).catch(error=>{
+        console.error('Authenticated matrix failed:',error.code==='ISOLATION'?'isolation':'execution');
+        process.exitCode=1;
+      });
     } else runDraft(specs,run,process.env.TROFIA_DRAFT_RUNTIME);
   } else {
     const [suite, spec, project] = process.argv.slice(2);

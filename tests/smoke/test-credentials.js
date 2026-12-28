@@ -2,7 +2,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const LOCAL_CREDENTIALS_PATH = path.resolve(__dirname, '..', 'test-user.local.json');
-const AUTH_STATE_PATH = path.resolve(__dirname, '..', '..', 'playwright', '.auth', 'user.json');
+const AUTH_STATE_PATH = path.resolve(__dirname, '..', '..', 'playwright', '.auth',
+  process.env.TROFIA_AUTH_LANE === 'secondary' ? 'user-secondary.json' : 'user.json');
 
 function readLocalCredentials() {
   if (!fs.existsSync(LOCAL_CREDENTIALS_PATH)) return {};

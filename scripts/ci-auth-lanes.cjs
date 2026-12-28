@@ -1,0 +1,80 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const {analyze}=require('./ci-smoke-report.cjs');
+
+function eligible(specs,env){
+  return env.GITHUB_ACTIONS==='true' && env.GITHUB_JOB==='focused' &&
+    env.TROFIA_AUTH_PARALLEL==='1' && env.TROFIA_DRAFT_RUNTIME==='both' &&
+    !env.TROFIA_PUBLIC_SMOKE && Array.isArray(specs) && specs.length>0 &&
+    specs.every(file=>/^tests\/smoke\/(metrics-choice-field|choice-field|temporal-field)\.visual\.spec\.js$/.test(file));
+}
+function guard(valid){
+  if(!valid)throw Object.assign(Error('Missing account isolation'),{code:'ISOLATION'});
+}
+function identity(state,origin,email){
+  const users=[];
+  function collect(key,value){
+    if(!String(key).startsWith('firebase:authUser:'))return;
+    const user=typeof value==='string'?JSON.parse(value):value;
+    guard(typeof user?.uid==='string' && user.uid.trim() && user.email?.toLowerCase()===email);
+    users.push(user.uid);
+  }
+  for(const entry of state.origins){
+    if(entry.origin!==origin)continue;
+    for(const item of entry.localStorage)collect(item.name,item.value);
+    for(const db of entry.indexedDB||[])for(const store of db.stores)
+      for(const row of store.records)collect(row.value?.fbase_key,row.value?.value);
+  }
+  guard(new Set(users).size===1);
+  return users[0];
+}
+function launch(args,env){
+  return new Promise((resolve,reject)=>{
+    const child=require('node:child_process').spawn(process.execPath,
+      [require.resolve('@playwright/test/cli'),...args],{env,stdio:'inherit'});
+    child.once('error',reject);
+    child.once('close',code=>code===0?resolve():reject(Error('Playwright failed')));
+  });
+}
+// One focused job owns the shared lock. Serialize fixture preparation; only
+// overlap the projects after inspecting both newly issued persisted sessions.
+async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.readFileSync(file,'utf8'))){
+  guard(eligible(specs,source) && source.FIREBASE_APPCHECK_DEBUG_TOKEN?.trim());
+  const lanes=['vite','legacy'].map((runtime,i)=>{
+    const env={...source,TROFIA_AUTH_LANE:i?'secondary':'primary'};
+    for(const key of Object.keys(env))if(/NUTRITION_TEST|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML/i.test(key))delete env[key];
+    const prefix=i?'NUTRITION_TEST_SECONDARY_':'NUTRITION_TEST_';
+    const email=source[prefix+'EMAIL']?.trim().toLowerCase();
+    const password=source[prefix+'PASSWORD'];
+    guard(email && password?.trim());
+    env.NUTRITION_TEST_EMAIL=email;
+    env.NUTRITION_TEST_PASSWORD=password;
+    const state=path.resolve('playwright','.auth',i?'user-secondary.json':'user.json');
+    const args=require('./ci-focused').argumentsFor(runtime,specs);
+    return {env,state,email,runtime,args,origin:'http://127.0.0.1:'+(i?8765:8766)};
+  });
+  guard(lanes[0].email!==lanes[1].email);
+  async function stage(lane,setup){
+    const {runtime,env,args}=lane;
+    const name='test-results/auth-'+runtime+(setup?'-setup':'');
+    const file=path.join(path.dirname(lane.state),require('node:crypto').randomUUID()+'.json');
+    await execute([...(setup?[...args.slice(0,2),'--project=auth-setup']:[...args,'--no-deps']),
+      '--output='+name,'--reporter=list,json'],{...env,PLAYWRIGHT_JSON_OUTPUT_FILE:file});
+    const report=read(file);
+    const {rows,globalErrors}=analyze(report);
+    guard(report.config.metadata.trofiaRuntime===runtime && !globalErrors && rows.every(r=>r.clean));
+    guard(rows.length===(setup?1:4*specs.length));
+    return rows.map(r=>r.id).sort();
+  }
+  const ids=[];
+  for(const lane of lanes){
+    await stage(lane,true);
+    ids.push(identity(read(lane.state),lane.origin,lane.email));
+  }
+  guard(ids[0]!==ids[1]);
+  const results=await Promise.allSettled(lanes.map(lane=>stage(lane,false)));
+  if(results.some(r=>r.status!=='fulfilled'))throw Error('Authenticated matrix incomplete');
+  require('node:assert/strict').deepEqual(results[0].value,results[1].value);
+}
+module.exports={eligible,identity,parallel};

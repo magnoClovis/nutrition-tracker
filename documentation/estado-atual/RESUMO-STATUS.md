@@ -2,6 +2,10 @@
 
 ### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral
 
+- **28/12, avanço local:** até 32 duplicações de CSS evitáveis em drafts elegíveis. Diagnóstico de poll separado da paridade estrita. Piloto de duas contas desativado; descoberta de uma preparação e 12 casos por ambiente, sem autenticação. 1.935 unitários verdes. Contagem conservada: 47/53, B5, C8, D4, D5, E5 e E8 em andamento.
+
+- **Ampliação planejada (28/12):** D4/D5 reduzir duplicação de fixtures CSS comprovadas em drafts, preservar a integral e medir o inventário; E5 preparar execução autenticada concorrente de recortes revisados com contas, estado e saídas independentes, desligada por padrão. Validar recusas e contenção sem credenciais reais.
+
 - **Ensaios planejados:** B5 injetar falhas em fixtures isoladas com recusas obrigatórias; C8 e E8 reproduzir decisões com evidências históricas e controles negativos sem acionar serviços; D4/D5 confrontar contratos CSS em Chromium sem rede; E5 comprovar colisões e limpeza de dados sintéticos sem contas reais.
 - **Ensaios locais:** 1.930 unitários verdes. Dois controles de recuperação e três recusas esperadas; 32 pares CSS iguais após corrigir a preparação do ensaio; isolamento sintético 2/3/4 e contenção aprovados. Reprodução local de decisões com registros históricos do GitHub em leitura. Sem CI adicional, dispensa de gate ou conta da UIUX.
 
