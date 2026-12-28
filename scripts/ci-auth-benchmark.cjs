@@ -15,7 +15,9 @@ async function benchmark(source, run = require('./ci-auth-lanes.cjs').parallel) 
 }
 
 if (require.main === module) {
-  benchmark(process.env).then(results => console.log('CI_OPT_AB', JSON.stringify(results)))
+  const full=process.argv[2]==='full';
+  const measure=full?require('./ci-auth-lanes.cjs').parallel(null,process.env):benchmark(process.env);
+  measure.then(results => console.log(full?'CI_OPT_FULL_PAIR':'CI_OPT_AB', JSON.stringify(results)))
     .catch(() => {
       console.error('Authenticated comparison incomplete; no valid measurement');
       process.exitCode = 1;

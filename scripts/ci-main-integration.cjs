@@ -15,7 +15,7 @@ function reusableScope(paths,impact){
   return boundedScreen(impact)&&code.includes(impact.screen);
 }
 const check=value=>{if(!value)throw Error('Full matrix required');};
-function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{}}){
+function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentRun,diagnose=()=>{}}){
   let phase='scope';
   try{
     check(/^[\w-]+\/[\w.-]+$/.test(repo)&&[sha,before].every(s=>/^[a-f0-9]{40}$/.test(s)));
@@ -23,15 +23,33 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{
     check(!extra.length&&parent===before&&/^[a-f0-9]{40}$/.test(head)&&git('rev-parse','HEAD').trim()===sha);
     for(const ref of [sha,head]){
       const paths=git('diff','--no-renames','--name-only','-z',before,ref).split('\0');
-      check(paths.pop()===''&&reusableScope(paths,fromGit(before,ref,git)));
+      check(paths.pop()==='');
+      if(!reusableScope(paths,fromGit(before,ref,git)))
+        check(require('./ci-app-scope.cjs').verifiedApp(paths,before,ref,git));
     }
     check(git('merge-base','--all',before,head).trim()===before);
     phase='pull-request';
-    const prs=api('commits/'+sha+'/pulls');
+    const prs=ready?[api('pulls/'+ready)]:api('commits/'+sha+'/pulls');
     check(prs.length===1&&prs[0].merge_commit_sha===sha&&prs[0].head.sha===head&&prs[0].base.sha===before);
     const pr=prs[0],history=api('actions/workflows/ci.yml/runs?event=pull_request&per_page=100&head_sha='+head);
     check(history.total_count===history.workflow_runs.length);
-    const run=history.workflow_runs.filter(r=>r.head_sha===head&&r.head_branch===pr.head.ref).sort((a,b)=>b.id-a.id)[0];
+    const runs=history.workflow_runs.filter(r=>r.head_sha===head&&r.head_branch===pr.head.ref&&r.id!==currentRun).sort((a,b)=>b.id-a.id);
+    if(ready)check(Number.isSafeInteger(currentRun)&&runs[0].id<currentRun);
+    let run=runs[0];
+    // At merge, unwrap only our successful ready receipt; always recheck
+    // the actual integral below, never trust the receipt as coverage.
+    if(!ready&&runs.length>1&&run.conclusion==='success'&&run.run_attempt===1){
+      const page=api('actions/runs/'+run.id+'/attempts/1/jobs?per_page=100');
+      if(page.jobs.some(j=>j.name==='Trofia - integral'&&j.steps?.some(s=>
+        s.name==='Confirm prior integral on ready'&&s.conclusion==='success'))){
+        check(page.jobs.length===page.total_count&&new Set(page.jobs.map(j=>j.name)).size===page.total_count&&
+          ['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']
+            .every(name=>page.jobs.some(j=>j.name===name))&&page.jobs.every(j=>j.run_id===run.id&&
+          j.status==='completed'&&j.head_sha===head&&j.run_attempt===1&&
+          j.conclusion===(['plan','Trofia - integral'].includes(j.name)?'success':'skipped')));
+        run=runs[1];
+      }
+    }
     check(run.run_attempt===1&&run.conclusion==='success'&&Date.parse(run.run_started_at)>=now-86400000&&
       Date.parse(run.run_started_at)<=Date.parse(run.updated_at)&&
       Date.parse(run.updated_at)<=now&&api('pulls/'+pr.number).merge_commit_sha===sha);
@@ -42,13 +60,14 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{
     const proof=structuralProof(repo,pr.number,run.id,checkout,api,(_,id)=>{
       const c=api('commits/'+id);
       return [c.sha,c.commit.tree.sha,...c.parents.map(p=>p.sha)];
-    });
+    },Boolean(ready));
     check(proof.mode==='structural-match'&&!proof.carried&&proof.tree===tree&&proof.base===before&&proof.head===head);
     phase='inventory';
     check(comparePair(pair,tree,checkout)&&pair.every(item=>item.missing===0&&item.globalErrors===0&&
       Number.isSafeInteger(item.expected)&&Number.isSafeInteger(item.clean)));
     phase='steps';
     const jobs=api('actions/runs/'+run.id+'/attempts/1/jobs?per_page=100').jobs;
+    let browserMs=0;
     for(const [name,steps] of [
       ['Preflight, unit and legacy Playwright',['Run preflight','Run unit tests','Run Worker tests',
         'Run Functions emulator tests','Run legacy Playwright smoke tests','Fail job when a verification failed']],
@@ -64,6 +83,7 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{
           Date.parse(job.started_at)<=Date.parse(step.started_at)&&
           Date.parse(step.started_at)<=Date.parse(step.completed_at)&&
           Date.parse(step.completed_at)<=Date.parse(job.completed_at));
+        if(stepName.includes('Playwright'))browserMs+=Date.parse(step.completed_at)-Date.parse(step.started_at);
       }
     }
     const keys=['environment','dependencies','workflow','suiteSources','buildInputs'];
@@ -74,15 +94,18 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{
     phase='cadence';
     check(recent());
     phase='current-main';
-    check(api('branches/main').commit.sha===sha);
-    return {mode:'integration',pr:pr.number,run:run.id};
+    check(api('branches/main').commit.sha===(ready?before:sha));
+    return {mode:ready?'verified':'integration',pr:pr.number,run:run.id,priorBrowserMs:browserMs};
   }catch{diagnose(phase);return {mode:'full'};}
 }
 function inspect(env){
   const fs=require('node:fs'),repo=env.GITHUB_REPOSITORY,sha=env.GITHUB_SHA;
   const event=JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH,'utf8'));
-  check(env.GITHUB_EVENT_NAME==='push'&&env.GITHUB_REF==='refs/heads/main'&&
-    env.GITHUB_RUN_ATTEMPT==='1'&&event.after===sha&&event.forced===false&&
+  const ready=env.GITHUB_EVENT_NAME==='pull_request'&&event.action==='ready_for_review';
+  check((ready?Number.isSafeInteger(event.number)&&event.number>0&&event.pull_request.draft===false&&
+    event.pull_request.head.repo.full_name===repo&&env.GITHUB_REF==='refs/pull/'+event.number+'/merge':
+    env.GITHUB_EVENT_NAME==='push'&&env.GITHUB_REF==='refs/heads/main'&&event.after===sha&&event.forced===false)&&
+    env.GITHUB_RUN_ATTEMPT==='1'&&
     event.repository.full_name===repo&&env.TROFIA_FORCE_FULL!=='1');
   const exec=(cmd,...args)=>execFileSync(cmd,args,{encoding:'utf8',timeout:12000,maxBuffer:32000000,
     stdio:['ignore','pipe','pipe']});
@@ -95,7 +118,8 @@ function inspect(env){
   const inputs=require('./ci-smoke-observation.cjs').fingerprint(env,fs.readFileSync,
     ref=>git('rev-parse','--verify',ref).trim());
   const now=Date.now();
-  return candidate({repo,sha,before:event.before,now,git,api,inputs,
+  return candidate({repo,sha,before:ready?event.pull_request.base.sha:event.before,now,git,api,inputs,
+    ready:ready?event.number:undefined,currentRun:Number(env.GITHUB_RUN_ID),
     diagnose:phase=>console.log('CI_OPT_INTEGRATION_FALLBACK '+phase),
     log:id=>exec('gh','api','repos/'+repo+'/actions/jobs/'+id+'/logs'),
     recent:()=>{
@@ -109,7 +133,8 @@ if(require.main===module){
   let result={mode:'full'};
   try{result=inspect(process.env);}catch{/* missing evidence always retains the full matrix */}
   const fs=require('node:fs');
-  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'### Main: '+JSON.stringify(result)+'\n');
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'### Integration: '+JSON.stringify(result)+'\n');
+  if(result.run)console.log('CI_OPT_REUSE '+JSON.stringify(result));
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'mode='+result.mode+'\n');
 }
 module.exports={candidate};

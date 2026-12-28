@@ -2397,3 +2397,22 @@ Em 29/09/2026, o responsável aprovou registrar a sequência ORG-0 a ORG-7 antes
 - **O que foi feito:** auditoria de 04/11 em modo leitura confirmou `trofia-staging` ACTIVE, um app Web ACTIVE, um app Android ACTIVE e o site Hosting padrão exclusivo. O contrato versionado continua com `worker.name`, `worker.origin`, `callable.url`, quatro identidades Functions, fila e job deliberadamente vazios. A consulta de deployments do ambiente Wrangler recebeu resposta de recurso inexistente para o Worker staging; portanto não há Worker/DO staging publicado. O repositório possui somente o environment GitHub `github-pages`, sem environment/lane staging registrado. A ferramenta de auditoria não dispõe de `gcloud`, de modo que a existência remota de Functions, Tasks, Scheduler, contas de serviço e grants não foi inferida; cada um ficou explicitamente como confirmação/provisionamento pendente. O runbook específico agora fixa dependências, evidências de aceite, rollback e ações que ainda exigem autorização externa. Não houve escrita remota, leitura de secret, deploy, IAM, enforcement, AAB ou Play.
 - **Alinhamento:** O #357 (`0c2628e`) registrou apenas preparação em 04/11. Na sequência de staging, Worker, fila e Functions foram exercitados; a Web privada recusou anônimos nos 16 arquivos, validou a sessão QA e bloqueou o cookie revogado. A prova de duas contas remotas, cache, restauração e reversão continua pendente. No ramo local até `b7e9566`, os emuladores comprovaram a virada offline, a reconexão e a separação entre contas. A prova remota de autorização não substitui esses fluxos no navegador.
 - **PRs/commits relacionados:** preparação #357, `145a60c` → `0c2628e` em 04/11/2026, preflight da main `41869490223`. Esses tempos não incluem a execução posterior.
+
+### [CI-OPT-UNICA] - Uma matriz por conteúdo integrado
+
+- 28/12/2026 — Complemento B5/E5 após #405 (4495c87, preflight main 52281030857 verde). Sessão Vite via SDK e legado via campos REST na origem própria, rejeitando identidade duplicada ou divergente antes da concorrência. Repetição limitada à primeira espera de sessão em RV-36 e dois fluxos de medições, antes das mutações. Prazo global esgotado ou timeout sem causa confirmada: repetir para diagnóstico, não aprovar automaticamente. Timeout específico do waitForFunction só recuperável com evidência exclusiva 502/503/504 do Firestore no bootstrap, sem erro crítico. Preservados limite de quatro, autorização única, restauração e bloqueio de falhas funcionais. Provas sintéticas não substituem recuperação remota ou comparação A/B. Reversão: remover chamadas initialSession e manter piloto desligado.
+
+- **28/12:** inspecionados consume, permit, reporter e testes de uso único após 52252729457. ENOENT de permissão ausente vira diagnóstico explícito sem caminho; mantidos bloqueio e erro inicial. Não amplia autorizações.
+
+- **Status:** em andamento.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar repetir uma integral comprovada, inclusive em C26-B.
+- **O que se planeja fazer:** validar equivalência no ready e no merge, medir tempo, ampliar paralelismo sob isolamento comprovado, reduzir duplicações onde houver equivalência e integrar.
+- **Recursos/arquivos principais envolvidos:** ci.yml, ci-main-integration, ci-merge-evidence, seleção e provas Playwright, testes de contrato.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **PRs/commits relacionados:** base local #404, sem envio.
+- **O que foi feito:** seleção, verificação de integral no ready e na main, duração anterior e ensaio manual da matriz em paralelo implementados localmente. 1.941 unitários sem pulos. Validação remota, medição real e promoção pendentes; 47/53.
+- **Ensaio integral:** descoberta offline confirmou que --no-deps isolado ainda selecionava auth-setup. Projetos explícitos: 110 desktop e 110 mobile em cada ambiente após preparação separada, sem segundo login.
+- **Contratos:** buscas por ready_for_review, needs, integral, AUTH_STATE_PATH, runtime e consumidores em workflows, scripts, setup, fixtures e testes. Recorte Vite de 55 descobertos com preparação. Replay local sobre 22 caminhos reais af8092f, blob de lock divergente recusado. Logs 52226968690 e metadados reais com ready simulado, cadência e entradas anteriores injetadas: candidato reconhecido, não aprovação. Sem mudança no app Web/Android nem prova física; iOS não aplicável.

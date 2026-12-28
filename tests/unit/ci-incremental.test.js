@@ -23,6 +23,16 @@ test('shadow compares cumulative scope and cannot reduce checks or expose paths'
   assert.match(shadow(event,current,()=>({risk:'R5',mode:'full',specs:[]}))[1],/integral/);
 });
 
+test('only isolated reminder drafts focus on settings; cumulative native changes stay full',()=>{
+  const files=['src/composite/local-reminder-copy.js','src/composite/local-reminder-model.js',
+    'src/composite/local-reminder-rotation.js','tests/unit/local-reminders.test.js'];
+  assert.deepEqual(select(files,true).specs,[smoke,'tests/smoke/generic-dialog.visual.spec.js']);
+  assert.equal(select(files,true).runtime,'vite');
+  assert.equal(select(files,false).mode,'full');
+  for(const path of ['src/App.jsx','package.json','src/composite/local-reminders-runtime.js',
+    'src/firebase/firebase-storage.js','android/app/src/main/AndroidManifest.xml'])
+    assert.equal(select([...files,path],true).mode,'full');
+});
 test('main and review require full even on a previously focused SHA', () => {
   assert.equal(plan({}).mode, 'full');
   assert.equal(plan({...event, action: 'ready_for_review'}).mode, 'full');

@@ -75,7 +75,7 @@ test.describe('authenticated Metrics weigh-in visual contract', () => {
     test.setTimeout(150000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await waitForMetricsSession(page);
+    await require('./auth-retry.cjs').initialSession(page, waitForMetricsSession);
     const setTheme = await prepareThemes(page, { session: waitForMetricsSession });
 
     const cases = [
@@ -150,7 +150,7 @@ test.describe('authenticated Metrics weigh-in visual contract', () => {
     test.setTimeout(90000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await waitForMetricsSession(page);
+    await require('./auth-retry.cjs').initialSession(page, waitForMetricsSession);
     const languages = [
       { code: 'pt', metrics: /M.tricas/i, title: 'Gordura', invalid: 'Informe um valor entre 1 e 70%.' },
       { code: 'en', metrics: /Metrics/i, title: 'Body fat', invalid: 'Enter a value between 1 and 70%.' },

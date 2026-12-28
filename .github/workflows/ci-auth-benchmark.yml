@@ -1,6 +1,11 @@
 name: Authenticated lanes benchmark
 on:
   workflow_dispatch:
+    inputs:
+      full_pair:
+        description: Include full Playwright matrix after the isolation pilot
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,7 +18,7 @@ jobs:
       queue: max
       cancel-in-progress: false
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 90
     env:
       VITE_FIREBASE_WEB_APP_ID: ${{ vars.VITE_FIREBASE_WEB_APP_ID }}
       VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
@@ -38,3 +43,17 @@ jobs:
           FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
           SMOKE_SERVER_IDLE_MS: 1800000
         run: node scripts/ci-auth-benchmark.cjs
+      - name: Verify the full pair after the isolation pilot
+        if: success() && inputs.full_pair
+        env:
+          TROFIA_DRAFT_RUNTIME: both
+          TROFIA_AUTH_PARALLEL: '1'
+          NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
+          NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
+          NUTRITION_TEST_SECONDARY_EMAIL: ${{ secrets.NUTRITION_TEST_SECONDARY_EMAIL }}
+          NUTRITION_TEST_SECONDARY_PASSWORD: ${{ secrets.NUTRITION_TEST_SECONDARY_PASSWORD }}
+          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
+          SMOKE_SERVER_IDLE_MS: 1800000
+        run: node scripts/ci-auth-benchmark.cjs full
+      - if: success() && inputs.full_pair
+        run: node scripts/verify-csp-browser.mjs
