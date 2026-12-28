@@ -72,7 +72,12 @@ function consume(info, env = process.env) {
   if (!info.retry) return;
   if (info.retry !== 1) throw Error('backup-retry-limit');
   // No permit after assertion errors, broken cleanup, interrupted workers or setup failures.
-  fs.unlinkSync(permit(info.project,info.testId,env));
+  const file=permit(info.project,info.testId,env);
+  try { fs.unlinkSync(file); }
+  catch(error) {
+    if(error.code!=='ENOENT')throw error;
+    throw Error('ci-retry-not-authorized: missing or consumed permit; inspect original failure');
+  }
 }
 function authorize(test, result, env = process.env) {
   if (!enabled(env) || result.retry !== 0 ||

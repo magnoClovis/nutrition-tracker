@@ -1,5 +1,7 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+CI-OPT-UNICA (28/12): no run 52252729457, o segundo erro ENOENT apareceu ao tentar consumir permissão ausente. O candidato informa ci-retry-not-authorized sem expor o caminho. A recusa continua fatal; examinar o primeiro erro. Não classificar timeout genérico de sessão como transitório.
+
 CI-OPT-UNICA: após preparar cada sessão selecionar explicitamente desktop-chromium e mobile-chromium com --no-deps. Descoberta em 28/12: 220 casos por ambiente em vez de 221 com setup duplicado. A conferência recompõe os 221 com a preparação original.
 
 28/12/2026 — CI-OPT-UNICA, proposta local posterior ao #404: o único parâmetro manual full_pair é booleano, desligado por padrão. Se solicitado, só depois do A/B aprovado, testar as duas suítes completas no mesmo runner isolado, sob o mesmo bloqueio externo, com preparação serial e sessões distintas, comparando inventários independentes, exceções e CSP. Sem promoção a gate por simulação. CI_OPT_FULL_PAIR registra tempo sem o CSP posterior; comparar também o tempo do job. O ensaio não substitui os dois jobs da CI.

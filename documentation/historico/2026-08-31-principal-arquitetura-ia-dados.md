@@ -2400,6 +2400,8 @@ Em 29/09/2026, o responsável aprovou registrar a sequência ORG-0 a ORG-7 antes
 
 ### [CI-OPT-UNICA] - Uma matriz por conteúdo integrado
 
+- **28/12:** inspecionados consume, permit, reporter e testes de uso único após 52252729457. ENOENT de permissão ausente vira diagnóstico explícito sem caminho; mantidos bloqueio e erro inicial. Não amplia autorizações.
+
 - **Status:** em andamento.
 - **Data de início:** 28/12/2026.
 - **Data de conclusão:** não concluído.

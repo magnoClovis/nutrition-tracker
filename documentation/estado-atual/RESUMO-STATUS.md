@@ -3980,6 +3980,8 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 
 ### [CI-OPT-UNICA] - Uma matriz por conteúdo integrado
 
+- **Diagnóstico B5:** recusa de repetição sem permissão agora aponta para a falha original no candidato local. Sem novo retry nem mudança de limite.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 28/12/2026.
 - **Data de conclusão:** não concluído.

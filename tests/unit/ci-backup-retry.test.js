@@ -100,5 +100,7 @@ test('permit is single-use, bound to the exact case, job, project, revision and 
   for(const change of [{retry:2},{testId:'foreign'},{project:{...project,name:'mobile-chromium'}}])
     assert.throws(()=>retry.consume({...info,...change},env));
   retry.consume(info,env);
-  assert.throws(()=>retry.consume(info,env));
+  assert.throws(()=>retry.consume(info,env),{
+    message:'ci-retry-not-authorized: missing or consumed permit; inspect original failure'
+  });
 });
