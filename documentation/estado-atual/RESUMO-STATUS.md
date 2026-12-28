@@ -1,5 +1,7 @@
 # Resumo de status do Trofia
 
+28/12/2026 — PR #402: SHA a64a65b sobre 1e5961e. Preflight 52203418834 e CI integral 52203418987 verdes na primeira tentativa, checkout 6e37de3, árvore ad4051a. Legado 211 aprovados e 10 pulos revisados (35,1 min); Vite 221/221 (49,8 min) e CSP verde. Sem flaky, retry de cenário, ausência de casos ou erro global. Somente jobs de draft e integração curta inaplicáveis. 188 pares de posições iguais, dez diferenças previstas e 22 sem prova (dez pulos e doze poll-attempt); zero amostras adicionais CI_OPT_POLL_CONTROL. Sem retirada integral do legado ou ativação de contas. Merge d03ab4c. Main 52215116448 verde em 84 min 30 s; mesma árvore, 211 + 10 pulos no legado (34,8 min), Vite 221/221 (45,3 min), CSP aprovado, sem flaky ou retry. Mesma distribuição 188/10/22. Preflight 52215116436, Pages 52225466432 e advisory 52225466442 verdes.
+
 ### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral
 
 - **E5:** conferência por projeto e arquivo, com controles negativos de cobertura incompleta mesmo com totais iguais.
@@ -11,9 +13,10 @@
 - **Ensaios planejados:** B5 injetar falhas em fixtures isoladas com recusas obrigatórias; C8 e E8 reproduzir decisões com evidências históricas e controles negativos sem acionar serviços; D4/D5 confrontar contratos CSS em Chromium sem rede; E5 comprovar colisões e limpeza de dados sintéticos sem contas reais.
 - **Ensaios locais:** 1.930 unitários verdes. Dois controles de recuperação e três recusas esperadas; 32 pares CSS iguais após corrigir a preparação do ensaio; isolamento sintético 2/3/4 e contenção aprovados. Reprodução local de decisões com registros históricos do GitHub em leitura. Sem CI adicional, dispensa de gate ou conta da UIUX.
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 27/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 28/12/2026.
+- **Alinhamento:** lote de provas concluído; os seis critérios operacionais pendentes não foram dispensados.
 - **Propósito:** medir custos revisáveis e localizar recusas de integração sem flexibilizar gates.
 - **O que se planeja fazer:** B5 conferir escopo; C8 classificar leitura de logs sem expor conteúdo; D4/D5 priorizar por custo e dependência; E5 comprovar limpeza de até quatro contextos; E8 confrontar cadência com dados reais.
 - **Recursos/arquivos principais envolvidos:** scripts de diagnóstico CI, testes sem conta e registros de evidência.
@@ -1037,7 +1040,7 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Data de conclusão:** não concluído.
 - **Propósito:** reduzir repetição sem aumentar o número de avisos.
 - **O que se planeja fazer:** catálogo PT/EN/ES de 30 frases por situação, sorteio sem reposição ao agendar e estabilidade no recálculo. Apenas hidratação e acompanhamento diário.
-- **O que foi feito:** catálogo, rotação e validação local implementados (1.698 unitários e build Vite aprovados). CI do candidato e prova física não iniciadas. Alterações locais sem commit ou sincronização.
+- **O que foi feito:** catálogo, rotação e validação local implementados. 28/12/2026 — #329 conciliado com 4b20527 (#403, apenas documentação) após f07fb66. Gradle offline não encontrou artefatos Kotlin 2.0.21 no cache; execução normal de :app:processDebugResources e :app:processReleaseMainManifest aprovada em 44 s. Manifestos mesclados debug e release com POST_NOTIFICATIONS, sem permissão de alarme exato. Sem APK distribuído, prova física ou publicação. CI integral do candidato obrigatória.
 - **Recursos/arquivos principais envolvidos:** modelo e adaptador local-reminder, catálogo, armazenamento local e testes.
 
 ### [C26-B] - Lembretes locais

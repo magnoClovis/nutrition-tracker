@@ -1,6 +1,8 @@
 # C26-B — lembretes locais
 
-## 26/12/2026 — C26-B-MSG, somente local
+## 28/12/2026 — C26-B-MSG, candidato integrado
+
+28/12/2026 — #329 conciliado com 4b20527 (#403, apenas documentação) após f07fb66. Gradle offline não encontrou artefatos Kotlin 2.0.21 no cache; execução normal de :app:processDebugResources e :app:processReleaseMainManifest aprovada em 44 s. Manifestos mesclados debug e release com POST_NOTIFICATIONS, sem permissão de alarme exato. Sem APK distribuído, prova física ou publicação. CI integral do candidato obrigatória.
 
 28/12/2026 — Catálogo e rotação preservados em 53e3cd9. Integração local com d03ab4c (#402): único conflito no contador de hooks do controlador. Preservados testes RV e de notificações; 167 estados, 46 efeitos e 36 refs (dois efeitos e duas refs novos). Falha inicial do teste de câmera na dependência instalada sem o patch atualizado da main; npm run postinstall reaplicou o patch oficial 8.0.1 apenas nesta cópia. 1.959 unitários aprovados sem pulos, build Vite verificado (17 arquivos, aviso de tamanho), preflight sem avisos. Faltam CI do candidato e prova física Android. Sem alteração de serviços.
 
