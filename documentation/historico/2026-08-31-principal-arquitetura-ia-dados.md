@@ -2,6 +2,8 @@
 
 ### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral
 
+- **Revisão E5:** validada a distribuição esperada por arquivo e dispositivo no executor e no simulador, inclusive para contagens totais que ocultariam ausência de mobile ou troca de arquivo.
+
 - **28/12, lote local:** D4/D5 e E5. Inventário de consumidores: plano, mapa de impacto, executor focused, workflow e contratos unitários, estados de autenticação usados nos specs, coordenador, reporter e comparação de posições. Recorte CSS em draft e piloto autenticado restrito, desligado; matriz integral preservada. 174 testes focados e 1.935 unitários sem pulos. Descoberta Playwright 221/221, zero diferenças contratuais. Ensaio --list dos dois comandos de setup e das duas seleções de 12 testes com resultados simulados, sem login. Contraprovas de colisão, pulo, erro e identidade de sessão. Reverter seleção pública para ambos e manter piloto desligado se houver divergência. Sem publicação, alteração da UIUX ou configuração de contas.
 
 - **Ensaios controlados de 27/12/2026:** após 7e2a6d6, conferidos auth-retry, fixtures de backup, candidate, decide, dispatch, reporter e três specs CSS. Dois flaky sintéticos recuperados, vizinho intacto, três recusas esperadas. C8: histórico do #398 em leitura e diff sintético em memória, sem reuso real. E8: relógio deslocado e limites ao milissegundo. D4/D5: falha intermitente no ensaio da câmera antes da folha, controle negativo 4/4 e recuperação com barreira no servidor de teste; 32 pares aprovados. E5: 2/3/4 contextos com registros sintéticos e verificações de colisão. 1.930 unitários aprovados, zero pulos. Nenhum teste do produto alterado. Reversão: retirar sondas e testes complementares; sem dependência da CI ativa.

@@ -64,7 +64,21 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
     const report=read(file);
     const {rows,globalErrors}=analyze(report);
     guard(report.config.metadata.trofiaRuntime===runtime && !globalErrors && rows.every(r=>r.clean));
-    guard(rows.length===(setup?1:4*specs.length));
+    // A matching total in both runtimes can still hide a missing device.
+    const pending=new Map();
+    if(setup)pending.set('auth-setup:auth.setup.js',1);
+    else for(const spec of specs)for(const project of ['desktop-chromium','mobile-chromium'])
+      pending.set(project+':'+path.basename(spec),2);
+    function inspect(suite){
+      for(const spec of suite.specs)for(const test of spec.tests){
+        const key=test.projectId+':'+spec.file;
+        guard(pending.get(key)>0);
+        pending.set(key,pending.get(key)-1);
+      }
+      for(const child of suite.suites||[])inspect(child);
+    }
+    report.suites.forEach(inspect);
+    guard([...pending.values()].every(n=>n===0));
     return rows.map(r=>r.id).sort();
   }
   const ids=[];

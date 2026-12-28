@@ -1,5 +1,7 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+E5 — 28/12: o piloto rejeita também totais coincidentes nos dois runtimes com um dispositivo ausente ou arquivo trocado. Conferência por arquivo e projeto inclusive na preparação, além do cruzamento dos IDs.
+
 28/12/2026 — E5, piloto local sem ativação. Apenas focused em Windows hospedado, runtime both, seleção exclusiva de choice-field, metrics-choice-field e temporal-field. Pré-requisitos para ensaio real: duas contas descartáveis com dados equivalentes e UIDs distintos, a segunda exclusiva do piloto (NUTRITION_TEST_SECONDARY_EMAIL e NUTRITION_TEST_SECONDARY_PASSWORD), variável TROFIA_AUTH_PARALLEL=1. Não configurados nesta etapa. Manter a reserva externa nutrition-authenticated-suite. Preparação serial Vite/legado com um login por ambiente; conferir as origens 8766/8765 e os UIDs persistidos antes de sobrepor os projetos. Cada filho recebe somente o par necessário. Estados, mutex interno, resultados e relatórios separados. JSON privado em playwright/.auth, fora dos artefatos. Exigir ambos os relatórios limpos e mesmos IDs, dois casos por spec por dispositivo. Falha de isolamento ou resultado incompleto bloqueia o job. Sem flag ou fora da lista, fluxo serial. Desativar a variável para reverter.
 
 Antes de promover: comparar serial e paralelo com a mesma seleção e SHA; conferir dados iniciais e finais das contas, contenção, custos, duração e falhas. Não extrapolar para 3/4 contas, nem concluir E5 pelo ensaio offline.

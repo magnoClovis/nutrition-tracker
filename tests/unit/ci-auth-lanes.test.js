@@ -34,8 +34,9 @@ function simulation(fault){
       assert.equal(calls.length,4);
       if(vite && fault==='failure')throw Error('failure');
     }
-    const tests=Array.from({length:setup?1:4},(_,i)=>({id:String(i),tests:[{
-      projectId:setup?'auth-setup':i%2?'desktop-chromium':'mobile-chromium',
+    const tests=Array.from({length:setup?1:4},(_,i)=>({id:String(i),
+      file:setup?'auth.setup.js':fault==='wrong-file'?'other.spec.js':'temporal-field.visual.spec.js',tests:[{
+      projectId:setup?'auth-setup':i%2||fault==='device'?'desktop-chromium':'mobile-chromium',
       expectedStatus:'passed',status:'expected',results:[{duration:1,status:fault==='skip'?'skipped':'passed'}]}]}));
     files.set(child.PLAYWRIGHT_JSON_OUTPUT_FILE,{errors:[],suites:[{specs:tests}],
       config:{metadata:{trofiaRuntime:vite?'vite':'legacy'}}});
@@ -62,7 +63,7 @@ test('refuse missing credentials, account alias, skipped setup and failure on ei
     await assert.rejects(parallel(specs,{...env,NUTRITION_TEST_SECONDARY_EMAIL:email},s.execute,s.read));
     assert.equal(s.calls.length,0);
   }
-  for(const [fault,n] of [['same',2],['skip',1],['failure',4]]){
+  for(const [fault,n] of [['same',2],['skip',1],['failure',4],['device',4],['wrong-file',4]]){
     const s=simulation(fault);
     await assert.rejects(parallel(specs,env,s.execute,s.read));
     assert.equal(s.calls.length,n);
