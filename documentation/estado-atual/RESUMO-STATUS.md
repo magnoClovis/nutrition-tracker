@@ -3995,6 +3995,8 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 
 ### [CI-OPT-B5-SESSION] - Recuperação seletiva antes de alterações de dados
 
+- **28/12/2026:** base sincronizada com #406 (1b174ef) em 3d8fe14. Controle remoto preparado no job legado da integral de PRs que alterem o contrato, antes da sessão real e sem segredos do aplicativo. O diff acumulado seleciona os ensaios de 219+2 e a contraprova entre processos, sem acréscimo na main ou em PRs alheios ao contrato. Erro de controle bloqueia a integral. Busca por session_contract, steps.chromium, steps.smoke e consumidores de nomes dos jobs. 1.947 unitários, incluindo 186 focados, verdes. Não comprova recuperação em conta autenticada.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 28/12/2026.
 - **Data de conclusão:** não concluído.

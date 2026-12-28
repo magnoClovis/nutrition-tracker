@@ -1,6 +1,22 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {verify,safeFailures}=require('../../scripts/ci-session-resume.cjs');
+test('PR changing B5 runs the isolated matrix once, before the authenticated suite',()=>{
+  const y=require('node:fs').readFileSync('.github/workflows/ci.yml','utf8');
+  const {jobs}=require('playwright-core/lib/utilsBundle').yaml.parse(y);
+  const selector=jobs.plan.steps.find(s=>s.id==='session_contract');
+  assert.equal(selector.if,"github.event_name == 'pull_request'");
+  assert.match(selector.run,/tests\/smoke\/auth-retry.cjs/);
+  const steps=jobs.test.steps;
+  const probes=steps.filter(s=>s.run?.includes('ci-session-controls.cjs'));
+  assert.equal(probes.length,1);
+  const probe=probes[0];
+  assert.match(probe.if,/session_contract == 'true'/);
+  assert.equal(probe.env,undefined);
+  assert.equal(probe['continue-on-error'],undefined);
+  assert.match(probe.run,/LASTEXITCODE[\s\S]*ci-retry-demo\/run.cjs/);
+  assert.ok(steps.indexOf(probe)<steps.findIndex(s=>s.id==='smoke'));
+});
 test('a different checkout, build, inventory, stale or partial evidence cannot resume',()=>{
   const first={checkout:'a',tree:'b',workflow:'w',environment:'e',dependencies:'d',suiteSources:'s',
     buildInputs:'v',runtime:'vite',inventoryDigest:'i',observedIds:'i',reportDigest:'r',
