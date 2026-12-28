@@ -2,6 +2,8 @@
 
 ### [CI-OPT-VAZAO] - Evitar execuções redundantes e medir concorrência
 
+- **E5 (28/12):** autorização e verificação das duas identidades confirmadas. Preparar e testar o contrato de ci-auth-benchmark.yml (manual, main, conta coordenada, duas execuções no mesmo runner). Inventariados ci-focused, ci-auth-lanes, test-credentials, coordenador, teardown, workflow CI e consumidores unitários. Não substitui gate.
+
 - **Status:** em andamento.
 - **Data de início:** 28/12/2026.
 - **Data de conclusão:** não concluído.

@@ -2,6 +2,8 @@
 
 ### [CI-OPT-VAZAO] - Evitar execuções redundantes e medir concorrência
 
+- **E5:** segunda conta verificada e distinta. Planejado ensaio manual isolado na main, sem ativação global ou ganho presumido.
+
 - **O que foi feito:** seleção local, integração curta sob prova e piloto de medição implementados em branch separada. 1.937 unitários verdes; sem execução autenticada nem medida remota. Não altera o candidato #329. Contagem formal 47/53.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
