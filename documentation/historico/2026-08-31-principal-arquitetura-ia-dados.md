@@ -2416,3 +2416,17 @@ Em 29/09/2026, o responsável aprovou registrar a sequência ORG-0 a ORG-7 antes
 - **O que foi feito:** seleção, verificação de integral no ready e na main, duração anterior e ensaio manual da matriz em paralelo implementados localmente. 1.941 unitários sem pulos. Validação remota, medição real e promoção pendentes; 47/53.
 - **Ensaio integral:** descoberta offline confirmou que --no-deps isolado ainda selecionava auth-setup. Projetos explícitos: 110 desktop e 110 mobile em cada ambiente após preparação separada, sem segundo login.
 - **Contratos:** buscas por ready_for_review, needs, integral, AUTH_STATE_PATH, runtime e consumidores em workflows, scripts, setup, fixtures e testes. Recorte Vite de 55 descobertos com preparação. Replay local sobre 22 caminhos reais af8092f, blob de lock divergente recusado. Logs 52226968690 e metadados reais com ready simulado, cadência e entradas anteriores injetadas: candidato reconhecido, não aprovação. Sem mudança no app Web/Android nem prova física; iOS não aplicável.
+
+### [CI-OPT-B5-SESSION] - Recuperação seletiva antes de alterações de dados
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** recuperar falhas isoladas da sessão inicial na integral, preservando casos limpos sem misturar aprovações.
+- **O que se planeja fazer:** validar o lote em CI após #406, acompanhar uma recuperação real e confirmar isolamento, evidência e duração. Não declarar B5 encerrado por simulação.
+- **Recursos/arquivos principais envolvidos:** auth-retry.cjs, app-check-fixture.js, authenticated-flows, ci-session-resume, ci-retry-local e controles offline.
+- **O que foi feito:** o reporter confere prazo dinâmico, assinatura, primeira página, erros e encerramento da fixture. Uma repetição por caso, até quatro por job. Chromium offline: 219 limpos + 2 recuperados (flaky), 0 inesperados. Erro 403 simulado, limpeza, asserção e segunda falha continuaram bloqueantes. 1.946 unitários verdes, 185 focados. Prova separada em processos Playwright: 219 preservados, 2 repetidos, sem aprovação. Sem conta, alteração do produto ou prova remota do candidato.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** pendente de execução.
+- **PRs/commits relacionados:** candidato local após 5dd5d43 (#406).
+- **Contratos:** busca por initialSession, waitForSession, prepareMeal, configureAuthenticated, authorize, readArtifact, previewLocal, workflows e fixtures. Preservados setup autenticado, CSP, Pages e exclusão mútua. Sem mudança Web/Android; iOS e Galaxy não aplicáveis à infraestrutura.
