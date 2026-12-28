@@ -19,13 +19,16 @@
 - **Recursos/arquivos principais envolvidos:** scripts de diagnóstico CI, testes sem conta e registros de evidência.
 - **O que foi feito:** 1.929 unitários aprovados; 94 pares revisáveis com posições iguais na amostra histórica da main pós-398. Isolamento Chromium com 2/3/4 contextos e conferência de escopo B5 sem login. Não integra o SHA a9871b8 do #400.
 
+28/12/2026 — #400 integrado em f5c9c49 (00:56:14 Madrid). SHA a9871b8 sobre 28f94d8. Preflight 52181107326 e CI integral 52181107402 verdes na primeira tentativa, checkout 2b4818d, árvore 28c34aa. Legado 211 aprovados e 10 pulos revisados; Vite 221/221 e CSP verde. Sem flaky, retry de cenário, ausência de casos ou erro global. Somente jobs de draft e integração curta inaplicáveis. Fora da preparação: 188 assinaturas iguais, 10 ramos distintos previstos e 22 sem prova no legado (10 pulos e 12 poll-attempt, tentativas internas de expect.poll). Nenhuma retirada de cobertura. Main 52191281343 verde em 94 min 35 s, mesma árvore, mesmos totais, pulos e distribuição 188/10/22; legado 37,6 min e Vite 52,4 min, sem flaky ou retry. Preflight 52191281406, Pages 52202757869 e advisory 52202757760 verdes.
+
 ### [CI-OPT-PARIDADE] - Investigar os 32 casos do #398
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Alinhamento:** investigação concluída; sem prova para dispensar gates. As seis otimizações permanecem em andamento.
 - **Data de início:** 27/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 28/12/2026.
 - **Propósito:** separar diferenças intencionais, exceções e lacunas de medição antes de reduzir o legado.
-- **O que se planeja fazer:** D4/D5 confrontar logs e caminhos, B5 controlar instabilidade, C8/E8 testar salvaguardas e E5 validar isolamento sem credenciais. Validação remota não iniciada.
+- **O que se planeja fazer:** D4/D5 confrontar logs e caminhos, B5 controlar instabilidade, C8/E8 testar salvaguardas e E5 validar isolamento sem credenciais. Integral do PR aprovada.
 - **Recursos/arquivos principais envolvidos:** scripts de CI, Playwright, inventário e testes unitários.
 - **O que foi feito:** 188/220 pares com posições iguais, dez diferenças explicadas por reconstrução das duas sequências e 22 sem prova (dez pulos previstos, doze passagens com assinatura ausente no legado). Corrigidos inventário de grupos anônimos e detecção de perfil modular. Comparação PR/main por ambiente, motivos opacos de lacuna, limpeza isolada e revisão de calendário. 1.927 unitários verdes, cinco sondas Playwright locais e limpeza de dois contextos Chromium sem conta. Nenhuma dispensa nova. Saldo de referência: 47/53, seis em andamento; ver CI_OPT_LEGADO e CI_OPT_POLITICAS.
 
