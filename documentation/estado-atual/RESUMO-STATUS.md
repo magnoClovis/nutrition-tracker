@@ -1,5 +1,16 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-VAZAO] - Evitar execuções redundantes e medir concorrência
+
+- **O que foi feito:** seleção local, integração curta sob prova e piloto de medição implementados em branch separada. 1.937 unitários verdes; sem execução autenticada nem medida remota. Não altera o candidato #329. Contagem formal 47/53.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** diminuir tempo de parede preservando a integral do PR e os controles de publicação.
+- **O que se planeja fazer:** D4/D5 limitar legado no draft por impacto e casos revisados; C8 ampliar integração curta quando a árvore já passou na integral; E5 viabilizar comparação serial e paralela com identidades independentes. Validar contraprovas e documentar limites. Piloto real ainda não iniciado.
+- **Recursos/arquivos principais envolvidos:** seleção incremental, prova pós-merge, executor autenticado, workflows e testes unitários.
+
 28/12/2026 — PR #402: SHA a64a65b sobre 1e5961e. Preflight 52203418834 e CI integral 52203418987 verdes na primeira tentativa, checkout 6e37de3, árvore ad4051a. Legado 211 aprovados e 10 pulos revisados (35,1 min); Vite 221/221 (49,8 min) e CSP verde. Sem flaky, retry de cenário, ausência de casos ou erro global. Somente jobs de draft e integração curta inaplicáveis. 188 pares de posições iguais, dez diferenças previstas e 22 sem prova (dez pulos e doze poll-attempt); zero amostras adicionais CI_OPT_POLL_CONTROL. Sem retirada integral do legado ou ativação de contas. Merge d03ab4c. Main 52215116448 verde em 84 min 30 s; mesma árvore, 211 + 10 pulos no legado (34,8 min), Vite 221/221 (45,3 min), CSP aprovado, sem flaky ou retry. Mesma distribuição 188/10/22. Preflight 52215116436, Pages 52225466432 e advisory 52225466442 verdes.
 
 ### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral

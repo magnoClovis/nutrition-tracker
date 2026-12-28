@@ -8,7 +8,8 @@ function deadline(end,count){
 }
 function shortIntegration(run,page){
   if(run.event!=='push'||run.run_attempt!==1||run.conclusion!=='success'||page.total_count!==page.jobs.length)return false;
-  const pass=['plan','Main - verified title integration'];
+  const pass=['plan',page.jobs.some(j=>j.name==='Main - verified integration')?
+    'Main - verified integration':'Main - verified title integration'];
   const skip=['Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
   const names=new Set(page.jobs.map(j=>j.name));
   const optional=['Draft - preflight and unit tests (partial)','Draft - affected Playwright specs (partial)'];

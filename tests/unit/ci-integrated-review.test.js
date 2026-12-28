@@ -62,7 +62,7 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
     const git=(cmd,...args)=>{
       if(cmd==='rev-parse')return sha;
       if(cmd==='merge-base')return before;
-      if(cmd==='diff')return ['index.html',...(patch.docs||[]),...(args.at(-1)===head&&patch.extraHead?['README.txt']:[])].map(file=>
+      if(cmd==='diff')return [...(patch.files||['index.html']),...(patch.docs||[]),...(args.at(-1)===head&&patch.extraHead?['README.txt']:[])].map(file=>
         (args.includes('--raw')?':100644 100644 '+before+' '+head+' M\0':'')+file+'\0').join('');
       if(cmd==='show'&&args[0]==='-s')return [tree,before,head].join(' ');
       if(patch.color)return '<head>\n  <title>App</title>\n  <meta name="theme-color" content="'+
@@ -76,6 +76,18 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
   assert.deepEqual(check(),{mode:'integration',pr:7,run:1});
   assert.equal(check({color:'#abcdef'}).mode,'integration');
   assert.equal(check({color:'red'}).mode,'full');
+  for(const files of [['metrics-screen.js'],['pantry-screen.js','tests/unit/pantry-screen.test.js'],
+    ['tests/smoke/metrics-numeric-field.visual.spec.js']]){
+    assert.equal(check({files,docs:['documentation/estado-atual/RESUMO-STATUS.md']}).mode,'integration');
+    assert.equal(check({files,recent:()=>false}).mode,'full');
+    assert.equal(check({files,log:()=>''}).mode,'full');
+    assert.equal(check({files,extraHead:true}).mode,'full');
+    assert.equal(check({files},f=>f.logs[12].environment=digest('other')).mode,'full');
+  }
+  for(const files of [['diary-screen.js'],['tests/smoke/auth.setup.js'],['tests/smoke/ci-preparation.cjs'],
+    ['metrics-screen.js','tests/smoke/app.smoke.spec.js'],['pantry-screen.js','metrics-screen.js'],
+    ['metrics-screen.js','package.json'],['src/App.jsx'],['tests/smoke/unknown.spec.js']])
+    assert.equal(check({files}).mode,'full');
   assert.equal(check({color:'#abcdef',recent:()=>false}).mode,'full');
   for(const key of ['environment','workflow','dependencies','suiteSources','buildInputs']){
     const phases=[];

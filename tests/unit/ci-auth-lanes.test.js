@@ -31,7 +31,7 @@ function simulation(fault){
     calls.push(args.find(a=>a.startsWith('--output=')));
     if(!setup){
       await new Promise(resolve=>setImmediate(resolve));
-      assert.equal(calls.length,4);
+      assert.equal(calls.length,child.TROFIA_AUTH_PARALLEL==='baseline'&&vite?3:4);
       if(vite && fault==='failure')throw Error('failure');
     }
     const tests=Array.from({length:setup?1:4},(_,i)=>({id:String(i),
@@ -54,8 +54,23 @@ function simulation(fault){
 }
 test('sequential setup, independent session formats and simultaneous project start',async()=>{
   const s=simulation();
-  await parallel(specs,env,s.execute,s.read);
+  const timing=await parallel(specs,env,s.execute,s.read);
+  assert.equal(timing.mode,'parallel');
+  assert.equal(timing.common,4);
   assert.equal(new Set(s.calls).size,4);
+});
+test('baseline uses both verified identities but never overlaps the two executions',async()=>{
+  const s=simulation();
+  const result=await parallel(specs,{...env,TROFIA_AUTH_PARALLEL:'baseline'},s.execute,s.read);
+  assert.deepEqual(Object.keys(result),['mode','common','setupMs','wallMs']);
+  assert.equal(result.mode,'serial');
+  assert.ok(result.wallMs>=result.setupMs);
+  const files=require('../../scripts/ci-incremental').select(['metrics-screen.js'],true).specs;
+  const mixed={...env,TROFIA_DRAFT_RUNTIME:'mixed'};
+  assert.ok(eligible(files,mixed));
+  assert.ok(!eligible(files.slice(1),mixed));
+  assert.ok(!eligible([...files,files[0]],mixed));
+  assert.ok(!eligible(files,env));
 });
 test('refuse missing credentials, account alias, skipped setup and failure on either side',async()=>{
   for(const email of ['',env.NUTRITION_TEST_EMAIL.toUpperCase()]){

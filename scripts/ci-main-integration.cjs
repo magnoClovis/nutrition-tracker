@@ -1,12 +1,19 @@
 'use strict';
-// A same-tree PR is necessary, never sufficient. Only a literal document
-// title or theme-color edit on current main qualifies. No PR code is fetched.
+// A same-tree PR is necessary, never sufficient. Keep the scope closed.
 const {execFileSync}=require('node:child_process');
 const {source}=require('./ci-job-proof.cjs');
 const {comparePair}=require('./ci-integrated-review.cjs');
 const {structuralProof}=require('./ci-merge-evidence.cjs');
 const {activity,decide}=require('./ci-periodic.cjs');
-const {fromGit,titleScope}=require('./ci-impact.cjs');
+const {fromGit,titleScope,boundedScreen}=require('./ci-impact.cjs');
+function reusableScope(paths,impact){
+  if(titleScope(paths))return impact.risk==='R1';
+  const code=paths.filter(p=>p!=='README.md'&&!/^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p));
+  if(!code.length||impact.mode!=='advisory')return false;
+  // Only test-only changes to known local specs, never harnesses or fixtures.
+  if(impact.risk==='R2')return code.every(p=>/^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/.test(p)&&impact.specs.includes(p));
+  return boundedScreen(impact)&&code.includes(impact.screen);
+}
 const check=value=>{if(!value)throw Error('Full matrix required');};
 function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{}}){
   let phase='scope';
@@ -16,7 +23,7 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,diagnose=()=>{
     check(!extra.length&&parent===before&&/^[a-f0-9]{40}$/.test(head)&&git('rev-parse','HEAD').trim()===sha);
     for(const ref of [sha,head]){
       const paths=git('diff','--no-renames','--name-only','-z',before,ref).split('\0');
-      check(paths.pop()===''&&titleScope(paths)&&fromGit(before,ref,git).risk==='R1');
+      check(paths.pop()===''&&reusableScope(paths,fromGit(before,ref,git)));
     }
     check(git('merge-base','--all',before,head).trim()===before);
     phase='pull-request';

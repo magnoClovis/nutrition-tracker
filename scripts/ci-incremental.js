@@ -103,10 +103,12 @@ function draftRuntime(event,current,inspect=require('./ci-impact.cjs').fromGit){
   if(pr?.draft!==true||!['focused','public'].includes(current.mode)||!current.specs.length)return 'both';
   try{
     const impact=inspect(pr.base.sha,pr.head.sha);
-    if(impact.mode!=='advisory'||!['R1','R2'].includes(impact.risk)||
+    const screen=require('./ci-impact.cjs').boundedScreen(impact);
+    if(impact.mode!=='advisory'||(!screen&&!['R1','R2'].includes(impact.risk))||
       JSON.stringify(current.specs)!==JSON.stringify(impact.specs))return 'both';
     if(current.mode==='public')return impact.risk==='R2'&&publicCssOnly(current.specs)?'vite':'both';
     const keep=legacySubset(current.specs);
+    if(screen)return keep.length&&keep.length<current.specs.length?'mixed':'both';
     if(!keep.length)return 'vite';
     return impact.risk==='R2'&&keep.length<current.specs.length?'mixed':'both';
   }catch{return 'both';}
