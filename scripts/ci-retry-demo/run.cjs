@@ -8,7 +8,7 @@ const {analyze}=require('../ci-smoke-report.cjs');
 const {retrySelection}=require('../ci-smoke-selection.cjs');
 const hash=v=>createHash('sha256').update(v).digest('hex');
 function run(args,fail=false) {
-  const env={TROFIA_DEMO_FAIL:fail?'1':'0'};
+  const env={TROFIA_DEMO_FAIL:fail?'1':'0',TROFIA_DEMO_MATRIX:'221'};
   for (const key of ['PATH','SystemRoot','TEMP','TMP','NODE_PATH','HOME','USERPROFILE'])
     if (process.env[key]) env[key]=process.env[key];
   const p=spawnSync(process.execPath,[require.resolve('@playwright/test/cli'),...args],
@@ -23,7 +23,8 @@ async function demo(){
   const fingerprint=hash(JSON.stringify([inventory,...['playwright.config.js','retry.demo.js']
     .map(name=>hash(readFileSync(require.resolve('./'+name))))]));
   const original=run(args,true);
-  assert.equal(original.stats.unexpected,1);
+  assert.equal(original.stats.unexpected,2);
+  assert.equal(original.stats.expected,219);
   const {replay}=require('../ci-retry-local.cjs');
   const {rehearsal}=require('../ci-retry-preview.cjs');
   const local=replay('legacy',original,{
@@ -33,7 +34,7 @@ async function demo(){
     execute:argv=>({code:0,report:run(argv)})
   });
   assert.equal(local.mode,'checked');
-  assert.equal(local.selected,1);
+  assert.equal(local.selected,2);
   assert.equal(local.approved,false);
   const target={fingerprint,inventory,ids:inventory.map(i=>i.id),suite:'legacy'};
   const receipt=(report,attempt)=>({trusted:true,fingerprint,suite:target.suite,run:1,attempt,
@@ -46,9 +47,9 @@ async function demo(){
     receipt:()=>receipt(repeated,2)
   });
   assert.equal(result.mode,'review');
-  assert.equal(result.repeated,1);
-  assert.equal(result.carried,2);
-  assert.equal(result.recovered.length,1);
+  assert.equal(result.repeated,2);
+  assert.equal(result.carried,219);
+  assert.equal(result.recovered.length,2);
   const {observe,reviewAttempts}=require('../ci-smoke-observation.cjs');
   const context={repository:'offline/demo',run:1,attempt:2,job:'test',runtime:'legacy',
     checkout:'a'.repeat(40),tree:'b'.repeat(40)};
@@ -66,6 +67,6 @@ async function demo(){
   assert.deepEqual(review(wrong),{mode:'full'});
   assert.deepEqual(review(repeated,observation(wrong,2)),{mode:'full'});
   assert.deepEqual(review(repeated,{...observation(repeated,2),observedIds:observation(wrong,2).observedIds}),{mode:'full'});
-  console.log(JSON.stringify({demo:true,initial:3,repeated:1,carried:2,approved:false}));
+  console.log(JSON.stringify({demo:true,initial:221,repeated:result.repeated,carried:result.carried,approved:false}));
 }
 demo().catch(e=>{console.error(e.message.slice(0,120));process.exitCode=1;});

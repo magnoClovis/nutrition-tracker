@@ -3,25 +3,46 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {analyze}=require('./ci-smoke-report.cjs');
 
+const metrics=['app.smoke','i10-metrics-journey.visual','metrics-choice-field.visual','metrics-numeric-field.visual']
+  .map(name=>'tests/smoke/'+name+'.spec.js');
 function eligible(specs,env){
   return env.GITHUB_ACTIONS==='true' && env.GITHUB_JOB==='focused' &&
-    env.TROFIA_AUTH_PARALLEL==='1' && env.TROFIA_DRAFT_RUNTIME==='both' &&
+    ['1','baseline'].includes(env.TROFIA_AUTH_PARALLEL) &&
     !env.TROFIA_PUBLIC_SMOKE && Array.isArray(specs) && specs.length>0 &&
-    specs.every(file=>/^tests\/smoke\/(metrics-choice-field|choice-field|temporal-field)\.visual\.spec\.js$/.test(file));
+    new Set(specs).size===specs.length && (
+      (env.TROFIA_DRAFT_RUNTIME==='mixed' && JSON.stringify(specs)===JSON.stringify(metrics)) ||
+      (env.TROFIA_DRAFT_RUNTIME==='both' &&
+        specs.every(file=>/^tests\/smoke\/(metrics-choice-field|choice-field|temporal-field)\.visual\.spec\.js$/.test(file))));
 }
 function guard(valid){
   if(!valid)throw Object.assign(Error('Missing account isolation'),{code:'ISOLATION'});
 }
 function identity(state,origin,email){
+  const legacy=origin==='http://127.0.0.1:8765';
+  guard(legacy||origin==='http://127.0.0.1:8766');
+  guard(state.origins.filter(entry=>entry.origin===origin).length===1);
   const users=[];
   function collect(key,value){
     if(!String(key).startsWith('firebase:authUser:'))return;
+    guard(!legacy);
     const user=typeof value==='string'?JSON.parse(value):value;
-    guard(typeof user?.uid==='string' && user.uid.trim() && user.email?.toLowerCase()===email);
+    guard(typeof user?.uid==='string' && user.uid.trim() && user.uid===user.uid.trim() && user.email?.toLowerCase()===email);
     users.push(user.uid);
   }
   for(const entry of state.origins){
     if(entry.origin!==origin)continue;
+    // The legacy REST adapter persists a tuple, not a Firebase SDK record.
+    function field(name){
+      const rows=entry.localStorage.filter(item=>item.name===name);
+      guard(rows.length===1 && typeof rows[0].value==='string' && rows[0].value.trim());
+      return rows[0].value;
+    }
+    if(legacy){
+      const uid=field('fb_uid');
+      guard(uid===uid.trim() && field('fb_email').toLowerCase()===email);
+      field('fb_refresh');
+      users.push(uid);
+    }
     for(const item of entry.localStorage)collect(item.name,item.value);
     for(const db of entry.indexedDB||[])for(const store of db.stores)
       for(const row of store.records)collect(row.value?.fbase_key,row.value?.value);
@@ -40,7 +61,10 @@ function launch(args,env){
 // One focused job owns the shared lock. Serialize fixture preparation; only
 // overlap the projects after inspecting both newly issued persisted sessions.
 async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.readFileSync(file,'utf8'))){
-  guard(eligible(specs,source) && source.FIREBASE_APPCHECK_DEBUG_TOKEN?.trim());
+  const full=specs===null && source.GITHUB_ACTIONS==='true' && source.GITHUB_JOB==='focused' &&
+    source.GITHUB_EVENT_NAME==='workflow_dispatch' && source.GITHUB_REF==='refs/heads/main' &&
+    source.TROFIA_AUTH_PARALLEL==='1' && source.TROFIA_DRAFT_RUNTIME==='both' && !source.TROFIA_PUBLIC_SMOKE;
+  guard((full||eligible(specs,source)) && source.FIREBASE_APPCHECK_DEBUG_TOKEN?.trim());
   const lanes=['vite','legacy'].map((runtime,i)=>{
     const env={...source,TROFIA_AUTH_LANE:i?'secondary':'primary'};
     for(const key of Object.keys(env))if(/NUTRITION_TEST|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML/i.test(key))delete env[key];
@@ -51,8 +75,12 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
     env.NUTRITION_TEST_EMAIL=email;
     env.NUTRITION_TEST_PASSWORD=password;
     const state=path.resolve('playwright','.auth',i?'user-secondary.json':'user.json');
-    const args=require('./ci-focused').argumentsFor(runtime,specs);
-    return {env,state,email,runtime,args,origin:'http://127.0.0.1:'+(i?8765:8766)};
+    const files=i&&source.TROFIA_DRAFT_RUNTIME==='mixed'?require('./ci-incremental').legacySubset(specs):specs;
+    // --no-deps alone still selects auth-setup as an independent project.
+    const args=full?['test','--config='+(i?'playwright.config.js':'playwright.vite.config.js'),
+      '--project=desktop-chromium','--project=mobile-chromium']:
+      require('./ci-focused').argumentsFor(runtime,files);
+    return {env,state,email,runtime,args,files,origin:'http://127.0.0.1:'+(i?8765:8766)};
   });
   guard(lanes[0].email!==lanes[1].email);
   async function stage(lane,setup){
@@ -63,32 +91,59 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
       '--output='+name,'--reporter=list,json'],{...env,PLAYWRIGHT_JSON_OUTPUT_FILE:file});
     const report=read(file);
     const {rows,globalErrors}=analyze(report);
-    guard(report.config.metadata.trofiaRuntime===runtime && !globalErrors && rows.every(r=>r.clean));
+    guard(report.config.metadata.trofiaRuntime===runtime && !globalErrors);
+    if(full&&!setup)return report;
+    guard(rows.every(r=>r.clean));
     // A matching total in both runtimes can still hide a missing device.
     const pending=new Map();
     if(setup)pending.set('auth-setup:auth.setup.js',1);
-    else for(const spec of specs)for(const project of ['desktop-chromium','mobile-chromium'])
-      pending.set(project+':'+path.basename(spec),2);
+    else for(const spec of lane.files)for(const project of ['desktop-chromium','mobile-chromium'])
+      pending.set(project+':'+path.basename(spec),spec.endsWith('/app.smoke.spec.js')?26:2);
+    const shared=[];
+    let cursor=0;
     function inspect(suite){
       for(const spec of suite.specs)for(const test of spec.tests){
         const key=test.projectId+':'+spec.file;
         guard(pending.get(key)>0);
         pending.set(key,pending.get(key)-1);
+        if(!setup&&lanes[1].files.includes('tests/smoke/'+spec.file))shared.push(rows[cursor].id);
+        cursor++;
       }
       for(const child of suite.suites||[])inspect(child);
     }
     report.suites.forEach(inspect);
     guard([...pending.values()].every(n=>n===0));
-    return rows.map(r=>r.id).sort();
+    return setup?report:shared.sort();
   }
+  const started=performance.now();
   const ids=[];
   for(const lane of lanes){
-    await stage(lane,true);
+    lane.setup=await stage(lane,true);
     ids.push(identity(read(lane.state),lane.origin,lane.email));
   }
   guard(ids[0]!==ids[1]);
-  const results=await Promise.allSettled(lanes.map(lane=>stage(lane,false)));
-  if(results.some(r=>r.status!=='fulfilled'))throw Error('Authenticated matrix incomplete');
-  require('node:assert/strict').deepEqual(results[0].value,results[1].value);
+  const ready=performance.now();
+  const serial=source.TROFIA_AUTH_PARALLEL==='baseline';
+  let pair;
+  if(serial)pair=[await stage(lanes[0],false),await stage(lanes[1],false)];
+  else {
+    const results=await Promise.allSettled(lanes.map(lane=>stage(lane,false)));
+    if(results.some(r=>r.status!=='fulfilled'))throw Error('Authenticated matrix incomplete');
+    pair=results.map(r=>r.value);
+  }
+  if(full)pair=pair.map((report,i)=>fullInventory(lanes[i].runtime,lanes[i].setup,report));
+  guard(pair[0].length>0);
+  require('node:assert/strict').deepEqual(...pair);
+  const end=performance.now();
+  return {mode:serial?'serial':'parallel',common:pair[0].length,
+    setupMs:Math.round(ready-started),wallMs:Math.round(end-started)};
 }
-module.exports={eligible,identity,parallel};
+function fullInventory(runtime,setup,report,discover=require('./ci-smoke-observation.cjs').discover){
+  guard(setup.config.metadata.trofiaRuntime===runtime&&report.config.metadata.trofiaRuntime===runtime);
+  const combined={...report,suites:[...setup.suites,...report.suites],errors:[...setup.errors,...report.errors]};
+  const coverage=require('./ci-smoke-observation.cjs').coverage(runtime,discover(runtime),combined);
+  guard(!coverage.missing&&coverage.pending===(runtime==='legacy'?10:0));
+  require('./ci-auth-parity.cjs').partition(runtime,combined);
+  return analyze(combined).rows.map(r=>r.id).sort();
+}
+module.exports={eligible,identity,parallel,fullInventory};

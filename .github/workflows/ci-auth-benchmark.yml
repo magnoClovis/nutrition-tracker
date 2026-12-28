@@ -1,0 +1,59 @@
+name: Authenticated lanes benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      full_pair:
+        description: Include full Playwright matrix after the isolation pilot
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  focused:
+    if: github.repository == 'magnoClovis/nutrition-tracker' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    concurrency:
+      group: nutrition-authenticated-suite
+      queue: max
+      cancel-in-progress: false
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      VITE_FIREBASE_WEB_APP_ID: ${{ vars.VITE_FIREBASE_WEB_APP_ID }}
+      VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium --only-shell
+      - run: npm run build:vite
+      - name: Compare serial and parallel on the same runner
+        env:
+          TROFIA_DRAFT_RUNTIME: both
+          NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
+          NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
+          NUTRITION_TEST_SECONDARY_EMAIL: ${{ secrets.NUTRITION_TEST_SECONDARY_EMAIL }}
+          NUTRITION_TEST_SECONDARY_PASSWORD: ${{ secrets.NUTRITION_TEST_SECONDARY_PASSWORD }}
+          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
+          SMOKE_SERVER_IDLE_MS: 1800000
+        run: node scripts/ci-auth-benchmark.cjs
+      - name: Verify the full pair after the isolation pilot
+        if: success() && inputs.full_pair
+        env:
+          TROFIA_DRAFT_RUNTIME: both
+          TROFIA_AUTH_PARALLEL: '1'
+          NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
+          NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
+          NUTRITION_TEST_SECONDARY_EMAIL: ${{ secrets.NUTRITION_TEST_SECONDARY_EMAIL }}
+          NUTRITION_TEST_SECONDARY_PASSWORD: ${{ secrets.NUTRITION_TEST_SECONDARY_PASSWORD }}
+          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
+          SMOKE_SERVER_IDLE_MS: 1800000
+        run: node scripts/ci-auth-benchmark.cjs full
+      - if: success() && inputs.full_pair
+        run: node scripts/verify-csp-browser.mjs

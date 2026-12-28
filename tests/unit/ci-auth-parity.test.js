@@ -123,6 +123,30 @@ function fixture(runtime) {
   return {config:{metadata:{trofiaRuntime:runtime}},errors:[],suites:[{specs}]};
 }
 
+test('full parallel inventory binds setup, discovery and the exact reviewed skips',()=>{
+  const {fullInventory}=require('../../scripts/ci-auth-lanes.cjs');
+  const pair=['legacy','vite'].map(runtime=>{
+    const report=fixture(runtime),list=structuredClone(report);
+    for(const spec of list.suites[0].specs)spec.tests[0].results=[];
+    const setup={...report,suites:[{specs:[report.suites[0].specs.shift()]}]};
+    const check=r=>fullInventory(runtime,setup,r,()=>list);
+    for(const change of [s=>s.pop(),s=>s.push(s[0]),s=>s[0].tests[0].status='unexpected',
+      s=>s[0].tests[0].results[0].status='failed']){
+      const copy=structuredClone(report);
+      change(copy.suites[0].specs);
+      assert.throws(()=>check(copy));
+    }
+    if(runtime==='legacy'){
+      const copy=structuredClone(report);
+      copy.suites[0].specs[0].tests[0].annotations=[];
+      assert.throws(()=>check(copy));
+    }
+    return check(report);
+  });
+  assert.equal(pair[0].length,13);
+  assert.deepEqual(...pair);
+});
+
 test('paired authenticated reports require reviewed legacy skips, setup and both projects',()=>{
   assert.equal(compare(fixture('legacy'),fixture('vite')).retire,false);
   for (const mutate of [

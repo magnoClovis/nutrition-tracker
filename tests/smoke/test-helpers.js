@@ -233,6 +233,7 @@ async function openApp(page) {
     throw new Error(`app-bootstrap-failed; sanitized diagnostics:\n${state}\n${formatSafeDiagnostics(errors)}`);
   }
   setCriticalErrorPhase(errors, 'scenario');
+  retry.openedForSession(page, initial, errors);
   return errors;
 }
 

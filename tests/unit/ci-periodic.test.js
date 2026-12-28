@@ -1,6 +1,20 @@
 const {decide}=require('../../scripts/ci-periodic.cjs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
+test('calendar separates unavailable API from a real review without logging data',()=>{
+  const {audit}=require('../../scripts/ci-periodic.cjs');
+  const sha='a'.repeat(40);
+  const env={GITHUB_EVENT_NAME:'schedule',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:'owner/repo',
+    GITHUB_SHA:sha,GITHUB_RUN_ID:'22'};
+  const inspect=history=>audit(env,now,(cmd,arg,path)=>{
+    if(cmd==='git')return sha;
+    if(path.endsWith('branches/main'))return JSON.stringify({commit:{sha}});
+    if(history)return JSON.stringify({workflow_runs:history});
+    throw Error('private');
+  });
+  assert.deepEqual(inspect(),{action:'review',phase:'history',exception:true});
+  assert.deepEqual(inspect([]),{action:'review',phase:'decision',exception:false});
+});
 test('calendar checks live branch again and defers concurrent or incomplete queues',()=>{
   const {schedule}=require('../../scripts/ci-periodic.cjs');
   const repo='org/repo',sha='a'.repeat(40),repository={full_name:repo};
@@ -130,6 +144,9 @@ test('a successful integration is never a new full baseline',()=>{
     'Preflight, unit and legacy Playwright','Vite Playwright and CSP'].map((name,i)=>({
       name,run_id:9,head_sha:run.head_sha,run_attempt:1,status:'completed',conclusion:i<2?'success':'skipped'}));
   assert.ok(shortIntegration(run,{jobs,total_count:5}));
+  const renamed={...jobs[1],name:'Main - verified integration'};
+  assert.ok(shortIntegration(run,{jobs:jobs.map((j,i)=>i===1?renamed:j),total_count:5}));
+  assert.ok(!shortIntegration(run,{jobs:[...jobs,renamed],total_count:6}));
   assert.equal(shortIntegration(run,{jobs:[...jobs,{...jobs[2],name:'new gate'}],total_count:6}),false);
   jobs[1].conclusion='failure';
   assert.ok(!shortIntegration(run,{jobs,total_count:5}));

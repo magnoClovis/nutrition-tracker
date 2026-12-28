@@ -108,8 +108,15 @@ function classify(changes) {
     include(file);
   }
   // Keep the affected list for review even when the draft selector would require full CI.
-  return {risk:'R'+level, mode:level === 0 ? 'preflight' : level >= 4 || specs.size > 8 ? 'full' : 'advisory',
+  const result={risk:'R'+level, mode:level === 0 ? 'preflight' : level >= 4 || specs.size > 8 ? 'full' : 'advisory',
     specs:[...specs].sort()};
+  if(level===3){
+    const code=changes.map(c=>c.path).filter(p=>p!=='README.md'&&!/^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p));
+    const screens=code.filter(p=>['pantry-screen.js','metrics-screen.js'].includes(p));
+    if(screens.length===1 && code.every(p=>p===screens[0]||p==='tests/unit/'+screens[0].replace('.js','.test.js')))
+      result.screen=screens[0];
+  }
+  return result;
 }
 
 function fromGit(base, head, readGit) {
@@ -141,4 +148,11 @@ function titleScope(files) {
     files.every(file=>file==='index.html'||file==='README.md'||
       /^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(file));
 }
-module.exports = {classify,fromGit,titleScope};
+// Only exact top-level screens with a bounded consumer graph. Never include
+// their wrappers, arbitrary helpers or multiple screens by inference.
+function boundedScreen(impact){
+  if(impact?.mode!=='advisory'||impact.risk!=='R3')return false;
+  return ['metrics-screen.js','pantry-screen.js'].includes(impact.screen) &&
+    JSON.stringify(impact.specs)===JSON.stringify(classify([{path:impact.screen,status:'M'}]).specs);
+}
+module.exports = {classify,fromGit,titleScope,boundedScreen};

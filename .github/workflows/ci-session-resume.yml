@@ -1,0 +1,48 @@
+name: B5 session countercheck (not an approval)
+on:
+  workflow_dispatch:
+    inputs:
+      artifact:
+        description: First failed main attempt artifact ID on this same SHA
+        type: string
+        required: true
+      runtime:
+        type: choice
+        options: [vite, legacy]
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  countercheck:
+    if: github.repository == 'magnoClovis/nutrition-tracker' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    concurrency:
+      group: nutrition-authenticated-suite
+      queue: max
+      cancel-in-progress: false
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      VITE_FIREBASE_WEB_APP_ID: ${{ vars.VITE_FIREBASE_WEB_APP_ID }}
+      VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium --only-shell
+      - if: inputs.runtime == 'vite'
+        run: npm run build:vite
+      - name: Replay isolated initial session failures only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          B5_ARTIFACT: ${{ inputs.artifact }}
+          B5_RUNTIME: ${{ inputs.runtime }}
+          NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
+          NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
+          FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
+        run: node scripts/ci-session-resume.cjs

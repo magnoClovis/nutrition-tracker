@@ -111,6 +111,11 @@ function readArtifact(runtime,id,attempt,sha,adapter){
   if(adapter.prTree){
     item=proof(run);
     check(item.tree===adapter.prTree);
+  }else if(adapter.observeMain){
+    const jobs=JSON.parse(api('runs/'+runId+'/attempts/'+attempt+'/jobs?per_page=100'));
+    item=require('./ci-job-proof.cjs').observation(repo,run,runtime,jobs,
+      job=>api('jobs/'+job+'/logs').toString('utf8'),'failure');
+    adapter.observeMain(item,run);
   }
   adapter.snapshots=()=>{
     const second=JSON.parse(api('runs/'+runId+'/attempts/'+(attempt+1)));

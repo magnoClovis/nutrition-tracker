@@ -23,6 +23,16 @@ test('shadow compares cumulative scope and cannot reduce checks or expose paths'
   assert.match(shadow(event,current,()=>({risk:'R5',mode:'full',specs:[]}))[1],/integral/);
 });
 
+test('only isolated reminder drafts focus on settings; cumulative native changes stay full',()=>{
+  const files=['src/composite/local-reminder-copy.js','src/composite/local-reminder-model.js',
+    'src/composite/local-reminder-rotation.js','tests/unit/local-reminders.test.js'];
+  assert.deepEqual(select(files,true).specs,[smoke,'tests/smoke/generic-dialog.visual.spec.js']);
+  assert.equal(select(files,true).runtime,'vite');
+  assert.equal(select(files,false).mode,'full');
+  for(const path of ['src/App.jsx','package.json','src/composite/local-reminders-runtime.js',
+    'src/firebase/firebase-storage.js','android/app/src/main/AndroidManifest.xml'])
+    assert.equal(select([...files,path],true).mode,'full');
+});
 test('main and review require full even on a previously focused SHA', () => {
   assert.equal(plan({}).mode, 'full');
   assert.equal(plan({...event, action: 'ready_for_review'}).mode, 'full');
@@ -179,6 +189,23 @@ test('only mapped draft checks without runtime branches may defer legacy to the 
   const calls=[];
   runDraft(['tests/smoke/desktop-shell.visual.spec.js'],s=>calls.push(s),'vite');
   assert.deepEqual(calls,['vite']);
+});
+test('bounded screen drafts only drop reviewed duplicates and keep Vite complete',()=>{
+  const {draftRuntime,legacySubset}=require('../../scripts/ci-incremental');
+  for(const [path,count] of [['metrics-screen.js',3],['pantry-screen.js',4]]){
+    const current=select([path],true);
+    const impact=require('../../scripts/ci-impact.cjs').classify([{path,status:'M'}]);
+    assert.equal(draftRuntime(event,current,()=>impact),'mixed');
+    const calls=[];
+    require('../../scripts/ci-focused').runDraft(current.specs,(s,f)=>calls.push([s,f]),'mixed');
+    assert.deepEqual(calls,[['vite',current.specs],['legacy',legacySubset(current.specs)]]);
+    assert.equal(calls[1][1].length,count);
+    assert.ok(calls[1][1].includes(smoke));
+    assert.equal(draftRuntime(event,current,()=>({...impact,risk:'R5'})),'both');
+    const mixed=require('../../scripts/ci-impact.cjs').classify([path,smoke].map(path=>({path,status:'M'})));
+    assert.equal(draftRuntime(event,current,()=>mixed),'both');
+    assert.equal(draftRuntime({},current,()=>impact),'both');
+  }
 });
 test('mixed R2 draft preserves legacy-specific specs and runs all affected cases on Vite',()=>{
   const {draftRuntime}=require('../../scripts/ci-incremental');

@@ -41,7 +41,8 @@ const test = base.extend({
   page: async ({ page, storageState }, use, info) => {
     require('./auth-retry.cjs').track(page,info,storageState,require('./test-credentials').AUTH_STATE_PATH);
     await installCiAppCheckForTarget(page);
-    await use(page);
+    try { await use(page); }
+    finally { require('./auth-retry.cjs').finishSession(page,info); }
   },
 });
 

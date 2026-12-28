@@ -3,6 +3,32 @@ const assert=require('node:assert/strict');
 const {eligible,parallel}=require('../../scripts/ci-auth-lanes.cjs');
 const {lockFilePath}=require('../smoke/authenticated-suite-coordinator');
 const specs=['tests/smoke/temporal-field.visual.spec.js'];
+
+test('manual benchmark holds the existing mutex and fails closed before parallel',async()=>{
+  const {benchmark}=require('../../scripts/ci-auth-benchmark.cjs');
+  const y=require('node:fs').readFileSync('.github/workflows/ci-auth-benchmark.yml','utf8');
+  assert.match(y,/workflow_dispatch:[\s\S]*refs\/heads\/main[\s\S]*group: nutrition-authenticated-suite/);
+  assert.doesNotMatch(y,/upload-artifact|pull_request:|push:|\$\{\{\s*inputs/);
+  const workflow=require('playwright-core/lib/utilsBundle').yaml.parse(y);
+  const inputs=workflow.on.workflow_dispatch.inputs;
+  assert.deepEqual(Object.keys(inputs),['full_pair']);
+  assert.equal(inputs.full_pair.type,'boolean');
+  assert.equal(inputs.full_pair.default,false);
+  assert.deepEqual(workflow.jobs.focused.steps.slice(-2).map(s=>s.if),
+    ['success() && inputs.full_pair','success() && inputs.full_pair']);
+  await assert.rejects(parallel(null,env,()=>assert.fail('wrong event')));
+  const calls=[];
+  const run=async(files,child)=>{
+    assert.ok(eligible(files,child));
+    calls.push(child.TROFIA_AUTH_PARALLEL);
+    return {mode:calls.length===1?'serial':'parallel',common:4,wallMs:10,setupMs:2};
+  };
+  await benchmark(env,run);
+  assert.deepEqual(calls,['baseline','1']);
+  calls.length=0;
+  await assert.rejects(benchmark(env,async(...args)=>({...await run(...args),common:3})));
+  assert.deepEqual(calls,['baseline']);
+});
 const env={GITHUB_ACTIONS:'true',GITHUB_JOB:'focused',TROFIA_AUTH_PARALLEL:'1',
   TROFIA_DRAFT_RUNTIME:'both',FIREBASE_APPCHECK_DEBUG_TOKEN:'stub',
   NUTRITION_TEST_EMAIL:'a@example.invalid',NUTRITION_TEST_PASSWORD:'first',
@@ -21,6 +47,21 @@ test('only reviewed focused jobs split their runner mutex, never a local lease',
   assert.ok(!eligible(specs,{...env,TROFIA_DRAFT_RUNTIME:'mixed'}));
 });
 
+test('full trial selects only the two consumer projects after isolated setup',async()=>{
+  const s=simulation();
+  const seen=[];
+  const trial={...env,GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main'};
+  // The tiny fixture is deliberately not a full inventory; stop before discovery.
+  await assert.rejects(parallel(null,trial,async(args,child)=>{
+    seen.push(args.filter(a=>a.startsWith('--project=')));
+    if(args.includes('--no-deps'))throw Error('stop');
+    await s.execute(args,child);
+  },s.read),/Authenticated matrix incomplete/);
+  const setup=['--project=auth-setup'];
+  const consumers=['--project=desktop-chromium','--project=mobile-chromium'];
+  assert.deepEqual(seen,[setup,setup,consumers,consumers]);
+});
+
 function simulation(fault){
   const files=new Map(),calls=[];
   async function execute(args,child){
@@ -31,7 +72,7 @@ function simulation(fault){
     calls.push(args.find(a=>a.startsWith('--output=')));
     if(!setup){
       await new Promise(resolve=>setImmediate(resolve));
-      assert.equal(calls.length,4);
+      assert.equal(calls.length,child.TROFIA_AUTH_PARALLEL==='baseline'&&vite?3:4);
       if(vite && fault==='failure')throw Error('failure');
     }
     const tests=Array.from({length:setup?1:4},(_,i)=>({id:String(i),
@@ -46,16 +87,43 @@ function simulation(fault){
     const vite=file.endsWith('user.json');
     const value={uid:vite||fault==='same'?'a':'b',email:vite?env.NUTRITION_TEST_EMAIL:env.NUTRITION_TEST_SECONDARY_EMAIL};
     const name='firebase:authUser:stub';
-    return {origins:[{origin:'http://127.0.0.1:'+(vite?8766:8765),
-      localStorage:vite?[]:[{name,value:JSON.stringify(value)}],
+    const tuple=[{name:'fb_uid',value:value.uid},{name:'fb_email',value:fault==='email'?'wrong':value.email},
+      {name:'fb_refresh',value:'stub'}];
+    if(fault==='missing')tuple.pop();
+    if(fault==='duplicate')tuple.push(tuple[0]);
+    if(fault==='mixed')tuple.push({name,value:JSON.stringify(value)});
+    return {origins:[{origin:'http://127.0.0.1:'+(vite||fault==='origin'?8766:8765),
+      localStorage:vite?[]:tuple,
       indexedDB:vite?[{stores:[{records:[{value:{fbase_key:name,value}}]}]}]:[]}]};
   }
   return {calls,execute,read};
 }
+test('invalid legacy REST state prevents either project from starting',async()=>{
+  for(const fault of ['missing','duplicate','mixed','email','origin']){
+    const s=simulation(fault);
+    await assert.rejects(parallel(specs,env,s.execute,s.read),{code:'ISOLATION'});
+    assert.equal(s.calls.length,2);
+  }
+});
 test('sequential setup, independent session formats and simultaneous project start',async()=>{
   const s=simulation();
-  await parallel(specs,env,s.execute,s.read);
+  const timing=await parallel(specs,env,s.execute,s.read);
+  assert.equal(timing.mode,'parallel');
+  assert.equal(timing.common,4);
   assert.equal(new Set(s.calls).size,4);
+});
+test('baseline uses both verified identities but never overlaps the two executions',async()=>{
+  const s=simulation();
+  const result=await parallel(specs,{...env,TROFIA_AUTH_PARALLEL:'baseline'},s.execute,s.read);
+  assert.deepEqual(Object.keys(result),['mode','common','setupMs','wallMs']);
+  assert.equal(result.mode,'serial');
+  assert.ok(result.wallMs>=result.setupMs);
+  const files=require('../../scripts/ci-incremental').select(['metrics-screen.js'],true).specs;
+  const mixed={...env,TROFIA_DRAFT_RUNTIME:'mixed'};
+  assert.ok(eligible(files,mixed));
+  assert.ok(!eligible(files.slice(1),mixed));
+  assert.ok(!eligible([...files,files[0]],mixed));
+  assert.ok(!eligible(files,env));
 });
 test('refuse missing credentials, account alias, skipped setup and failure on either side',async()=>{
   for(const email of ['',env.NUTRITION_TEST_EMAIL.toUpperCase()]){

@@ -8,7 +8,8 @@ function deadline(end,count){
 }
 function shortIntegration(run,page){
   if(run.event!=='push'||run.run_attempt!==1||run.conclusion!=='success'||page.total_count!==page.jobs.length)return false;
-  const pass=['plan','Main - verified title integration'];
+  const pass=['plan',page.jobs.some(j=>j.name==='Main - verified integration')?
+    'Main - verified integration':'Main - verified title integration'];
   const skip=['Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
   const names=new Set(page.jobs.map(j=>j.name));
   const optional=['Draft - preflight and unit tests (partial)','Draft - affected Playwright specs (partial)'];
@@ -81,35 +82,55 @@ function activity(exec,end,ref){
   check(ids.length<=10&&new Set(ids).size===ids.length&&ids.every(id=>/^[a-f0-9]{40}$/.test(id)));
   return ids.length;
 }
-function schedule(env,now=Date.now(),execute){
+function schedule(env,now=Date.now(),execute,stage=()=>{}){
+  stage('context');
   const repo=env.GITHUB_REPOSITORY,sha=env.GITHUB_SHA;
   check(env.GITHUB_EVENT_NAME==='schedule'&&env.GITHUB_REF==='refs/heads/main'&&
     /^[\w-]+\/[\w.-]+$/.test(repo)&&/^[1-9]\d*$/.test(env.GITHUB_RUN_ID));
   const exec=execute||((cmd,...args)=>require('node:child_process').execFileSync(cmd,args,
     {encoding:'utf8',timeout:15000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
   const api=path=>JSON.parse(exec('gh','api','repos/'+repo+'/'+path));
+  stage('checkout');
   check(api('branches/main').commit.sha===sha&&exec('git','rev-parse','HEAD').trim()===sha);
+  stage('history');
   const runs=api('actions/workflows/ci.yml/runs?branch=main&per_page=100').workflow_runs
     .filter(r=>String(r.id)!==env.GITHUB_RUN_ID);
-  const action=decide(now,repo,sha,runs,r=>api('actions/runs/'+r.id+'/attempts/'+r.run_attempt+'/jobs?per_page=100'),
+  stage('decision');
+  const action=decide(now,repo,sha,runs,r=>{
+    stage('jobs');
+    const jobs=api('actions/runs/'+r.id+'/attempts/'+r.run_attempt+'/jobs?per_page=100');
+    stage('verify-jobs');
+    return jobs;
+  },
     (end,ref)=>{
+      stage('activity');
       // Fix the shorter deadline at the original validation, not after a quiet fortnight.
       return activity(exec,end,ref);
     });
   if(action!=='full')return action;
+  stage('queue');
   for(const state of ['in_progress','queued','waiting','pending','requested']){
     const page=api('actions/runs?status='+state+'&per_page=100');
     if(page.total_count!==page.workflow_runs.length||page.workflow_runs.some(r=>String(r.id)!==env.GITHUB_RUN_ID))
       return 'busy';
   }
+  stage('recheck');
   return api('branches/main').commit.sha===sha?'full':'busy';
+}
+function audit(env,now,execute){
+  let phase='context';
+  try{
+    const action=schedule(env,now,execute,value=>{phase=value;});
+    return {action,phase,exception:false};
+  }catch{return {action:'review',phase,exception:true};}
 }
 if(require.main===module){
   const fs=require('node:fs');
-  let action='review';
-  try{action=schedule(process.env);}catch{ /* manual review, never a green validation */ }
+  const decision=audit(process.env);
+  const {action}=decision;
+  console.log('CI_OPT_PERIODIC '+JSON.stringify(decision));
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'### Periodic CI: '+action+'\n');
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'mode='+(action==='full'?'full':'defer')+'\nspecs=[]\n');
   if(action==='review')console.log('::warning::Review full CI history. No authenticated tests started.');
 }
-module.exports={decide,schedule,activity,shortIntegration,deadline,partialRetry};
+module.exports={decide,schedule,activity,shortIntegration,deadline,partialRetry,audit};

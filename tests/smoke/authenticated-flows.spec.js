@@ -174,7 +174,7 @@ test.describe('authenticated critical data flows', () => {
   }
 
   async function prepareMeal(page, register, date, food, language, beforeReload) {
-    await waitForSession(page);
+    await require('./auth-retry.cjs').initialSession(page,waitForSession);
     const previousLog = await readDailyLog(page, date);
     const keys = ['pantry_v2', 'language', ...['main', 'diario', 'adicionar', 'despensa', 'semana', 'metricas']
       .map(type => `tutorialSeen_${type}`)];
@@ -357,7 +357,7 @@ test.describe('authenticated critical data flows', () => {
     const errors = await openApp(page);
     const date = await readLocalCivilDate(page, -1);
     const key = 'mealTemplates';
-    await waitForSession(page);
+    await require('./auth-retry.cjs').initialSession(page, waitForSession);
     const before = await readStorage(page, key);
     const marker = 'RV36-' + Date.now();
     const food = {id:marker, name:marker+' A', unit:'g', kcal100:200, protein100:10};
