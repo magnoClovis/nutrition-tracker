@@ -3980,6 +3980,8 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 
 ### [CI-OPT-UNICA] - Uma matriz por conteúdo integrado
 
+28/12/2026 — #406 integrado em 1b174ef às 12:35:22 UTC. SHA 5dd5d43 sobre 4495c87: preflight 52281414193 verde em 29 s e CI 52281414168 verde na primeira tentativa em 1 h 25 min 50 s. Checkout 34fb068, árvore be5f178. Legado 211 aprovados e 10 pulos (36,1 min), Vite 221/221 (45,7 min), CSP e integral verdes. Sem prova de ganho por reuso ou recuperação autenticada. Árvore da main idêntica à testada. Main 52296159127 verde na primeira tentativa em 1 h 25 min 30 s: legado 211 aprovados e 10 pulos (35,6 min), Vite 221/221 (45,2 min), CSP e integral verdes. Preflight 52296159147 verde em 22 s e advisory 52310418556 verde. Sem dispensa de integral para alteração da própria CI. Pages 52310418616 verde. E8: o agendamento 52287715894 em 4495c87 disparou, mas o plano emitiu Review full CI history e não iniciou a integral; não comprova a decisão de cadência.
+
 - 28/12/2026 — Complemento B5/E5 após #405 (4495c87, preflight main 52281030857 verde). Sessão Vite via SDK e legado via campos REST na origem própria, rejeitando identidade duplicada ou divergente antes da concorrência. Repetição limitada à primeira espera de sessão em RV-36 e dois fluxos de medições, antes das mutações. Prazo global esgotado ou timeout sem causa confirmada: repetir para diagnóstico, não aprovar automaticamente. Timeout específico do waitForFunction só recuperável com evidência exclusiva 502/503/504 do Firestore no bootstrap, sem erro crítico. Preservados limite de quatro, autorização única, restauração e bloqueio de falhas funcionais. Provas sintéticas não substituem recuperação remota ou comparação A/B. Reversão: remover chamadas initialSession e manter piloto desligado.
 
 - **Diagnóstico B5:** recusa de repetição sem permissão agora aponta para a falha original no candidato local. Sem novo retry nem mudança de limite.
@@ -3990,7 +3992,7 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **Propósito:** evitar repetir uma integral comprovada, inclusive em C26-B.
 - **O que se planeja fazer:** validar equivalência no ready e no merge, medir tempo, ampliar paralelismo sob isolamento comprovado, reduzir duplicações onde houver equivalência e integrar.
 - **Recursos/arquivos principais envolvidos:** ci.yml, ci-main-integration, ci-merge-evidence, seleção e provas Playwright, testes de contrato.
-- **O que foi feito:** seleção, verificação de integral no ready e na main, duração anterior e ensaio manual da matriz em paralelo implementados localmente. 1.941 unitários sem pulos. Validação remota, medição real e promoção pendentes; 47/53.
+- **O que foi feito:** seleção, verificação de integral no ready e na main, duração anterior e ensaio manual da matriz em paralelo integrados. 1.943 unitários locais sem pulos. Medição real e promoção pendentes; 47/53.
 - **Ensaio integral:** descoberta offline confirmou que --no-deps isolado ainda selecionava auth-setup. Projetos explícitos: 110 desktop e 110 mobile em cada ambiente após preparação separada, sem segundo login.
 
 ### [CI-OPT-B5-SESSION] - Recuperação seletiva antes de alterações de dados
