@@ -3994,3 +3994,19 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **Recursos/arquivos principais envolvidos:** ci.yml, ci-main-integration, ci-merge-evidence, seleção e provas Playwright, testes de contrato.
 - **O que foi feito:** seleção, verificação de integral no ready e na main, duração anterior e ensaio manual da matriz em paralelo integrados. 1.943 unitários locais sem pulos. Medição real e promoção pendentes; 47/53.
 - **Ensaio integral:** descoberta offline confirmou que --no-deps isolado ainda selecionava auth-setup. Projetos explícitos: 110 desktop e 110 mobile em cada ambiente após preparação separada, sem segundo login.
+
+### [CI-OPT-B5-SESSION] - Recuperação seletiva antes de alterações de dados
+
+- **E5, 28/12/2026:** Ensaio 52310620107 em 1b174ef: as duas preparações e a verificação de identidades passaram, Vite 4/4; no legado serial 4/4 falharam em 90 s por caso ao clicar em Metas com um div interceptando eventos. Sem etapa paralela, sem CI_OPT_AB ou medição válida. openTab (nutrition-tracker-controller.js) agenda o tutorial após leitura assíncrona + 120 ms e tutorial-overlay.js cria um bloqueador. Mecanismo reproduzido offline, sem prova de que era a camada remota. Handler restrito a metrics-choice-field: dispensar apenas tutorial visível pelo botão exato PT/EN/ES, sem forçar Metas, ignorar camada desconhecida ou mudar limites. scripts/ci-metrics-first-visit.cjs: 10/10 controles offline em 390/1280, inclusive bloqueio desconhecido preservado. Descoberta em cada ambiente: 4 casos + setup. Rastreado consumo em ci-auth-benchmark, ci-auth-lanes, ci-field-batch, ci-impact e helpers. Sem mudança no aplicativo. Repetir piloto curto após integração; E5 aberto.
+
+- **Complemento E8 (28/12):** após #407 (a37d0cb), conferidos schedule, decide, partialRetry, ci-cadence, consumidores do workflow e testes. O cron 52287715894 em 4495c87 avisou revisão. A reanálise com dados de 52252729457 e 52215116448 disponíveis após o evento devolveu recent, sem isolar a causa original. CI_OPT_PERIODIC agora distingue fase e exceção sem registrar dados da API, mantendo revisão em erro. Sem mudar cadência ou permissões. 1.948 unitários verdes, 187 focados. E8 pendente de prova remota.
+
+- **28/12/2026:** base sincronizada com #406 (1b174ef) em 3d8fe14. Controle remoto preparado no job legado da integral de PRs que alterem o contrato, antes da sessão real e sem segredos do aplicativo. O diff acumulado seleciona os ensaios de 219+2 e a contraprova entre processos, sem acréscimo na main ou em PRs alheios ao contrato. Erro de controle bloqueia a integral. Busca por session_contract, steps.chromium, steps.smoke e consumidores de nomes dos jobs. 1.947 unitários, incluindo 186 focados, verdes. Não comprova recuperação em conta autenticada.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** recuperar falhas isoladas da sessão inicial na integral, preservando casos limpos sem misturar aprovações.
+- **O que se planeja fazer:** validar o lote em CI após #406, acompanhar uma recuperação real e confirmar isolamento, evidência e duração. Não declarar B5 encerrado por simulação.
+- **Recursos/arquivos principais envolvidos:** auth-retry.cjs, app-check-fixture.js, authenticated-flows, ci-session-resume, ci-retry-local e controles offline.
+- **O que foi feito:** o reporter confere prazo dinâmico, assinatura, primeira página, erros e encerramento da fixture. Uma repetição por caso, até quatro por job. Chromium offline: 219 limpos + 2 recuperados (flaky), 0 inesperados. Erro 403 simulado, limpeza, asserção e segunda falha continuaram bloqueantes. 1.946 unitários verdes, 185 focados. Prova separada em processos Playwright: 219 preservados, 2 repetidos, sem aprovação. Sem conta, alteração do produto ou prova remota do candidato.

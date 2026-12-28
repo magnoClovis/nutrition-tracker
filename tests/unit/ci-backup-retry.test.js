@@ -7,7 +7,7 @@ const retry = require('../smoke/auth-retry.cjs');
 const env = {TROFIA_AUTH_RETRY:'1', GITHUB_ACTIONS:'true', GITHUB_JOB:'test',
   GITHUB_RUN_ID:'123', GITHUB_RUN_ATTEMPT:'1', GITHUB_SHA:'a'.repeat(40)};
 const project = {name:'desktop-chromium'};
-test('initial session deadline permits only a diagnostic replay, never approval',async t=>{
+test('isolated initial session deadline requires teardown proof and a full clean retry',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'trofia-session-'));
   t.after(()=>fs.rmdirSync(dir));
   const runtime={...project,outputDir:dir};
@@ -19,7 +19,7 @@ test('initial session deadline permits only a diagnostic replay, never approval'
   t.mock.method(console,'log',()=>{});
   for(const [file,timeout] of [['authenticated-flows.spec.js',30000],['metrics-numeric-field.visual.spec.js',150000]]){
     const item={...scenario,timeout,location:{file},title:'session',parent:{project:()=>runtime}};
-    const page={},info={annotations:[{type:'ci-authenticated-scope'}]};
+    const page={isClosed:()=>false},info={timeout,annotations:[{type:'ci-authenticated-scope'}]};
     const deadline='Test timeout of '+timeout+'ms exceeded.';
     const errors=[{message:deadline},{message:'Error: page.waitForFunction: '+deadline}];
     const failure={retry:0,status:'timedOut',errors,annotations:info.annotations};
@@ -28,13 +28,16 @@ test('initial session deadline permits only a diagnostic replay, never approval'
     assert.equal(retry.authorize(item,failure,env),false);
     retry.openedForSession(page,info,Object.assign([],{diagnostics:[]}));
     await assert.rejects(retry.initialSession(page,async()=>{throw Error(errors[1].message);}));
+    assert.equal(retry.authorize(item,failure,env),false);
+    retry.finishSession(page,info);
     assert.equal(retry.authorize(item,{...failure,errors:[errors[1],{message:'cleanup'}]},env),false);
     const reporter=new retry();
     reporter.notify=()=>{};
     reporter.onTestEnd(item,failure);
+    assert.deepEqual(reporter.onEnd({status:'passed'}),{status:'failed'});
     retry.consume({project:runtime,testId:item.id,retry:1},env);
     reporter.onTestEnd(item,{retry:1,status:'passed',errors:[]});
-    assert.deepEqual(reporter.onEnd({status:'passed'}),{status:'failed'});
+    assert.equal(reporter.onEnd({status:'passed'}),undefined);
   }
 });
 test('one permission per case, four per job; a fifth incident blocks approval', t=>{

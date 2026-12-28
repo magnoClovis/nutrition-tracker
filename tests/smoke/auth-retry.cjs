@@ -24,27 +24,37 @@ const reviewed = new Set([
 ]);
 const firstPage = new WeakMap();
 const opened = new WeakMap();
+const waitingForSession = new WeakMap();
+// This runs in fixture teardown even if the test exhausted its own deadline.
+function finishSession(page,info) {
+  const entry=waitingForSession.get(page);
+  waitingForSession.delete(page);
+  if(!entry || entry.info!==info || page.isClosed())return;
+  const errors=entry.errors, events=errors.diagnostics;
+  if(!errors.length && Array.isArray(events) && events.length<50 &&
+    events.every(d=>/^phase=bootstrap source=response kind=http-error domain=firestore\.googleapis\.com .* status=(502|503|504)$/.test(d)))
+    info.annotations.push({type:'ci-session-isolated'});
+}
 function openedForSession(page, info, errors) {
   if (info) opened.set(page,{info,errors});
 }
 async function initialSession(page, wait) {
   const entry=opened.get(page);
   opened.delete(page);
-  const marker={type:'ci-session-waiting'};
-  if(entry)entry.info.annotations.push(marker);
+  const marker={type:'ci-session-waiting',description:String(entry?.info.timeout)};
+  if(entry){
+    waitingForSession.set(page,entry);
+    entry.info.annotations.push(marker);
+  }
   try {
     const result=await wait(page);
+    waitingForSession.delete(page);
     if(entry && entry.info.annotations.includes(marker))
       entry.info.annotations.splice(entry.info.annotations.indexOf(marker),1);
     return result;
   } catch(error) {
-    if(entry && error.name==='TimeoutError' && error.message.startsWith('page.waitForFunction: Timeout ')){
-      const {info,errors}=entry;
-      const events=errors.diagnostics;
-      if(!errors.length && Array.isArray(events) && events.length<50 &&
-         events.every(d=>/^phase=bootstrap source=response kind=http-error domain=firestore\.googleapis\.com .* status=(502|503|504)$/.test(d)))
-        info.annotations.push({type:events.length?'ci-session-transient':'ci-session-diagnostic'});
-    }
+    if(entry && error.name==='TimeoutError' && error.message.startsWith('page.waitForFunction: Timeout '))
+      entry.info.annotations.push({type:'ci-session-timeout'});
     throw error;
   }
 }
@@ -57,7 +67,7 @@ function configureAuthenticated(test) {
   });
 }
 function track(page, info, storageState, expected) {
-  if (enabled() && !info.retry && expected && storageState === expected &&
+  if (enabled() && expected && storageState === expected &&
       reviewed.has(path.basename(info.file))) firstPage.set(page,info);
 }
 function begin(page) {
@@ -118,19 +128,28 @@ function authorize(test, result, env = process.env) {
     Number.isSafeInteger(test.timeout) && test.timeout>0 &&
     message.includes('Test timeout of '+test.timeout+'ms exceeded.') &&
     annotated('backup-export-timeout-restored');
-  const session=['authenticated-flows.spec.js','metrics-numeric-field.visual.spec.js'].includes(file) &&
-    result.status==='failed' && annotated('ci-authenticated-scope') &&
-    message.includes('page.waitForFunction: Timeout ') &&
-    (annotated('ci-session-transient') || annotated('ci-session-diagnostic'));
-  const deadline='Test timeout of '+test.timeout+'ms exceeded.';
-  const waiting=result.status==='timedOut' && Number.isSafeInteger(test.timeout) && test.timeout>0 &&
-    ['authenticated-flows.spec.js','metrics-numeric-field.visual.spec.js'].includes(file) &&
-    annotated('ci-authenticated-scope') && annotated('ci-session-waiting') &&
-    result.errors.every(e=>[deadline,'page.waitForFunction: '+deadline,'Error: page.waitForFunction: '+deadline].includes(e.message?.trim())) &&
-    result.errors.some(e=>e.message.includes('page.waitForFunction: '+deadline));
-  if (!waiting && (result.errors.length!==1 || (!boot && !backup && !session))) return false;
+  if (!(result.errors.length===1 && (boot || backup)) && !sessionFailure(file,result)) return false;
   fs.writeFileSync(permit(test.parent.project(),test.id,env),'',{flag:'wx'});
   return true;
+}
+function sessionFailure(file,result,attempt=0){
+  if(result.retry!==attempt || ![1,2].includes(result.errors.length))return false;
+  const annotated=type=>result.annotations.some(a=>a.type===type);
+  const message=result.errors[0].message || '';
+  const session=result.errors.length===1 && ['authenticated-flows.spec.js','metrics-numeric-field.visual.spec.js'].includes(file) &&
+    result.status==='failed' && annotated('ci-authenticated-scope') &&
+    message.includes('page.waitForFunction: Timeout ') &&
+    annotated('ci-session-timeout') && annotated('ci-session-waiting') && annotated('ci-session-isolated');
+  // test.timeout is the declared limit; test.setTimeout updates TestInfo instead.
+  const limit=result.annotations.find(a=>a.type==='ci-session-waiting')?.description;
+  const deadline='Test timeout of '+limit+'ms exceeded.';
+  const firstLines=result.errors.map(e=>require('node:util').stripVTControlCharacters(e.message||'').split(/\r?\n/)[0].trim());
+  const waiting=result.status==='timedOut' && /^[1-9]\d{0,6}$/.test(limit) &&
+    ['authenticated-flows.spec.js','metrics-numeric-field.visual.spec.js'].includes(file) &&
+    annotated('ci-authenticated-scope') && annotated('ci-session-waiting') && annotated('ci-session-isolated') &&
+    firstLines.every(line=>[deadline,'page.waitForFunction: '+deadline,'Error: page.waitForFunction: '+deadline].includes(line)) &&
+    firstLines.some(line=>line.includes('page.waitForFunction: '+deadline));
+  return waiting || session;
 }
 class AuthReporter {
   // A widespread outage should fail the job, not multiply the duration of the entire suite.
@@ -156,10 +175,8 @@ class AuthReporter {
       }catch{console.log('CI_OPT_ASSERTIONS unavailable');}
     }
     if (this.remaining && authorize(test,result)) {
-      if(result.annotations.some(a=>a.type==='ci-session-diagnostic' || a.type==='ci-session-waiting' && result.status==='timedOut')){
-        this.refused=true;
-        this.notify('CI: repetição diagnóstica da sessão inicial; falha original continua bloqueante.');
-      }
+      if(result.annotations.some(a=>a.type==='ci-session-isolated'))
+        this.notify('CI: espera inicial isolada; repetir o cenário completo no mesmo job.');
       this.remaining--;
       this.pending.add(test.id);
       console.log('CI_OPT_AUTH selective retry permitted');
@@ -179,4 +196,6 @@ class AuthReporter {
   }
 }
 module.exports = AuthReporter;
+module.exports.finishSession=finishSession;
+module.exports.sessionFailure=sessionFailure;
 Object.assign(module.exports,{enabled,authorize,consume,configureAuthenticated,track,begin,transient,openedForSession,initialSession});

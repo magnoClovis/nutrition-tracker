@@ -33,6 +33,7 @@ jobs:
       mode: ${{ steps.scope.outputs.mode || steps.periodic.outputs.mode || steps.integration.outputs.mode || 'full' }}
       specs: ${{ steps.scope.outputs.specs }}
       runtime: ${{ steps.scope.outputs.runtime }}
+      session_contract: ${{ steps.session_contract.outputs.required }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -44,6 +45,16 @@ jobs:
       - id: scope
         if: github.event_name == 'pull_request' && github.event.action != 'ready_for_review'
         run: node scripts/ci-incremental.js
+      - id: session_contract
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if ! git diff --quiet "$BASE_SHA...$HEAD_SHA" -- .github/workflows/ci.yml .github/workflows/ci-session-resume.yml scripts/ci-session-*.cjs scripts/ci-retry-demo scripts/ci-retry-local.cjs tests/fixtures/session-retry tests/smoke/auth-retry.cjs tests/smoke/app-check-fixture.js; then
+            echo 'required=true' >> "$GITHUB_OUTPUT"
+          fi
       - id: integration
         if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action == 'ready_for_review')
         timeout-minutes: 2
@@ -252,6 +263,14 @@ jobs:
         id: chromium
         if: ${{ success() && steps.preflight.outcome == 'success' && steps.unit.outcome == 'success' && steps.worker.outcome == 'success' && steps.functions.outcome == 'success' }}
         run: npx playwright install chromium --only-shell
+
+      - name: Verify isolated session recovery and negative controls
+        if: ${{ success() && steps.chromium.outcome == 'success' && needs.plan.outputs.session_contract == 'true' }}
+        timeout-minutes: 4
+        run: |
+          node scripts/ci-session-controls.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/ci-retry-demo/run.cjs
 
       - name: Run legacy Playwright smoke tests
         if: ${{ success() && steps.chromium.outcome == 'success' }}

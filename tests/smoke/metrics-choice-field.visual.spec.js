@@ -17,10 +17,26 @@ test.describe('authenticated Metrics ChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
   require('./auth-retry.cjs').configureAuthenticated(test);
+  test.beforeEach(async({page})=>{
+    await require('./metrics-first-visit.cjs')(page);
+  });
 
   async function openNutritionProfile(page, labels = { metrics: /M.tricas/i, goals: 'Metas' }) {
     await clickByTutorialKeyOrText(page, 'tab-metricas', labels.metrics);
-    await page.getByRole('tab', { name: labels.goals, exact: true }).click();
+    const goals=page.getByRole('tab', { name: labels.goals, exact: true });
+    try { await goals.click(); }
+    catch(error){
+      const state=await goals.evaluate(el=>{
+        const rect=el.getBoundingClientRect();
+        const top=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+        return {tutorial:!!document.querySelector('[data-tutorial-overlay="true"]'),
+          release:!!document.querySelector('[data-release-notice="true"]'),
+          dialog:!!top?.closest('[role=dialog]'),blocked:!!top&&!el.contains(top),
+          tutorialLayer:!!top&&getComputedStyle(top).zIndex==='100001'};
+      },undefined,{timeout:1000}).catch(()=>null);
+      console.log('CI_OPT_METRICS hit-test',JSON.stringify(state));
+      throw error;
+    }
     await expect(page.locator('[data-tutorial="nutrition-profile"]')).toBeVisible();
   }
 
