@@ -16,6 +16,8 @@ E5 — 28/12/2026, ensaio 52347965376 (9f65bbc). Recorte de Métricas serial 181
 
 28/12/2026 — B5/I4, piloto isolado fora do #410. O artefato 18081179731 mostra login no lugar do botão do Diário após setAppLanguage, não a causa. No SHA 55c03c4, Vite desktop original 2/2 com preparação (59,8 s; cenário 16,7 s). O piloto verifica sessão e storage antes da primeira gravação. Login visível, perda após reload, asserções e falhas de limpeza continuam bloqueantes. Apenas timeout isolado da sessão inicial admite repetição sob o contrato já existente. Consumidores localizados buscando initialSession, sessionFailure e o inventário de ci-session-resume. 7/7 unitários de retry e descoberta Vite de 4 casos mais preparação; validação autenticada do piloto ainda pendente.
 
+28/12/2026 — B5 após #411: a contraprova e o reporter usam a mesma lista fechada de specs em sessionFailure. Testes cobrem Diário, Métricas e fluxos autenticados; caminhos relativos externos, setup e specs fora do escopo são rejeitados. 193/193 unitários CI e filtro de console, preflight sem avisos na base 13e36e9. Sem equivalência entre runs ou autorização de retry de asserção.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 28/12/2026.
 - **Data de conclusão:** não concluído.
