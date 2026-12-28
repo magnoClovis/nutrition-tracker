@@ -275,7 +275,7 @@ async function stalePrAlert() {
 function readWeeklyDocs(start, end) {
   const required = ['documentation/README.md', 'documentation/estado-atual/RESUMO-STATUS.md', 'documentation/estado-atual/ROADMAP.md'];
   const changed = execFileSync('git', ['log', `--since=${start.toISOString()}`, `--until=${end.toISOString()}`, '--name-only', '--pretty=format:', '--', 'documentation/historico'], { encoding: 'utf8' }).split(/\r?\n/).filter((file) => /^documentation\/historico\/.+\.md$/.test(file));
-  return [...new Set([...required, ...changed])].filter((file) => fs.existsSync(file)).map((file) => `\n=== ${file} ===\n${fs.readFileSync(file, 'utf8')}`).join('').slice(0, 180000);
+  return [...new Set([...required, ...changed])].filter((file) => fs.existsSync(file)).map((file) => `\n=== ${file} ===\n${fs.readFileSync(file, 'utf8')}`).join('').slice(0, 80000);
 }
 
 async function openAiJson(input) {
@@ -295,24 +295,24 @@ async function weeklyReport() {
   const end = zonedToUtc(nowLocal.year, nowLocal.month, nowLocal.day, 5);
   const startLocal = addLocalDays(nowLocal, -7);
   const start = zonedToUtc(startLocal.year, startLocal.month, startLocal.day, 5);
-  const [prs, commits, ci] = await Promise.all([mergedPrsBetween(start, new Date(end - 1)), commitsBetween(start, new Date(end - 1)), actionsBetween(start, new Date(end - 1))]);
+  const [prs, commits] = await Promise.all([mergedPrsBetween(start, new Date(end - 1)), commitsBetween(start, new Date(end - 1))]);
   const docs = readWeeklyDocs(start, end);
-  const source = JSON.stringify({ window: { start: start.toISOString(), endExclusive: end.toISOString(), timezone: ZONE }, indicators: { prs: prs.length, commits: commits.length, ci }, prs: prs.map((pr) => ({ number: pr.number, title: pr.title, merged_at: pr.merged_at, body: pr.body })), commits: commits.map((c) => ({ sha: c.sha.slice(0, 7), date: c.commit.committer.date, message: c.commit.message.split('\n')[0] })), documentation: docs });
-  const report = await openAiJson(`Produza dados JSON para o relatório semanal detalhado do Trofia. Responda somente JSON válido. Não invente: use "não determinado" quando faltar dado. Explique termos técnicos em linguagem simples. Use alinhamento percentual somente quando existir fonte real e preserve qualificações textuais. Estrutura: {"objectiveRows":[{"item":"","status":"","result":"","alignment":""}],"executiveSummary":"","deliveries":[{"title":"","why":"","done":"","impact":"","problems":"","outcome":"","alignment":""}],"blockers":"","adherence":[{"item":"","planned":"","implemented":"","alignment":"","cause":""}],"pending":[{"priority":"","item":"","why":"","risk":"","scope":"","complexity":"","resources":"","estimate":""}],"nextWeek":""}. Fontes:\n${source}`);
+  const source = JSON.stringify({ window: { start: start.toISOString(), endExclusive: end.toISOString(), timezone: ZONE }, indicators: { prs: prs.length, commits: commits.length }, prs: prs.map((pr) => ({ number: pr.number, title: pr.title, merged_at: pr.merged_at, body: pr.body })), commits: commits.map((c) => ({ sha: c.sha.slice(0, 7), date: c.commit.committer.date, message: c.commit.message.split('\n')[0] })), documentation: docs });
+  const report = await openAiJson(`Produza dados JSON para o relatório semanal detalhado do Trofia. Responda somente JSON válido. Não invente: use "não determinado" quando faltar dado. Explique termos técnicos em linguagem simples. Use alinhamento percentual somente quando existir fonte real e preserve qualificações textuais. Não inclua minutos, classificação leve/pesado, projeções, cotas ou custos de CI; essas métricas pertencem exclusivamente ao relatório dedicado de consumo de CI. Estrutura: {"objectiveRows":[{"item":"","status":"","result":"","alignment":""}],"executiveSummary":"","deliveries":[{"title":"","why":"","done":"","impact":"","problems":"","outcome":"","alignment":""}],"blockers":"","adherence":[{"item":"","planned":"","implemented":"","alignment":"","cause":""}],"pending":[{"priority":"","item":"","why":"","risk":"","scope":"","complexity":"","resources":"","estimate":""}],"nextWeek":""}. Fontes:\n${source}`);
   const sections = [
     htmlTable(['Item', 'Status', 'Resultado', 'Alinhamento'], report.objectiveRows.map((x) => [escapeHtml(x.item), escapeHtml(x.status), escapeHtml(x.result), escapeHtml(x.alignment)])),
     `<h2 style="color:#174f3b">Síntese executiva</h2><p style="line-height:1.7">${escapeHtml(report.executiveSummary)}</p>`,
-    `<h2 style="color:#174f3b">Indicadores</h2>${htmlTable(['PRs', 'Commits', 'CI leve', 'CI pesado', 'CI total'], [[String(prs.length), String(commits.length), `${ci.leve} min`, `${ci.pesado} min`, `${ci.total} min`]])}`,
+    `<h2 style="color:#174f3b">Indicadores de atividade</h2>${htmlTable(['PRs', 'Commits'], [[String(prs.length), String(commits.length)]])}`,
     `<h2 style="color:#174f3b">Entregas concluídas</h2>${report.deliveries.map((x) => `<div style="margin:14px 0;padding:14px;border:1px solid #dce6df;border-radius:8px"><strong>${escapeHtml(x.title)}</strong><p><b>Por quê:</b> ${escapeHtml(x.why)}</p><p><b>O que foi feito:</b> ${escapeHtml(x.done)}</p><p><b>Impacto:</b> ${escapeHtml(x.impact)}</p><p><b>Problemas:</b> ${escapeHtml(x.problems)}</p><p><b>Resultado:</b> ${escapeHtml(x.outcome)}</p><p><b>Alinhamento:</b> ${escapeHtml(x.alignment)}</p></div>`).join('')}`,
     `<h2 style="color:#174f3b">Bloqueios e não concluído</h2><p style="line-height:1.7">${escapeHtml(report.blockers)}</p>`,
     `<h2 style="color:#174f3b">Planejado versus implementado</h2>${htmlTable(['Item', 'Planejado', 'Implementado', 'Alinhamento', 'Causa'], report.adherence.map((x) => [escapeHtml(x.item), escapeHtml(x.planned), escapeHtml(x.implemented), escapeHtml(x.alignment), escapeHtml(x.cause)]))}`,
     `<h2 style="color:#174f3b">Pendências</h2>${htmlTable(['Prioridade', 'Pendência', 'Importância', 'Risco', 'Escopo', 'Complexidade', 'Recursos', 'Tempo Codex'], report.pending.map((x) => [escapeHtml(x.priority), escapeHtml(x.item), escapeHtml(x.why), escapeHtml(x.risk), escapeHtml(x.scope), escapeHtml(x.complexity), escapeHtml(x.resources), escapeHtml(x.estimate)]))}`,
     `<h2 style="color:#174f3b">Semana que começa</h2><p style="line-height:1.7">${escapeHtml(report.nextWeek)}</p>`,
     `<h2 style="color:#174f3b">PRs e commits</h2><p style="line-height:1.6">${prs.map((pr) => `<a href="${pr.html_url}">#${pr.number}</a> ${escapeHtml(pr.title)}`).join('<br>')}</p><p style="font-family:Consolas,monospace;font-size:12px">${commits.map((c) => `${c.sha.slice(0, 7)} ${escapeHtml(c.commit.message.split('\n')[0])}`).join('<br>')}</p>`,
-    `<div style="margin-top:24px;padding:14px;background:#f7f8f7;border-radius:8px;font-family:Consolas,monospace;font-size:12px"><strong>Resumo em texto simples</strong><br>${prs.length} PRs; ${commits.length} commits; ${ci.total} min de CI (${ci.leve} leve + ${ci.pesado} pesado).<br>${escapeHtml(report.executiveSummary)}</div>`,
+    `<div style="margin-top:24px;padding:14px;background:#f7f8f7;border-radius:8px;font-family:Consolas,monospace;font-size:12px"><strong>Resumo em texto simples</strong><br>${prs.length} PRs; ${commits.length} commits.<br>${escapeHtml(report.executiveSummary)}</div>`,
   ];
   const subject = `Relatório Trofia — ${ddmm(start)} a ${ddmm(end)}`;
-  const plain = `${subject}\n\n${report.executiveSummary}\n\nPRs: ${prs.length}\nCommits: ${commits.length}\nCI: ${ci.total} min (${ci.leve} leve + ${ci.pesado} pesado)\n\nPendências:\n${report.pending.map((x) => `- ${x.priority}: ${x.item} — ${x.why}`).join('\n')}`;
+  const plain = `${subject}\n\n${report.executiveSummary}\n\nPRs: ${prs.length}\nCommits: ${commits.length}\n\nPendências:\n${report.pending.map((x) => `- ${x.priority}: ${x.item} — ${x.why}`).join('\n')}`;
   await sendEmail(subject, plain, shell('Relatório semanal', `${ddmm(start)} às 05:00 a ${ddmm(end)} às 04:59 · Europe/Madrid`, sections.join('')));
 }
 

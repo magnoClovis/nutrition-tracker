@@ -9,6 +9,7 @@ const { defineConfig, devices } = require('@playwright/test');
  * ignored playwright/.auth/user.json state avoids logging in before every test.
  */
 module.exports = defineConfig({
+  metadata: {trofiaRuntime:'legacy'},
   testDir: './tests/smoke',
   testIgnore: /cutover-visual-matrix\.spec\.js/,
   globalSetup: require.resolve('./tests/smoke/app-check-global-setup.js'),
@@ -17,6 +18,7 @@ module.exports = defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [
+    ['./tests/smoke/auth-retry.cjs'],
     ['list'],
     ['html', { open: 'never' }],
     ['json', { outputFile: 'test-results/playwright-results.json' }]

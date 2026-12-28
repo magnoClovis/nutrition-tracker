@@ -168,7 +168,7 @@ function fillChangePassword(fixture, current = "current123", next = "newpass1234
 
 function openDeleteAccount(fixture) {
   fixture.harness.render();
-  const button = findButton(fixture.harness.tree, "Delete account") || findButton(fixture.harness.tree, "Apagar conta");
+  const button = findButton(fixture.harness.tree, "Delete account") || findButton(fixture.harness.tree, "Apagar conta") || findButton(fixture.harness.tree, "Eliminar cuenta");
   button.props.onClick();
   fixture.harness.render();
 }

@@ -366,6 +366,7 @@
         return {
           ...item,
           id: createEntryId(),
+          time: getEntryTime(),
           qty,
           protein: item.protein || 0,
           kcal: item.kcal || 0,
@@ -380,6 +381,7 @@
       return food ? buildEntry(food, qty) : {
         ...item,
         id: createEntryId(),
+        time: getEntryTime(),
         qty,
         protein: 0,
         kcal: 0,

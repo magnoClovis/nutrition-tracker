@@ -16,6 +16,7 @@ const {
 test.describe('authenticated SearchableChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   const fixture = {
     pantry_v2: JSON.stringify(Array.from({ length: 14 }, (_, index) => ({
@@ -76,19 +77,6 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
     }, fixture);
   }
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appThemeDefaultDarkV1', '1');
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
-
   async function openSavedMealIngredient(page, pantryLabel = /Alimentos|Foods/i) {
     await clickByTutorialKeyOrText(page, 'tab-despensa', pantryLabel);
     const mealsTab = page.locator('[data-screen="despensa"]')
@@ -110,7 +98,10 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
   }
 
   async function openDiarySupplement(page, diaryLabel = /Di.rio|Diary/i, registerLabel = /Registrar suplemento|Log supplement/i) {
-    await clickByTutorialKeyOrText(page, 'tab-diario', diaryLabel);
+    await dismissTutorialIfVisible(page);
+    const diary = page.locator('[data-tutorial="tab-diario"]:visible');
+    await expect(diary).toHaveAccessibleName(diaryLabel);
+    await diary.click();
     await page.getByRole('button', { name: registerLabel }).click();
     const dialog = page.locator('dialog[data-diary-supplements]');
     await expect(dialog).toBeVisible();
@@ -151,11 +142,11 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
     await installDynamicFixture(page);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page);
     const scrollbarByTheme = {};
 
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
       const ingredientTrigger = await openSavedMealIngredient(page);
       const sheet = page.locator('[data-searchable-choice-field-sheet="true"]');
       const results = sheet.locator('[data-searchable-choice-field-results="true"]');
@@ -233,9 +224,12 @@ test.describe('authenticated SearchableChoiceField visual contract', () => {
 
     for (const language of languages) {
       await setAppLanguage(page, language.code);
-      await openSavedMealIngredient(page, language.pantry);
+      const ingredient = await openSavedMealIngredient(page, language.pantry);
       await expect(page.getByRole('combobox')).toHaveAttribute('placeholder', language.ingredientSearch);
       await page.keyboard.press('Escape');
+      // The picker restores focus on the next frame, which can scroll the desktop page.
+      await expect(page.locator('[data-searchable-choice-field-sheet="true"]')).toHaveCount(0);
+      await expect(ingredient).toBeFocused();
 
       const supplement = await openDiarySupplement(page, language.diary);
       const search = supplement.getByRole('searchbox');

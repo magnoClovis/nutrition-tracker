@@ -191,8 +191,8 @@
       async function deleteAccount() {
         if (deleting || deletionAccepted) return;
         setErr(''); setStatus('');
-        if (!delPwd) { setErr(isPt?'Digite sua senha para confirmar.':'Enter your password to confirm.'); return; }
-        if (delConf !== (isPt?'APAGAR':'DELETE')) { setErr(isPt?'Digite APAGAR para confirmar.':'Type DELETE to confirm.'); return; }
+        if (!delPwd) { setErr(isPt?'Digite sua senha para confirmar.':lang==='es'?'Introduce tu contraseña para confirmar.':'Enter your password to confirm.'); return; }
+        if (delConf !== (isPt?'APAGAR':'DELETE')) { setErr(isPt?'Digite APAGAR para confirmar.':lang==='es'?'Escribe DELETE para confirmar.':'Type DELETE to confirm.'); return; }
         let autosavesSuspended = false;
         setDeleting(true);
         try {
@@ -255,7 +255,7 @@
 
       if (section === 'deleteAccount') return React.createElement('div', {'data-safe-area-dialog':'16', style:overlay},
         React.createElement('div', {style:box},
-          header(isPt?'Apagar conta':'Delete account'),
+          header(isPt?'Apagar conta':lang==='es'?'Eliminar cuenta':'Delete account'),
           React.createElement('p', {style:{color:'#c87e7e', fontSize:13, marginBottom:12, lineHeight:1.5}},
             isPt
               ? 'Esta ação é irreversível. Todos os seus dados serão permanentemente excluídos.'
@@ -282,11 +282,12 @@
       // Main panel
       return React.createElement('div', {'data-safe-area-dialog':'16', style:overlay},
         React.createElement('div', {style:box},
-          header(isPt?'\uD83D\uDD12 Privacidade e seguran\xe7a':'\uD83D\uDD12 Privacy & security'),
+          header(isPt?'\uD83D\uDD12 Privacidade e seguran\xe7a':lang==='es'?'\uD83D\uDD12 Privacidad y seguridad':'\uD83D\uDD12 Privacy & security'),
 
           React.createElement('p', {style:{color:'var(--text2)', fontSize:12, marginBottom:16, lineHeight:1.5}},
             isPt
               ? 'Aqui voc\xea pode gerenciar as configura\xe7\xf5es de seguran\xe7a e privacidade da sua conta.'
+              : lang === 'es' ? 'Aquí puedes gestionar la seguridad y la privacidad de tu cuenta.'
               : 'Here you can manage your account security and privacy settings.'),
 
           React.createElement('a', {
@@ -322,7 +323,7 @@
               React.createElement('div', {style:{fontWeight:600, marginBottom:2}},
                 isPt?'Alterar senha':lang==='es'?'Cambiar contraseña':'Change password'),
               React.createElement('div', {style:{fontSize:11, color:'var(--text2)'}},
-                isPt?'Atualize a senha da sua conta':'Update your account password')
+                isPt?'Atualize a senha da sua conta':lang==='es'?'Actualiza la contraseña de tu cuenta':'Update your account password')
             )
           ),
 
@@ -342,9 +343,9 @@
             React.createElement('span', {style:{fontSize:20}}, '\uD83D\uDDD1'),
             React.createElement('div', null,
               React.createElement('div', {style:{fontWeight:600, marginBottom:2}},
-                isPt?'Apagar conta':'Delete account'),
+                isPt?'Apagar conta':lang==='es'?'Eliminar cuenta':'Delete account'),
               React.createElement('div', {style:{fontSize:11}},
-                isPt?'Remove permanentemente todos os seus dados':'Permanently removes all your data')
+                isPt?'Remove permanentemente todos os seus dados':lang==='es'?'Elimina permanentemente todos tus datos':'Permanently removes all your data')
             )
           )
         )

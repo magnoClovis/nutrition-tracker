@@ -175,6 +175,7 @@ test.describe('authenticated app smoke tests', () => {
     missingCredentialsMessage
   );
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
   test.beforeEach(async ({ page }) => interceptOptionalExternalApis(page));
 
   for (const language of [
@@ -188,9 +189,21 @@ test.describe('authenticated app smoke tests', () => {
       { key: 'week', tutorial: 'tab-semana', label: language.week, screen: '[data-screen="semana"]' },
       { key: 'metrics', tutorial: 'tab-metricas', label: language.metrics, screen: '[data-screen="metricas"]', content: language.metricText }
     ]) {
-      test(`opens the ${tab.key} tab in ${language.name}`, async ({ page }) => {
-        const errors = await openApp(page);
-        await setAppLanguage(page, language.code);
+      test(`opens the ${tab.key} tab in ${language.name}`, async ({ page },info) => {
+        // Navigation uses the device locale of this restored session. Keep
+        // language-switch and persistence tests on their real reload paths.
+        await page.addInitScript(code => {
+          if (window === window.top && location.pathname.endsWith('/index.html')) {
+            localStorage.setItem('appLang', code);
+          }
+        }, language.code);
+        const errors = await require('./ci-preparation.cjs').openNavigation(
+          page,openApp,info,process.env.TROFIA_NAV_PREPARATION);
+        expect(await page.evaluate(() => localStorage.getItem('appLang'))).toBe(language.code);
+        // PT and ES share three labels. The diary accent distinguishes them.
+        await expect(page.locator('[data-tutorial="tab-diario"]:visible'))
+          .toHaveText({ pt: 'Diário', en: 'Diary', es: 'Diario' }[language.code]);
+        await expect(page.locator(`[data-tutorial="${tab.tutorial}"]:visible`)).toHaveAccessibleName(tab.label);
         await clickByTutorialKeyOrText(page, tab.tutorial, tab.label);
         await dismissTutorialIfVisible(page);
         await expect(page.locator(tab.screen)).toBeVisible({ timeout: 10000 });
@@ -209,8 +222,50 @@ test.describe('authenticated app smoke tests', () => {
     await expect(page.getByRole('tab', { name: 'Progresso', exact: true })).toBeVisible();
     await expect(page.locator('[data-tutorial="metrics-measures"]')).toBeVisible();
     await expect(page.locator('[data-tutorial="metrics-current"]')).toBeVisible();
-    await expect(page.locator('[data-tutorial="weight-chart"]')).toBeVisible();
-    await expect(page.locator('[data-tutorial="bmr-chart"]')).toBeVisible();
+    const picker = page.locator('.mj-picker');
+    const original = await page.locator('.mj-periods [aria-pressed=true]').innerText();
+    const next = original === '1M' ? '3M' : '1M';
+    const period = label => page.locator('.mj-periods').getByText(label, { exact: true });
+    const toggle = id => picker.locator('.mj-choice.' + id);
+    const open = () => page.locator('.mj-shown').click();
+    const done = () => picker.getByRole('button', { name: 'Pronto' }).click();
+    await open();
+    const before = await picker.locator('.mj-choice').evaluateAll(rows => rows.map(row => row.getAttribute('aria-checked')));
+    let scenarioError;
+    try {
+      for (const id of ['weight', 'bmr']) {
+        if (await toggle(id).getAttribute('aria-checked') === 'false') await toggle(id).click();
+      }
+      await done();
+      await period(next).click();
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.fbIsLoggedIn?.() && window._exportData?.todaySnapshot?.ready);
+      await expect(page.locator('#loading')).toHaveCount(0);
+      await dismissTutorialIfVisible(page);
+      await clickByTutorialKeyOrText(page, 'tab-metricas', /M.tricas/i);
+      await expect(period(next)).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('[data-tutorial="weight-chart"]')).toBeVisible();
+      await expect(page.locator('[data-tutorial="bmr-chart"]')).toBeVisible();
+    } catch (error) {
+      scenarioError = error;
+    }
+    try {
+      if (!await page.locator('.mj-shown').isVisible()) {
+        await dismissTutorialIfVisible(page);
+        await clickByTutorialKeyOrText(page, 'tab-metricas', /M.tricas/i);
+      }
+      if (!(await picker.isVisible())) await open();
+      for (const [i, checked] of before.entries()) {
+        const row = picker.locator('.mj-choice').nth(i);
+        if (await row.getAttribute('aria-checked') !== checked) await row.click();
+      }
+      await done();
+      await period(original).click();
+    } catch (cleanupError) {
+      if (!scenarioError) throw cleanupError;
+      throw new AggregateError([scenarioError, cleanupError], 'Metrics scenario and preference restoration failed', { cause: scenarioError });
+    }
+    if (scenarioError) throw scenarioError;
     await expect(page.locator('[data-tutorial="body-composition"]')).toBeVisible();
     await expect(page.locator('[data-tutorial="metrics-progress"]')).toBeVisible();
 

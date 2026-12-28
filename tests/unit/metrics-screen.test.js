@@ -132,8 +132,6 @@ function baseProps(overrides = {}) {
     editingGoals: false,
     saveGoals() {},
     startEditGoals() {},
-    goalDraft: {},
-    setGoalDraft() {},
     customGoals: {},
     calorieAdjustmentWarning: "",
     weightForm: {
@@ -209,9 +207,9 @@ function contractTest(name, callback) {
         BmrTrendChart,
         BodyFatTrendChart,
         ChoiceField,
-        NumericField
+        NumericKeypad: NumericField
       });
-      return callback(MetricsScreen);
+      return callback(MetricsScreen, createMetricsScreen);
     });
   });
 }
@@ -228,8 +226,11 @@ contractTest("renders complete goal profile and delegates profile decisions", Me
   const saved = [];
   let height;
   let fatTarget;
+  const notices = [];
   const props = baseProps({
     metricsSection: "goals",
+    notify: message => notices.push(message),
+    activityLevels: { ...baseProps().activityLevels, light: { en:"Light", descEn:"Light activity" } },
     nutritionPrefs: {
       activityLevel: "moderate",
       goalType: "loss",
@@ -254,61 +255,107 @@ contractTest("renders complete goal profile and delegates profile decisions", Me
   });
   const screen = MetricsScreen(props);
   const rendered = textContent(screen);
-  assert.match(rendered, /Nutrition profile/);
-  assert.match(rendered, /Final target2200 kcal/);
+  assert.match(rendered, /Daily targetsfrom your profile/);
+  assert.match(rendered, /Training day2,200 kcal120 g/);
+  assert.match(rendered, /Rest day1,900 kcal110 g/);
   assert.match(rendered, /This is a high adjustment/);
 
   const activity = findNodes(screen, node => node.type === ChoiceField && node.props.id === "metrics-activity")[0];
   const goal = findNodes(screen, node => node.type === ChoiceField && node.props.id === "metrics-goal")[0];
   assert.ok(activity);
   assert.ok(goal);
-  assert.equal(activity.props.options.length, 1);
+  assert.equal(activity.props.options.length, 2);
   assert.equal(activity.props.options[0].description, "Active");
   assert.equal(goal.props.options.length, 3);
   assert.ok(goal.props.options.every(option => option.description));
   assert.equal(findNodes(screen, node => node.type === "select").length, 0);
+  assert.equal(activity.props.radioSheet, true);
+  assert.equal(goal.props.radioSheet, true);
   activity.props.onChange("moderate");
+  assert.equal(saved.length, 0);
+  activity.props.onChange("light");
   goal.props.onChange("gain");
-  const profileHeight = findNodes(
-    screen,
-    node => node.type === "input" && node.props.value === "175"
-  )[0];
-  profileHeight.props.onChange({ target: { value: "180" } });
-  const targetInput = findNodes(
-    screen,
-    node => node.type === "input" && node.props.value === "14"
-  )[0];
-  targetInput.props.onChange({ target: { value: "13" } });
+  assert.deepEqual(notices, ["Physical activity set to Light. Targets updated.", "Goal set to Weight gain. Targets updated."]);
+  const rows = findNodes(screen, node => node.type?.name === "ProfileNumber");
+  const field = key => rows.find(row => row.props.field === key).props;
+  assert.equal(rows.length, 6);
+  assert.equal(field("manualAdjustment").display, "−300 kcal");
+  assert.equal(field("goalKg").display, "5 kg");
+  field("height").save("180");
+  field("bodyFatGoal").save("13");
 
-  assert.equal(saved[0].activityLevel, "moderate");
+  assert.equal(saved[0].activityLevel, "light");
   assert.equal(saved[1].goalType, "gain");
+  assert.equal(saved[1].manualAdjustment, "300");
   assert.equal(height, "180");
   assert.equal(fatTarget, "13");
 });
 
+contractTest("matches the Diary for both day types and keeps conditional profile fields", MetricsScreen => {
+  const { computeGoals } = require("../../goal-calculator.js").createGoalCalculator();
+  const { resolveHistoricalGoals } = require("../../historical-goals-model.js").createHistoricalGoalsModel({
+    computeGoals, getWeightForDate: () => null
+  });
+  const date = "2026-10-05";
+  const { profileData } = baseProps();
+  for (const goalType of ["maintenance", "gain", "loss"]) {
+    const nutritionPrefs = { ...baseProps().nutritionPrefs, goalType, manualAdjustment: 0 };
+    const options = { ...profileData, prefs: nutritionPrefs, referenceDate: date };
+    for (const customGoals of [{}, { kcal: 2175, carbs: 200, protein: 130, fat: 65 }]) {
+      const view = MetricsScreen(baseProps({
+        metricsSection: "goals", nutritionPrefs, customGoals,
+        currentTrainingGoals: computeGoals(78, true, options),
+        currentRestGoals: computeGoals(78, false, options)
+      }));
+      const rows = findNodes(view, node => node.type?.name === "ProfileNumber").map(n => n.props);
+      assert.equal(rows.some(r => r.field === "bodyFatGoal"), goalType === "loss");
+      for (const field of ["goalKg", "goalWeeks"]) {
+        assert.equal(rows.some(r => r.field === field), goalType !== "maintenance");
+      }
+      assert.equal(rows.find(r => r.field === "manualAdjustment").display, "0 kcal");
+      for (const dayIsTraining of [true, false]) {
+        const { effectiveGoal: goal } = resolveHistoricalGoals({
+          today: date, date, currentWeight: 78, currentHeight: profileData.height, profileData,
+          dayIsTraining, nutritionPrefs, customGoals, weightHistory: []
+        });
+        const day = findNodes(view, n => n.props?.["data-training"] === dayIsTraining)[0];
+        assert.equal(textContent(day), (dayIsTraining ? "Training day" : "Rest day") +
+          goal.kcal.toLocaleString("en-US") + " kcal" + goal.protein + " g prot · " +
+          goal.carbs + " g carbs · " + goal.fat + " g fat");
+      }
+    }
+  }
+});
+
 contractTest("renders and delegates the custom-goal and hidden body-goal editors", MetricsScreen => {
-  let goalPatch;
-  let goalsSaved = 0;
-  let bodyPatch;
-  let bodySaved = 0;
+  let selected, saved, bodyPatch, bodySaved = 0;
   const screen = MetricsScreen(baseProps({
     metricsSection: "goals",
-    editingGoals: true,
-    goalDraft: { protein: "140" },
-    setGoalDraft: updater => { goalPatch = updater({ protein: "140" }); },
-    saveGoals: () => { goalsSaved += 1; },
+    editingGoals: "protein",
+    customGoals: { protein: 140 },
+    startEditGoals: key => { selected = key; },
+    saveGoals: value => { saved = value; },
     bodyCompositionOpen: true,
     bodyGoalForm: { currentFatPct: "20", targetFatPct: "15", weeks: "12" },
     suggestedBodyGoalWeeks: 10,
     setBodyGoalForm: updater => { bodyPatch = updater({ currentFatPct: "20" }); },
     saveBodyFatGoal: () => { bodySaved += 1; }
   }));
-  const proteinDraft = findNodes(
-    screen,
-    node => node.type === "input" && node.props.value === "140"
-  )[0];
-  proteinDraft.props.onChange({ target: { value: "145" } });
-  findNodes(screen, node => node.type === "button" && textContent(node) === "Save")[0].props.onClick();
+  const rows = findNodes(screen, node => node.props?.["data-nutrient"]);
+  assert.deepEqual(rows.map(node=>node.props["data-nutrient"]), ["protein","kcal","carbs","fat","fiber","salt","water"]);
+  assert.equal(textContent(rows[0]), "ProteinCustom140 g");
+  rows[0].props.onClick();
+  assert.equal(selected, "protein");
+  assert.equal(saved, undefined);
+  const sheet = findNodes(screen, node => node.type?.name === "GoalNumberSheet")[0];
+  assert.equal(sheet.props.item.hint, "120 g");
+  sheet.props.close();
+  assert.equal(selected, false);
+  assert.equal(saved, undefined);
+  sheet.props.save(145);
+  assert.equal(saved, 145);
+  sheet.props.save(null);
+  assert.equal(saved, null);
 
   const bodyFatCurrent = findNodes(
     screen,
@@ -320,58 +367,104 @@ contractTest("renders and delegates the custom-goal and hidden body-goal editors
     node => node.type === "button" && textContent(node) === "Save body-fat goal"
   )[0].props.onClick();
 
-  assert.equal(goalPatch.protein, "145");
-  assert.equal(goalsSaved, 1);
   assert.equal(bodyPatch.currentFatPct, "21");
   assert.equal(bodySaved, 1);
   assert.match(textContent(screen), /Suggested healthy pace: about 10 weeks/);
 });
 
-contractTest("reuses NumericField for frequent measurement entry and history editing", MetricsScreen => {
-  let newFormPatch;
-  let editFormPatch;
-  const entry = {
-    id: "measurement-1",
-    date: "2026-07-22",
-    weight: 70,
-    height: 175,
-    bodyFatPct: 18,
-    waistCm: 80,
-    muscleMassKg: 55
-  };
-  const screen = MetricsScreen(baseProps({
-    bodyMetrics: { hasWeightHistory: true },
-    normalizedWeightEntries: [entry],
-    editingWeightId: entry.date,
-    editWeightForm: {
-      weight: "70", height: "175", bodyFatPct: "18",
-      waistCm: "80", muscleMassKg: "55", date: entry.date
-    },
-    setWeightForm: updater => { newFormPatch = updater(baseProps().weightForm); },
-    setEditWeightForm: updater => { editFormPatch = updater(baseProps().editWeightForm); }
+contractTest("RV-33 separates current defaults from frozen dates and ignores zero targets", MetricsScreen => {
+  const view = MetricsScreen(baseProps({
+    metricsSection:"goals", goals:{water:1500, protein:99},
+    customGoals:{salt:4.5, water:0, kcal:"", protein:null},
+    nutrientDefaults:{water:3100, protein:135, kcal:2350, carbs:0}
   }));
-  const numericFields = findNodes(screen, node => node.type === NumericField);
-  const ids = numericFields.map(node => node.props.id);
+  const rows = findNodes(view, n=>n.props?.["data-nutrient"]).map(textContent);
+  assert.deepEqual(rows, ["ProteinAuto135 g","CaloriesAuto2,350 kcal","CarbsAuto—","FatAuto—",
+    "FiberAuto—","SaltCustom4.5 g","WaterAuto3,100 ml"]);
+});
 
-  assert.deepEqual(ids, [
-    "metrics-weight",
-    "metrics-body-fat",
-    "metrics-waist",
-    "metrics-muscle-mass",
-    "metrics-edit-weight-measurement-1",
-    "metrics-edit-bodyFatPct-measurement-1",
-    "metrics-edit-waistCm-measurement-1",
-    "metrics-edit-muscleMassKg-measurement-1"
-  ]);
-  assert.ok(numericFields.every(node => node.props.strings.cancel === "Cancel"));
-  assert.ok(numericFields.every(node => node.props.maxDecimals === 2));
-  assert.equal(numericFields[1].props.maxValue, 70);
-  assert.equal(numericFields[2].props.minValue, 30);
+contractTest("RV-34 shares one keypad, keeps signed adjustments and separates daily protein from grams per kg", (_, createMetricsScreen) => {
+  let draft;
+  const hooks = {...React, useEffect() {}, useRef: () => ({current:null}),
+    useState: initial => [typeof initial === "string" ? draft : initial, () => {}]};
+  const { MetricsScreen } = createMetricsScreen({
+    React:hooks, pickLang, formatDateDMY, BodyMetricChart, WeightTrendChart, BmrTrendChart,
+    BodyFatTrendChart, ChoiceField, NumericKeypad: NumericField
+  });
+  const results = [];
+  function sheet(field, input, goalType="loss", manualAdjustment="") {
+    draft = input;
+    const screen = MetricsScreen(baseProps({
+      metricsSection:"goals", editingGoals:field, bodyComposition:{...baseProps().bodyComposition,currentFatPct:18,targetPct:15},
+      nutritionPrefs:{...baseProps().nutritionPrefs, goalType, manualAdjustment},
+      saveNutritionPrefs:v=>results.push(v), saveGoals:v=>results.push(v)
+    }));
+    const nodes = findNodes(screen,n=>n.type?.name==="ProfileNumber" && n.props.open);
+    const tree = nodes.length ? nodes[0].type(nodes[0].props) : screen;
+    const sheets = findNodes(tree,n=>n.type?.name==="GoalNumberSheet");
+    assert.equal(nodes.length + findNodes(screen,n=>n.type?.name==="GoalNumberSheet").length,1);
+    const view = sheets[0].type(sheets[0].props);
+    return {unit:sheets[0].props.item.unit, button:findNodes(view,n=>n.props?.className==="mw-save")[0].props,
+      keypad:findNodes(view,n=>n.type===NumericField)[0].props};
+  }
+  for (const [field,input] of [["height","251"],["height","79"],["bodyFatGoal","2.9"],["bodyFatGoal","61"],
+    ["goalWeeks","1.5"],["goalKg","0"],["proteinMultiplier","0.7"],["protein","0"],["water","2."]]) {
+    assert.equal(sheet(field,input).button.disabled,true);
+  }
+  assert.equal(sheet("height","250").button.disabled,false);
+  assert.equal(sheet("goalWeeks","3").keypad.allowDecimal,false);
+  assert.equal(sheet("proteinMultiplier","1.8").unit,"g/kg");
+  assert.equal(sheet("protein","140").unit,"g");
+  assert.equal(sheet("water","2500").unit,"ml");
+  assert.equal(sheet("kcal","2100").unit,"kcal");
+  sheet("manualAdjustment","400","loss","400").button.onClick();
+  sheet("manualAdjustment","400","gain","-400").button.onClick();
+  sheet("manualAdjustment","0","maintenance").button.onClick();
+  assert.deepEqual(results.map(r=>r.manualAdjustment),["-400","400","0"]);
+});
 
-  numericFields[0].props.onChange("72.5");
-  numericFields[6].props.onChange("82.4");
-  assert.equal(newFormPatch.weight, "72.5");
-  assert.equal(editFormPatch.waistCm, "82.4");
+contractTest("editing only enables saving for a valid change, including the date", (_, createMetricsScreen) => {
+  const entry = {date:"2026-07-22",weight:70,waistCm:80};
+  let draft;
+  const hooks = {...React, useEffect() {}, useRef: () => ({current:null}),
+    useState: initial => [typeof initial === "object" ? {...initial,...draft} : initial, () => {}]};
+  const {MetricsScreen} = createMetricsScreen({
+    React:hooks, pickLang, formatDateDMY, BodyMetricChart, WeightTrendChart, BmrTrendChart,
+    BodyFatTrendChart, ChoiceField, NumericField, NumericKeypad: NumericField
+  });
+  const sheet = findNodes(MetricsScreen(baseProps({
+    normalizedWeightEntries:[entry], editingWeightId:entry.date
+  })), n=>n.type?.name==="WeighInSheet")[0];
+  function disabled(changes) {
+    draft=changes;
+    return findNodes(sheet.type(sheet.props), n=>n.props?.className==="mw-save")[0].props.disabled;
+  }
+  assert.equal(disabled({}),true);
+  assert.equal(disabled({weight:"70.00"}),true);
+  assert.equal(disabled({weight:"70."}),true);
+  assert.equal(disabled({weight:"70.1"}),false);
+  assert.equal(disabled({waistCm:""}),false);
+  assert.equal(disabled({waistCm:"2"}),true);
+  assert.equal(disabled({date:"2026-07-20"}),false);
+  assert.equal(disabled({date:"2026-07-24"}),true);
+});
+
+contractTest("weigh-in uses four draft fields and preloads the exact historical entry", MetricsScreen => {
+  const entry = {id:"measurement-1", date:"2026-07-22", weight:70, height:175, bodyFatPct:18, waistCm:80, muscleMassKg:55};
+  const sheet = overrides => findNodes(MetricsScreen(baseProps({
+    normalizedWeightEntries:[entry], ...overrides
+  })),n=>n.type?.name==="WeighInSheet")[0].props;
+  const create = sheet({weighInField:"weight"});
+  const edit = sheet({editingWeightId:entry.date});
+  assert.equal(create.initial.weight,"");
+  assert.equal(create.initial.date,"2026-07-23");
+  assert.deepEqual(edit.initial,{date:entry.date,weight:"70",bodyFatPct:"18",waistCm:"80",muscleMassKg:"55"});
+  for(const props of [create,edit]){
+    assert.deepEqual(props.fields.map(f=>[f.id,f.min,f.max]),[
+      ["weight",.01,400],["body-fat",1,70],["waist",30,Infinity],["muscle-mass",.01,Infinity]
+    ]);
+  }
+  assert.equal(sheet({weighInField:"bodyFatPct"}).activeKey,"bodyFatPct");
 });
 
 contractTest("preserves absent tracking data and complete history/chart presentation", MetricsScreen => {
@@ -435,7 +528,7 @@ contractTest("preserves absent tracking data and complete history/chart presenta
   assert.match(rendered, /Current metrics/);
   assert.match(rendered, /22\.9Normal/);
   assert.match(rendered, /Body composition/);
-  assert.match(rendered, /Progress and forecast/);
+  assert.match(rendered, /Progress & forecast/);
   assert.equal(findNodes(complete, node => node.type === WeightTrendChart).length, 1);
   assert.equal(findNodes(complete, node => node.type === BmrTrendChart).length, 1);
   assert.equal(findNodes(complete, node => node.type === BodyMetricChart).length, 1);
@@ -514,9 +607,11 @@ contractTest("keeps the advanced-reports card disabled or callback-only without 
   const disabled = MetricsScreen(baseProps({ reportsEnabled: false }));
   const disabledButton = findNodes(
     disabled,
-    node => node.type === "button" && textContent(node) === "Under maintenance"
+    node => node.type === "button" && textContent(node) === "Unavailable"
   )[0];
   assert.equal(disabledButton.props.disabled, true);
+  assert.match(textContent(disabled), /Under maintenance/);
+  assert.equal(disabledButton.props.onClick, undefined);
 
   const enabledProps = baseProps({
     reportsEnabled: true,
@@ -532,4 +627,88 @@ contractTest("keeps the advanced-reports card disabled or callback-only without 
   assert.equal(findNodes(enabled, node => node.props.role === "dialog").length, 0);
   assert.doesNotMatch(textContent(enabled), /Report generated|Report format|Download report/);
   assert.equal(textContent(MetricsScreen(enabledProps)), textContent(enabled));
+});
+
+contractTest("RV-25 distinguishes maintenance, crossed targets and incompatible trends", MetricsScreen => {
+  function journey(goalType, goalKg, weight, weeklyRate) {
+    const screen = MetricsScreen(baseProps({
+      nutritionPrefs: { ...baseProps().nutritionPrefs, goalType, goalKg },
+      normalizedWeightEntries: [{date:"2026-04-12",weight:80},{date:"2026-07-20",weight}],
+      weightTrend: {hasEnough:true,weeklyRate}
+    }));
+    return findNodes(screen, node => node.props?.["data-i10-journey"])[0];
+  }
+  assert.match(textContent(journey("maintenance","",80.2,0)), /Within range/);
+  assert.match(textContent(journey("maintenance","",81.4,0)), /0\.4 kg above range/);
+  assert.match(textContent(journey("loss",5,74,-0.5)), /Target reached.*Set a new target/);
+  assert.match(textContent(journey("gain",4,82,-0.2)), /50%.*Not enough trend/);
+  assert.match(textContent(journey("loss","",79,-0.5)), /Set a target in Goals/);
+});
+
+contractTest("RV-26 shows only measured values and delegates target editing", MetricsScreen => {
+  const props = baseProps({normalizedWeightEntries:[{weight:78,date:"2026-10-04"}],bodyMetrics:{hasWeightHistory:true}});
+  const card = tree => findNodes(tree,n=>n.props?.className==="mj-composition")[0];
+  const empty = card(MetricsScreen(props));
+  assert.equal((textContent(empty).match(/—/g)||[]).length,4);
+  assert.match(textContent(empty),/Log body fat/);
+  let saved;
+  const full = card(MetricsScreen({...props, updateBodyFatGoalTarget:v=>{saved=v;},
+    bodyComposition:{...props.bodyComposition,currentFatPct:18.2,targetPct:15,fatKg:14.2,leanMassKg:63.8,
+      weightTarget:75.1,fatToLose:2.9,fatChartData:[{bodyFatPct:22.4},{bodyFatPct:18.2}]}}));
+  assert.match(textContent(full),/2 measurements.*18.2%.*14.2 kg.*63.8 kg.*75.1 kg.*Not enough body-fat/);
+  assert.equal(findNodes(full,n=>n.props?.role==="progressbar")[0].props["aria-valuenow"],57);
+  const target=findNodes(full,n=>n.props?.id==="metrics-fat-target")[0];
+  assert.deepEqual([target.props.limits.min,target.props.limits.max],[3,60]);
+  target.props.save("14.5");
+  assert.equal(saved,"14.5");
+});
+
+contractTest("RV-27 uses the remaining weight and keeps the full adherence value above the scale", MetricsScreen => {
+  const card = (adherence, goalType = "loss", rate = -0.21, days = 7) => findNodes(MetricsScreen(baseProps({
+    normalizedWeightEntries: [{weight:82.4,date:"2026-04-12"},{weight:78,date:"2026-10-04"}],
+    nutritionPrefs: {...baseProps().nutritionPrefs, goalType, goalKg:7.4},
+    weeklyProgress: {days, plannedWeek:3500, deficit:2940, surplus:0, adherence},
+    weightTrend: {hasEnough:true, weeklyRate:rate, avg14:80.2},
+    metricsProgressInfoOpen:true
+  })), n=>n.props?.className==="mj-forecast")[0];
+  const forecast = textContent(card(84));
+  assert.match(forecast,/−3,500 kcal/);
+  assert.match(forecast,/−0.21 kg\/wk/);
+  assert.match(forecast,/about 14 weeks/);
+  assert.match(forecast,/2-entry average/);
+  for (const value of [0,79,80,84,120,121,175]) {
+    const node = card(value);
+    const label = findNodes(node, n=>n.type==="b" && textContent(n)===value+"%")[0];
+    assert.equal(label.props.className, value>=80 && value<=120 ? "mf-good" : "mf-warn");
+    const fill = findNodes(node,n=>n.type==="i")[0];
+    assert.equal(fill.props.style.width, Math.min(100,value/150*100)+"%");
+  }
+  assert.match(textContent(card(100,"gain",0.31)),/\+3,500 kcal/);
+  assert.match(textContent(card(100,"loss",0.31)),/Not enough trend/);
+  assert.doesNotMatch(textContent(card(0,"maintenance")),/Weekly target|Adherence/);
+  assert.match(textContent(card(0,"loss",0,0)),/Log past days/);
+});
+
+contractTest("uses descending history, adjacent changes and safe paging", MetricsScreen => {
+  const entries = Array.from({length:95}, (_,i)=>({
+    date:new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10),weight:80-i/10
+  }));
+  let selected, limit;
+  const render = (overrides={}) => MetricsScreen(baseProps({
+    normalizedWeightEntries:entries, today:"2026-04-05", historyLimit:limit,
+    startEditWeight:e=>{ selected=e; }, setHistoryLimit:n=>{ limit=n; }, ...overrides
+  }));
+  const rows = view=>findNodes(view,n=>n.props?.className==="mh-row");
+  const button = view=>findNodes(view,n=>n.props?.className==="mh-more")[0];
+  const preview=render();
+  assert.equal(rows(preview).length,5);
+  assert.match(textContent(rows(preview)[4]),/−0.1/);
+  rows(preview)[0].props.onClick();
+  assert.equal(selected, entries[94]);
+  button(preview).props.onClick();
+  assert.equal(rows(render()).length,30);
+  button(render()).props.onClick();
+  assert.equal(rows(render()).length,60);
+  assert.equal(rows(render({normalizedWeightEntries:[]})).length,0);
+  assert.match(textContent(rows(render({historyLimit:120}))[94]),/first/);
 });

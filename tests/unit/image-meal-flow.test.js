@@ -771,3 +771,22 @@ contractTest('keeps the edited photo result available when opening review fails'
   assert.equal(failed.estimate.dishName, 'Rice bowl');
   assert.equal(fixture.photos[0].disposed, false);
 });
+
+contractTest('Diary opens the embedded preview once and leaves browsers idle', async module => {
+  let calls = 0;
+  for (const supported of [false, true]) {
+    const {flow} = createFixture(module, {
+      captureFromCamera: async () => { throw new Error('unexpected picker'); },
+      embeddedCameraPreview: { isSupported: () => supported, async start() { calls++; }, async stop() {} }
+    });
+    await flow.openEmbeddedFromDiary();
+    assert.equal(flow.getState().phase, supported ? 'camera-opening' : 'empty');
+    if (!supported) continue;
+    await flow.startEmbeddedCamera({});
+    await flow.openEmbeddedFromDiary();
+    assert.equal(flow.getState().phase, 'camera-active');
+    await flow.cancelEmbeddedCamera();
+    assert.equal(flow.getState().phase, 'empty');
+  }
+  assert.equal(calls, 1);
+});

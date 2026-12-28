@@ -2,7 +2,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const LOCAL_CREDENTIALS_PATH = path.resolve(__dirname, '..', 'test-user.local.json');
-const AUTH_STATE_PATH = path.resolve(__dirname, '..', '..', 'playwright', '.auth', 'user.json');
+const AUTH_STATE_PATH = path.resolve(__dirname, '..', '..', 'playwright', '.auth',
+  process.env.TROFIA_AUTH_LANE === 'secondary' ? 'user-secondary.json' : 'user.json');
 
 function readLocalCredentials() {
   if (!fs.existsSync(LOCAL_CREDENTIALS_PATH)) return {};
@@ -15,7 +16,7 @@ function readLocalCredentials() {
   }
 }
 
-const localCredentials = readLocalCredentials();
+const localCredentials = process.env.TROFIA_PUBLIC_SMOKE === '1' ? {} : readLocalCredentials();
 const email = String(process.env.NUTRITION_TEST_EMAIL || localCredentials.email || '').trim();
 const password = String(process.env.NUTRITION_TEST_PASSWORD || localCredentials.password || '');
 const hasCredentials = Boolean(email && password);

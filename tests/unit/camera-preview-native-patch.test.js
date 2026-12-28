@@ -23,6 +23,8 @@ test('installed Android camera preview contains the fail-closed lifecycle patch'
   assert.match(preview, /commitAllowingStateLoss\(\)/);
   assert.doesNotMatch(preview, /fragmentTransaction\.commit\(\);\s+fragment = null/);
   assert.match(activity, /cameraOperationLock/);
+  assert.match(activity, /try \{\s*mCamera = Camera\.open\(defaultCameraId\);\s*\} catch \(RuntimeException unavailable\) \{[^}]*eventListener\.onCameraOpenFailed\(\);\s*return;/);
+  assert.match(preview, /void onCameraOpenFailed\(\)[^]*?if \(pending != null\) \{[^}]*pending\.reject\("Camera unavailable"\);\s*bridge\.releaseCall\(pending\);/);
   assert.match(activity, /Camera capture interrupted during teardown/);
   assert.match(activity, /if \(!captureCancelled && mCamera != null\)/);
 

@@ -284,3 +284,17 @@ contractTest("preserves six render-time normalization passes and ID generations"
   assert.equal(model.normalizedWeightEntries[0].id, "generated-1");
   assert.equal(model.hasWeightHistory, true);
 });
+
+contractTest("RV-26 keeps the weight paired with the latest fat entry", ({ createModel }) => {
+  const { buildBodyMetricsModel } = createModel();
+  const model = buildBodyMetricsModel(baseSnapshot({
+    weightHistory: [
+      { date:"2026-10-04", weight:80, bodyFatPct:20 },
+      { date:"2026-10-05", weight:79, waistCm:81 }
+    ], currentWeight:79
+  }));
+  assert.equal(model.bodyComposition.latest.waistCm,81);
+  assert.equal(model.bodyComposition.currentFatPct,20);
+  assert.equal(model.bodyComposition.fatKg,16);
+  assert.equal(model.bodyComposition.leanMassKg,64);
+});

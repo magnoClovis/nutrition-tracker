@@ -21,6 +21,8 @@ test('C3 composes the bounded native preview into the real image-meal flow', () 
   assert.match(app, /addAppStateListener:[\s\S]*androidAppRuntime\.addAppStateListener/);
   assert.match(app, /openCameraSettings:[\s\S]*androidAppRuntime\.openSettings/);
   assert.match(controller, /data-camera-open-settings[\s\S]*data-image-meal-choose-gallery/);
+  assert.match(controller, /onChoose: async [^]*?await flow\.cancelEmbeddedCamera\(\)[^]*?await flow\.chooseFromGallery\(\)/);
+  assert.match(controller, /onBarcode: async [^]*?await closeImageMealMode\(\)[^]*?setBarcodeModalOpen\(true\)/);
   assert.match(controller, /data-camera-close[\s\S]*focus\(\{ preventScroll: true \}\)/);
   assert.match(controller, /!isActive[\s\S]*interruptEmbeddedCamera/);
   assert.match(controller, /imageMealCameraActive:[\s\S]*cancelImageMealCamera/);
@@ -41,15 +43,15 @@ test('C3 preserves a localized transparent viewport, HTML controls, theme tokens
   assert.match(css, /body:has\(\[data-camera-geometry-locked="true"\]\) \[data-app-main="adicionar"\][\s\S]*overflow:\s*hidden/);
   assert.match(css, /body:has\(\[data-camera-geometry-ready="true"\]\) \[data-app-main="adicionar"\]/);
   assert.match(css, /body:has\(\[data-one-ui-root\]\[data-theme="dark"\]\):has\(\[data-camera-native-active="true"\]\)/);
-  assert.match(css, /data-camera-shutter[\s\S]*\):focus\s*\{[\s\S]*outline:\s*3px/);
+  assert.match(css, /data-camera-shutter[\s\S]*\):focus-visible\s*\{[\s\S]*outline:\s*3px/);
   assert.match(css, /data-image-meal-announcement[\s\S]*clip:\s*rect/);
   assert.match(css, /data-camera-permission-recovery[\s\S]*accent-danger-bg/);
   assert.match(css, /data-image-meal-state="camera-frozen"[\s\S]*data-camera-frozen-photo/);
   assert.match(css, /data-camera-stage-overlay[\s\S]*position:\s*fixed/);
   assert.match(css, /data-camera-backdrop-pane[\s\S]*backdrop-filter:\s*blur/);
   assert.match(css, /data-camera-stage-viewport[\s\S]*grid-area:\s*2 \/ 2/);
-  assert.match(css, /data-camera-flash="true"[\s\S]*height:\s*52px/);
-  assert.match(css, /data-camera-close="true"[\s\S]*width:\s*52px[\s\S]*height:\s*52px/);
+  assert.match(css, /data-camera-flash="true"[\s\S]*height:\s*46px/);
+  assert.match(css, /data-camera-close="true"[\s\S]*width:\s*46px[\s\S]*height:\s*46px/);
 });
 
 test('CAM-RED-4 wires the native flash command to the localized accessible control', () => {
@@ -65,5 +67,5 @@ test('CAM-RED-4 wires the native flash command to the localized accessible contr
   assert.match(screen, /data-camera-flash[\s\S]*aria-pressed/);
   assert.match(preview, /setFlashMode\(\{ flashMode \}\)/);
   assert.match(preview, /currentFlashMode !== 'off'[\s\S]*flashMode: 'off'/);
-  assert.match(css, /data-camera-flash-state="on"[\s\S]*#ffc86d/);
+  assert.match(css, /data-camera-flash-state="on"[\s\S]*#f4c26b/);
 });

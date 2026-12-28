@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const {prepareBackup,backupMode} = require('./ci-preparation.cjs');
 const { test, expect } = require('./app-check-fixture');
 const {
   AUTH_STATE_PATH,
@@ -9,6 +10,7 @@ const {
   clickByTutorialKeyOrText,
   clickFirstButtonMatching,
   dismissTutorialIfVisible,
+  expectNoCriticalErrors,
   interceptOptionalExternalApis,
   openApp,
   setAppLanguage,
@@ -17,18 +19,19 @@ const {
 test.describe('Vite backup preview diagnostics', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({storageState: AUTH_STATE_PATH});
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   test('reports preview settlement and Firestore reads without importing', async ({page}, testInfo) => {
     test.setTimeout(90000);
     await interceptOptionalExternalApis(page);
-    await openApp(page);
-    await setAppLanguage(page, 'pt');
-    await dismissTutorialIfVisible(page);
+    const preparation = await prepareBackup(page, {openApp, setAppLanguage, dismissTutorialIfVisible},
+      backupMode(testInfo.config.metadata.trofiaRuntime, process.env.TROFIA_BACKUP_PREPARATION));
 
     const diagnosticsAvailable = await page.evaluate(
       () => typeof window.debugFirestoreReadMetrics === 'function'
     );
-    test.skip(!diagnosticsAvailable, 'requires the modular Vite Firestore runtime');
+    const {requireModular} = require('./runtime-contract.cjs');
+    test.skip(!requireModular(testInfo,diagnosticsAvailable), 'requires the modular Vite Firestore runtime');
 
     await clickByTutorialKeyOrText(page, 'menu-settings', /Configura/i);
     await clickFirstButtonMatching(page, /Backup e restaurar/i);
@@ -69,6 +72,8 @@ test.describe('Vite backup preview diagnostics', () => {
 
     const evidence = {
       project: testInfo.project.name,
+      preparationMs: preparation.durationMs,
+      preparationReloads: preparation.reloads,
       outcome,
       elapsedMs: Date.now() - startedAt,
       importableKeys: Object.keys(flat).length,
@@ -80,5 +85,6 @@ test.describe('Vite backup preview diagnostics', () => {
 
     expect(outcome, JSON.stringify(evidence)).toBe('visible');
     await expect(heading).toBeVisible();
+    await expectNoCriticalErrors(preparation.errors);
   });
 });

@@ -125,77 +125,35 @@
       const fitLabel = Number.isFinite(result.fit)
         ? uiText("ajuste ", "fit ", "ajuste ") + Math.round(result.fit * 100) / 100
         : "";
-      const metricChip = (label, value, color) => React.createElement("span", {
-        style: {
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 4,
-          padding: "4px 7px",
-          borderRadius: 999,
-          background: "var(--surface)",
-          border: "1px solid var(--border2)",
-          color,
-          fontSize: 12,
-          fontWeight: 700,
-          whiteSpace: "nowrap"
-        }
-      }, label, " ", value);
-
-      return React.createElement("div", {
-        style: {
-          background: "var(--surface3)",
-          border: "1px solid var(--border3)",
-          borderRadius: 10,
-          padding: isMobileView ? 10 : 12
-        }
-      },
-      React.createElement("div", {
-        style: {
-          display: "flex", justifyContent: "space-between", alignItems: "flex-start",
-          gap: 10, marginBottom: 8
-        }
-      },
-      React.createElement("div", null,
-        React.createElement("div", {
-          style: { color: "var(--text2)", fontWeight: 800, fontSize: 15 }
-        }, uiText("Op\u00e7\u00e3o ", "Option ", "Opci\u00f3n ") + (index + 1)),
-        React.createElement("div", {
-          style: {
-            marginTop: 3, color: index === 0 ? "var(--btn-ok-text)" : "var(--muted)",
-            fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.8
-          }
-        }, optionLabel, fitLabel ? " \u00b7 " + fitLabel : "")
-      ),
-      React.createElement("div", {
-        style: { display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 6 }
-      }, metricChip("kcal", Math.round(result.kcal || 0), "#8ec8c8"), metricChip("prot", Math.round(result.protein || 0) + "g", "#c8a24f"))
-      ),
-      React.createElement("div", {
-        style: {
-          display: "grid", gridTemplateColumns: isMobileView ? "1fr" : "repeat(2, minmax(0, 1fr))",
-          gap: 8, marginBottom: 10
-        }
-      },
-      React.createElement("div", {
-        style: {
-          background: "var(--surface)", border: "1px solid var(--border2)", borderRadius: 8,
-          padding: 8, color: "var(--text3)", fontSize: 12, lineHeight: 1.45
-        }
-      },
-      React.createElement("b", { style: { color: "var(--text2)" } }, uiText("Impacto no dia", "Impact today", "Impacto en el d\u00eda")),
-      React.createElement("div", null, uiText("Prote\u00edna depois: ", "Protein after: ", "Prote\u00edna despu\u00e9s: "), Math.round(afterProtein), " / ", Math.round(proteinGoal), "g (", proteinPercent, "%)", proteinOver ? " +" + Math.round(proteinOver) + "g" : ""),
-      React.createElement("div", null, uiText("Calorias depois: ", "Calories after: ", "Calor\u00edas despu\u00e9s: "), Math.round(afterKcal), " / ", Math.round(kcalGoal), "kcal (", kcalPercent, "%)", kcalOver ? " +" + Math.round(kcalOver) + "kcal" : "")
-      ),
-      React.createElement("div", {
-        style: {
-          background: "var(--surface)", border: "1px solid var(--border2)", borderRadius: 8,
-          padding: 8, color: "var(--text3)", fontSize: 12, lineHeight: 1.45
-        }
-      },
-      React.createElement("b", { style: { color: "var(--text2)" } }, uiText("Parcela do que faltava no dia", "Share of what was left today", "Parte de lo que faltaba hoy")),
-      React.createElement("div", null, uiText("Usa ", "Uses ", "Usa "), proteinRemaining ? Math.round((result.protein || 0) / proteinRemaining * 100) : 100, uiText("% da prote\u00edna restante", "% of remaining protein", "% de la prote\u00edna restante")),
-      React.createElement("div", null, uiText("Usa ", "Uses ", "Usa "), kcalRemaining ? Math.round((result.kcal || 0) / kcalRemaining * 100) : 100, uiText("% das calorias restantes", "% of remaining calories", "% de las calor\u00edas restantes"))
-      )),
+      const h = React.createElement;
+      const locale = lang==="pt" ? "pt-BR" : lang==="es" ? "es-ES" : "en-US";
+      const number = n=>n.toLocaleString(locale,{maximumFractionDigits:2});
+      const impact = (name,amount,goal,percent,over,unit,tone)=>h("div",{className:"ga-line "+tone},
+        h("div",null,name,Math.round(amount)," / ",Math.round(goal),unit," (",percent,"%)",over ? " +"+Math.round(over)+unit : ""),
+        h("div",{className:"ga-track"},h("i",{style:{width:Math.max(0,Math.min(100,percent))+"%"}})));
+      return h("div",{className:"ga-meal","data-ga-option":index},
+        h("div",{className:"ga-items"},result.items.map(({food,gene},i)=>{
+          const unit = food.unit==="un";
+          const nutrition = (n,suffix)=>n==null ? "—" : Math.round(n*gene)+suffix;
+          return h("div",{key:i,className:"ga-food"},
+            h("strong",null,food.name,h("span",{className:"ga-colon"},": ")),
+            h("b",null,number(unit?gene:gene*100),unit?uiText(" un"," pcs"," ud"):"g"),
+            h("small",null,nutrition(food.protein100," g "+uiText("de proteína","protein","de proteína"))," · ",nutrition(food.kcal100," kcal")));
+        })),
+        h("div",{className:"ga-totals"},h("strong",null,uiText("Nesta refeição","This meal","En esta comida")),
+          h("b",{className:"ga-protein"},Math.round(result.protein||0)," g prot."),
+          h("b",{className:"ga-kcal"},Math.round(result.kcal||0)," kcal")),
+        h("div",{className:"ga-impact"},
+          h("strong",null,uiText("Impacto no dia","Impact today","Impacto en el día")),
+          impact(uiText("Proteína depois: ","Protein after: ","Proteína después: "),afterProtein,proteinGoal,proteinPercent,proteinOver,"g","ga-protein"),
+          impact(uiText("Calorias depois: ","Calories after: ","Calorías después: "),afterKcal,kcalGoal,kcalPercent,kcalOver,"kcal","ga-kcal"),
+          h("div",{className:"ga-totals"},h("strong",null,uiText("Ainda faltam hoje","Still needed today","Aún faltan hoy")),
+            h("span",null,Math.max(0,Math.round(proteinGoal-afterProtein))," g prot. · ",Math.max(0,Math.round(kcalGoal-afterKcal))," kcal")),
+          h("details",null,h("summary",null,uiText("Detalhes da refeição","Meal details","Detalles de la comida")),
+            h("strong",null,optionLabel,fitLabel?" · "+fitLabel:""),
+            h("p",null,uiText("Parcela do que faltava no dia","Share of what was left today","Parte de lo que faltaba hoy")," · ",
+              proteinRemaining?Math.round((result.protein||0)/proteinRemaining*100)+"%":"—"," prot. · ",
+              kcalRemaining?Math.round((result.kcal||0)/kcalRemaining*100)+"%":"—"," kcal"),
       mealQuality && mealQuality.valid && React.createElement("div", {
         style: {
           background: "var(--bg)", border: "1px solid var(--border2)", borderRadius: 8,
@@ -204,7 +162,7 @@
       },
       React.createElement("div", { style: { display: "flex", justifyContent: "flex-start", flexWrap: "wrap", gap: 8, alignItems: "baseline", marginBottom: 4 } },
         React.createElement("b", { style: { color: "var(--text2)" } }, uiText("Adequação ao restante do dia", "Fit with the rest of the day", "Adecuación al resto del día")),
-        React.createElement("span", { style: { fontSize: 17, fontWeight: 800, color: mealQuality.score >= 4 ? "var(--btn-ok-text)" : mealQuality.score >= 3 ? "#c8a96e" : "#c86e8e" } }, mealQuality.score.toFixed(2), "/5")
+        React.createElement("span", { style: { fontSize: 17, fontWeight: 800, color: mealQuality.score >= 4 ? "var(--btn-ok-text)" : mealQuality.score >= 3 ? "#c8a96e" : "#c86e8e" } }, mealQuality.score.toLocaleString(locale,{minimumFractionDigits:2,maximumFractionDigits:2}), "/5")
       ),
       React.createElement("div", { style: { fontWeight: 700, marginBottom: 3 } }, mealQualityBand),
       React.createElement("div", null, getMealScoreBrief(mealQuality)),
@@ -219,33 +177,10 @@
         "Ranges: 0–2.99 low alignment · 3–3.99 partially aligned · 4–5 well aligned.",
         "Rangos: 0–2,99 poco alineada · 3–3,99 parcialmente alineada · 4–5 bien alineada."
       ))
-      ),
-      React.createElement("div", {
-        style: { display: "grid", gap: 5, marginBottom: 10 }
-      }, result.items.map((item, itemIndex) => {
-        const qty = item.food.unit === "un" ? item.gene : item.gene * 100;
-        const itemProtein = (Number(item.food.protein100) || 0) * item.gene;
-        const itemKcal = (Number(item.food.kcal100) || 0) * item.gene;
-        return React.createElement("div", {
-          key: itemIndex,
-          style: {
-            display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "3px 10px",
-            color: "var(--text3)", fontSize: 13, padding: "3px 0",
-            borderBottom: itemIndex === result.items.length - 1 ? "none" : "1px solid var(--border3)"
-          }
-        },
-        React.createElement("span", null, "\u2022 ", item.food.name, ": ", qty, item.food.unit === "un" ? " un" : "g"),
-        React.createElement("span", {
-          style: { color: "var(--muted)", whiteSpace: "nowrap" }
-        }, Math.round(itemKcal), " kcal \u00b7 ", Math.round(itemProtein), "g"));
-      })),
-      React.createElement("button", {
-        onClick: () => onAdd(result),
-        style: {
-          ...buttonStyle("var(--btn-ok)", "var(--btn-ok-border)", "var(--btn-ok-text)"),
-          marginTop: 4
-        }
-      }, uiText("Adicionar ao di\u00e1rio", "Add to diary", "A\u00f1adir al diario")));
+      )
+          )),
+        h("button",{type:"button",className:"ga-add",onClick:()=>onAdd(result)},
+          uiText("Adicionar ao diário","Add to diary","Añadir al diario")));
     }
 
     return { GaResultCard };

@@ -1,0 +1,395 @@
+# CI-OPT — políticas em avaliação, 21/12/2026
+
+E5 — 28/12: o piloto rejeita também totais coincidentes nos dois runtimes com um dispositivo ausente ou arquivo trocado. Conferência por arquivo e projeto inclusive na preparação, além do cruzamento dos IDs.
+
+28/12/2026 — E5, piloto local sem ativação. Apenas focused em Windows hospedado, runtime both, seleção exclusiva de choice-field, metrics-choice-field e temporal-field. Pré-requisitos para ensaio real: duas contas descartáveis com dados equivalentes e UIDs distintos, a segunda exclusiva do piloto (NUTRITION_TEST_SECONDARY_EMAIL e NUTRITION_TEST_SECONDARY_PASSWORD), variável TROFIA_AUTH_PARALLEL=1. Não configurados nesta etapa. Manter a reserva externa nutrition-authenticated-suite. Preparação serial Vite/legado com um login por ambiente; conferir as origens 8766/8765 e os UIDs persistidos antes de sobrepor os projetos. Cada filho recebe somente o par necessário. Estados, mutex interno, resultados e relatórios separados. JSON privado em playwright/.auth, fora dos artefatos. Exigir ambos os relatórios limpos e mesmos IDs, dois casos por spec por dispositivo. Falha de isolamento ou resultado incompleto bloqueia o job. Sem flag ou fora da lista, fluxo serial. Desativar a variável para reverter.
+
+Antes de promover: comparar serial e paralelo com a mesma seleção e SHA; conferir dados iniciais e finais das contas, contenção, custos, duração e falhas. Não extrapolar para 3/4 contas, nem concluir E5 pelo ensaio offline.
+
+27/12/2026 — CI-OPT-PROVA-400: node scripts/ci-isolation-probe.cjs com 2/3/4 contextos, rota em memória e mesma chave de registro. Verificados recusa sem identificador, gravação e releitura sintéticas, exclusão sem contaminar vizinhos, serialização em colisão de conta e bloqueio integral sob reserva existente. Não valida regras ou contas Firebase reais. E8: decisão sobre histórico 52168977902 com relógio deslocado nos dias 1/14/15/30: recent/recent/full/full. Unitários nos limites de 15 e 30 dias, um milissegundo antes e depois. A execução pelo provedor é prova separada.
+
+27/12/2026 — CI-OPT-PROVA-400, local separado do #400. B5: descoberta sem execução, 118/221 em 18 arquivos nos dois ambientes, não recuperação real. E5: Chromium em 2, 3 e 4 contextos sobre origem simulada, pico concorrente verificado, limpeza do primeiro sem afetar os demais. Sem atestar isolamento no servidor. E8: o relatório 52179905580 registra 20 mudanças técnicas; varredura local limitada a dez confirma intervalo de 15 dias, referência de 11/01/2027 22:16:54 UTC sobre a integral 52168977902. Próxima integral válida altera a referência. Não comprova evento agendado.
+
+28/12/2026 — #400 integrado em f5c9c49 (00:56:14 Madrid). SHA a9871b8 sobre 28f94d8. Preflight 52181107326 e CI integral 52181107402 verdes na primeira tentativa, checkout 2b4818d, árvore 28c34aa. Legado 211 aprovados e 10 pulos revisados; Vite 221/221 e CSP verde. Sem flaky, retry de cenário, ausência de casos ou erro global. Somente jobs de draft e integração curta inaplicáveis. Fora da preparação: 188 assinaturas iguais, 10 ramos distintos previstos e 22 sem prova no legado (10 pulos e 12 poll-attempt, tentativas internas de expect.poll). Nenhuma retirada de cobertura. Main 52191281343 verde em 94 min 35 s, mesma árvore, mesmos totais, pulos e distribuição 188/10/22; legado 37,6 min e Vite 52,4 min, sem flaky ou retry. Preflight 52191281406, Pages 52202757869 e advisory 52202757760 verdes.
+
+27/12/2026 — CI-OPT-PARIDADE (integrado no #400). B5: separar logs simulados dos reais; recuperação autenticada real não observada no PR #398. C8: comparar sequências por ambiente sem autorizar reuso. D4/D5: diagnóstico no CI_OPT_LEGADO. E5: node scripts/ci-isolation-probe.cjs confirmou também a limpeza de cookies, IndexedDB, localStorage e Cache Storage no primeiro contexto com o segundo intacto; não comprova isolamento no servidor. E8: verificar origem, unicidade e estado dos jobs de agendamento adiado e recusar jobs desconhecidos na integração curta. Entrada do cron na main em 39cd01a, após a janela diária de 27/12; primeira janela elegível 28/12 às 03:17 UTC, sem afirmar disparo ou integral. Preservar execução autenticada serial e calendário conservador.
+
+27/12/2026 — #398, SHA 17d322e, merge 6d67ecd. Preflight 52158168689 e integral 52158168686 verdes na primeira tentativa: legado 211 limpos + 10 exceções revisadas, Vite 221/221 e CSP. Sem retry real de smoke. Main 52168977902 verde na primeira tentativa (91 min 36 s), mesmas contagens e sem retry real. Preflight 52168977913 e Pages 52179905662 aprovados. Advisory 52179905580 verde, mas comparação em modo integral por pr-legacy-log-read, sem autorização de reuso. Os jobs completos usaram a árvore 0a3a007, igual à do merge. A mudança inclui infraestrutura e não se enquadra no atalho de apresentação. O calendário, o isolamento real e a retirada do legado continuam sem prova conclusiva.
+
+### CI-OPT-LOTE — 27/12/2026, local
+
+E8 e C8: ci-periodic e ci-cadence distinguem também jobs reutilizados com número de tentativa atualizado pelo provedor. Se um obrigatório terminou antes da nova tentativa, preservar a data integral anterior sem somar aprovações. Sem referência válida, manter revisão e impedir atalho. E5: node scripts/ci-isolation-probe.cjs exercita dois contextos Chromium com mesma origem sintética, chaves iguais e valores independentes; cookies, localStorage, IndexedDB e Cache Storage conferidos após reload. Não é teste de isolamento de contas no servidor. Manter jobs autenticados em série. H3 segue no registro pós-396, sem nova execução por cache.
+
+27/12/2026 — Com a integração deste registro, 47/53 concluídas: H3 encerra a decisão de não adotar cache de binários. B5, C8, D4, D5, E5 e E8 continuam em andamento. Main 52145429724 verde após #396; Pages 52156914062 e auditoria 52156914337 aprovados.
+
+### H3 — custo do cache de Chromium, 27/12/2026
+
+A medição de scripts/ci-run-timing.cjs --steps separa instalação de execução. Durações em segundos para legado e Vite, respectivamente:
+
+| Run | Legado | Vite | Total das instalações | Duração do run |
+|---|---:|---:|---:|---:|
+| 52071559435 | 8 | 8 | 16 | 5.199 |
+| 52082268171 | 9 | 8 | 17 | 5.545 |
+| 52094676531 | 7 | 8 | 15 | 5.163 |
+| 52104412395 | 6 | 8 | 14 | 5.043 |
+
+O teto teórico para essas etapas é 62 s em 20.950 s (0,30%), antes de pagar por busca, transferência, descompactação, verificação, misses e gravação. Não é redução observada. O cache de npm é independente e permanece ativo.
+
+Ensaio Windows fora das worktrees, no mesmo equipamento, Playwright 1.61.1, Chromium Headless Shell 1228, FFmpeg 1011 e Winldd 1007. Em cada par: instalação fria com PLAYWRIGHT_BROWSERS_PATH exclusivo (playwright install chromium --only-shell), seguida da extração via tar de um arquivo zstd local em outra pasta vazia. Comparar a lista de pastas e o manifesto de caminhos e SHA-256 de todos os arquivos com a instalação de referência, recusando links; sem .links, que é específico da instalação. Conferir também as instalações seguintes. Não iniciar navegador nem usar conta. Empacotamento único de 118.099.247 bytes em 4.366 ms, separado dos hits. Não modela transferência remota nem autentica binários de terceiros.
+
+| Par (ms) | Instalação | Extração | Verificação | Diferença local |
+|---|---:|---:|---:|---:|
+| 1 | 7.585 | 5.085 | 551 | 1.949 |
+| 2 | 10.868 | 4.771 | 524 | 5.573 |
+| 3 | 11.807 | 5.590 | 401 | 5.816 |
+
+cacheTrial retornou trial=true, mediana 5.573 ms. Indica apenas elegibilidade para experimento, não ativação. Ordem fixa e cache de disco podem favorecer a restauração. Não subtrair tempos de Windows dos de Linux. Recomendação: manter --only-shell sem cache de binários. Para promover, exigir três ou mais pares no runner alvo com a mesma chave confiável e versão, incluindo transferência e verificação com referência independente, mediana líquida positiva inclusive custos de misses e gravação. Não criar uma integral extra para medir segundos; reavaliar em rodada de infraestrutura se o custo crescer. Nenhuma alteração em workflows.
+
+### CI-OPT-PROVAS — 27/12/2026, integrado pelo #396 em 63130e3; sete pendências após #395, seis neste lote. H3 segue sem pares remotos de restauração e verificação.
+
+E5: ensaio com dois grupos simulados. Conta, porta, diretório ou fixture em comum, individualmente, limitou o pico a um; todos independentes permitiram dois. Bloquear inventário duplicado ou isolamento autenticado declarado público. Não provisiona contas, não altera a concorrência real. Verificação complementar com acquireLocalLock/releaseLocalLock do coordenador em raiz temporária exclusiva, sem lease remoto. Duas reservas locais distintas; colisões e aquisição parcial não removem a reserva alheia. Após falha, os oito recursos puderam ser reservados novamente. Não comprova escrita concorrente com usuários reais.
+E8: teste de ponta a ponta do decisor com executor simulado no 16º dia: nove mudanças devolvem recent, dez permitem full, fila ocupada, incompleta ou mudança de main devolve busy. Nenhum disparo. B5/C8 em CI_INCREMENTAL e D4/D5 em CI_OPT_LEGADO. Não altera o total formal de 41/53 anterior ao #394. Conferência adicional com jobs de 52082268171 e git rev-list limitado a dez mudanças: com relógio simulado, recent no dia 14 e full nos dias 15 e 30. O relatório agora usa a mesma referência temporal do agendador (fim da integral), inclusive no limite de 15 dias. Não confirma disparo real por cron.
+
+27/12/2026 — #394 integrado em 1c143fe. CI 52094676531, primeira tentativa, ambos os jobs e agregador aprovados. Sem evidência de disparo de rota curta por título, de substituição de draft ou de repetição por falha nesta revisão integral. Main 52104412395 (84 min 03 s), preflight 52104412534, Pages 52114240460 e auditoria 52114240466 verdes. Auditoria conservadora em pr-legacy; comparação local coincidente, sem reuso ou publicação pelo comparador.
+
+**Saldo pós-#394: 46/53 entregues por contrato, sete em andamento, zero não iniciadas.** D3 inventário das diferenças; J5 medida A/B do shell; I2 Vite primeiro nos recortes focados; C6 promoção restrita a mapas concordantes no rascunho; F2 proteção antes da execução focada, nunca cancelamento em curso. Estes três últimos têm implementação e testes de contrato, não comprovação de economia em uso remoto. Não confundir com reuso da aprovação.
+
+Continuam B5 contraprova seletiva, C8 equivalência pós-merge, D4/D5 paridade e retirada, E5 isolamento autenticado, E8 periodicidade e H3 comparação de cache de binários. Abaixo, planejamento histórico.
+
+### CI-OPT-CONSOLIDADO — proposta local de 27/12, 41/53 integradas, 12 em andamento
+
+| IDs | Entrega e verificação pendente |
+|---|---|
+| A7/I2/J5 | Shell por tema: A/B 12/12, ativado no candidato. Vite prioritário nos rascunhos focados. |
+| B4/B5/J2 | Contraprova automática pública nos dois ambientes sem ocultar falha; custo distingue pulos revisados. Nenhuma aprovação por soma de resultados. |
+| C6/C8/F2 | Impacto cumulativo R1/R2, validação de integração após título isolado com registros Markdown restritos e proteção de rascunho obsoleto. Falta evidência remota. |
+| D3/D4/D5 | Cinco specs com desvios específicos; redução só no recorte revisado de draft. Retirada total sem prova de efeitos não autorizada pelo diagnóstico. |
+| E5/E8 | Sem paralelismo de escrita na mesma conta. Contraprova pública isolada. Cadência preserva última integral. Validar próximo evento real. |
+| H3 | Cache npm distingue os três locks nos jobs que os instalam. Não adicionar cache de binários com mediana de instalação de 7 s sem ganho demonstrado. |
+
+27/12/2026 — Trofia-Principal. #392 integrado em 39cd01a. Main 52082268171 verde: legado 211 limpos em 221, dez exceções; Vite 221/221 e CSP; nenhum ausente ou erro global. Preflight 52082268240, Pages 52092594390 e relatório 52092594423 verdes. A comparação consultiva retornou full, sem reutilização. Cadência: 17 mudanças técnicas, janela de 15 dias, referência 11/01/2027 10:07:49 UTC se nada mudar.
+
+Após integração deste registro: 41/53 concluídas, 12 em andamento. A7: preparação das abas em três idiomas, quatro abas e duas larguras, restauração de movimento antes das interações. B4: seleção de falhas e consumidores afetados após correção com recusa em caso de dúvida. J2: custo observado das repetições em PR e main. Permanecem B5, C6, C8, D3–D5, E5, E8, F2, H3, I2 e J5. Os registros datados abaixo são históricos.
+
+27/12/2026 — Trofia-Principal. #389 (067208f) e #390 (e07c564) integrados. Main 51919033430 e 52014559035, Pages 51947900451 e 52026021612 verdes. No escopo do #390: A4 agrupamento por tema, A6 preparação temporal, A8 medição por fase, C5 título e consumidores, E1 par público 1+1, E3 inventário de manutenção e E9 calendário consultivo. Com a integração deste registro: 38 feitas, 15 em progresso, zero não iniciadas. Os três lotes continuam em andamento. Não significa retirar o legado, publicar automaticamente por calendário ou aprovar resultados parciais. Registros anteriores são históricos.
+
+### 27/12/2026 — lote integrado local, ainda sem gate remoto
+
+- B4/B5/J2: validar artefato de PR do próprio repositório, job, tentativa, intervalo, checkout de integração e digest do JSON. Recorte local não equivale à integral. Registro de controle e limites no histórico Principal e CI_INCREMENTAL. PR #390, run 51958551254 em 1092d81, tentativas 1 e 2, artefato 17919707994: reprodução do filtro com inventário local equivalente por ID. Vite: preparação + falha 100.617 ms, demais 219 casos limpos 2.948.404 ms na repetição. Duração acumulada, não economia realizada; não dispensa o gate.
+- C6/C8/F2: comparar PR/main após o sucesso, sem conceder dispensa ou cancelar jobs. #385 não registrava os IDs dos pulos revisados. Nenhuma autoaprovação baseada em logs do próprio PR. Não mudar Pages.
+- A7/J5: navegação 3 idiomas × 4 abas × 2 larguras. Ensaio offline com HTML real, sem servidor ou sessão, uma abertura por medição: 390 px 3.537→1.405 ms, 1280 px 3.553→1.406 ms. Não é economia da CI. A/B autenticado serial em d2bbaf2: 100/100, quatro grupos de 25 incluindo preparação, zero falhas, pulos ou instabilidade. Mesmos 24 IDs por ambiente. Vite 154.645 → 104.053 ms; legado 135.567 → 91.555 ms (arredondados). Uma amostra por variante, sem extrapolar para a CI integral. D3/D4/D5: 221 IDs em comum, zero exclusivos ou alterados; não equivale a provar paridade de efeitos.
+- H3: ci-run-timing.cjs --budget 51980806258 51593403670 51611306985: mediana 7 s, 41 s para seis instalações contra 16.768 s em etapas smoke. Manter --only-shell; não promover cache binário sem ganho líquido comprovado.
+- I2/E5: Vite primeiro somente em recorte autenticado de draft. Execução serial; não criar contas ou elevar workers. E8: calendário local, sem disparo remoto até integração. Nenhum item adicional encerrado por simulação.
+
+26/12/2026 — #390, lote consolidado localmente, sem aprovação remota transferida. Par público 1+1: legado 26/26 em 126.891,581 ms e Vite 26/26 em 126.116,414 ms, simultâneos, sem skips ou flaky, IDs conferidos com a descoberta. Sem ganho de tempo global demonstrado. TemporalField no Vite: controle autenticado 3/3, preparação desktop 14.464 → 5.504 ms e móvel 14.797 → 4.614 ms; casos 19.911 → 9.839 e 19.045 → 8.751 ms. Com a redução também no legado, usar reduced na preparação, restaurar movimento antes das interações. Reverter com TROFIA_TEMPORAL_PREPARATION=baseline. Alvos A4, A6, A8, C5, E1, E3 e E9. Manter 31/53 concluídas e 22 abertas até comprovação e integração; I2 e repetição após correção continuam parciais.
+
+### 26/12/2026 — consolidação autorizada no próprio #390
+
+E9: o relatório após sucesso da main só renova a referência de 15/30 dias com quatro jobs comprovados juntos. Uma repetição parcial, por exemplo somente Vite e agregador, deixa aviso consultivo sem renovar a data; não importa aprovação de outra tentativa. Não interfere em Pages.
+
+E1: a primeira amostra 2+2 passou; na contraprova, 25/26 em cada ambiente. Em initial-loading.visual.spec.js:136 móvel, primeiro quadro visível em 0 ms contra mínimo de 70 ms. Não prova causa nem regressão do aplicativo. Descartado o orçamento de quatro processos simultâneos; preservar o contrato visual, medir 1+1 e separar tempo de parede de aprovação.
+
+51958551254 verde na segunda tentativa em 1092d81, incluindo contraprova local separada 2/2 do Diário, após uma falha no Vite. A revisão 51976505001 foi cancelada intencionalmente para incorporar as mudanças locais antes do merge. Nenhuma aprovação transportada para o novo SHA. Apenas uma atualização remota planejada para este conjunto.
+
+Escopo-alvo de seis entregas: A4, A6, C5, E1, E3, E9. Acrescentar A8 se a comparação válida por fase e dispositivo estiver disponível; a proteção contra falha precoce ajuda I2 sem encerrar por si só a ordem por risco. B4/B5: prévia após correção e execução local não são recibos independentes. E8 ainda não agenda CI pesada. C8 não dispensa a main. Sem remoção de legado ou ativação de cache de executáveis.
+
+Teste de controle scripts/ci-retry-demo/run.cjs: três casos iniciais, uma falha induzida, um repetido, dois preservados, sem aprovar CI. O par público executado localmente com saída JSON isolada passou 26/26 em cada ambiente; verificador confirmou igualdade de IDs. Para comparar em duas larguras, node scripts/ci-temporal-timing.cjs BASELINE.json REDUCED.json; exige identidade do teste e quatro fases na ordem correta por dispositivo. Não divulgar relatórios brutos.
+
+## Três lotes — 26/12/2026, depois de 97d70eb
+
+Classificação operacional das 22 pendências por próximo bloqueio, sem renumerar as 53 entregas. As categorias são mutuamente exclusivas: 31 no critério histórico de feito (não significa necessariamente ativado), 6 com implementação local à espera de validação, 6 em piloto/medição, 10 ainda com desenvolvimento ou decisão técnica. Sem item novo fora do denominador. A distribuição por ID explicita o critério usado nesta revisão.
+
+| Lote | Local: validar e integrar | Piloto: medir e revisar | Desenvolvimento ou decisão |
+|---|---|---|---|
+| 1 — 9 | A4 agrupamento do Diário, A6 preparação temporal | A8 medições, D5 paridade, H3 cache | A7 demais preparações, D3 garantias exclusivas, D4 retirada do legado, I2 ordem por risco |
+| 2 — 6 | C5 recorte título e consumidores | B4 prévia após correção | B5 execução e prova independente, C6 política de promoção, C8 reuso pós-merge, F2 substituição segura |
+| 3 — 7 | E1 par público, E3 levantamento de manutenção, E9 calendário consultivo | J2 custo da repetição, J5 ganho observado | E5 isolamento autenticado, E8 disparo periódico |
+| Total | 6 | 6 | 10 |
+
+Os nomes são rótulos operacionais desta revisão, não prova de conclusões anteriores. Validar o conjunto uma vez por base técnica, não uma vez por linha. Não abrir PR concorrente ao #390. Rascunho e revisão seguem o contrato atual; não confundir descoberta, simulação e execução.
+
+- Diário: by-theme padrão nesta cópia após os A/B da árvore 1a11440; seis larguras/tema combinados, dois estados cada; duas chamadas de setTheme em vez de seis. TROFIA_DIARY_LAYOUT_MODE=baseline restaura a ordem anterior. Temporal usa reduced por padrão após o A/B autenticado; TROFIA_TEMPORAL_PREPARATION=baseline reverte.
+- Repetição: node scripts/ci-retry-preview.cjs vite --after-fix BASE HEAD recebe o relatório anterior por stdin, árvore limpa, base ancestral e SHA completo. Para impacto mapeado, inclui casos antes limpos de todas as specs afetadas, falhas, ausências e dependências. Sem execução, recibo ou promoção de resultado parcial. Fora do mapa, filtros incompatíveis ou risco amplo exigem integral. Não usar como recibo entre SHAs.
+- Frequência: node scripts/ci-cadence.cjs 51919033430 comparou main remota, origin/main local, origem, quatro jobs e última tentativa verde. 15 alterações técnicas na primeira linha de pais em 15 dias: intervalo de 15 dias, não vencido. Data de referência 10/01/2027 12:29:51 UTC se nada mudar. Não é agendamento. Se a ponta divergir, revisar manualmente. Sem mudança de Pages, cancelamento ou reserva.
+- Próxima prova: comparar execuções públicas com o modo serial, confirmar Diário e Temporal na janela autenticada, preservar o gate dos dois ambientes e o histórico de instabilidade.
+
+### A6/A8 — comparação de preparação do TemporalField
+
+26/12/2026 — node scripts/ci-temporal-probe.cjs: Chromium, HTML real, armazenamento simulado, sem autenticação. Quatro aberturas (inicial e PT/EN/ES) em ambos os modos. Segunda amostra a 390 px: 13.767 → 5.507 ms; 1280 px: 13.748 → 5.523 ms. Primeira amostra: 13.765 → 5.568 e 13.764 → 5.590 ms. Não mede hidratação ou duração de CI. Reverter pelo modo baseline. Lote local: após instalar jose pelo lock do Worker na cópia isolada, 1.873/1.873 unitários. Sem alteração de workflow. Ver CI_INCREMENTAL e CI_OPT_LEGADO para seleção e paridade.
+
+Repetição: Vite 51919033430, árvore de 067208f. --cost nos artefatos 17904738275 (1→2) e 17908085326 (2→3): dois IDs necessários limpos em cada amostra (72.694 e 51.181 ms). Os 219 adicionais somaram 3.561.027 e 3.391.833 ms. Na primeira comparação um caso fora do recorte deixou de passar; na segunda nenhum. Não são tempos de parede economizados. ci-retry-local.cjs distingue new-non-clean, clean e not-applicable para outsideSelection. Diagnóstico apenas: não autoriza reuso nem substitui gates. Reversão: retirar campo e testes correspondentes, preservar contagens.
+
+26/12/2026 — Piloto local TemporalField sobre 1092d81. Conserva as três gravações e recargas, asserções, limite de 60 s e movimento do campo; registra fase, modo e duração da preparação. 117/117 focados e preflight sem avisos. IDs 221/221 idênticos à base em cada configuração. A/B autenticado e gate remoto pendentes.
+
+Incidentes 51767546094 e 51919033430/2: o limite total esgotou durante a troca de idioma no Vite móvel. Não se atribui a falha à animação nem ao Firestore. Busca por setAppLanguage, prepareBackup, ci-preparation e reducedMotion: não modificar o helper de persistência nem os outros consumidores. TROFIA_TEMPORAL_PREPARATION=reduced apenas no teste de rótulos, restauração antes da interação e preservação do erro inicial. Controle: variável ausente ou baseline. Comparar por ambiente, projeto e fase, sem enviar conteúdo de erros ou credenciais. Sem mudança Web/Android no produto.
+
+Primeira descoberta paralela: 22 divergências de metadados. Não reapareceram no confronto sequencial de contratos nem na segunda descoberta paralela; causa não confirmada. Nenhuma lista é autorização para suprimir testes. Conferir novamente antes de promover.
+
+### 26/12/2026 — lote de descoberta e procedência
+
+26/12/2026 — A/B local 87c380f: 68/68 limpos (quatro rodadas de 17, IDs pareados). Legado 388901,964 → 334914,945 ms; Vite 395766,811 → 350320,354 ms. Uma amostra por variante, sem inferir ganho da CI inteira. Gate remoto pendente. Ver CI_OPT_UI_CAMPOS.md para tempos sem preparação.
+
+26/12/2026 — CI-OPT A/C/D/E local em lote com B: 115/115 focados. Descoberta paralela sem sessão: 221 casos comuns, sem prova de equivalência; oito cenários × duas larguras + preparação por configuração. Mapa consultivo R4 dos 11 consumidores do helper preserva integral. #389: dois jobs corroborados na tentativa anterior, sem autorização de reuso. Ainda sem A/B autenticado ou economia medida neste lote; 31 feitas, 22 em progresso, zero não iniciadas.
+
+No run 51812798599, checkout observado 44d9b682de35810134ae2279520df4e9205df993: ci-merge-evidence.cjs confirmou árvore e pais e comparou nome único, run, SHA, estado, resultado e horários com a tentativa imediatamente anterior. Não atesta insumos nem ambiente. Divergência ou paginação incompleta conserva validação integral. Reverter retirando o diagnóstico, nunca liberando o reuso.
+
+ci-impact.cjs cobre alterações isoladas nas specs (R2) e o helper compartilhado (R4 integral). Inventário por busca de ui-field-preparation, classify, structuralProof, requireModular e consumidores em scripts, testes e workflows. A classificação não substitui ci-incremental. Em ci-field-batch.cjs, 118 marcações de skip na descoberta sem credenciais não são resultados de execução. authenticated-flows e choice-field distinguem capacidades modulares; não remover o legado por igualdade de nomes. Desativação: manter ambas as suítes e deixar de chamar o piloto local.
+
+### 26/12/2026 — B4/B5, contraprova automática restrita (local sobre 067208f)
+
+No próprio job Vite, apenas na primeira tentativa e após falha do passo de smoke. Usa o mesmo checkout, build e reserva; não transfere sessão ou credenciais por artefatos. Exige relatório integral sem erros globais, um único caso inesperado no arquivo de geometria desktop, GET externo 503 sanitizado durante cenário e dois IDs redescobertos incluindo preparação. Sem execução para erro de login, timeout, ausência, skip, instabilidade prévia ou alteração da árvore rastreada. Saída separada, trace desligado, somente agregados no log. O diagnóstico nunca converte o job falho em sucesso. Falha de CSP não é substituída por essa prova. O custo adicional do recorte só se justifica para diagnóstico; medir antes de ampliar.
+
+Comparação local com relatório 17904738275: elegível, seleção de dois, 219 fora; não executou conta. Inventário de consumidores por busca de test:smoke:vite, ci-smoke-observation, retries, setTheme e setAppLanguage em workflows, scripts, fixtures e testes. Nomes de etapas, uploads e agregador preservados. 112 testes focados verdes. Reverter retirando o passo e seu script/testes. A preparação de oito cenários tem controle separado em CI_OPT_UI_CAMPOS.md. Ainda sem validação do novo workflow no GitHub; 31/22/0.
+
+- 25/12/2026 — #387 integrado em 503a699: alertas consultivos de duração, medição por etapa e comparação de matrizes. Não altera aprovação, cobertura nem execução do produto. Revisão integral 51753426373 verde. Preflight 51767546086 aprovado em 27 s. [Main 51767546094, tentativa 1](https://github.com/magnoClovis/nutrition-tracker/actions/runs/51767546094/job/160053814933): legado 211 aprovados e 10 pulados, Vite 220/221, zero skips e flaky. Artefato 17846622497: temporal-field.visual.spec.js:115, desktop 29,608 s aprovado, mobile 60,240 s, limite de 60 s durante language-reload. Abortos Firestore na recarga não comprovam causa. Pages 51780291915 e relatório 51780291537 ignorados. Causa não confirmada.
+- 25/12/2026 — Contraprova local em 503a699, reserva 51782596779 encerrada: Vite 2/2 (preparação 9,397 s e temporal-field.visual.spec.js:115 móvel 18,662 s; total 64,489 s sem skips nem flaky). Sem mudar limites ou código. Falha remota não reproduzida; causa inconclusiva. Solicitada repetição apenas do [job Vite/CSP](https://github.com/magnoClovis/nutrition-tracker/actions/runs/51767546094/job/160086343376), sem repetir legado.
+- 25/12/2026 — Main 51767546094 aprovada na tentativa 2, apenas Vite/CSP repetido (221/221 limpos, job 160086343376). [Pages 51789917548](https://github.com/magnoClovis/nutrition-tracker/actions/runs/51789917548) aprovado em 503a699. Relatório consultivo 51789917528 ignorado pela guarda de primeira tentativa; sua execução automática ainda não foi validada. Conferência local dos artefatos compactos das duas tentativas: na segunda, preparação e caso móvel somaram 37.595 ms; os outros 219 casos somaram 3.337.766 ms. Durações acumuladas, não economia comprovada. A CI repetiu o job inteiro, sem dispensar testes.
+
+- 24/12/2026 — #385 integrado em f180767. Ranking de duração e leitura alternativa de logs consultivos; piloto by-theme do Diário opcional, sem alterar o padrão. Revisão integral 51593403670 verde. Na main, preflight 51611306974 aprovado em 30 s, CI 51611306985 aprovada em 98 min 05 s (legado 211 aprovados e 10 pulados, Vite 221 aprovados e CSP verde) e Pages 51627688084 aprovado em 1 min 50 s. Sem comprovação de ganho sustentado; CI-OPT segue em andamento.
+
+- 24/12/2026 — Piloto do Diário em 1a11440, legado autenticado serial (reservas 51572755414 e 51573184896): baseline e by-theme 3/3 cada, incluindo preparação, sem pulos nem instabilidade observada. Desktop + mobile: 54,662 + 55,896 s contra 38,560 + 39,905 s; totais com preparação e coordenação 157,151 s contra 116,354 s. Primeiro par em ordem fixa, não comprova ganho sustentado nem autoriza ativação.
+- 24/12/2026 — Vite: reserva 51573963539 interrompida no login (23,323 s), sem executar o Diário. Build local sem App ID Web e chave pública reCAPTCHA; recompilação com ambos confirmados no pacote (852 módulos, 16 arquivos permitidos). Reservas 51575351184 e 51575804388: baseline e by-theme 3/3 cada, sem pulos ou instabilidade; desktop + mobile 61,738 + 64,116 s contra 41,556 + 44,056 s (totais com preparação e coordenação 173,186 e 124,713 s). Restauração conferida em novo contexto nos dois ambientes. Manter baseline: repetir com ordem invertida antes de decidir, sem extrapolar para a CI integral.
+
+- 24/12/2026 — #382 (9fe329a → b78306f): revisão 51455436224 e main 51555406919 integrais verdes (cada uma: legado 211 aprovados + 10 pulados; Vite 221 aprovados e CSP verde). Preflights 51455436216 e 51555407004 aprovados. Artefatos de duração por matriz, cache npm pelos três locks, Chromium headless shell e checagem de configuração antes da reserva. Prévia de repetição e históricos segregados são consultivos: não dispensam gates nem demonstram economia por si só. [Pages 51571180873](https://github.com/magnoClovis/nutrition-tracker/actions/runs/51571180873) aprovado em b78306f.
+
+- 23/12/2026 — #382 revisão [51401926403](https://github.com/magnoClovis/nutrition-tracker/actions/runs/51401926403), artefato 17694053861: legado 210 aprovados, 10 pulados, 1 falha móvel em desktop-diary.visual.spec.js:314; Vite não executado. Prévia consultiva: 12 selecionados (1 falha, 10 pulados, preparação), sem aprovação. A leitura imediata retornou zero cartões após recarga. Em 5447062 o recorte legado original passou 2/2 com preparação; causa da ausência remota não comprovada. Base #383 incorporada em 69c3ad6. No cenário de composição, preparar PT antes da navegação e esperar a aba Diário, o resumo e três cartões visíveis; manter ordem, switch, ausência de ícones e erros críticos. Sem alterar limites, app ou testes de troca de idioma. 178 testes focados verdes, build Vite com 16 arquivos permitidos e preflight sem avisos. Recorte alterado (linha 306, setup + desktop + mobile) sobre 69c3ad6: legado 3/3 em 48,3 s (saída da sessão 25854; JSON não preservado após Vite) e Vite 3/3 em 49,8 s (JSON sem skips ou instabilidade). Reservas 51454849695 e 51454990502 encerradas. CI integral então pendente.
+
+23/12/2026 — Segunda integração #381 (6b4d9f8 → 935d8bd): preparação reduzida no diagnóstico de backup Vite e verificações consultivas de cobertura e equivalência. Main 51355947751 verde (legado 211 aprovados, 10 pulados; Vite/CSP 221/221), preflight 51355947817 e Pages 51375640092 verdes. Não ativa repetição seletiva nem dispensa a integral. Plano A–J em andamento.
+
+O resultado remoto supera os estados locais anteriores só para o recorte do #381. Draft 51293329131 aprovado após repetir Vite/CSP; revisão integral 51335034204 aprovada. Os dois workers adicionais são exclusivos do recorte público permitido. Manter a conta autenticada em série e a reversão da preparação por TROFIA_BACKUP_PREPARATION=baseline.
+
+22/12/2026 — Primeira integração #379 em 35585cc sobre 0a33a84: diff acumulado no draft, dois workers públicos, preparação de temas e idiomas. Main 51100874336, preflight 51100874397 e Pages 51122376900 aprovados. Não ativa reaproveitamento, repetição seletiva nem remoção do legado. A tabela abaixo retrata o recorte integrado, não experimentos posteriores. Métricas do PR no histórico Principal.
+
+Branch local codex/ci-opt-1221 iniciada sobre a0d15f7 e sincronizada com 35c2d29 (#367) e piloto UIUX 7f8bb4f. Não substitui AGENTS ou o gate integral. Os protótipos não são uma autoridade para aprovar PRs.
+
+## Controle de 53 entregas — 24/12/2026
+
+Base f180767. Duas entregas locais verificadas (G4 e medição integrada J6), sem promoção remota nem alegação de economia. H3 e D5 seguem parciais.
+
+D5: comparação compacta de 51555406919 na árvore b78306f, descoberta independente sem sessão. 221 IDs pareados, 211 limpos nas duas matrizes, 10 exclusivos do Vite nas posições modulares previstas. A classe other não prova o motivo do skip. Manter as duas suítes.
+
+G4 implementado e verificado localmente: fluxo consultivo separado após CI verde de push interno na main, sem credenciais de teste, publicação ou aprovação. Leitor de artefatos anônimos conferido no run 51555406919, ambas as matrizes sem histórico suficiente. Controles de alerta e rejeição de entradas inválidas; execução hospedada e cinco amostras limpas comparáveis por caso ainda pendentes.
+
+H3: nas quatro integrais recentes com --only-shell, oito instalações entre 6 e 9 s. Manter instalação enxuta; não ativar cache de executáveis sem pares reais de restauração e verificação.
+
+J6: medição integrada por etapa com node scripts/ci-run-timing.cjs --budget 51100874336 51355947751 51455436224 51555406919 51576553901 51593403670. Seis integrais de tentativa única: 124 s instalando Chromium (mediana 8,5 s), 33.221 s de etapas smoke incluindo build e CSP no Vite. #385: 14 s de instalação em cada integral; 5.463 e 5.679 s de smoke no mesmo SHA. Não é cobrança, economia causal nem autorização de reuso.
+
+Executar com GITHUB_REPOSITORY definido: node scripts/ci-duration-history.cjs ID. Somente push verde de primeira tentativa da main no mesmo repositório, até dez anteriores entre os vinte recentes. Conferir SHA, digest e tamanho dos ZIPs, um JSON por matriz em memória, sem extrair arquivos. Alertas informativos com IDs opacos, sem misturar insumos, no máximo dez por matriz. Sem cinco amostras válidas não inferir estabilidade. Reverter removendo ci-duration.yml e leitores associados. Busca por ci-efficiency, rankSnapshots, ci-run-timing, ci-auth-parity, workflow_run e ci-duration nos scripts, workflows e testes. Sem mudança em Pages, limites ou produto.
+
+### Continuação local após e0329dd — 23/12/2026
+
+- B4/B5 e J2: node scripts/ci-retry-preview.cjs vite recebe o JSON do Playwright pela entrada padrão. A prévia usa dependências do config, recusa indícios de serialização e reconfere o filtro via --list. O relatório do #381 (51293329131, tentativa 1, artefato 17653733112) foi lido em memória sem executar testes: 221 esperados, 0 ausentes, 3 não limpos, 1 preparação, 217 fora do filtro (3.552.349 ms acumulados na tentativa inicial). Sem prova de equivalência do ambiente; não estima economia nem autoriza reaproveitamento. Na observação de falhas inesperadas, CI_OPT_PREVIEW exibe somente agregados. O executor continua exigindo evidências independentes.
+- G4: ci-efficiency.diagnosticSnapshot e ci-smoke-observation produzem série sem relatório bruto, títulos ou anexos, somente com inventário completo, nenhuma falha global e tentativas presentes. Upload consultivo por matriz/run/tentativa por 30 dias, apenas após escrita exclusiva. Não confiar no artefato como recibo. Validar procedência e equivalência antes de consumir; faltam amostras e ativação automática dos alertas.
+- H3 e J6: node scripts/ci-run-timing.cjs --steps sobre 51100874336, 51062742854 e 51023761227: oito instalações de 11 a 18 s, sem recontar jobs transportados. Vite inclui build e CSP. Playwright 1.61.1, comparação --dry-run com/sem --only-shell: remove Chrome for Testing, mantém Headless Shell, FFmpeg e Winldd. Página em memória com HeadlessChrome 149.0.7827.55. Sem medida de economia remota. Quick usa os três locks para cache npm. Sem alteração em Pages.
+- Busca em workflows, scripts, configurações, specs e unitários: playwright install, channel, executablePath, headless, test:smoke, propose, preview, retrySelection, observe, snapshot, readRun e timing. Adaptados observador e testes de contrato. 92/92 focados, demo isolada 3 iniciais/1 repetido/2 preservados sem aprovação. Sem conta, produto Web/Android ou trabalho da UIUX; iOS não aplicável. Reverter removendo a prévia e uploads consultivos e restaurando a instalação anterior. Permanecem pendentes integração, CI integral e confirmação remota; sem reclassificar as 53 entregas.
+
+Atualização: a tabela agora inclui o piloto local sobre 0a920e1, posterior ao #379. O fechamento documental #380 entrou em 8ef96de e o preflight 51199880241 passou.
+
+Feito inclui implementação local verificada, não necessariamente ativada. C2 integrado na main; C4 e E4 validados localmente. Nenhum ganho de tempo extrapolado. Códigos conforme a tabela do Principal.
+
+| Frente | Feito | Em progresso | Não iniciado |
+|---|---|---|---|
+| A | A1, A2, A3, A4, A5, A6, A7, A8 | — | — |
+| B | B1, B2, B3, B4 | B5 | — |
+| C | C1, C2, C3, C4, C5, C7, C9 | C6, C8 | — |
+| D | D1, D2 | D3, D4, D5 | — |
+| E | E1, E2, E3, E4, E6, E7, E9 | E5, E8 | — |
+| F | F1 | F2 | — |
+| G | G1, G2, G3, G4 | — | — |
+| H | H1, H2 | H3 | — |
+| I | I1 | I2 | — |
+| J | J1, J2, J3, J4, J6 | J5 | — |
+| Total | 41 | 12 | 0 |
+
+### 25/12/2026 — B4/B5/J2, diagnóstico local sobre 503a699
+
+Entrada: falha de push da main no mesmo HEAD limpo. Conferir repositório, workflow, SHA, tentativa, nome, tamanho e SHA-256 do ZIP. Leitura em memória, sem extrair anexos em disco. A prévia recebe um callback opcional após conferir dependências e redescobrir os IDs; o executor usa argumentos sem shell. O comparador exige conjunto idêntico por projeto e caso, sem erro global, retry, skip ou extra. Um JSON local não prova origem nem ambiente. O modo de custo verifica também os dois artefatos compactos, janelas, matriz, ambiente e inventário. Nenhum modo emite aprovação ou dispensa CSP.
+
+51767546094/1 (17846622497): 221 descobertos, um não limpo, uma preparação, 219 fora (3.562.248 ms originais). Contraprova anterior de Temporal móvel: 2/2 IDs coincidentes, 28.059 ms acumulados. Controle Playwright isolado: 3 casos, uma falha, apenas um repetido. 100/100 unitários CI/workflows. Comparação também executada com --cost sobre artefatos remotos de 51767546094: na tentativa 2, dois necessários em 37.595 ms e 219 extras em 3.337.766 ms, todos limpos. Não são segundos de economia garantida. Faltam execução coordenada do novo comando e recibos independentes. Não houve uso da conta ou alteração de workflow, UIUX, produto ou publicação. Consumidores: prévia, observador, demo e unitários; callback opcional preserva chamadas anteriores. Reversão: remover executor, callback, controle adicional e teste; manter gate integral.
+
+### Quatro ensaios locais — 23/12/2026, base 6b9ca96
+
+- 23/12/2026 — comparativo de backup em 58aa096. Primeira preparação sem variáveis App Check (51203363417); com variáveis só no processo de testes, auth-sign-in-stalled (51205008574). O bundle não continha VITE_FIREBASE_WEB_APP_ID, exigido em src/firebase/firebase-app-client.js. Novo build:vite com as duas chaves públicas VITE_FIREBASE_WEB_APP_ID e VITE_RECAPTCHA_ENTERPRISE_SITE_KEY, presença de ambas confirmada em dist. Token de debug exclusivo do processo de testes. Sem mudança de runtime, credenciais ou serviços. Não computar falhas de preparação como tempos de backup; comparativo concluído.
+- Preparação Vite em ms (baseline → normal → reduced): desktop 7197 → 4080 → 1625; móvel 7741 → 4137 → 1566. Recargas 1 → 0 → 0. Prévia em ms: desktop 2212 → 1913 → 2001; móvel 1937 → 2506 → 1954. Seis prévias visíveis sem importar. Uma amostra por combinação, sem inferir ganho na exportação ou na CI integral. Reservas 51268721053, 51269242626, 51269586288 e 51269812964 encerradas, conta devolvida.
+- Padrão local reduced apenas no diagnóstico Vite; reverter com TROFIA_BACKUP_PREPARATION=baseline. Busca por prepareBackup e TROFIA_BACKUP_PREPARATION conferiu spec, helper, piloto e testes. 78/78 focados, descoberta Vite linha 23 preservada. Sem mudança no aplicativo. Sem promoção remota.
+
+- Preparação do backup: ci-backup-probe.cjs usa Chromium, HTML real, duas abas Diário (oculta e visível), preferências simuladas e rede bloqueada. Em PT concordante não recarregou. Ensaio anterior ao comparativo autenticado.
+- Movimento: normal → reduced apenas durante a abertura; preferência de mídia devolvida antes da prévia. Uma amostra por modo, 390 px 3423 → 1412 ms; 1280 px 3457 → 1364 ms. Não é medição de exportação ou da CI. Reverter com TROFIA_BACKUP_PREPARATION=baseline.
+- Repetição: node scripts/ci-retry-demo/run.cjs, Playwright local com falha induzida, 3 iniciais, 1 repetido, 2 transportados. Não aprova o resultado. Perda de reserva durante a leitura da prova impede seleção. Falta integrar com artefatos confiáveis no Actions.
+- Pós-merge: ci-merge-evidence.cjs, #379, run 51062742854 tentativa 2 e checkout b2bc8b2, mesma árvore 0f6b1d50 e pais 0a33a84 e 7c166a3. Não substitui prova confiável do ambiente e dos jobs. Sem suprimir CI nem acionar Pages.
+- 75/75 focados em CI, workflows e App Check. Manter a bateria vigente fora dos pilotos. Nenhum resultado simulado habilita aprovação ou alteração no produto.
+
+### Consolidação parcial — 23/12/2026
+
+- ci-incremental.js compara o plano vigente com o impacto acumulado no resumo, sem promover recortes. Replay 0a33a84 → 7c166a3: R5 integral. Aguardando comparação remota.
+- D5 iniciada: ci-public-parity.cjs exige descoberta e resultados pelos mesmos IDs. 26/26 em cada ambiente; escopo público não justifica desligar a suíte.
+- J6 iniciada: ci-run-timing.cjs --summary consolidou quatro runs do #379 em seis tentativas. União de intervalos 18.470 s; 55 s sobrepostos. Economia não comprovada.
+
+node scripts/ci-run-timing.cjs --summary 51023761152 51023761227 51062742885 51062742854: janela 22.086 s, soma 18.525 s, união 18.470 s, jobs novos 18.426 s, três jobs transportados, tentativas posteriores 9.636 s. União inclui tempo antes do primeiro job de cada tentativa, exclui intervalos ociosos. Não deduzir economia de uma repetição parcial nem somar duração de casos paralelos como relógio. J6 requer medição integrada posterior. Busca de retirementTrial, ci-legacy-review, ci-run-timing e ci-incremental nos scripts, workflows e testes; 72/72 focados. Sem mudança no produto, publicação ou conta. Reversão: omitir --summary, manter ambas as matrizes e remover apenas a mensagem consultiva.
+
+### Verificação local de 22/12/2026 sobre 2a01bdb
+
+- C9 local: Pages só aceita CI automática de push verde na main interna com SHA, preserva a opção manual e separa grupos inelegíveis. Conferida cadeia build → deploy → verify-deployment. Sem publicação.
+- E7 local: duas specs públicas juntas, quatro workers. 26/26 por amostra em Vite e legado com três workers e duas vezes com quatro, zero skips e flaky. Padrão anterior mantido fora da seleção dupla do workflow local.
+- F1 local: obsoleteDrafts identifica candidatos de mesma origem com prova externa de cobertura. Cenários simulados; F2 continua pendente, nenhum cancelamento.
+- G4 parcial: CLI --alerts gera avisos sem títulos com histórico comparável e rejeita erro global. Ainda não consome histórico automaticamente no Actions.
+- J3/J4 locais: extração real por tentativa do #379 e comparação de concorrência pública. Repetições somam 9.636 s de execução, não economia. Conferir metodologia em CI_OPT_POLITICAS.
+
+E7/J4: initial-loading e registration-progressive, Chromium em desktop e móvel, sem credenciais, --no-deps, mesmo código de produto. Playwright stats.duration (segundos, arredondados):
+
+| Configuração | 3 workers | 4 workers | 4 workers repetição |
+|---|---:|---:|---:|
+| Legado | 59,825 | 51,132 | 51,295 |
+| Vite | 58,850 | 51,609 | 51,182 |
+
+Contraprova adicional com argumentos produzidos por argumentsFor no candidato: Vite 26/26, config.workers=4, 51,369 s, zero erros, skips ou flaky. Preflight sem avisos e git diff --check limpo.
+
+Ordem: legado 3 e 4 antes da marcação explícita do runtime, Vite 4 e 3, depois Vite e legado com 4. São seis execuções de 26, não 156 casos distintos. Não mede autenticação ou o runner Windows remoto. Apenas o job público pode pedir quatro, sem mudança do limite integral. Reverter removendo TROFIA_PUBLIC_WORKERS do job. Busca de workers=2, ci-focused, superseded, ci-efficiency, ci-run-timing e workflow_run.conclusion nos workflows, testes e scripts. 69/69 testes focados. Sem modificação de produto Web/Android.
+
+J3: node scripts/ci-run-timing.cjs 51023761152 51023761227 51062742885 51062742854. Leitura de metadados concluídos do repositório corrente, sem logs. O created_at de uma repetição pode mudar; usa-se run_started_at dela e updated_at de cada tentativa. Sem contagem de jobs pulados ou transportados. Históricos truncados invalidam o total.
+
+| Run | Tentativas (s) | Soma de jobs novos (s) | Espera entre tentativas (s) | Jobs reaproveitados |
+|---|---:|---:|---:|---:|
+| 51023761152 | 27 | 23 | 0 | 0 |
+| 51023761227 | 6333 + 3683 | 9977 | 612 | 2 |
+| 51062742885 | 28 | 24 | 0 | 0 |
+| 51062742854 | 2501 + 5953 | 8402 | 1659 | 1 |
+
+Não confundir tempo de tentativas com faturamento ou caminho crítico; houve sobreposição entre workflows. O run 51062742885 apresenta 27 s pelo registro global e 28 s pelo endpoint da tentativa. Dados para análise, não fechamento documental do PR. Reversão dos relatórios: manter a CLI sem --alerts e omitir o leitor de runs. Nenhum alerta de desempenho modifica o resultado do gate.
+
+### Ensaios locais de 22/12/2026 — sem promoção
+
+Base 531a689. Busca em scripts, configurações, testes e fixtures pelos consumidores de legacy runtime, usesFrozenLegacyLoader, test.skip, cacheKey, fullDue, waves, superseded e summarize. Sem alteração em código de produto Web/Android. O recorte de CI, workflows e App Check passou 67/67. Scripts consultivos sem integração ao Actions. Reversão: manter os controles de 7c166a3; retirar helper e seus consumidores juntos.
+
+- D3/D4: prova estática de inicialização clássica e proteção de cinco desvios modulares e do ramo de imagem. retirementTrial só sugere revisão manual. Descoberta pública 221/221 comuns, 118 skips declarados sem credenciais. Sem retirada de suíte.
+- E5/E7/E9: isolamento simulado por conta, porta, diretório e fixture. Legado público 26/26 com três processos (59,825 s) e quatro (51,132 s), sem skips ou instabilidade. Periodicidade de 15/30 dias simulada, sem agendamento novo.
+- F2: dupla leitura de rascunhos públicos elegíveis. Mudança de estado ou reserva impede recomendação; não cancela execuções.
+- G4: formatação de alertas sanitizados a partir da mediana comparável. Testes sintéticos, sem envio de mensagens.
+- H3: ensaio de custo do Chromium inclui restauração e verificação. Sem restauração real; ainda faltam amostras confiáveis.
+- I2: executor local por prioridade com travas simuladas. Aguarda todos os grupos do lote e exige liberação comprovada antes do próximo. Sem execução autenticada.
+
+E7: stats.duration em ms 59824,977 e 51132,184 (arredondado); uma amostra sequencial por configuração com --no-deps e TROFIA_PUBLIC_SMOKE=1 em initial-loading e registration-progressive. Não comparar com outra árvore como prova de ganho causal. Repetir em Vite e medir estabilidade antes de alterar o padrão de dois workers públicos.
+
+scripts/ci-pilot.cjs: adaptador de dispatch deve declarar autenticação, reservar atomicamente recursos opacos e confirmar limpeza. Não existe provisionamento nem acesso a contas. periodic requer histórico completo verificado; agenda simulada não publica. replacement é apenas revisão: a fila pode mudar após a leitura. alerts não imprime títulos. cacheTrial usa três ou mais pares de execuções distintas de origem confiável, mesma chave; não salva executáveis. Pendentes integração segura, validação real e reversão controlada.
+
+22/12/2026 — Piloto local sobre 7c166a3, sem ativação. B5: retrySelection pede a um adaptador independente current (reserva e evidência), list (descoberta JSON), execute (argv sem shell) e receipt (prova da repetição). Divergência antes de executar exige integral; depois de iniciar fica pendente, sem segunda execução automática. Resultado review nunca aprova merge. Faltam adaptador confiável, persistência de evidência e prova remota.
+
+C8/C9: ci-merge-evidence.cjs compara dois commits pelo GitHub, árvore e pais ordenados, além da prova externa de jobs e ambiente. Ausência ou divergência exige integral. Pages local aceita publicação automática apenas após CI verde de push na main do próprio repositório. Mantém acionamento manual e grupo por SHA para publicações; execuções inelegíveis usam o ID do run. Validar em CI antes de adotar. Nenhum job integral suprimido. Reversão: manter fluxo vigente e reverter a guarda de Pages juntamente com qualquer gatilho periódico dependente.
+
+CI-OPT-C/E: 46 testes unitários de CI verdes no primeiro recorte. Piloto de campos: no Chromium simulado, 36 → 28 recargas. Para reverter a concorrência pública, retirar --workers=2 preservando --no-deps e a exclusão de credenciais.
+
+### Primeira comparação local E4/J4 — 22/12/2026
+
+Árvore 6abea3f, Chromium desktop e móvel, somente initial-loading e registration-progressive, sem credenciais, dependências de autenticação ou novo build entre amostras. Ordem: legado 1 e 2 workers, depois Vite 1 e 2. Cada execução passou 26/26, sem skips, erros ou instabilidade reportada.
+
+| Configuração | 1 worker (ms) | 2 workers (ms) | Redução observada |
+|---|---:|---:|---:|
+| Legado | 110485,333 | 63594,605 | 42,44% |
+| Vite | 111906,735 | 63720,223 | 43,06% |
+
+Soma de stats.duration: 222392,068 → 127314,828 ms (95,077 s a menos, arredondado). Uma observação por configuração, ordem fixa, possível aquecimento. Não extrapolar para jobs remotos, suíte integral, conta compartilhada ou cobrança. J4 segue parcial.
+
+B4/J2: repeatCost em ci-smoke-report.cjs separa casos obrigatórios (incluindo preparação e grupos seriais) dos extras observados em repetição. Soma duração dos casos, não tempo de relógio. Extras não limpos ficam visíveis. Ausência de caso obrigatório, divergência de projeto, erro global ou provas incompatíveis invalidam a medição. O consumidor reconcile continua rejeitando extras; nenhuma liberação de gate. Faltam fonte confiável e avaliação remota.
+
+O comparativo autenticado dos campos em 074fe44 passou nas quatro execuções (56 casos e quatro preparações). Combined agora é padrão local para os quatro cenários de tema; ver [medição e reversão](CI_OPT_UI_CAMPOS.md). A8 parcial: faltam outros fluxos e medidas no GitHub.
+
+## Preparação, reutilização e segurança (A–D)
+
+- **23/12/2026 — C8 sobre b5af7e9:** structuralProof distingue jobs verdes terminados antes da tentativa atual mesmo com ID novo (carried); rejeita IDs duplicados, ausentes ou intervalos impossíveis. Revisados ci-run-timing e consumidores de structuralProof. Prova estrutural continua sem liberar reaproveitamento ou publicação. 84/84 focados, sem consulta remota. Reversão: manter integral e desconsiderar classificação.
+
+- **23/12/2026 — consulta de evidência:** node scripts/ci-observation-summary.cjs ID_DO_JOB legacy ou vite após conclusão. Filtra nome do job e da etapa, recusa ambiguidade e não imprime logs. 2/2 controles locais e preflight sem avisos. Reversão: omitir consulta. Não autoriza reutilização.
+
+- **23/12/2026 — paralelo ao #381:** sobre 6b4d9f8, ci-observation-summary.cjs extrai apenas contagens de uma etapa isolada CI_OPT_OBSERVATION. Contrato conferido em ci.yml e ci-smoke-observation.cjs; teste local cobre duplicidade, matriz incorreta, contagens inconsistentes e campos privados. Sem uso de conta, autorização de gate ou alteração no PR. Pendente conferir saída remota.
+
+- **23/12/2026 — B4/B5 local sobre b5ddb50:** reviewAttempts liga observações, inventário, relatórios originais e repetidos e recibos do adaptador a reconcile. Controle Playwright isolado (node scripts/ci-retry-demo/run.cjs): três casos iniciais, um repetido, dois preservados. Rejeitados caso verde errado de mesma contagem, observação trocada e IDs adulterados. Procedência simulada, sem autorização de gate. Consumidores revisados: ci-smoke-observation, ci-smoke-report e ci-retry-demo. Reversão: remover a ponte e manter integral.
+
+- **23/12/2026 — B4/B5 sobre e34208c:** compareAttempts cruza duas observações com contexto externo (repositório, run, tentativas consecutivas, job test ou vite-smoke, árvore e checkout), imagem, insumos, inventário e contagens. Compatibilidade só permite comparar relatórios completos; não prova os IDs repetidos nem autoriza reaproveitamento. Incompatibilidade exige integral. Revisados consumidores de CI_OPT_OBSERVATION em ci.yml, scripts e testes. Piloto local, sem uso de conta. Reverter removendo a comparação e seu teste.
+
+- **23/12/2026 — B4/B5 local sobre f74ca69:** ci-smoke-observation versão 2 compara o relatório com descoberta separada por configuração (--list, sem login). Distingue ausentes de não aprovados, rejeita IDs externos e erros na descoberta. Legado e Vite listaram 221 IDs iguais; controle negativo com a própria lista como relatório deixa os 221 pendentes em cada matriz. Não equivale a execução nem prova de paridade funcional. Consumidores: etapas consultivas de ci.yml e teste unitário. 81/81 focados. Sem promoção de confiança, dispensa de gates ou alteração no app. Reversão: restaurar observador anterior e seu teste.
+
+- 23/12/2026 — observação local em CI integral: ci-smoke-observation.cjs identifica checkout, árvore, execução, imagem, Node, três locks, workflow, parâmetros públicos e relatório. Só contagens e identificadores opacos; trusted=false. A lista observada não substitui descoberta independente nem prova de procedência. Se ausente ou inválida, mantém todos os gates. Sem armazenamento de sessão, publicação ou aprovação automática. Revisados ci.yml, reporters Playwright e consumidores de smoke e de artifacts. 80/80 focados. Reverter retirando as duas etapas consultivas. Falta execução remota.
+
+- **23/12/2026 — local sobre 3169c26:** B4/B5 — Reconstituição explícita da cobertura por ID e projeto, sem aprovar por diferença de contagens. Rejeita aprovação com erro anexado ou retry isolado. Controle Playwright local: 3 iniciais, 1 repetido, 2 preservados, sem autorizar merge.
+- **23/12/2026 — local sobre 3169c26:** C8 — Recibo por job exige identidade única, run, tentativa, origem, checkout e insumos compatíveis. Não inferir estes campos do GitHub sem atestação independente. Divergência mantém integral e impede publicação. 79/79 focados. Busca por assess, reconcile e retrySelection confirmou consumidores em scripts e testes. Sem mudança nos workflows. Reversão: manter validação integral e descartar candidatos locais.
+
+### A5/A6 — navegação em três idiomas, 22/12/2026
+
+A5 validada localmente nesta matriz: Vite móvel 13/13, Vite desktop 13/13 (saída do processo, 1,5 min arredondado; o JSON anterior não permaneceu no diretório compartilhado), legado desktop e móvel 25/25 em 133,231 s. São 48 casos e três preparações, sem somar a medição de referência. A6 continua parcial para outros fluxos. Não confundir recortes com o gate integral.
+
+No #379, execução 51023761227, tentativa 2, 220/221 Vite: a aba Semana em português no móvel parou em splash-hide na recarga usada para preparar o idioma (artefato 17547305377). Não se comprovou causa exclusiva. A matriz de quatro abas × três idiomas agora define appLang no documento principal antes da navegação e confere a preferência, o texto exato de Diário e o nome acessível da aba. A sessão restaurada prioriza o idioma local (i18n.js e src/App.jsx). O contrato de app-header-navigation.js fornece o texto e o nome do botão. Não se alteraram a sessão compartilhada, os limites nem os fluxos dedicados de troca de idioma e persistência. Reversão: restaurar setAppLanguage após openApp apenas nessa matriz.
+
+Vite móvel, mesma árvore de produto: em 69a727a e depois da alteração local, 12 casos + preparação passaram em cada execução, sem skips ou instabilidade reportada. Duração total 153533,057 → 98491,300 ms (−35,85%); soma dos 12 casos 110859 → 55378 ms (−50,05%). Uma amostra por modo, não representa a CI inteira. Foram eliminadas 12 chamadas de recarga por projeto e configuração nessa matriz. A comprovação remota continua pendente.
+
+- No diagnóstico de backup, sem TROFIA_BACKUP_PREPARATION o Vite usa reduced e o legado mantém abertura e recarga. Com normal, só se pula a recarga quando appLang, idioma da conta e aba Diário visível concordam em PT. Com reduced aplica-se a mesma regra mais movimento reduzido antes da abertura. Erros de leitura não são ocultados. Medir preparationMs e preparationReloads separadamente do tempo de prévia. Conservar storageState isolado por contexto, IndexedDB da preparação já existente e o gate de erros. Não compartilhar contexto gravável, não copiar sessões entre contas ou ambientes. Não usar em troca de idioma, restauração, transições, inicialização real ou provas de movimento. A/B autenticado concluído, em série, mesma árvore, conta de teste e dispositivo, exportação sem importar.
+- Repetição: ver ci-smoke-report.cjs. Requer inventário independente completo, vínculo ao relatório, ambiente e dependências. Nunca aceitar trusted ou verified de código do PR. Falhas, ausências, skips e repetições permanecem pendentes. Mudanças de SHA exigem nova análise; não há reaproveitamento automático de um resultado vermelho.
+- Simulação: node scripts/ci-impact.cjs BASE_SHA HEAD_SHA (40 caracteres). Diff acumulado do ancestral comum. R0 Markdown documental reconhecido; R1 título isolado de index.html em formato estrito; R2 spec conhecida; R3 módulo mapeado; R4 componente compartilhado, com expansão transitiva e validação integral conservadora; R5 desconhecido, caminho novo, removido ou renomeado, contrato crítico ou erro de leitura. As sugestões não cobrem todos os consumidores. Antes de ativar R1, comprovar título, acessibilidade e tradução nas três línguas. Avaliar também mudanças de permissões e dependências, comparar seleção com gates integrais em modo sombra.
+- postMerge compara origem, PR, árvore, base, head, ambiente, dependências, workflow, suíte e entradas do build. Mesmo quando elegível, exige prova de integração; publish sempre falso. Faltam verificador independente, proteção contra reuso de atestado e separação explícita do gatilho de Pages em workflow_run. Nunca publicar por agendamento.
+- review em ci-efficiency.cjs compara IDs opacos dos dois relatórios; ausência de correspondência exige inspeção, não exclusão. Ver [garantias exclusivas](CI_OPT_LEGADO.md). Reavaliar IDs por caminho, hierarquia e projeto antes de usar resultados de runs reais.
+
+### Ensaio histórico local — 21/12/2026
+
+`node scripts/ci-impact-replay.cjs a0d15f71e7cf4e8a9934351f3734c2ac6f974808` lê os últimos 30 commits pelo primeiro pai, sem checkout. Cada integração é comparada ao pai anterior. Não simula a fila nem o diff de cada push intermediário.
+
+No protótipo edafa06: 11 R0, 19 R5. Após reconhecer adições Markdown, PDF/DOCX de snapshots datados e nomes documentais específicos: 17 R0, 13 R5. Mudaram ea993ca, 7ca8043, 5a2afd4, c721e3d, 499c7cd e 91858f6. Não são seis CIs economizadas: o workflow atual já exclui documentação. Nenhuma integração técnica da amostra foi rebaixada. A amostra inclui mudanças amplas; não extrapolar economia.
+
+O caso isolado 8d42f4e (Diário + unitário correspondente) sugere R3 e inclui authenticated-flows. Já 5e4bdf5, integração ampla do #365, permanece integral. O plano não dispensa unitários. Alterar o teste isoladamente exige integral. O diff bruto exige arquivos regulares 100644: alterações de permissão, links, submódulos, exclusões, renomeações e base ambígua exigem integral. Mudanças na política documental não recebem R0.
+
+### Amostra técnica e procedência — 21/12/2026
+
+Em `git log --no-merges -24 a0d15f7 -- diary-screen.js metrics-screen.js pantry-screen.js choice-field.js searchable-choice-field.js`, avaliar cada pai e filho com fromGit, sem executar versões antigas. Resultado: 8d42f4e e a3c9c79 em R3; outros 22 em R5. A seleção por caminho não garante commits pequenos. A alta proporção de integrais limita a economia provável; não há prova de equivalência para reduzir os demais.
+
+Busca pelos identificadores tab-diario, tab-despensa e tab-metricas nos specs: adicionados quatro vínculos no Diário, três na Despensa e um em Métricas. O novo teste detectou a omissão de app.smoke em Métricas antes da correção. Referências indiretas ou geradas dinamicamente exigem revisão adicional.
+
+No #361 a árvore 4078072 coincide em 6918d99 e no merge 354981c, com primeiro pai 5a2afd4. O teste utiliza esses IDs reais, mas simula as demais provas. postMerge exige consulta por SHA de merge em adaptador independente; objeto JSON, erro de consulta, repositório, árvore ou merge incompatíveis exigem integral. Só há consumidor unitário. A função injetada não autentica por si: ainda é obrigatório estabelecer origem confiável fora da árvore do PR e obter evidências reais do provedor. Não altera Pages nem permite publicação.
+
+## Operação (E–J)
+
+- 24/12/2026 — Piloto local sobre b78306f. ci-efficiency.cjs --rank recebe um snapshot atual e históricos opcionais; IDs opacos, sem aprovação, comparação somente com inventário equivalente e cinco amostras limpas distintas para a mediana. Em 51455436224, artefatos 17717177604 e 17720278363: 221 IDs por configuração reconciliados com --list, 211 limpos no legado e 221 no Vite. desktop-diary.visual.spec.js:236 somou 318.693 ms de casos (não tempo de relógio ou economia). Sem série suficiente para declarar regressão.
+- 24/12/2026 — Diário: teste offline scripts/ci-device-probe/playwright.config.js confirmou em três larguras que os perfis preservam ponteiro, identificação e escala distintos (1 e 2,75); maxTouchPoints isolado não discrimina. Manter ambos. TROFIA_DIARY_LAYOUT_MODE=by-theme opcional em ci-preparation.cjs reduz chamadas de setTheme de seis para duas por execução, preservando larguras, temas e estados. Padrão baseline até comparação autenticada em série nos dois ambientes, inclusive restauração dos dados e estabilidade após redimensionar.
+
+- 24/12/2026 — J: após #382, diagnóstico local de logs sem identificação de etapa no gh. Leitura alternativa da API limitada ao job e intervalo de uma etapa de observação bem-sucedida, uma linha válida e apenas contagens, sem aprovar CI. Três testes passaram. Jobs 159007424338 e 159033263304: legado 211 limpos e 10 pendentes; Vite 221 limpos, zero ausentes. Não registra logs brutos no repositório. Integração pendente.
+
+- **23/12/2026 — paralelo ao #381, sobre 7d7a5dc:** app-check-global-setup verifica presença do identificador e token antes de reservar a conta, em resposta à reserva sem configuração 51203363417. Troca de token permanece após a reserva, com liberação se falhar. Busca por coordinateAuthenticatedSuite, readCiAppCheckConfig e app-check-global-setup nos testes, helpers e scripts; conferidos Playwright legado, Vite e cutover. 100/100 focados incluindo coordenador e cenários isolados sem rede (público, configuração incompleta, sucesso e erro). Sem alteração nos serviços ou app. Reversão: restaurar ordem anterior no setup.
+
+- **23/12/2026 — G4, controle negativo em 6411716:** --list real de cada configuração identificou 221 pendentes e zero limpos, mas permitia criar histórico sem execução. fromObservation agora rejeita linha sem tentativa; descoberta permanece disponível para o inventário. Busca por fromObservation e suiteSources em scripts e testes. Sem uso de conta ou mudança na CI em curso.
+
+- **23/12/2026 — G4/B4 sobre 480f1c4:** suiteSources diferencia alterações versionadas de asserções, fixtures, scripts, configurações Playwright e package.json mesmo com IDs idênticos. Comparação conservadora: sem esse campo (inclusive observações do #381) não combinar históricos nem tentativas; leitura de contagens continua disponível. Não atesta alterações locais fora do Git. Busca por fromObservation, suiteDigest e ci-smoke-observation; 85/85 focados. Sem alterar o PR. Reversão segura: manter validação integral e não agregar históricos.
+
+- **23/12/2026 — G4 sobre dfd75a7:** fromObservation separa históricos por runtime, workflow, inventário, dependências, ambiente e parâmetros do build. Recusa relatórios incompletos. Controle sintético com cinco amostras do legado: a regressão sinaliza no legado, não no Vite com o mesmo ID. Busca por ci-efficiency em ci-pilot e unitários; 85/85 focados. Adaptador local sem persistência automática, não aprova gates. Reversão: não consumir o adaptador.
+
+CI-OPT-C, 22/12: busca de Criar conta, Create account, Crear cuenta, registration-birth-date-trigger, campo de email e backup nos smoke de ca19c17 e na base local. O seletor de data de nascimento e app-orchestration complementam os três consumidores de login do #367. Backup-modal também aciona restauração (restoreFullAccountBackup), portanto não é só apresentação. Nos caminhos críticos mapeados a lista serve exclusivamente para priorizar diagnóstico. O modo full prevalece inclusive quando há outros arquivos no diff; a matriz cutover é separada. 31 testes CI-OPT aprovados.
+
+- fullDue: milissegundos UTC desde a última integral verde aplicável, 30 dias ou 15 quando houver ao menos 10 merges técnicos nos 15 dias anteriores (limiar piloto). Incidente, release, risco crítico ou evidência ausente exigem integral. Não há agendamento ativo. Checar histórico confiável e não contar tentativas vermelhas.
+- batch: apenas grupos prontos, membros seriais indivisíveis, primeiro afetados, depois mais falhas e maior duração. Até quatro grupos, no máximo um compartilhado por lote. Não substitui lock global. Testar inicialmente 1 e 2 workers independentes; 3 e 4 só após verificar colisões, consumo e duração. Nenhuma conta adicional provisionada.
+- superseded: recomenda retirar apenas execução pública ainda na fila, em rascunho interno da mesma origem, PR, branch e workflow, coberta por execução posterior e sem lock ou limpeza pendente. Nunca cancela nada. Revalidar estados e identidade imediatamente antes de qualquer ação futura.
+- cacheKey: npm já usa cache nos dois jobs Windows; Chromium é instalado em ambos. Avaliar downloads versus custo de restauração. Separar repositório, nível de confiança, OS, arquitetura, Node, npm, Playwright, revisão do browser e digests de locks e instalação. Não armazenar node_modules, .auth, perfis, tokens, relatórios ou artefatos executáveis de origem não confiável. Preservar npm ci e postinstall. Nunca promover cache de PR para publicação.
+- `node scripts/ci-efficiency.cjs --snapshot atual.json` emite apenas JSON v1: runId positivo do GitHub (não a tentativa), endedAt, environment, suiteDigest e casos com ID opaco, duração e classe. Entrada local: esses quatro metadados, queuedAt e startedAt (tempos em ms UTC) e report Playwright em memória após leitura. Não guardar relatórios brutos nem versionar entradas. Sem escrita automática.
+- `node scripts/ci-efficiency.cjs atual.json anterior.json ...` aceita apenas snapshots como histórico. Um adaptador confiável ainda deverá derivar e conferir os dois digests de 64 hex: ambiente (runner, navegador, versões, modo e concorrência) e conteúdo da suíte (incluindo configuração, fixtures, helpers e parâmetros). Não inferir equivalência pelo nome do caso. Digest declarado não prova procedência; uma alteração da suíte inteira reinicia a base comparável.
+- Fornecer primeiro a tentativa de referência: vale a primeira amostra válida por execução e instante final; descartar a execução atual, término posterior à entrada na fila, registros incompatíveis ou com IDs internos repetidos. Erro global impede snapshot e alerta. Apenas casos limpos entram na mediana (mínimo cinco); sinal informativo se aumento ≥1 s e ≥50%. Instabilidade e falha contam como antecedentes; skips não entram na mediana. Soma dos casos não é relógio nem faturamento. savingsMs continua nulo até comparação controlada.
+
+## Validação e reversão
+
+22/12/2026 — G/J: 38/38 testes locais ci-*.test.js, incluindo histórico sintético, limiar, privacidade, duplicatas e divergências. Sem coleta remota ou alteração dos gates. Para voltar à leitura sem histórico, omitir os snapshots. Próximo passo: validar procedência e comparabilidade com base integrada antes de alimentar a análise.
+
+22/12/2026 — waves em ci-operations.cjs: simula dependências por IDs de grupo e recursos exclusivos opacos (conta, porta, diretório e fixture quando aplicáveis). Só planeja grupos habilitados e assume sucesso das ondas anteriores. Recursos ausentes, ciclo, grupo desconhecido ou indisponível invalidam o plano, sem aproveitar resultados parciais. O executor futuro deve verificar o estado real, travas e sucesso antes de iniciar cada lote. Não usar como autorização de concorrência. 36 testes CI-OPT locais, incluindo auditoria de descoberta em CI_OPT_LEGADO.md. Nenhuma execução autenticada.
+
+22/12/2026 — CI-OPT-B: leitura em memória do JSON do artefato 17483467170 da tentativa 1 de 50892827732. Conferidos SHA e digest do arquivo com metadados do provedor. Playwright 1.61.1, Vite em 5e2da51: 209 IDs coincidem com a descoberta; três falhas e preparação selecionadas, mesmos quatro IDs do recorte local verde. A soma de duração original desses casos foi 62.612 ms de 2.407.638 ms, não uma estimativa de economia. O ensaio simulou a confirmação de ambiente, portanto não atesta equivalência entre CI e máquina local.
+
+reconcile só propõe revisão após recalcular obrigações e conferir dois relatórios de tentativas consecutivas do mesmo run pelo adaptador externo. Ausência, extra, retry, skip ou erro global na repetição exigem integral. Mudança de código invalida esse caminho. A evidência de falha anterior permanece. Ainda falta fornecer inventário, impressão do ambiente e recibos de fonte confiável na CI; nenhum artefato de PR pode liberar checks.
+
+22/12/2026 — CI-OPT-J: timing recebe pares run/jobs completos por tentativa em ordem. A primeira começa em created_at; as seguintes em run_started_at. Intervalos anteriores copiados com novos IDs só são descartados se houver sucesso idêntico já observado. Skips não contam como execução. beforeFirstJobMs é atraso inicial, não necessariamente espera pelo lock. activeMs mede união de intervalos; jobMs é soma bruta, não faturamento. Em dados inconsistentes, não publicar métricas.
+
+| Run | Primeira | Repetição | Jobs executados / reaproveitados na segunda | Intervalo excluído |
+|---|---:|---:|---:|---:|
+| 50892827732 | 1h09min30s | 40min15s | 2 / 2 | 2h06min56s |
+| 50908320637 | 1h46min50s | 58min07s | 1 / 1 | 51min35s |
+
+30 testes locais CI-OPT aprovados. Ativação e comparação controlada pendentes. Remover o uso dos módulos consultivos não altera os gates.
+
+22/12/2026 — CI-OPT-B: preview em scripts/ci-smoke-selection.cjs recebe uma listagem JSON independente, relatório, evidência, inventário e adaptador de descoberta. Constrói um filtro literal com projeto, arquivo, hierarquia e título; passar como argumentos sem shell. Só recomenda os IDs quando uma segunda listagem devolve exatamente os mesmos IDs e títulos esperados, incluindo dependências. Erros, divergência, resultados já executados na listagem ou expressão acima de 7000 caracteres exigem integral. Não registrar filtros ou listas brutas. Não usar como autorização de merge.
+
+Ensaio de seleção, não de tempo: Playwright --list --reporter=json em 5e2da51, legado e Vite separadamente. Inventário real, resultados sintéticos: desktop I4-A:34 e Metrics ChoiceField:38, mobile I8-A:106 marcados como falha; demais simulados verdes, dependência auth-setup explícita. Em cada matriz, 4 IDs selecionados de 209. Não é replay dos skips reais do legado. O recorte não pressupõe equivalência entre plataformas. 25 testes locais verdes. Antes de ativar, validar procedência externa, capturar grafo independente e skips reais, isolar artefatos e comprovar equivalência da execução final. Nenhuma mudança nos workflows.
+
+22/12/2026 — Revisão local posterior aos 22 testes iniciais: 23 testes CI-OPT. Em relação ao #367 (5e2da51), preservar no Diário o I4-A e também os consumidores do botão open-log-sheet (choice-field, numeric-field e temporal-field). Despensa preserva app.smoke e generic-dialog além dos quatro do #367. A classificação de módulo continua R3, mas mais de oito specs distintas no conjunto exigem modo full (Diário: 11; Despensa isolada: 6). A lista é diagnóstica, não um filtro em modo full. Cutover pertence a outra configuração; a referência ao botão na matriz precisa ser avaliada separadamente antes de promover. Caminhos desconhecidos continuam integrais. Nenhuma economia de tempo inferida.
+
+22 testes locais de ci-*.test.js, incluindo dados fictícios e navegador simulado. Não há prova de ganho real. Antes da promoção: integrar após estabilização, confrontar relatórios reais sanitizados, testar ausência de seleção indevida e preservar checks integrais, revisão do legado e isolamento. Para voltar à preparação original, não definir a variável. Nenhum módulo consultivo foi ligado ao GitHub Actions.

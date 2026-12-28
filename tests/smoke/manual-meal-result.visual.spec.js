@@ -14,13 +14,13 @@ function fixture(theme) {
           <div data-meal-result-scrim="true"></div>
           <section data-meal-result-sheet="true">
             <button data-meal-result-handle="true" aria-expanded="false" aria-label="Expandir detalhes"><span></span></button>
-            <div data-meal-result-scroll="true">
-              <header data-meal-result-header="true">
+            <header data-meal-result-header="true">
                 <div data-meal-result-thumbnail="true">✓</div>
                 <div><h2>Arroz branco, cozido</h2>
                   <div data-meal-result-confidence-row="true"><span data-meal-result-confidence-badge="true">Alimento verificado</span><span>Alimentos salvos</span></div>
                 </div>
               </header>
+            <div data-meal-result-scroll="true">
               <div data-meal-result-portion="true"><span>Porção</span><div><button>−</button><button data-numeric-field-trigger="true">250 g</button><button>+</button></div></div>
               <div data-meal-result-metrics="true">
                 <div data-meal-result-metric="kcal" data-meal-result-highlight="true"><strong>325</strong><span>kcal</span></div>
@@ -64,8 +64,8 @@ test.describe('CAM-RED-8 shared manual meal result', () => {
       const overlay = page.locator('[data-meal-result-overlay="true"]');
       const sheet = page.locator('[data-meal-result-sheet="true"]');
       const box = await sheet.boundingBox();
-      expect(box.y / 844).toBeGreaterThanOrEqual(0.30);
-      expect(box.height / 844).toBeGreaterThanOrEqual(0.65);
+      expect(Math.abs(box.y - 844 * .30)).toBeLessThan(1);
+      expect(Math.abs(box.height - 844 * .70)).toBeLessThan(1);
       await expect(overlay).toHaveAttribute('data-meal-result-source', 'saved-food');
       await expect(page.getByText('Alimento verificado')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Voltar à busca' })).toBeVisible();

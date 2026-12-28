@@ -1,0 +1,165 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {review}=require('../../scripts/ci-integrated-review.cjs');
+const {digest}=require('../../scripts/ci-job-proof.cjs');
+test('job log diagnostics never echo private responses or arbitrary status text',()=>{
+  const {logFailure}=require('../../scripts/ci-integrated-review.cjs');
+  for(const [err,reason] of [[{code:'ETIMEDOUT'},'timeout'],[{code:'ENOBUFS'},'size'],
+    [{code:'ENOENT'},'client'],[{stderr:Buffer.from('gh: private (HTTP 403)')},'http-403'],
+    [{stderr:'private (HTTP 503)'},'http-5xx'],[{stderr:'private (HTTP 999)'},'unknown'],
+    [Error('private'),'unknown']])assert.equal(logFailure(err),reason);
+});
+
+function fixture(){
+  const repo='org/repo',repository={full_name:repo};
+  const [merge,head,base,checkout,tree]=['a','b','c','d','e'].map(x=>x.repeat(40));
+  const when='2026-12-26T14:00:00Z';
+  const pr={number:7,merged:true,merged_at:when,merge_commit_sha:merge,
+    head:{ref:'feature',repo:repository,sha:head},base:{ref:'main',repo:repository,sha:base}};
+  const data={'pulls/7':pr,['commits/'+merge+'/pulls']:[pr]},logs={};
+  for(const sha of [merge,checkout])data['commits/'+sha]={sha,commit:{tree:{sha:tree}},parents:[{sha:base},{sha:head}]};
+  for(const id of [1,2]){
+    const path='actions/runs/'+id;
+    const run=data[path]={id,repository,head_repository:repository,head_sha:id===1?head:merge,
+      head_branch:id===1?'feature':'main',event:id===1?'pull_request':'push',path:'.github/workflows/ci.yml',
+      run_started_at:when,updated_at:when,run_attempt:1,status:'completed',conclusion:'success'};
+    const jobs=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']
+      .map((name,i)=>({name,id:10*id+i,run_id:id,head_sha:run.head_sha,run_attempt:1,
+        started_at:when,completed_at:when,status:'completed',conclusion:'success',steps:[]}));
+    data[path+'/attempts/1/jobs?per_page=100']={jobs,total_count:jobs.length};
+    for(const [index,runtime] of [[1,'legacy'],[2,'vite']]){
+      const job=jobs[index],legacy=index===1;
+      job.steps.push({name:'Observe '+(legacy?'legacy':'Vite')+' smoke evidence (advisory)',
+        started_at:when,completed_at:when,conclusion:'success'});
+      const key=digest([['GITHUB_REPOSITORY',repo],['GITHUB_RUN_ID',String(id)],
+        ['GITHUB_RUN_ATTEMPT','1'],['GITHUB_JOB',legacy?'test':'vite-smoke']]);
+      const h=digest('input');
+      logs[job.id]={version:2,trusted:false,job:key,tree,checkout:id===1?checkout:merge,runtime,
+        expected:221,clean:legacy?211:221,observed:221,missing:0,pending:legacy?10:0,globalErrors:0,
+        allClean:!legacy,reviewedSkips:legacy?Array.from({length:10},(_,i)=>digest(i)):[],
+        inventoryDigest:h,observedIds:h,workflow:h,buildInputs:h,reportDigest:h,suiteSources:h,environment:h,dependencies:h};
+    }
+  }
+  data['actions/workflows/ci.yml/runs?event=pull_request&per_page=100&head_sha='+head]=
+    {total_count:1,workflow_runs:[data['actions/runs/1']]};
+  return {data,logs,read:()=>review(repo,2,p=>data[p],id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(logs[id]))};
+}
+test('only a fresh verified first-attempt same-tree title merge can use the integration job',()=>{
+  const {candidate}=require('../../scripts/ci-main-integration.cjs');
+  const [sha,head,before,tree]=['a','b','c','e'].map(x=>x.repeat(40));
+  const when='2026-12-26T14:00:00Z';
+  const check=(patch={},mutate=()=>{})=>{
+    const f=fixture();
+    const jobs=f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs;
+    for(const job of jobs){
+      job.runner_name='runner';job.labels=['windows-2022'];
+      const steps=job.id===11?['Run preflight','Run unit tests','Run Worker tests','Run Functions emulator tests',
+        'Run legacy Playwright smoke tests','Fail job when a verification failed']:['Run Vite Playwright smoke tests and CSP'];
+      for(const name of steps)job.steps.push({name,status:'completed',conclusion:'success',
+        started_at:when,completed_at:when});
+    }
+    mutate(f);
+    const git=(cmd,...args)=>{
+      if(cmd==='rev-parse')return sha;
+      if(cmd==='merge-base')return before;
+      if(cmd==='diff')return ['index.html',...(patch.docs||[]),...(args.at(-1)===head&&patch.extraHead?['README.txt']:[])].map(file=>
+        (args.includes('--raw')?':100644 100644 '+before+' '+head+' M\0':'')+file+'\0').join('');
+      if(cmd==='show'&&args[0]==='-s')return [tree,before,head].join(' ');
+      if(patch.color)return '<head>\n  <title>App</title>\n  <meta name="theme-color" content="'+
+        (args[0].startsWith(before)?'#123456':patch.color)+'"/>\n</head>';
+      return '<head>\n  <title>'+(args[0].startsWith(before)?'Old':'New')+'</title>\n</head>';
+    };
+    return candidate({repo:'org/repo',sha,before,git,now:Date.parse(when),
+      inputs:f.logs[11],recent:()=>true,api:p=>p==='branches/main'?{commit:{sha}}:f.data[p],
+      log:id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(f.logs[id]),...patch});
+  };
+  assert.deepEqual(check(),{mode:'integration',pr:7,run:1});
+  assert.equal(check({color:'#abcdef'}).mode,'integration');
+  assert.equal(check({color:'red'}).mode,'full');
+  assert.equal(check({color:'#abcdef',recent:()=>false}).mode,'full');
+  for(const key of ['environment','workflow','dependencies','suiteSources','buildInputs']){
+    const phases=[];
+    assert.equal(check({diagnose:p=>phases.push(p)},f=>f.logs[12][key]=digest('changed')).mode,'full');
+    assert.deepEqual(phases,[key]);
+  }
+  assert.equal(check({docs:['documentation/historico/registro.md','documentation/estado-atual/RESUMO-STATUS.md']}).mode,'integration');
+  assert.equal(check({docs:['documentation/PADRAO-DOCUMENTACAO.md']}).mode,'full');
+  // A cheap diff never authorizes reuse of missing evidence or a stale branch.
+  for(const extra of [{log:()=>''},{log:()=>{throw Error('offline');}},
+    {recent:()=>{throw Error('cadence unavailable');}}])
+    assert.equal(check({color:'#abcdef',...extra}).mode,'full');
+  for(const mutate of [f=>f.data['commits/'+sha].parents.reverse(),
+    f=>f.data['commits/'+sha].commit.tree.sha=digest('other').slice(0,40),
+    f=>f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[2].labels=['ubuntu-latest']])
+    assert.equal(check({color:'#abcdef'},mutate).mode,'full');
+  assert.equal(check({extraHead:true}).mode,'full');
+  for(const time of [undefined,'2026-12-26T13:59:59Z','2026-12-26T14:00:01Z']){
+    assert.equal(check({},f=>{
+      f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[1].steps.at(-1).started_at=time;
+    }).mode,'full');
+  }
+  // A real checkout includes an SVG title in addition to the HTML head.
+  const html=require('node:fs').readFileSync('index.html','utf8');
+  const {classify}=require('../../scripts/ci-impact.cjs');
+  const presentationOnly=(before,after)=>classify([{path:'index.html',status:'M',before,after}]).risk==='R1';
+  const updated=html.replace(/<title>[^<]+<\/title>/,'<title>CI sample title</title>');
+  assert.ok(presentationOnly(html,updated));
+  assert.ok(!presentationOnly(html,updated+'<script></script>'));
+  for(const key of ['globalErrors','missing'])
+    assert.equal(check({},f=>delete f.logs[11][key]).mode,'full');
+  for(const patch of [{recent:()=>false},{inputs:{}},{sha:head},{before:head},{api:()=>null},
+    {now:Date.parse(when)+86400001},{git:()=>''}])assert.equal(check(patch).mode,'full');
+  for(const mutate of [f=>f.logs[12].environment=digest('other'),f=>f.logs[11].reviewedSkips.pop(),
+    f=>f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[1].steps.pop(),
+    f=>f.data['actions/runs/1'].run_attempt++,f=>f.data['pulls/7'].merged=false])
+    assert.equal(check({},mutate).mode,'full');
+});
+
+test('fallback separates unavailable logs from invalid evidence without forwarding raw errors',()=>{
+  const {data}=fixture();
+  for(const [log,stage] of [[()=>{throw Error('private');},'log-read'],[()=>'invalid','log-check']]){
+    const phases=[];
+    assert.deepEqual(review(data['actions/runs/2'].repository.full_name,2,p=>data[p],log,p=>phases.push(p)),{mode:'full',reuse:false,publish:false});
+    assert.deepEqual(phases,['pr-legacy-'+stage]);
+  }
+});
+test('PR/main assertion drift is not confused with deliberate runtime branches',()=>{
+  const {data,logs}=fixture();
+  function run(change){
+    return review('org/repo',2,p=>data[p],id=>{
+      const rows=Array.from({length:220},(_,i)=>'CI_OPT_ASSERTIONS '+JSON.stringify([
+        digest(i),id%10===1&&i<10?null:digest([id%10,i,change&&id===22&&i===12])
+      ]));
+      return ['2026-12-26T14:00:00Z CI_OPT_OBSERVATION '+JSON.stringify(logs[id]),...rows].join('\n');
+    });
+  }
+  const stable=run(false);
+  assert.equal(stable.mode,'matched');
+  assert.equal(stable.assertions.different,210);
+  assert.equal(stable.integrationAssertions.legacy.unverified,10);
+  assert.equal(stable.integrationAssertions.vite.matched,220);
+  const drift=run(true);
+  assert.equal(drift.mode,'divergent');
+  assert.equal(drift.integrationAssertions.vite.different,1);
+  assert.deepEqual(drift.differences,['assertion-drift']);
+  assert.equal(drift.reuse,false);
+});
+
+test('correlate both provider jobs without authorizing reuse or publishing',()=>{
+  const f=fixture();
+  assert.deepEqual(f.read(),{mode:'matched',reuse:false,publish:false,pr:7,run:1,differences:[]});
+  for(const field of ['workflow','buildInputs','suiteSources','dependencies','environment']){
+    const s=fixture();s.logs[22][field]=digest('changed');
+    assert.deepEqual(s.read().differences,[field]);
+  }
+  f.logs[11].reviewedSkips[0]=digest('other');
+  assert.deepEqual(f.read().differences,['exceptions']);
+});
+test('reject incomplete jobs, stale runs, mismatched trees and ambiguous or absent evidence',()=>{
+  for(const change of [f=>f.data['actions/runs/1'].run_attempt++,f=>f.data['actions/runs/2'].event='pull_request',
+    f=>f.logs[11].job=f.logs[21].job,f=>f.logs[12].tree='f'.repeat(40),
+    f=>f.logs[12].missing++,f=>f.logs[22].observedIds=digest('wrong'),f=>delete f.logs[21],
+    f=>f.data['pulls/7'].merged=false,f=>f.data['actions/runs/1'].head_repository={full_name:'fork/other'}]){
+    const f=fixture();change(f);assert.deepEqual(f.read(),{mode:'full',reuse:false,publish:false});
+  }
+});

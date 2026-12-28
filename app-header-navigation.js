@@ -66,6 +66,36 @@
       );
     }
 
+    // The mobile title and desktop library summary share the same source counts.
+    function libraryHeading({ counts, uiText, newFoodOpen, setNewFoodOpen }, mobile) {
+      const [foods, meals, supplements] = counts;
+      const title = uiText("Alimentos", "Foods", "Alimentos");
+      if (mobile) {
+        const labels = [
+          foods === 1 ? uiText("alimento","food","alimento") : uiText("alimentos","foods","alimentos"),
+          meals === 1 ? uiText("refeição","meal","comida") : uiText("refeições","meals","comidas"),
+          supplements === 1 ? uiText("suplemento","supplement","suplemento") : uiText("suplementos","supplements","suplementos")
+        ];
+        return h("div", { className: "foods-heading" },
+          h("div", null, h("h1", { "data-header-title": true }, title),
+            h("p", null, counts.map((n, i) => h("span", { key: i }, n, " ", labels[i])))),
+          h("button", { type:"button", className:"pantry-library-new-button", "aria-expanded":newFoodOpen,
+            onClick: () => setNewFoodOpen(open => !open) },
+            newFoodOpen ? uiText("Fechar","Close","Cerrar") : uiText("+ Novo","+ New","+ Nuevo")));
+      }
+      const saved = foods === 1 ? uiText("salvo","saved","guardado") : uiText("salvos","saved","guardados");
+      const models = meals === 1 ? uiText("modelo","template","modelo") : uiText("modelos","templates","modelos");
+      return h("div", { className:"foods-heading", "data-header-status-chip":"true" },
+        h("div", {className:"foods-intro"}, icon(tabPaths.despensa,24),
+          h("div",null,h("h1",null,title),h("p",null,uiText(
+            "Organize alimentos, refeições salvas e suplementos para reutilizar no Diário.",
+            "Organize foods, saved meals and supplements to reuse in the Diary.",
+            "Organiza alimentos, comidas guardadas y suplementos para reutilizarlos en el Diario.")))),
+        h("div", {className:"foods-stats"},
+          h("div",null,h("span",null,title),h("strong",null,foods," ",saved)),
+          h("div",null,h("span",null,uiText("Refeições","Meals","Comidas")),h("strong",null,meals," ",models))));
+    }
+
     // Geometry from DiaryTimeline.dc.html. Localized labels supply accessible names.
     const tabPaths = {
       diario: "M8 3h8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM8 8h8M8 12h8M8 16h5",
@@ -262,6 +292,7 @@
       return h("div", {
         role: "status",
         "aria-live": "polite",
+        "data-weigh-in-notice": content.presentation === "weigh-in" ? "true" : undefined,
         "data-app-notification": content.actionLabel ? "action" : "status",
         style: {
           margin: "8px 16px 0",
@@ -363,6 +394,8 @@
         "data-diary-top": date ? "true" : undefined,
         "data-section-header": section ? "true" : undefined,
         "data-app-header": "true",
+        inert: props.backgroundOnly ? "" : undefined,
+        "aria-hidden": props.backgroundOnly || undefined,
         "data-active-tab": activeTab,
         style: {
           background: "var(--surface)",
@@ -392,9 +425,10 @@
           width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
           strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true
         }, h("path", { d: "M6 9l6 6 6-6" })))
-      ) : section ? h("h1", { "data-header-title": "true" }, section.label) : h("div", null,
+      ) : props.library && isMobileView ? libraryHeading(props.library, true) : section ? h("h1", { "data-header-title": "true" }, section.label) : h("div", null,
         h("div", {
           "data-header-title": "true",
+          className: title === "Trofia" ? "trofia-wordmark trofia-header-brand" : undefined,
           style: {
             fontSize: 17,
             fontWeight: 600,
@@ -528,7 +562,9 @@
         }, h("span", { style: { fontSize: 16 } }, ""), h("span", null, darkModeLabel)),
         menuActions.map(renderMenuAction)
         )
-      ))), isMobileView && props.weekNode, !date && !section && h("div", {
+      ))), isMobileView && props.weekNode,
+      props.library && !isMobileView && libraryHeading(props.library, false),
+      !props.library && !date && !section && h("div", {
         "data-header-status-chip": "true",
         style: {
           display: "flex",
@@ -602,7 +638,7 @@
         : h(React.Fragment, null,
           h("span", null, props.weightLabel, h("strong", null, currentWeight, " kg")),
           bmi && h("span", null, bmiLabel, h("strong", null, bmi)))))),
-      activeTab === "diario" && renderNavigation({
+      !props.backgroundOnly && activeTab === "diario" && renderNavigation({
         activeTab,
         isMobileView,
         navItems,
@@ -612,7 +648,7 @@
         isAddOpen,
         diaryPlacement: true
       }),
-      !date && !section && miniProgressItems.length > 0 && h("div", {
+      !props.library && !date && !section && miniProgressItems.length > 0 && h("div", {
         style: {
           display: activeTab === "diario" ? "none" : "flex",
           gap: isMobileView ? 10 : 18,
@@ -624,7 +660,7 @@
           order: 3
         }
       }, miniProgressItems.map(item => renderMiniProgress(item, isMobileView))),
-      !section && summaryNode,
+      !props.library && !section && summaryNode,
       renderGoalToast(goalToast, isMobileView),
       renderNotification(notification),
       activeTab !== "diario" && renderNavigation({

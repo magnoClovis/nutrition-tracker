@@ -42,6 +42,13 @@
       return LANGUAGE_OPTIONS.some(option => option.code === lang) ? lang : "pt";
     }
 
+    // Restoring an existing session should keep the language shown on this
+    // device. An explicit sign-in still loads the account preference first.
+    function restoredLanguage(local, remote) {
+      return LANGUAGE_OPTIONS.some(option => option.code === local)
+        ? local : normalizeLanguage(remote);
+    }
+
     /**
      * Returns the UI metadata for a normalized language.
      *
@@ -971,6 +978,7 @@
     return {
       LANGUAGE_OPTIONS,
       normalizeLanguage,
+      restoredLanguage,
       getLanguageOption,
       pickLang,
       getLocalizedValue,

@@ -130,3 +130,12 @@ contractTest("labels the five-gram goal as salt rather than sodium in every lang
   assert.equal(STRINGS.es.salt, "Sal");
   assert.equal(STRINGS.es.goalSalt, "Sal (g)");
 });
+
+contractTest("restored session keeps the device language and falls back to the account", ({ restoredLanguage }) => {
+  for (const local of ["pt", "es", "en"]) {
+    for (const remote of ["pt", "es", "en", null]) assert.equal(restoredLanguage(local, remote), local);
+  }
+  assert.equal(restoredLanguage(null, "es"), "es");
+  assert.equal(restoredLanguage("invalid", "en"), "en");
+  assert.equal(restoredLanguage(null, null), "pt");
+});

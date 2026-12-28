@@ -109,13 +109,18 @@
       return React.createElement('div', {
         style: {
           minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center',
-          background:'var(--bg,#111)', padding:20
+          background:'var(--surface-page,#f2f1ed)', padding:20, boxSizing:'border-box',
+          '--surface':'var(--surface-block,#fff)',
+          '--text1':'var(--text-primary,#1c1c1a)',
+          '--text2':'var(--text-secondary,#575750)',
+          '--accent':'var(--accent-action-text,#27500a)',
+          '--border2':'var(--border-soft,#96968c)'
         }
       },
         React.createElement('div', {
           style: {
             background:'var(--surface,#fff)', borderRadius:20, padding:'36px 28px',
-            width:'100%', maxWidth:420, textAlign:'center',
+            width:'100%', maxWidth:420, textAlign:'center',boxSizing:'border-box',overflowWrap:'anywhere',
             boxShadow:'0 8px 40px rgba(0,0,0,0.5)',
             border:'1px solid var(--border2,#333)'
           }
@@ -182,7 +187,7 @@
             style:{
               width:'100%', padding:'12px', borderRadius:10, marginBottom:12,
               background:'var(--accent,#7ec87e)', border:'none',
-              color:'#111', fontSize:13, fontWeight: 600,
+              color:'var(--accent-action-bg,#eaf3de)', fontSize:13, fontWeight: 600,
               cursor:'pointer', fontFamily:'inherit', letterSpacing:0.5
             }
           }, localize('Reenviar email de verifica\xe7\xe3o', 'Resend verification email', 'Reenviar correo de verificaci\xF3n')),

@@ -185,3 +185,10 @@ contractTest("propagates neutral HTTP and network failures for the React layer t
   const networkFailure = createFixture(api, [new TypeError("network unavailable")]);
   await assert.rejects(networkFailure.api.getProductByBarcode("123"), /network unavailable/);
 });
+
+contractTest("RV-18 distinguishes malformed search responses from a valid empty result", async api => {
+  for (const body of [{}, {products:null}, {products:{}}]) {
+    const fixture = createFixture(api,[response(body)]);
+    await assert.rejects(fixture.api.searchProducts("rice"), /Open Food Facts/);
+  }
+});

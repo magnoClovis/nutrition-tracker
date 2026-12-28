@@ -9,6 +9,7 @@ const {
   missingCredentialsMessage,
 } = require('./test-credentials');
 const {
+  reviewDishDescription,
   dismissTutorialIfVisible,
   expectNoCriticalErrors,
   selectEarlierDiaryDate,
@@ -20,8 +21,9 @@ const {
 test.describe('I4-B Add sheet orchestration', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
-  async function openIsolatedApp(browser, baseURL, viewport) {
+  async function openIsolatedApp(browser, baseURL, viewport, firstReader = false) {
     const context = await browser.newContext({
       baseURL,
       viewport,
@@ -30,16 +32,23 @@ test.describe('I4-B Add sheet orchestration', () => {
     await installCiAppCheckForContext(context);
     const page = await context.newPage();
     await interceptOptionalExternalApis(page);
-    const errors = await openApp(page);
-    await dismissTutorialIfVisible(page);
-    return { context, errors, page };
+    if (firstReader) require('./auth-retry.cjs').track(page, test.info(), AUTH_STATE_PATH, AUTH_STATE_PATH);
+    try {
+      const errors = await openApp(page);
+      await dismissTutorialIfVisible(page);
+      return { context, errors, page };
+    } catch (error) {
+      await context.close();
+      throw error;
+    }
   }
 
-  async function openManualAdd(page, route = 'manual') {
+  async function openManualAdd(page, route = 'manual', action) {
     await dismissTutorialIfVisible(page);
-    const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
+    const addButton = action ?? page.locator('[data-tutorial="open-log-sheet"]:visible').first();
     await expect(addButton).toBeVisible();
-    await addButton.evaluate(button => button.click());
+    if (action) await addButton.click();
+    else await addButton.evaluate(button => button.click());
     const createMenu = page.locator('[data-diary-create-menu]:visible');
     await expect(createMenu).toBeVisible();
     await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
@@ -91,9 +100,38 @@ test.describe('I4-B Add sheet orchestration', () => {
     }
   }
 
+  test('RV-11 keeps the draft on return and reviews the estimate before logging', async ({ page }) => {
+    await interceptOptionalExternalApis(page, { legacyDish: true });
+    const errors = await openApp(page);
+    const setTheme = await require('./ui-field-preparation.cjs')(page, {defaultDarkFlag:false});
+    for (const theme of ['light', 'dark']) {
+      await setTheme(theme);
+      const sheet = await openManualAdd(page, 'describe');
+      await expect(page.locator('[data-app-header][data-active-tab="diario"][inert]')).toHaveCount(1);
+      const draft = sheet.locator('#dish-description');
+      await expect(draft).toHaveValue('');
+      await expect(draft).toHaveCSS('height', '120px');
+      await expect(sheet.locator('[data-add-orchestration-header]')).toHaveCount(0);
+      await draft.fill('Arroz '.repeat(80));
+      await sheet.locator('.description-hints button').first().click();
+      const value = 'Arroz '.repeat(80).trim() + ', cerca de 1 prato';
+      await expect(draft).toHaveValue(value);
+      await sheet.locator('[data-add-close]').click();
+      await page.locator('[data-create-menu-option="describe"]').click();
+      await expect(draft).toHaveValue(value);
+      await reviewDishDescription(page);
+      await expect(sheet.locator('[data-estimate-field="dishName"]')).toHaveValue('Rice');
+      await sheet.getByRole('button', { name: 'Editar descrição', exact: true }).click();
+      await expect(draft).toHaveValue('Rice 120 g');
+      await draft.press('Escape');
+      await page.locator('[data-create-menu-close]').click();
+    }
+    await expectNoCriticalErrors(errors);
+  });
+
   test('keeps destination, time, repeat and manual entry in the approved sheet hierarchy', async ({ page }) => {
     test.setTimeout(90000);
-    await interceptOptionalExternalApis(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
 
     for (const [language, copy] of [
@@ -103,6 +141,7 @@ test.describe('I4-B Add sheet orchestration', () => {
     ]) {
       await setAppLanguage(page, language);
       const sheet = await openManualAdd(page, 'describe');
+      await reviewDishDescription(page);
       const header = sheet.locator('[data-add-orchestration-header]');
       await expect(header).toBeVisible();
       await expect(header).toContainText(copy[0]);
@@ -133,7 +172,13 @@ test.describe('I4-B Add sheet orchestration', () => {
       { width: 1280, height: 850 },
     ]) {
       await page.setViewportSize(viewport);
-      const sheet = await openManualAdd(page);
+      // React replaces the navigation button with the desktop meal action on resize.
+      const addAction = viewport.width < 1024
+        ? page.locator('[data-diary-nav-add="true"]')
+        : page.locator('.desktop-meals [data-diary-global-add] [data-tutorial="open-log-sheet"]');
+      await expect(addAction).toBeVisible();
+      await expect(addAction).toHaveAttribute('aria-expanded', 'false');
+      const sheet = await openManualAdd(page, 'manual', addAction);
       await sheet.evaluate(node => Promise.all(
         node.getAnimations().map(animation => animation.finished.catch(() => undefined))
       ));
@@ -177,7 +222,7 @@ test.describe('I4-B Add sheet orchestration', () => {
   });
 
   async function exerciseRecentMeal(browser, baseURL, verifyPersistence, mobile = false) {
-    const snapshotReader = await openIsolatedApp(browser, baseURL);
+    const snapshotReader = await openIsolatedApp(browser, baseURL, undefined, true);
     const dates = await snapshotReader.page.evaluate(() => {
       const today = window.DateUtils.localToday();
       return Array.from({length: 14}, (_, i) => window.DateUtils.addCivilDays(today, -i - 1));

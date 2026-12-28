@@ -17,6 +17,7 @@ concurrency:
   # newly-triggered authenticated CI remains queued until the local holder
   # cancels the lease during teardown.
   group: nutrition-authenticated-suite
+  queue: max
   cancel-in-progress: false
 
 jobs:

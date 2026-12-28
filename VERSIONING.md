@@ -2,6 +2,15 @@
 
 Este documento registra os marcos de versão aprovados a partir da `0.9.0-beta`. Ele é uma referência de planejamento: cada checkpoint continua sujeito à Tarefa 0, validação, CI autenticado e decisão de publicação correspondentes.
 
+## Distribuição interna de Android · 21/12/2026
+
+| Código | Versão | Evidência e alcance |
+| --- | --- | --- |
+| 38 | 0.11.0-beta | Publicada em 20/12/2026 somente no teste interno. Build 22c552a sobre 593e2ae, conferido no Galaxy. Não contém os ajustes da auditoria RV-35. |
+| 39 | Planejada | Autorizada para teste interno após validação do conjunto integrado com #361. Não gerada, não enviada e sem instalação autorizada nesta etapa. |
+
+O pacote 38 foi assinado na árvore de release separada. Seu SHA-256 é `2334cf344391556da3f2325effefe0bab0af6b40d27884b5982577559e216475`. O código no Gradle da árvore de desenvolvimento não indica a versão disponível na Play Store. A distribuição interna não implica publicação em produção ou atualização do Pages.
+
 ## Convenção
 
 - Versões beta usam o formato `X.Y.Z-beta` no `package.json`, `package-lock.json` e Android `versionName`.

@@ -49,6 +49,12 @@ test('ignores only the expected headless reCAPTCHA and App Check exchange errors
     'https://world.openfoodfacts.org/api/v3/product/123.json'
   ), true);
   assert.equal(isIgnorableConsoleError(optionalFoodApi503, 'https://example.com/api'), false);
+  const chromium503 = optionalFoodApi503.replace('()', '(Service Unavailable)');
+  const search = 'https://world.openfoodfacts.org/cgi/search.pl';
+  assert.equal(isIgnorableConsoleError(chromium503, search), true);
+  assert.equal(isIgnorableConsoleError(chromium503, 'https://world.openfoodfacts.org.example.com/cgi/search.pl'), false);
+  assert.equal(isIgnorableConsoleError(chromium503.replace('503', '500'), search), false);
+  assert.equal(isIgnorableConsoleError(chromium503.replace('Service Unavailable', 'unexpected'), search), false);
 });
 
 test('redacts variable URL segments, query, credentials and unknown hosts', () => {

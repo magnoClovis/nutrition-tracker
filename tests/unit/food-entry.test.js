@@ -171,6 +171,7 @@ contractTest("builds and totals templates with snapshot, legacy, pantry, and mis
 
   const entries = templateEntries(template);
   assert.equal(entries.length, 4);
+  assert.ok(entries.every(entry=>entry.time==="12:34"));
   assert.equal(entries[0].protein, 10);
   assert.match(entries[1].id, /^entry-/);
   assert.equal(entries[1].qty, 2);

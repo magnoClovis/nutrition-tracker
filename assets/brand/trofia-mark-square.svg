@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+<title id="title">Trofia</title>
+<defs>
+<linearGradient id="leaf35" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop stop-color="#124434"/>
+<stop offset="1" stop-color="#327c50"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="72" height="72" rx="0" fill="url(#leaf35)"/>
+<g transform="translate(1.2159999999999982 5.8195599999999965) scale(0.34484000000000004)">
+<path fill="#fff9de" d="M36 50C59 40 88 43 122 45C115 52 111 62 111 75V150C92 148 84 139 84 120V73C62 75 42 78 36 50Z"/>
+<g transform="translate(118 73) scale(1 1.13)">
+<g transform="translate(-118 -74) scale(1)">
+<path fill="#bcec80" d="M118 74C121 49 137 40 173 44C166 68 148 77 118 74Z"/>
+</g>
+</g>
+</g>
+</svg>

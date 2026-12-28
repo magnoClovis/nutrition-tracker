@@ -16,18 +16,7 @@ const {
 test.describe('authenticated Metrics ChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
-
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   async function openNutritionProfile(page, labels = { metrics: /M.tricas/i, goals: 'Metas' }) {
     await clickByTutorialKeyOrText(page, 'tab-metricas', labels.metrics);
@@ -39,10 +28,10 @@ test.describe('authenticated Metrics ChoiceField visual contract', () => {
     test.setTimeout(90000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page, {defaultDarkFlag:false});
 
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
       await openNutritionProfile(page);
 
       const profile = page.locator('[data-tutorial="nutrition-profile"]');
@@ -57,7 +46,7 @@ test.describe('authenticated Metrics ChoiceField visual contract', () => {
       const sheet = page.locator('[data-choice-field-sheet="true"]');
       await expect(sheet).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Atividade física', exact: true })).toBeVisible();
-      await expect(sheet.locator('[role="option"]')).toHaveCount(5);
+      await expect(sheet.locator('[role="radio"]')).toHaveCount(5);
       await expect(sheet.locator('[data-choice-field-option-description="true"]')).toHaveCount(5);
 
       const styles = await page.evaluate(() => {
@@ -74,18 +63,21 @@ test.describe('authenticated Metrics ChoiceField visual contract', () => {
         };
       });
 
-      expect(styles.triggerRadius).toBe('14px');
-      expect(styles.sheetRadius).toBe('22px');
-      expect(styles.sheetBackdrop).not.toBe('none');
-      expect(styles.sheetBackground).not.toBe('rgba(0, 0, 0, 0)');
+      expect(styles.triggerRadius).toBe('0px');
+      expect(styles.sheetRadius).toBe('28px');
+      expect(styles.sheetBackdrop).toBe('none');
+      expect(styles.sheetBackground).toBe(styles.triggerBackground);
       expect(styles.scrollWidth).toBe(styles.viewportWidth);
-      expect(styles.triggerBackground).toBe(theme === 'light' ? 'rgb(247, 246, 242)' : 'rgb(38, 38, 36)');
-      await expect(activityTrigger.locator('[data-choice-field-chevron] path')).toHaveAttribute('stroke-width', '1.35');
+      expect(styles.triggerBackground).toBe(theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(28, 28, 26)');
+      await expect(activityTrigger.locator('[data-choice-field-chevron] path')).toHaveAttribute('stroke-width', '1.9');
 
-      const selectedActivity = sheet.locator('[role="option"][aria-selected="true"]').first();
+      const selectedActivity = sheet.locator('[role="radio"][aria-checked="true"]').first();
       await expect(selectedActivity).toBeVisible();
       const selectedActivityLabel = await selectedActivity.locator('[data-choice-field-option-label]').innerText();
-      await expect(selectedActivity.locator('[data-choice-field-selection] path')).toHaveAttribute('stroke-width', '1.45');
+      await expect(sheet.getByRole('radio', {checked:true})).toHaveCount(1);
+      await expect(selectedActivity.locator('[data-choice-radio]')).toHaveCSS('width','22px');
+      await expect(selectedActivity).toHaveCSS('min-height','60px');
+      await expect(selectedActivity).toHaveCSS('border-radius','16px');
       await selectedActivity.click();
       await expect(sheet).toHaveCount(0);
       await expect(activityTrigger).toContainText(selectedActivityLabel);
@@ -93,9 +85,9 @@ test.describe('authenticated Metrics ChoiceField visual contract', () => {
       await goalTrigger.click();
       await expect(sheet).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Objetivo', exact: true })).toBeVisible();
-      await expect(sheet.locator('[role="option"]')).toHaveCount(3);
+      await expect(sheet.locator('[role="radio"]')).toHaveCount(3);
       await expect(sheet.locator('[data-choice-field-option-description="true"]')).toHaveCount(3);
-      const selectedGoal = sheet.locator('[role="option"][aria-selected="true"]').first();
+      const selectedGoal = sheet.locator('[role="radio"][aria-checked="true"]').first();
       await expect(selectedGoal).toBeVisible();
       const selectedGoalLabel = await selectedGoal.locator('[data-choice-field-option-label]').innerText();
       await selectedGoal.click();
@@ -123,7 +115,7 @@ test.describe('authenticated Metrics ChoiceField visual contract', () => {
       await expect(goalTrigger).toBeVisible();
       await goalTrigger.click();
       await expect(page.getByRole('heading', { name: language.field, exact: true })).toBeVisible();
-      await expect(page.getByRole('option').filter({ hasText: language.option }).first()).toBeVisible();
+      await expect(page.getByRole('radio').filter({ hasText: language.option }).first()).toBeVisible();
       await page.locator('[data-choice-field-close]').click();
     }
 

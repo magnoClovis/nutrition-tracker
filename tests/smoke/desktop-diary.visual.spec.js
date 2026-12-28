@@ -19,12 +19,13 @@ const {
 test.describe('D2 desktop Diary composition', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   const CONTROLLED_MEAL_NAME = 'D2 controlled visual meal';
   const FILLED_DAY_OFFSET = -14;
   const EMPTY_DAY_OFFSET = -15;
 
-  async function openIsolatedApp(browser, baseURL) {
+  async function openIsolatedApp(browser, baseURL, firstReader = false) {
     const context = await browser.newContext({
       baseURL,
       storageState: AUTH_STATE_PATH,
@@ -32,9 +33,15 @@ test.describe('D2 desktop Diary composition', () => {
     await installCiAppCheckForContext(context);
     const page = await context.newPage();
     await interceptOptionalExternalApis(page);
-    const errors = await openApp(page);
-    await dismissTutorialIfVisible(page);
-    return { context, errors, page };
+    if (firstReader) require('./auth-retry.cjs').track(page, test.info(), AUTH_STATE_PATH, AUTH_STATE_PATH);
+    try {
+      const errors = await openApp(page);
+      await dismissTutorialIfVisible(page);
+      return { context, errors, page };
+    } catch (error) {
+      await context.close();
+      throw error;
+    }
   }
 
   async function readDailyLog(page, date) {
@@ -236,7 +243,7 @@ test.describe('D2 desktop Diary composition', () => {
   test('uses the approved empty and filled layout at 1280, 1440, and 1920px in both themes', async ({ browser }, testInfo) => {
     test.setTimeout(420000);
     const baseURL = testInfo.project.use.baseURL;
-    const snapshotReader = await openIsolatedApp(browser, baseURL);
+    const snapshotReader = await openIsolatedApp(browser, baseURL, true);
     const filledDate = await readLocalCivilDate(snapshotReader.page, FILLED_DAY_OFFSET);
     const emptyDate = await readLocalCivilDate(snapshotReader.page, EMPTY_DAY_OFFSET);
     const controlledFilledLog = {
@@ -280,17 +287,18 @@ test.describe('D2 desktop Diary composition', () => {
       const { page, errors } = visualContext;
       await setAppLanguage(page, 'pt');
 
-      for (const width of [1280, 1440, 1920]) {
+      const {diaryLayouts}=require('./ci-preparation.cjs');
+      const layouts=diaryLayouts(process.env.TROFIA_DIARY_LAYOUT_MODE);
+      for (const {width,theme,reload} of layouts) {
         await page.setViewportSize({ width, height: 1000 });
-        for (const theme of ['light', 'dark']) {
-          await setTheme(page, theme);
-          for (const state of ['filled', 'empty']) {
-            await showControlledDiaryState(page, state, {
-              filled: filledDate,
-              empty: emptyDate,
-            });
-            await expectDesktopGeometry(page, state);
-          }
+        if (reload) await setTheme(page, theme);
+        else await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        for (const state of ['filled', 'empty']) {
+          await showControlledDiaryState(page, state, {
+            filled: filledDate,
+            empty: emptyDate,
+          });
+          await expectDesktopGeometry(page, state);
         }
       }
 
@@ -306,8 +314,18 @@ test.describe('D2 desktop Diary composition', () => {
   test('keeps the three mobile targets and one training switch', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await interceptOptionalExternalApis(page);
+    // This checks the mobile composition, not switching languages. Prepare
+    // the local preference before navigation, without writing the shared account.
+    await page.addInitScript(() => {
+      if (window === window.top && location.pathname.endsWith('/index.html')) {
+        localStorage.setItem('appLang', 'pt');
+      }
+    });
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    await dismissTutorialIfVisible(page);
+    await expect(page.locator('[data-tutorial="tab-diario"]:visible')).toHaveText('Diário');
+    await expect(page.locator('[data-mobile-summary]:visible')).toHaveCount(1);
+    await expect(page.locator('[data-metric-category]:visible')).toHaveCount(3);
     const keys = await page.locator('[data-metric-category]:visible').evaluateAll(nodes =>
       nodes.map(node => node.getAttribute('data-metric-category'))
     );

@@ -85,7 +85,9 @@ contractTest("returns null without a review and renders the current assessment s
   const modal = MealReviewModal(baseProps());
   const copy = textContent(modal);
   assert.equal(modal.props["data-theme"], "dark");
-  assert.match(copy, /4\.25/);
+  assert.match(copy, /4,25/);
+  assert.match(textContent(MealReviewModal(baseProps({lang:"es"}))), /4,25/);
+  assert.match(textContent(MealReviewModal(baseProps({lang:"en"}))), /4\.25/);
   assert.match(copy, /Adequação ao restante do dia/);
   assert.match(copy, /Bem alinhada/);
   assert.match(copy, /Confiança dos dados: Alta · 95% de cobertura/);

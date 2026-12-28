@@ -2,6 +2,8 @@
 
 ## 26/12/2026 — C26-B-MSG, somente local
 
+28/12/2026 — Catálogo e rotação preservados em 53e3cd9. Integração local com d03ab4c (#402): único conflito no contador de hooks do controlador. Preservados testes RV e de notificações; 167 estados, 46 efeitos e 36 refs (dois efeitos e duas refs novos). Falha inicial do teste de câmera na dependência instalada sem o patch atualizado da main; npm run postinstall reaplicou o patch oficial 8.0.1 apenas nesta cópia. 1.959 unitários aprovados sem pulos, build Vite verificado (17 arquivos, aviso de tamanho), preflight sem avisos. Faltam CI do candidato e prova física Android. Sem alteração de serviços.
+
 28/12/2026 — Retomada autorizada do #329: preservar o lote local, integrar a main com CI incremental, validar os consumidores e submeter o candidato integrado. Busca por localReminderRuntime, buildLocalReminderPlan, REMINDER_COPY e createReminderRotation em src, tests e scripts: entrada, adaptador, modelo, rotação e dois testes unitários. 34/34 aprovações antes da integração; sem prova física ou CI do novo candidato.
 
 Simulação de HEAD 8c7c039 com origin/main 067208f (exclui alterações não commitadas): conflito em tests/unit/nutrition-tracker-controller.test.js. Preservar os contratos da UIUX e recompor as contagens observadas na função integrada (167 estados, 46 efeitos, 36 refs). Em memória, com os arquivos de ambas as frentes e leitura do controlador integrado inclusive pelos casos que usam readFileSync, 104/104 passaram. A primeira simulação ainda lia o controlador antigo do disco e falhou; não equivale a teste de integração da árvore completa. Revalidar na sincronização.

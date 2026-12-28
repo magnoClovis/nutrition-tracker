@@ -5,7 +5,6 @@ const {
   missingCredentialsMessage,
 } = require('./test-credentials');
 const {
-  dismissTutorialIfVisible,
   expectNoCriticalErrors,
   interceptOptionalExternalApis,
   openApp,
@@ -15,6 +14,7 @@ const {
 test.describe('authenticated NumericField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   const food = {
     id: 'numeric-field-food',
@@ -50,18 +50,7 @@ test.describe('authenticated NumericField visual contract', () => {
     }, foods);
   }
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appThemeDefaultDarkV1', '1');
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
+  const prepareThemes = require('./ui-field-preparation.cjs');
 
   test('RV-10 searches, selects and reviews without committing in both themes', async ({page}, testInfo) => {
     await page.setViewportSize(testInfo.project.name === 'desktop-chromium' ? {width:1440, height:900} : {width:396, height:878});
@@ -71,9 +60,9 @@ test.describe('authenticated NumericField visual contract', () => {
     ]);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await prepareThemes(page);
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
       await page.locator('[data-tutorial="open-log-sheet"]:visible').first().click();
       await page.locator('[data-create-menu-option="manual"]').click();
       const tray = page.locator('[data-search-tray]');
@@ -138,7 +127,7 @@ test.describe('authenticated NumericField visual contract', () => {
     await installPantryFixture(page);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await prepareThemes(page);
 
     const cases = [
       [{ width: 1280, height: 850 }, 'light'],
@@ -149,10 +138,10 @@ test.describe('authenticated NumericField visual contract', () => {
 
     for (const [viewport, theme] of cases) {
       await page.setViewportSize(viewport);
-      await setTheme(page, theme);
+      await setTheme(theme);
       const trigger = await openQuantityField(page);
       await expect(page.locator('[data-app-main="adicionar"] input[type="number"]:visible')).toHaveCount(0);
-      await expect(page.getByRole('heading', { name: 'Quantidade total', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Digite a quantidade', exact: true })).toBeVisible();
 
       const styles = await page.evaluate(() => {
         const triggerNode = document.querySelector('#meal-result-total-grams-trigger');
@@ -162,6 +151,11 @@ test.describe('authenticated NumericField visual contract', () => {
         const valueStyle = getComputedStyle(valueNode);
         return {
           triggerBackground: getComputedStyle(triggerNode).backgroundColor,
+          footerVisible: getComputedStyle(document.querySelector('[data-meal-result-footer]')).visibility === 'visible',
+          modal: sheetNode.matches(':modal'),
+          valueHeight: valueNode.getBoundingClientRect().height,
+          keyRadius: getComputedStyle(sheetNode.querySelector('[data-numeric-keypad-grid] button')).borderRadius,
+          sheetWidth: sheetNode.getBoundingClientRect().width,
           sheetRadius: sheetStyle.borderTopLeftRadius,
           sheetBackdrop: sheetStyle.backdropFilter || sheetStyle.webkitBackdropFilter,
           valueBackground: valueStyle.backgroundColor,
@@ -172,19 +166,32 @@ test.describe('authenticated NumericField visual contract', () => {
       });
 
       expect(styles.sheetRadius).toBe('28px');
-      expect(styles.sheetBackdrop).not.toBe('none');
+      expect(styles.sheetBackdrop).toBe('none');
+      expect(styles.valueHeight).toBe(86);
+      expect(styles.keyRadius).toBe('16px');
+      expect(styles.sheetWidth).toBe(viewport.width >= 1024 ? 500 : viewport.width);
+      expect(styles.modal).toBe(true);
+      expect(styles.footerVisible).toBe(viewport.width < 1024);
       expect(styles.scrollWidth).toBe(styles.viewportWidth);
       if (theme === 'light') {
         expect(styles.triggerBackground).toBe('rgb(247, 246, 242)');
-        expect(styles.valueBackground).toBe('rgb(247, 246, 242)');
-        expect(styles.valueColor).toBe('rgb(28, 28, 26)');
+        expect(styles.valueBackground).toBe('rgb(234, 243, 222)');
+        expect(styles.valueColor).toBe('rgb(39, 80, 10)');
       } else {
         expect(styles.triggerBackground).toBe('rgb(38, 38, 36)');
-        expect(styles.valueBackground).toBe('rgb(38, 38, 36)');
-        expect(styles.valueColor).toBe('rgb(241, 239, 232)');
+        expect(styles.valueBackground).toBe('rgb(23, 52, 4)');
+        expect(styles.valueColor).toBe('rgb(151, 196, 89)');
       }
       const keypadValue = page.locator('[data-numeric-keypad-value="true"]');
-      await expect(keypadValue).toHaveAttribute('data-state', 'neutral');
+      await expect(keypadValue).toHaveAttribute('data-state', 'valid');
+      await page.keyboard.type('2,5');
+      await expect(keypadValue).toHaveText('2,5');
+      await page.keyboard.press('Backspace');
+      await expect(keypadValue).toHaveText('2,');
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+      await expect(trigger).toContainText('100');
+      await trigger.click();
       await expect(page.locator('[data-numeric-keypad-error="true"]')).toHaveCount(0);
 
       for (let index = 0; index < 3; index += 1) {
@@ -240,9 +247,9 @@ test.describe('authenticated NumericField visual contract', () => {
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
     const languages = [
-      ['pt', 'Quantidade total', 'Separador decimal'],
-      ['en', 'Total amount', 'Decimal separator'],
-      ['es', 'Cantidad total', 'Separador decimal'],
+      ['pt', 'Digite a quantidade', 'Separador decimal'],
+      ['en', 'Enter quantity', 'Decimal separator'],
+      ['es', 'Introduce la cantidad', 'Separador decimal'],
     ];
 
     for (const [language, title, decimalLabel] of languages) {

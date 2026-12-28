@@ -6,6 +6,7 @@ const {
   missingCredentialsMessage,
 } = require('./test-credentials');
 const {
+  reviewDishDescription,
   dismissTutorialIfVisible,
   expectNoCriticalErrors,
   interceptOptionalExternalApis,
@@ -16,6 +17,7 @@ const {
 test.describe('authenticated ChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   async function openAddScreen(page) {
     await dismissTutorialIfVisible(page);
@@ -27,29 +29,18 @@ test.describe('authenticated ChoiceField visual contract', () => {
     const route = 'describe';
     await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
-  }
-
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await reviewDishDescription(page);
   }
 
   test('matches the approved light/dark sheet on desktop and mobile', async ({ page }) => {
     test.setTimeout(60000);
     await installPantryFixture(page);
-    await interceptOptionalExternalApis(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page, {defaultDarkFlag:false});
 
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
       await openAddScreen(page);
 
       const trigger = page.locator('#manual-meal-choice-trigger, #describe-meal-choice-trigger');
@@ -140,13 +131,17 @@ test.describe('authenticated ChoiceField visual contract', () => {
       await expect(sheet).toHaveCount(0);
 
       const usesFrozenLegacyLoader = await page.locator('script[src*="app.js"]').count() > 0;
-      if (!usesFrozenLegacyLoader) {
+      const {requireModular} = require('./runtime-contract.cjs');
+      if (requireModular(test.info(),!usesFrozenLegacyLoader)) {
         await page.locator('[data-add-mode="image"]').click();
         const imageScreen = page.locator('[data-image-meal-screen="true"]');
         await expect(imageScreen.locator('[data-image-meal-state="empty"]')).toBeVisible();
         // The image-flow ChoiceField now belongs exclusively to the approved
         // CAM-RED-7 result footer, which has its own focused visual contract.
         await expect(imageScreen.locator('#image-meal-category-trigger')).toHaveCount(0);
+        // The image picker owns its close button until it returns to Add.
+        await imageScreen.getByRole('button', { name: 'Fechar', exact: true }).click();
+        await expect(imageScreen).toHaveCount(0);
       }
 
       await page.locator('[data-add-close]').click();
@@ -168,7 +163,7 @@ test.describe('authenticated ChoiceField visual contract', () => {
 
   test('takes PT, EN, and ES labels from the app language', async ({ page }) => {
     test.setTimeout(60000);
-    await interceptOptionalExternalApis(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
     const languages = [
       ['pt', 'Refeição', 'Almoço'],

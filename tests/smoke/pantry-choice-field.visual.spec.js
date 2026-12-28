@@ -16,18 +16,7 @@ const {
 test.describe('authenticated Pantry ChoiceField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
-
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
   async function openPantry(page, label = /Alimentos/i) {
     await clickByTutorialKeyOrText(page, 'tab-despensa', label);
@@ -43,8 +32,9 @@ test.describe('authenticated Pantry ChoiceField visual contract', () => {
 
   async function openFoodRegistration(page) {
     await selectPantryView(page, /^(Alimentos|Foods)$/i);
-    await page.locator('[data-screen="despensa"]')
-      .getByRole('button', { name: /^\+\s*(Novo|New|Nuevo)$/i })
+    const mobile = page.viewportSize().width < 1024;
+    await page.locator(mobile ? '[data-app-header]' : '[data-screen="despensa"]')
+      .getByRole('button', { name: mobile ? /^\+\s*(Novo|New|Nuevo)$/i : /^(Novo alimento|New food|Nuevo alimento)$/i })
       .click();
     await expect(page.locator('#pantry-food-unit-trigger')).toBeVisible();
   }
@@ -61,10 +51,10 @@ test.describe('authenticated Pantry ChoiceField visual contract', () => {
     test.setTimeout(120000);
     await interceptOptionalExternalApis(page);
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await require('./ui-field-preparation.cjs')(page, {defaultDarkFlag:false});
 
     for (const theme of ['light', 'dark']) {
-      await setTheme(page, theme);
+      await setTheme(theme);
       await openPantry(page);
       await openFoodRegistration(page);
 
@@ -108,7 +98,7 @@ test.describe('authenticated Pantry ChoiceField visual contract', () => {
       await expect(inlineOptions).toHaveCount(0);
       await expect(foodTrigger).toContainText('ml');
 
-      await page.locator('[data-screen="despensa"]')
+      await page.locator(page.viewportSize().width < 1024 ? '[data-app-header]' : '[data-screen="despensa"]')
         .getByRole('button', { name: /^(Fechar|Close|Cerrar)$/i })
         .click();
       await openSupplementRegistration(page);
@@ -172,7 +162,7 @@ test.describe('authenticated Pantry ChoiceField visual contract', () => {
       await expect(page.getByRole('option', { name: language.single, exact: true })).toBeVisible();
       await page.getByRole('option', { name: language.single, exact: true }).click();
       await expect(foodTrigger).toContainText(language.single);
-      await page.locator('[data-screen="despensa"]')
+      await page.locator(page.viewportSize().width < 1024 ? '[data-app-header]' : '[data-screen="despensa"]')
         .getByRole('button', { name: /^(Fechar|Close|Cerrar)$/i })
         .click();
 

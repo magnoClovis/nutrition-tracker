@@ -5,7 +5,7 @@ const {
   missingCredentialsMessage,
 } = require('./test-credentials');
 const {
-  dismissTutorialIfVisible,
+  reviewDishDescription,
   expectNoCriticalErrors,
   interceptOptionalExternalApis,
   openApp,
@@ -15,18 +15,9 @@ const {
 test.describe('authenticated TemporalField visual contract', () => {
   test.skip(!hasCredentials, missingCredentialsMessage);
   test.use({ storageState: AUTH_STATE_PATH });
+  require('./auth-retry.cjs').configureAuthenticated(test);
 
-  async function setTheme(page, theme) {
-    await page.evaluate(nextTheme => {
-      localStorage.setItem('appDarkMode', String(nextTheme === 'dark'));
-      localStorage.setItem('appThemePolicyVersion', '2');
-      localStorage.setItem('appThemePreference', nextTheme);
-    }, theme);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
-    await dismissTutorialIfVisible(page);
-    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-  }
+  const prepareThemes = require('./ui-field-preparation.cjs');
 
   async function openTimeField(page) {
     const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
@@ -37,6 +28,7 @@ test.describe('authenticated TemporalField visual contract', () => {
     const route = 'describe';
     await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
+    await reviewDishDescription(page);
     await page.locator('[data-add-time-chip]').click();
     const trigger = page.locator('#meal-registration-time-trigger');
     await expect(trigger).toBeVisible();
@@ -47,9 +39,9 @@ test.describe('authenticated TemporalField visual contract', () => {
 
   test('renders the approved picker and keypad in light/dark on desktop and mobile', async ({ page }) => {
     test.setTimeout(90000);
-    await interceptOptionalExternalApis(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
     const errors = await openApp(page);
-    await setAppLanguage(page, 'pt');
+    const setTheme = await prepareThemes(page, { defaultDarkFlag: false });
 
     const cases = [
       ['desktop-light', { width: 1280, height: 850 }, 'light'],
@@ -60,7 +52,7 @@ test.describe('authenticated TemporalField visual contract', () => {
 
     for (const [, viewport, theme] of cases) {
       await page.setViewportSize(viewport);
-      await setTheme(page, theme);
+      await setTheme(theme);
       const trigger = await openTimeField(page);
 
       await expect(page.locator('input[type="time"]')).toHaveCount(0);
@@ -121,10 +113,12 @@ test.describe('authenticated TemporalField visual contract', () => {
     await expectNoCriticalErrors(errors);
   });
 
-  test('takes every visible label from the selected app language', async ({ page }) => {
+  test('takes every visible label from the selected app language', async ({ page }, info) => {
     test.setTimeout(60000);
-    await interceptOptionalExternalApis(page);
-    const errors = await openApp(page);
+    await interceptOptionalExternalApis(page, { legacyDish: true });
+    const prepare = (phase,action) => require('./ci-preparation.cjs').prepareTemporal(
+      page, info, phase, action, process.env.TROFIA_TEMPORAL_PREPARATION);
+    const errors = await prepare('open', () => openApp(page));
     const languages = [
       ['pt', 'Escolher horário', 'Agora'],
       ['en', 'Choose time', 'Now'],
@@ -132,7 +126,7 @@ test.describe('authenticated TemporalField visual contract', () => {
     ];
 
     for (const [language, heading, nowLabel] of languages) {
-      await setAppLanguage(page, language);
+      await prepare(language, () => setAppLanguage(page, language));
       await openTimeField(page);
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: nowLabel, exact: true })).toBeVisible();
