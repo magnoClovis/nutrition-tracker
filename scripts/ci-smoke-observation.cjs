@@ -15,6 +15,17 @@ function discover(runtime) {
     'test','--config',config,'--list','--reporter=json'],
     {env,timeout:30000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
 }
+// Keep real run accounting separate from fixtures. No names or exception text.
+function retries(report){
+  const {rows,globalErrors}=analyze(report);
+  const repeated=rows.filter(r=>r.retries>0);
+  const recovered=repeated.filter(r=>r.status==='flaky'&&r.retries===1&&
+    ['failed','timedOut'].includes(r.outcomes[0])&&r.outcomes[1]==='passed');
+  const clean=rows.filter(r=>r.clean);
+  return {total:rows.length,cleanOnce:clean.length,repeatedCases:repeated.length,
+    extraAttempts:repeated.reduce((n,r)=>n+r.retries,0),recovered:recovered.length,
+    unresolvedRepeats:repeated.length-recovered.length,globalErrors};
+}
 function coverage(runtime,list,report) {
   if (!['legacy','vite'].includes(runtime) ||
       [list,report].some(item=>item.config.metadata.trofiaRuntime!==runtime)) throw Error('runtime');
@@ -77,6 +88,7 @@ if(require.main===module){
       catch { item.reviewedSkips=null; }
     }
     console.log('CI_OPT_OBSERVATION '+JSON.stringify(item));
+    console.log('CI_OPT_RETRY_COUNTS '+JSON.stringify(retries(report)));
     try {
       console.log('CI_OPT_TEMPORAL '+JSON.stringify(require('./ci-temporal-timing.cjs').timing(report)));
     } catch { console.log('CI_OPT_TEMPORAL unavailable'); }
@@ -149,4 +161,4 @@ function reviewAttempts(context,target,list,first,next,original,repeat,lookup) {
     return require('./ci-smoke-report.cjs').reconcile(original,repeat,target,()=>proof);
   } catch {return full;}
 }
-module.exports={observe,discover,coverage,compareAttempts,reviewAttempts,fingerprint};
+module.exports={observe,discover,coverage,compareAttempts,reviewAttempts,fingerprint,retries};

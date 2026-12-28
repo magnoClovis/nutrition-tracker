@@ -24,7 +24,7 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
     for(const ref of [sha,head]){
       const paths=git('diff','--no-renames','--name-only','-z',before,ref).split('\0');
       check(paths.pop()==='');
-      if(!reusableScope(paths,fromGit(before,ref,git)))
+      if(!reusableScope(paths,fromGit(before,ref,git))&&!styleOnly(paths,before,ref,git))
         check(require('./ci-app-scope.cjs').verifiedApp(paths,before,ref,git));
     }
     check(git('merge-base','--all',before,head).trim()===before);
@@ -98,6 +98,19 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
     return {mode:ready?'verified':'integration',pr:pr.number,run:run.id,priorBrowserMs:browserMs};
   }catch{diagnose(phase);return {mode:'full'};}
 }
+// A stylesheet still needs full PR coverage. Only allow the existing shared
+// stylesheet, never scripts, generated assets, renames or changes to the harness.
+function styleOnly(paths,before,ref,git){
+  if(!paths.includes('one-ui.css')||!paths.every(p=>p==='one-ui.css'||
+    /^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p)))return false;
+  const raw=git('diff','--no-ext-diff','--no-renames','--raw','--no-abbrev','-z',before,ref).split('\0');
+  if(raw.pop()!==''||raw.length!==2*paths.length)return false;
+  const pending=new Set(paths);
+  for(let i=0;i<raw.length;i+=2){
+    if(!pending.delete(raw[i+1])||!/^:100644 100644 [a-f0-9]{40} [a-f0-9]{40} M$/.test(raw[i]))return false;
+  }
+  return !pending.size;
+}
 function inspect(env){
   const fs=require('node:fs'),repo=env.GITHUB_REPOSITORY,sha=env.GITHUB_SHA;
   const event=JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH,'utf8'));
@@ -121,7 +134,8 @@ function inspect(env){
   return candidate({repo,sha,before:ready?event.pull_request.base.sha:event.before,now,git,api,inputs,
     ready:ready?event.number:undefined,currentRun:Number(env.GITHUB_RUN_ID),
     diagnose:phase=>console.log('CI_OPT_INTEGRATION_FALLBACK '+phase),
-    log:id=>exec('gh','api','repos/'+repo+'/actions/jobs/'+id+'/logs'),
+    log:(id,run,name)=>require('./ci-job-proof.cjs').jobLog(repo,id,run,name,exec,
+      reason=>console.log('CI_OPT_LOG_TRANSPORT '+reason)),
     recent:()=>{
       const history=api('actions/workflows/ci.yml/runs?branch=main&per_page=100').workflow_runs
         .filter(r=>String(r.id)!==env.GITHUB_RUN_ID);

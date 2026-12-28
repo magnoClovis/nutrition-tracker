@@ -51,7 +51,12 @@ function select(files, draft) {
       for (const spec of impact.specs) specs.add(spec);
     }
   }
-  if (specs.size > 8) return full('impacto amplo');
+  if (specs.size > 8) {
+    const impact=require('./ci-impact.cjs');
+    const diary=impact.classify([{path:'diary-screen.js',status:'M'}]);
+    if(!impact.diaryOnly(files)||!impact.boundedScreen(diary)||specs.size!==11||
+        diary.specs.length!==specs.size||!diary.specs.every(file=>specs.has(file)))return full('impacto amplo');
+  }
   const publicOnly = [...specs].every(isPublic);
   const mode = !specs.size ? 'quick' : publicOnly ? 'public' : 'focused';
   return {mode, reason: 'rascunho', specs: [...specs].sort()};
@@ -85,6 +90,12 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
       return full('HTML estrutural');
     }
     const result = select(files, true);
+    if(result.specs.length>8){
+      const impact=require('./ci-impact.cjs');
+      const observed=impact.fromGit(base,head,git);
+      if(!impact.boundedScreen(observed)||observed.screen!=='diary-screen.js'||
+          JSON.stringify(observed.specs)!==JSON.stringify(result.specs))return full('diff do Diário não confirmado');
+    }
     return result.specs.every(file => fs.existsSync(file)) ? result : full('spec ausente');
   } catch {
     return full('histórico indisponível');
@@ -104,6 +115,7 @@ function publicCssOnly(specs,read=file=>fs.readFileSync(file,'utf8')){
 function legacySubset(specs){
   const safe=new Set(['desktop-shell.visual','generic-dialog.visual','metrics-numeric-field.visual',
     'numeric-field.visual','searchable-choice-field.visual','selection-controls.visual',
+    'i4-create-menu.visual','pantry-choice-field.visual','i8-pantry-shell.visual',
     'app-orchestration','initial-loading.visual'].map(n=>'tests/smoke/'+n+'.spec.js'));
   return specs.filter(file=>!safe.has(file)||
     require('./ci-legacy-review.cjs').runtimeSpecific(fs.readFileSync(file,'utf8')));

@@ -1,5 +1,33 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-COBERTURA] - Recorte do Diário e integração verificada
+
+28/12/2026 — C8 após #409 (9f65bbc). Advisory 52345709961 informou pr-legacy-log-read / unknown no #408, sem causa de transporte confirmada. Adicionada leitura alternativa do arquivo de logs do GitHub somente quando falha o transporte direto (timeout, 5xx ou desconhecido). Fixar repositório, run, tentativa, ID/nome do job e etapa; preservar controle de intervalo, unicidade e demais gates. Nunca substituir evidência recebida inválida ou recusa HTTP identificada. Busca por source, observation, logFailure, fromInterval e candidate em scripts e testes. Simulação local com leitura direta indisponível e arquivos reais do GitHub para 52313267359 e 52329404208: quatro jobs recuperados, matched, zero divergências PR/main, sem autorizar reuso ou publicação. Legado/Vite: 188 iguais, 10 diferentes e 22 sem prova. A próxima execução remota ainda precisa confirmar o transporte. 1.952 unitários aprovados, incluindo 181 focados. Preflight da main pós-#409 52346296976 verde em 28 s.
+
+E5, 28/12/2026 — Piloto 52345764729 em 9aabfff verde (6 min 11 s de workflow). Quatro casos comuns por ambiente e variante, preparações e identidades distintas verificadas. Serial 183.442 ms (20.290 ms de preparação); paralelo 116.543 ms (15.587 ms). Diferença de 66.899 ms com preparação e 62.196 ms sem preparação (163.152 contra 100.956 ms). O tutorial inicial foi dispensado no legado serial. Uma amostra de Métricas não comprova ganho integral nem autoriza promoção. Ensaio integral 52347965376 em 9f65bbc solicitado separadamente. No lote local, ci-auth-lanes e ci-auth-benchmark exigem os mesmos IDs entre variantes e medem interseção dos intervalos dos casos aprovados, excluindo setup, intervalos ociosos e pulos. Nenhum ID no resumo. Consumidores conferidos por busca de CI_OPT_AB, CI_OPT_FULL_PAIR, CI_OPT_LANES e setupMs. 1.954 unitários verdes (183 focados), preflight sem avisos. Não atribuir o novo controle ao ensaio já iniciado.
+
+E5 — 28/12/2026, ensaio 52347965376 (9f65bbc). Recorte de Métricas serial 181.627 ms, paralelo 111.756 ms. Par integral reprovado: Vite 220 casos aprovados além da preparação; legado secundário 205 aprovados, 10 pulos e 5 falhas. Desktop e mobile: app.smoke:226 não encontrou o período ativo e authenticated-flows:348 não confirmou a importação. Desktop RV-36: falha na restauração de duas operações da fixture. CSP não executado nesse ensaio. Não repetir a escrita na conta secundária antes de conferir a restauração e as pré-condições de dados, sem atribuir causa à concorrência. Manter a CI integral serial na conta primária; nenhum ganho integral reconhecido.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir duplicação sem perder consumidores ou aceitar aprovação incompleta.
+- **O que se planeja fazer:** D4/D5: validar as duas descobertas e reduzir o legado em drafts isolados do Diário; investigar as tentativas internas de poll. C8: revalidar o decisor com dados do provedor, ampliar o escopo comprovado sem dispensar integral no PR. B5, E5 e E8: verificar controles offline, sem usar contas nem mudar variáveis. Acompanhar provas remotas separadamente.
+- **Recursos/arquivos principais envolvidos:** ci-impact, ci-incremental, ci-main-integration, Playwright, testes unitários e políticas.
+- **O que foi feito:** seletores e controles locais conferidos com 1.951 unitários verdes (180 focados), Chromium isolado e preflight sem avisos. Busca por diary-screen, boundedScreen, draftRuntime, legacySubset, afterFix, candidate, compare, CI_OPT_POLL_CONTROL, retries, benchmark e decide em scripts, helpers, fixtures, workflows e testes. Sem mudança no produto Web/Android nem plataforma iOS.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **PRs/commits relacionados:** base 9aabfff (#408); lote local sem PR.
+
+28/12/2026 — CI-OPT-COBERTURA, candidato local sobre 9aabfff. D4/D5: a descoberta Playwright sem execução encontrou 221 IDs comuns e zero diferenças de metadados. Draft limitado a diary-screen.js (raiz), seu unitário e registros permitidos: conferir diff acumulado, modo de arquivo e união exata dos 11 consumidores. Não elevar o teto geral de oito. 115 entradas Vite e 95 legadas com setup, contra 221 + 221; manter no legado app.smoke, authenticated-flows, choice-field, desktop-diary, i4b-add-sheet e temporal-field. Despensa 87 + 73 (antes 87 + 81); Métricas 65 + 61. Os recortes visuais do menu I4, shell I8 e unidades da Despensa diferem dos fluxos com persistência e não ativam legacyDish. Vite mantém todos os consumidores. A revisão integral mantém ambos os ambientes; descoberta não é prova de tempo ou equivalência.
+
+No Chromium isolado, expect.poll intercalou Evaluate e matcher com duas tentativas intermediárias. O diagnóstico adicional pollControl só agrupa leituras idênticas sem erro, na mesma ordem e posição, e matcher final bem-sucedido. A assinatura estrita permanece sem prova. Não autoriza retirar testes nem reusar resultado. Reproduzir com node node_modules/@playwright/test/cli.js test --config tests/fixtures/ci-poll/playwright.config.cjs.
+
+C8: integração curta também elegível para Diário isolado e modificação de one-ui.css existente (somente com registros Markdown modificados nos diretórios previstos). Usar toda a prova de CI anterior, sem pular revisão. Simulação com respostas do GitHub do #408, insumos do job e caminhos hipotéticos: Diário, CSS e Métricas selecionaram integração; cadência vencida e workflow exigiram integral. O diff real do #408 exige integral. Não houve reuso real nesta prova.
+
+B5: CI_OPT_RETRY_COUNTS separa casos limpos, repetidos, recuperados e não resolvidos, sem títulos. Controle Chromium: 219 limpos + 2 recuperados, bloqueios 403, limpeza, asserção e segunda falha preservados. E5: CI_OPT_DELTA mede diferença serial menos paralela com e sem setup, sem ativar contas. E8: distinguir histórico sem referência, execução anterior não verde e exceção. Sem prova de cron, promoção de paralelismo ou de recuperação real. Reversão: restaurar seletores, comparadores e observadores do lote em conjunto.
+
+
 ### [CI-OPT-VAZAO] - Evitar execuções redundantes e medir concorrência
 
 - **E5 (28/12):** autorização e verificação das duas identidades confirmadas. Preparar e testar o contrato de ci-auth-benchmark.yml (manual, main, conta coordenada, duas execuções no mesmo runner). Inventariados ci-focused, ci-auth-lanes, test-credentials, coordenador, teardown, workflow CI e consumidores unitários. Não substitui gate.

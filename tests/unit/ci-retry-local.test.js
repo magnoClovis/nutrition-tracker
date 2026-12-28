@@ -83,6 +83,9 @@ test('after-fix replay binds a clean descendant to the complete impact of its fa
     return {mode:'advisory',risk:'R3',specs};
   };
   assert.deepEqual(afterFix(sha,head,git,inspect),specs);
+  const diary=require('../../scripts/ci-impact.cjs').classify([{path:'diary-screen.js',status:'M'}]);
+  assert.equal(afterFix(sha,head,git,()=>diary).length,11);
+  assert.throws(()=>afterFix(sha,head,git,()=>({...diary,specs:diary.specs.slice(1)})));
   for(const key of ['rev-parse','status','merge-base'])
     assert.throws(()=>afterFix(sha,head,k=>k===key?'drift':git(k),inspect));
   for(const invalid of [{mode:'full'},{risk:'R5'},{specs:[]},{specs:Array(9).fill(specs[0])}])
