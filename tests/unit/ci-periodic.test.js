@@ -130,6 +130,9 @@ test('a successful integration is never a new full baseline',()=>{
     'Preflight, unit and legacy Playwright','Vite Playwright and CSP'].map((name,i)=>({
       name,run_id:9,head_sha:run.head_sha,run_attempt:1,status:'completed',conclusion:i<2?'success':'skipped'}));
   assert.ok(shortIntegration(run,{jobs,total_count:5}));
+  const renamed={...jobs[1],name:'Main - verified integration'};
+  assert.ok(shortIntegration(run,{jobs:jobs.map((j,i)=>i===1?renamed:j),total_count:5}));
+  assert.ok(!shortIntegration(run,{jobs:[...jobs,renamed],total_count:6}));
   assert.equal(shortIntegration(run,{jobs:[...jobs,{...jobs[2],name:'new gate'}],total_count:6}),false);
   jobs[1].conclusion='failure';
   assert.ok(!shortIntegration(run,{jobs,total_count:5}));

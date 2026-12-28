@@ -3,6 +3,24 @@ const assert=require('node:assert/strict');
 const {eligible,parallel}=require('../../scripts/ci-auth-lanes.cjs');
 const {lockFilePath}=require('../smoke/authenticated-suite-coordinator');
 const specs=['tests/smoke/temporal-field.visual.spec.js'];
+
+test('manual benchmark holds the existing mutex and fails closed before parallel',async()=>{
+  const {benchmark}=require('../../scripts/ci-auth-benchmark.cjs');
+  const y=require('node:fs').readFileSync('.github/workflows/ci-auth-benchmark.yml','utf8');
+  assert.match(y,/workflow_dispatch:[\s\S]*refs\/heads\/main[\s\S]*group: nutrition-authenticated-suite/);
+  assert.doesNotMatch(y,/upload-artifact|pull_request:|push:|inputs:/);
+  const calls=[];
+  const run=async(files,child)=>{
+    assert.ok(eligible(files,child));
+    calls.push(child.TROFIA_AUTH_PARALLEL);
+    return {mode:calls.length===1?'serial':'parallel',common:4,wallMs:10,setupMs:2};
+  };
+  await benchmark(env,run);
+  assert.deepEqual(calls,['baseline','1']);
+  calls.length=0;
+  await assert.rejects(benchmark(env,async(...args)=>({...await run(...args),common:3})));
+  assert.deepEqual(calls,['baseline']);
+});
 const env={GITHUB_ACTIONS:'true',GITHUB_JOB:'focused',TROFIA_AUTH_PARALLEL:'1',
   TROFIA_DRAFT_RUNTIME:'both',FIREBASE_APPCHECK_DEBUG_TOKEN:'stub',
   NUTRITION_TEST_EMAIL:'a@example.invalid',NUTRITION_TEST_PASSWORD:'first',
@@ -31,7 +49,7 @@ function simulation(fault){
     calls.push(args.find(a=>a.startsWith('--output=')));
     if(!setup){
       await new Promise(resolve=>setImmediate(resolve));
-      assert.equal(calls.length,4);
+      assert.equal(calls.length,child.TROFIA_AUTH_PARALLEL==='baseline'&&vite?3:4);
       if(vite && fault==='failure')throw Error('failure');
     }
     const tests=Array.from({length:setup?1:4},(_,i)=>({id:String(i),
@@ -54,8 +72,23 @@ function simulation(fault){
 }
 test('sequential setup, independent session formats and simultaneous project start',async()=>{
   const s=simulation();
-  await parallel(specs,env,s.execute,s.read);
+  const timing=await parallel(specs,env,s.execute,s.read);
+  assert.equal(timing.mode,'parallel');
+  assert.equal(timing.common,4);
   assert.equal(new Set(s.calls).size,4);
+});
+test('baseline uses both verified identities but never overlaps the two executions',async()=>{
+  const s=simulation();
+  const result=await parallel(specs,{...env,TROFIA_AUTH_PARALLEL:'baseline'},s.execute,s.read);
+  assert.deepEqual(Object.keys(result),['mode','common','setupMs','wallMs']);
+  assert.equal(result.mode,'serial');
+  assert.ok(result.wallMs>=result.setupMs);
+  const files=require('../../scripts/ci-incremental').select(['metrics-screen.js'],true).specs;
+  const mixed={...env,TROFIA_DRAFT_RUNTIME:'mixed'};
+  assert.ok(eligible(files,mixed));
+  assert.ok(!eligible(files.slice(1),mixed));
+  assert.ok(!eligible([...files,files[0]],mixed));
+  assert.ok(!eligible(files,env));
 });
 test('refuse missing credentials, account alias, skipped setup and failure on either side',async()=>{
   for(const email of ['',env.NUTRITION_TEST_EMAIL.toUpperCase()]){

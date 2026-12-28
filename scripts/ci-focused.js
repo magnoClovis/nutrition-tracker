@@ -125,7 +125,8 @@ if (require.main === module) {
         if(count===2)require('node:assert/strict').deepEqual(inventories[0],inventories[1]);
       }).catch(()=>{console.error('Public matrix failed');process.exitCode=1;});
     } else if(require('./ci-auth-lanes.cjs').eligible(specs,process.env)){
-      require('./ci-auth-lanes.cjs').parallel(specs,process.env).catch(error=>{
+      require('./ci-auth-lanes.cjs').parallel(specs,process.env)
+        .then(summary=>console.log('CI_OPT_LANES '+JSON.stringify(summary))).catch(error=>{
         console.error('Authenticated matrix failed:',error.code==='ISOLATION'?'isolation':'execution');
         process.exitCode=1;
       });

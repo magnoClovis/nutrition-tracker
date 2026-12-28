@@ -1,5 +1,21 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-VAZAO] - Evitar execuções redundantes e medir concorrência
+
+- **E5 (28/12):** autorização e verificação das duas identidades confirmadas. Preparar e testar o contrato de ci-auth-benchmark.yml (manual, main, conta coordenada, duas execuções no mesmo runner). Inventariados ci-focused, ci-auth-lanes, test-credentials, coordenador, teardown, workflow CI e consumidores unitários. Não substitui gate.
+
+- **Status:** em andamento.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** reduzir tempo de parede em rascunhos e integração.
+- **O que se planeja fazer:** validar redução R3, ampliar prova C8 e medir E5 após habilitação autorizada.
+- **Recursos/arquivos principais envolvidos:** ci-impact, ci-incremental, ci-main-integration, ci-auth-lanes, ci-focused, ci-merge-evidence, ci-periodic e ci.yml.
+- **O que foi feito:** buscas por draftRuntime, legacySubset, titleScope, candidate, nomes dos jobs e consumidores em scripts, testes e workflows. Calendário e prova de merge reconhecem nomes históricos e atual sem aceitar duplicidade. Testes negativos para impacto misto, falta de evidência, mudança de ambiente e cadência. 176 focados e 1.937 unitários sem pulos. Descoberta isolada sem login; simulação do piloto, sem comprovar tempo de parede. Sem mudança no produto Web/Android ou publicação. iOS não aplicável.
+- **Alinhamento:** validação remota e ensaio com duas contas pendentes.
+- **PRs/commits relacionados:** base 4b20527, separado do #329.
+
 28/12/2026 — PR #402: SHA a64a65b sobre 1e5961e. Preflight 52203418834 e CI integral 52203418987 verdes na primeira tentativa, checkout 6e37de3, árvore ad4051a. Legado 211 aprovados e 10 pulos revisados (35,1 min); Vite 221/221 (49,8 min) e CSP verde. Sem flaky, retry de cenário, ausência de casos ou erro global. Somente jobs de draft e integração curta inaplicáveis. 188 pares de posições iguais, dez diferenças previstas e 22 sem prova (dez pulos e doze poll-attempt); zero amostras adicionais CI_OPT_POLL_CONTROL. Sem retirada integral do legado ou ativação de contas. Merge d03ab4c. Main 52215116448 verde em 84 min 30 s; mesma árvore, 211 + 10 pulos no legado (34,8 min), Vite 221/221 (45,3 min), CSP aprovado, sem flaky ou retry. Mesma distribuição 188/10/22. Preflight 52215116436, Pages 52225466432 e advisory 52225466442 verdes.
 
 ### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral

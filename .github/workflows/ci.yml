@@ -61,7 +61,7 @@ jobs:
         run: node scripts/ci-periodic.cjs
 
   integration:
-    name: Main - verified title integration
+    name: Main - verified integration
     if: github.event_name == 'push' && needs.plan.outputs.mode == 'integration'
     needs: plan
     runs-on: windows-2022

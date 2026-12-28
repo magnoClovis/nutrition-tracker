@@ -3,11 +3,16 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {analyze}=require('./ci-smoke-report.cjs');
 
+const metrics=['app.smoke','i10-metrics-journey.visual','metrics-choice-field.visual','metrics-numeric-field.visual']
+  .map(name=>'tests/smoke/'+name+'.spec.js');
 function eligible(specs,env){
   return env.GITHUB_ACTIONS==='true' && env.GITHUB_JOB==='focused' &&
-    env.TROFIA_AUTH_PARALLEL==='1' && env.TROFIA_DRAFT_RUNTIME==='both' &&
+    ['1','baseline'].includes(env.TROFIA_AUTH_PARALLEL) &&
     !env.TROFIA_PUBLIC_SMOKE && Array.isArray(specs) && specs.length>0 &&
-    specs.every(file=>/^tests\/smoke\/(metrics-choice-field|choice-field|temporal-field)\.visual\.spec\.js$/.test(file));
+    new Set(specs).size===specs.length && (
+      (env.TROFIA_DRAFT_RUNTIME==='mixed' && JSON.stringify(specs)===JSON.stringify(metrics)) ||
+      (env.TROFIA_DRAFT_RUNTIME==='both' &&
+        specs.every(file=>/^tests\/smoke\/(metrics-choice-field|choice-field|temporal-field)\.visual\.spec\.js$/.test(file))));
 }
 function guard(valid){
   if(!valid)throw Object.assign(Error('Missing account isolation'),{code:'ISOLATION'});
@@ -51,8 +56,9 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
     env.NUTRITION_TEST_EMAIL=email;
     env.NUTRITION_TEST_PASSWORD=password;
     const state=path.resolve('playwright','.auth',i?'user-secondary.json':'user.json');
-    const args=require('./ci-focused').argumentsFor(runtime,specs);
-    return {env,state,email,runtime,args,origin:'http://127.0.0.1:'+(i?8765:8766)};
+    const files=i&&source.TROFIA_DRAFT_RUNTIME==='mixed'?require('./ci-incremental').legacySubset(specs):specs;
+    const args=require('./ci-focused').argumentsFor(runtime,files);
+    return {env,state,email,runtime,args,files,origin:'http://127.0.0.1:'+(i?8765:8766)};
   });
   guard(lanes[0].email!==lanes[1].email);
   async function stage(lane,setup){
@@ -67,28 +73,44 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
     // A matching total in both runtimes can still hide a missing device.
     const pending=new Map();
     if(setup)pending.set('auth-setup:auth.setup.js',1);
-    else for(const spec of specs)for(const project of ['desktop-chromium','mobile-chromium'])
-      pending.set(project+':'+path.basename(spec),2);
+    else for(const spec of lane.files)for(const project of ['desktop-chromium','mobile-chromium'])
+      pending.set(project+':'+path.basename(spec),spec.endsWith('/app.smoke.spec.js')?26:2);
+    const shared=[];
+    let cursor=0;
     function inspect(suite){
       for(const spec of suite.specs)for(const test of spec.tests){
         const key=test.projectId+':'+spec.file;
         guard(pending.get(key)>0);
         pending.set(key,pending.get(key)-1);
+        if(lanes[1].files.includes('tests/smoke/'+spec.file))shared.push(rows[cursor].id);
+        cursor++;
       }
       for(const child of suite.suites||[])inspect(child);
     }
     report.suites.forEach(inspect);
     guard([...pending.values()].every(n=>n===0));
-    return rows.map(r=>r.id).sort();
+    return shared.sort();
   }
+  const started=performance.now();
   const ids=[];
   for(const lane of lanes){
     await stage(lane,true);
     ids.push(identity(read(lane.state),lane.origin,lane.email));
   }
   guard(ids[0]!==ids[1]);
-  const results=await Promise.allSettled(lanes.map(lane=>stage(lane,false)));
-  if(results.some(r=>r.status!=='fulfilled'))throw Error('Authenticated matrix incomplete');
-  require('node:assert/strict').deepEqual(results[0].value,results[1].value);
+  const ready=performance.now();
+  const serial=source.TROFIA_AUTH_PARALLEL==='baseline';
+  let pair;
+  if(serial)pair=[await stage(lanes[0],false),await stage(lanes[1],false)];
+  else {
+    const results=await Promise.allSettled(lanes.map(lane=>stage(lane,false)));
+    if(results.some(r=>r.status!=='fulfilled'))throw Error('Authenticated matrix incomplete');
+    pair=results.map(r=>r.value);
+  }
+  guard(pair[0].length>0);
+  require('node:assert/strict').deepEqual(...pair);
+  const end=performance.now();
+  return {mode:serial?'serial':'parallel',common:pair[0].length,
+    setupMs:Math.round(ready-started),wallMs:Math.round(end-started)};
 }
 module.exports={eligible,identity,parallel};
