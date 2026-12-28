@@ -1,5 +1,16 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-COBERTURA] - Recorte do Diário e integração verificada
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir duplicação sem perder consumidores ou aceitar aprovação incompleta.
+- **O que se planeja fazer:** D4/D5: validar as duas descobertas e reduzir o legado em drafts isolados do Diário; investigar as tentativas internas de poll. C8: revalidar o decisor com dados do provedor, ampliar o escopo comprovado sem dispensar integral no PR. B5, E5 e E8: verificar controles offline, sem usar contas nem mudar variáveis. Acompanhar provas remotas separadamente.
+- **Recursos/arquivos principais envolvidos:** ci-impact, ci-incremental, ci-main-integration, Playwright, testes unitários e políticas.
+- **O que foi feito:** em cópia isolada, 1.951 unitários verdes, 180 focados, preflight sem avisos. Recorte de draft do Diário 115 Vite + 95 legado por descoberta. Integração curta simulada para CSS e Diário; nenhum reuso remoto comprovado. Diagnóstico de poll separado, repetição 219 + 2 controlada, medição E5 e diagnóstico E8. 47/53, seis em andamento.
+
+
 ### [CI-OPT-VAZAO] - Evitar execuções redundantes e medir concorrência
 
 - **E5:** segunda conta verificada e distinta. Ensaio manual interrompido antes da medição na main, sem ativação global ou ganho presumido.

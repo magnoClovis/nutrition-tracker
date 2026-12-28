@@ -13,7 +13,13 @@ test('calendar separates unavailable API from a real review without logging data
     throw Error('private');
   });
   assert.deepEqual(inspect(),{action:'review',phase:'history',exception:true});
-  assert.deepEqual(inspect([]),{action:'review',phase:'decision',exception:false});
+  assert.deepEqual(inspect([]),{action:'review',phase:'no-complete-baseline',exception:false});
+  const repository={full_name:env.GITHUB_REPOSITORY};
+  const failed={id:1,run_attempt:1,event:'push',head_branch:'main',repository,head_repository:repository,
+    status:'completed',path:'.github/workflows/ci.yml',conclusion:'failure'};
+  assert.deepEqual(inspect([failed]),{action:'review',phase:'previous-not-green',exception:false});
+  assert.deepEqual(inspect([{...failed,conclusion:'success'}]),
+    {action:'review',phase:'verify-jobs',exception:true});
 });
 test('calendar checks live branch again and defers concurrent or incomplete queues',()=>{
   const {schedule}=require('../../scripts/ci-periodic.cjs');

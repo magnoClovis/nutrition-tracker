@@ -103,7 +103,14 @@ test('ready and merge require fresh integral evidence on the same base, head and
     assert.equal(check({files:[...app.files,path]}).mode,'full');
   assert.equal(check({color:'#abcdef'}).mode,'integration');
   assert.equal(check({color:'red'}).mode,'full');
+  for(const extra of ['index.html','src/native-barcode-scanner.css','scripts/ci-impact.cjs','diary-screen.js'])
+    assert.equal(check({files:['one-ui.css',extra]}).mode,'full');
+  assert.equal(check({files:['one-ui.css'],...ready},open).mode,'verified');
+  assert.equal(check({files:['one-ui.css']},f=>f.logs[12].pending++).mode,'full');
+  assert.equal(check({files:['one-ui.css'],now:Date.parse(when)+86400001}).mode,'full');
+  assert.equal(check({files:['one-ui.css'],extraHead:true}).mode,'full');
   for(const files of [['metrics-screen.js'],['pantry-screen.js','tests/unit/pantry-screen.test.js'],
+    ['diary-screen.js'],['diary-screen.js','tests/unit/diary-screen.test.js'],['one-ui.css'],
     ['tests/smoke/metrics-numeric-field.visual.spec.js']]){
     assert.equal(check({files,docs:['documentation/estado-atual/RESUMO-STATUS.md']}).mode,'integration');
     assert.equal(check({files,recent:()=>false}).mode,'full');
@@ -111,7 +118,7 @@ test('ready and merge require fresh integral evidence on the same base, head and
     assert.equal(check({files,extraHead:true}).mode,'full');
     assert.equal(check({files},f=>f.logs[12].environment=digest('other')).mode,'full');
   }
-  for(const files of [['diary-screen.js'],['tests/smoke/auth.setup.js'],['tests/smoke/ci-preparation.cjs'],
+  for(const files of [['diary-screen.js','metrics-screen.js'],['tests/smoke/auth.setup.js'],['tests/smoke/ci-preparation.cjs'],
     ['metrics-screen.js','tests/smoke/app.smoke.spec.js'],['pantry-screen.js','metrics-screen.js'],
     ['metrics-screen.js','package.json'],['src/App.jsx'],['tests/smoke/unknown.spec.js']])
     assert.equal(check({files}).mode,'full');

@@ -116,8 +116,29 @@ test('screen consumers widen cumulatively; excessive scope retains the integral 
   for(const name of ['app.smoke','generic-dialog.visual','authenticated-flows','i8-pantry-shell.visual',
     'pantry-choice-field.visual','searchable-choice-field.visual'])
     assert.ok(pantry.specs.includes('tests/smoke/'+name+'.spec.js'));
-  for(const files of [['diary-screen.js'],['src/components/diary-screen.js'],
+  for(const files of [['diary-screen.js','tests/unit/other.test.js'],['src/components/diary-screen.js'],
     ['pantry-screen.js','metrics-screen.js']]) assert.equal(select(files,true).mode,'full');
+});
+
+test('diary exception requires the complete cumulative regular-file diff and every consumer',()=>{
+  const file='diary-screen.js',unit='tests/unit/diary-screen.test.js';
+  const run=(files,mode='100644',status='M')=>plan(event,(cmd,...args)=>{
+    if(cmd==='merge-base')return event.pull_request.base.sha;
+    return files.map(p=>(args.includes('--raw')?':100644 '+mode+' '+'a'.repeat(40)+' '+'b'.repeat(40)+' '+status+'\0':'')+p+'\0').join('');
+  });
+  const result=run([file,unit,'documentation/estado-atual/RESUMO-STATUS.md']);
+  assert.equal(result.mode,'focused');
+  assert.equal(result.specs.length,11);
+  const {legacySubset}=require('../../scripts/ci-incremental');
+  assert.deepEqual(legacySubset(result.specs),['app.smoke','authenticated-flows','choice-field.visual',
+    'desktop-diary.visual','i4b-add-sheet.visual','temporal-field.visual'].map(n=>'tests/smoke/'+n+'.spec.js'));
+  for(const other of ['metrics-screen.js','tests/smoke/app.smoke.spec.js','src/components/diary-screen.js',
+    'tests/unit/ci-operations.test.js','documentation/PADRAO-DOCUMENTACAO.md']){
+    assert.equal(run([file,other]).mode,'full');
+  }
+  assert.equal(run([file],'100755').mode,'full');
+  assert.equal(run([file],'100644','D').mode,'full');
+  assert.equal(select([file],false).mode,'full');
 });
 
 test('draft preparation maps every real smoke consumer, never excludes the authenticated setup',()=>{
@@ -192,7 +213,7 @@ test('only mapped draft checks without runtime branches may defer legacy to the 
 });
 test('bounded screen drafts only drop reviewed duplicates and keep Vite complete',()=>{
   const {draftRuntime,legacySubset}=require('../../scripts/ci-incremental');
-  for(const [path,count] of [['metrics-screen.js',3],['pantry-screen.js',4]]){
+  for(const [path,count] of [['metrics-screen.js',3],['pantry-screen.js',2],['diary-screen.js',6]]){
     const current=select([path],true);
     const impact=require('../../scripts/ci-impact.cjs').classify([{path,status:'M'}]);
     assert.equal(draftRuntime(event,current,()=>impact),'mixed');

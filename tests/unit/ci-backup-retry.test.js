@@ -7,6 +7,16 @@ const retry = require('../smoke/auth-retry.cjs');
 const env = {TROFIA_AUTH_RETRY:'1', GITHUB_ACTIONS:'true', GITHUB_JOB:'test',
   GITHUB_RUN_ID:'123', GITHUB_RUN_ATTEMPT:'1', GITHUB_SHA:'a'.repeat(40)};
 const project = {name:'desktop-chromium'};
+test('real smoke accounting separates clean cases, unresolved retries and skips',()=>{
+  const {retries}=require('../../scripts/ci-smoke-observation.cjs');
+  const data=[['expected','passed'],['flaky','failed','passed'],['unexpected','failed','failed'],
+    ['skipped','skipped'],['unexpected','failed'],['flaky','failed','failed','passed']];
+  const specs=data.map(([status,...attempts],i)=>({id:String(i),title:'private',tests:[
+    {status,expectedStatus:'passed',projectId:'desktop-chromium',
+      results:attempts.map((status,retry)=>({status,retry,duration:1}))}]}));
+  assert.deepEqual(retries({errors:[],suites:[{specs}]}),{total:6,cleanOnce:1,repeatedCases:3,
+    extraAttempts:4,recovered:1,unresolvedRepeats:2,globalErrors:0});
+});
 test('isolated initial session deadline requires teardown proof and a full clean retry',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'trofia-session-'));
   t.after(()=>fs.rmdirSync(dir));

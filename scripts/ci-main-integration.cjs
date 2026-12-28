@@ -24,7 +24,7 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
     for(const ref of [sha,head]){
       const paths=git('diff','--no-renames','--name-only','-z',before,ref).split('\0');
       check(paths.pop()==='');
-      if(!reusableScope(paths,fromGit(before,ref,git)))
+      if(!reusableScope(paths,fromGit(before,ref,git))&&!styleOnly(paths,before,ref,git))
         check(require('./ci-app-scope.cjs').verifiedApp(paths,before,ref,git));
     }
     check(git('merge-base','--all',before,head).trim()===before);
@@ -97,6 +97,19 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
     check(api('branches/main').commit.sha===(ready?before:sha));
     return {mode:ready?'verified':'integration',pr:pr.number,run:run.id,priorBrowserMs:browserMs};
   }catch{diagnose(phase);return {mode:'full'};}
+}
+// A stylesheet still needs full PR coverage. Only allow the existing shared
+// stylesheet, never scripts, generated assets, renames or changes to the harness.
+function styleOnly(paths,before,ref,git){
+  if(!paths.includes('one-ui.css')||!paths.every(p=>p==='one-ui.css'||
+    /^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p)))return false;
+  const raw=git('diff','--no-ext-diff','--no-renames','--raw','--no-abbrev','-z',before,ref).split('\0');
+  if(raw.pop()!==''||raw.length!==2*paths.length)return false;
+  const pending=new Set(paths);
+  for(let i=0;i<raw.length;i+=2){
+    if(!pending.delete(raw[i+1])||!/^:100644 100644 [a-f0-9]{40} [a-f0-9]{40} M$/.test(raw[i]))return false;
+  }
+  return !pending.size;
 }
 function inspect(env){
   const fs=require('node:fs'),repo=env.GITHUB_REPOSITORY,sha=env.GITHUB_SHA;

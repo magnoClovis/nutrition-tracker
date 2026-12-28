@@ -16,6 +16,10 @@ for(const mode of ['ok','forbidden','cleanup','assert','repeat']){
   const report=JSON.parse(fs.readFileSync(file,'utf8'));
   if(mode==='repeat')assert.equal(require('./ci-session-resume.cjs').safeFailures(report),2);
   const {rows,globalErrors}=require('./ci-smoke-report.cjs').analyze(report);
+  const counts=require('./ci-smoke-observation.cjs').retries(report);
+  assert.equal(counts.recovered,mode==='ok'?2:0);
+  assert.equal(counts.unresolvedRepeats,mode==='ok'?0:2);
+  assert.equal(counts.cleanOnce,mode==='ok'?219:0);
   const permits=(result.stdout.match(/CI_OPT_AUTH selective retry permitted/g)||[]).length;
   console.log({mode,code:result.status,permits,...report.stats});
   assert.equal(globalErrors,0);

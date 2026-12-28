@@ -75,6 +75,10 @@ function review(repo,id,api,log,diagnose=()=>{}){
       const {compare}=require('./ci-assertion-parity.cjs');
       const count=actual[0].expected-1;
       if(second)review.assertions=compare(...samples,count);
+      if(second){
+        try{review.pollControl=compare(...samples,count,undefined,true);}
+        catch{review.pollControl=null;}
+      }
       // Separate runtime-specific differences from drift across identical trees.
       if(first&&second){
         const legacy=compare(prSamples[0],samples[0],count);

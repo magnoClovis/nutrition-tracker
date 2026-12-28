@@ -23,7 +23,12 @@ test('manual benchmark holds the existing mutex and fails closed before parallel
     calls.push(child.TROFIA_AUTH_PARALLEL);
     return {mode:calls.length===1?'serial':'parallel',common:4,wallMs:10,setupMs:2};
   };
-  await benchmark(env,run);
+  const results=await benchmark(env,run);
+  const {delta}=require('../../scripts/ci-auth-benchmark.cjs');
+  assert.deepEqual(delta(results),{wallSavedMs:0,scenariosSavedMs:0,promote:false});
+  assert.deepEqual(delta([results[0],{wallMs:12,setupMs:5}]),
+    {wallSavedMs:-2,scenariosSavedMs:1,promote:false});
+  await assert.rejects(benchmark(env,async()=>({...results[0],wallMs:Infinity})));
   assert.deepEqual(calls,['baseline','1']);
   calls.length=0;
   await assert.rejects(benchmark(env,async(...args)=>({...await run(...args),common:3})));
