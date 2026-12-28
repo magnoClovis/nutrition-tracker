@@ -60,7 +60,9 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
     env.NUTRITION_TEST_PASSWORD=password;
     const state=path.resolve('playwright','.auth',i?'user-secondary.json':'user.json');
     const files=i&&source.TROFIA_DRAFT_RUNTIME==='mixed'?require('./ci-incremental').legacySubset(specs):specs;
-    const args=full?['test','--config='+(i?'playwright.config.js':'playwright.vite.config.js')]:
+    // --no-deps alone still selects auth-setup as an independent project.
+    const args=full?['test','--config='+(i?'playwright.config.js':'playwright.vite.config.js'),
+      '--project=desktop-chromium','--project=mobile-chromium']:
       require('./ci-focused').argumentsFor(runtime,files);
     return {env,state,email,runtime,args,files,origin:'http://127.0.0.1:'+(i?8765:8766)};
   });

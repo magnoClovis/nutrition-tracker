@@ -47,6 +47,21 @@ test('only reviewed focused jobs split their runner mutex, never a local lease',
   assert.ok(!eligible(specs,{...env,TROFIA_DRAFT_RUNTIME:'mixed'}));
 });
 
+test('full trial selects only the two consumer projects after isolated setup',async()=>{
+  const s=simulation();
+  const seen=[];
+  const trial={...env,GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main'};
+  // The tiny fixture is deliberately not a full inventory; stop before discovery.
+  await assert.rejects(parallel(null,trial,async(args,child)=>{
+    seen.push(args.filter(a=>a.startsWith('--project=')));
+    if(args.includes('--no-deps'))throw Error('stop');
+    await s.execute(args,child);
+  },s.read),/Authenticated matrix incomplete/);
+  const setup=['--project=auth-setup'];
+  const consumers=['--project=desktop-chromium','--project=mobile-chromium'];
+  assert.deepEqual(seen,[setup,setup,consumers,consumers]);
+});
+
 function simulation(fault){
   const files=new Map(),calls=[];
   async function execute(args,child){

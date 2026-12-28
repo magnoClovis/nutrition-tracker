@@ -1,5 +1,7 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+CI-OPT-UNICA: após preparar cada sessão selecionar explicitamente desktop-chromium e mobile-chromium com --no-deps. Descoberta em 28/12: 220 casos por ambiente em vez de 221 com setup duplicado. A conferência recompõe os 221 com a preparação original.
+
 28/12/2026 — CI-OPT-UNICA, proposta local posterior ao #404: o único parâmetro manual full_pair é booleano, desligado por padrão. Se solicitado, só depois do A/B aprovado, testar as duas suítes completas no mesmo runner isolado, sob o mesmo bloqueio externo, com preparação serial e sessões distintas, comparando inventários independentes, exceções e CSP. Sem promoção a gate por simulação. CI_OPT_FULL_PAIR registra tempo sem o CSP posterior; comparar também o tempo do job. O ensaio não substitui os dois jobs da CI.
 
 28/12/2026 — E5: executar ci-auth-benchmark.yml manualmente na main pelo proprietário original, sem entradas, após conferir fila e UIUX. Mesmo job focused, grupo nutrition-authenticated-suite, build único, metrics-choice-field em dois dispositivos por runtime. Primeiro baseline, depois paralelo, com nova preparação serial e verificação de identidades em cada rodada. Exigir quatro IDs comuns limpos por rodada. Comparar wallMs e wallMs menos setupMs; primeira preparação pode criar perfil e aquecer caches. Uma amostra não prova ganho estável. Não publicar artefatos nem acionar Pages ou habilitar variável global.

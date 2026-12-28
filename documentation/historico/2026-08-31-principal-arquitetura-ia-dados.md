@@ -2409,5 +2409,6 @@ Em 29/09/2026, o responsável aprovou registrar a sequência ORG-0 a ORG-7 antes
 - **Tempo decorrido:** pendente de merge.
 - **Minutos de CI:** 0 min; não iniciado.
 - **PRs/commits relacionados:** base local #404, sem envio.
-- **O que foi feito:** seleção, verificação de integral no ready e na main, duração anterior e ensaio manual da matriz em paralelo implementados localmente. 1.940 unitários sem pulos. Validação remota, medição real e promoção pendentes; 47/53.
+- **O que foi feito:** seleção, verificação de integral no ready e na main, duração anterior e ensaio manual da matriz em paralelo implementados localmente. 1.941 unitários sem pulos. Validação remota, medição real e promoção pendentes; 47/53.
+- **Ensaio integral:** descoberta offline confirmou que --no-deps isolado ainda selecionava auth-setup. Projetos explícitos: 110 desktop e 110 mobile em cada ambiente após preparação separada, sem segundo login.
 - **Contratos:** buscas por ready_for_review, needs, integral, AUTH_STATE_PATH, runtime e consumidores em workflows, scripts, setup, fixtures e testes. Recorte Vite de 55 descobertos com preparação. Replay local sobre 22 caminhos reais af8092f, blob de lock divergente recusado. Logs 52226968690 e metadados reais com ready simulado, cadência e entradas anteriores injetadas: candidato reconhecido, não aprovação. Sem mudança no app Web/Android nem prova física; iOS não aplicável.

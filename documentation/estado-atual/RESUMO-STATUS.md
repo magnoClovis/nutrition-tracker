@@ -3986,4 +3986,5 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **Propósito:** evitar repetir uma integral comprovada, inclusive em C26-B.
 - **O que se planeja fazer:** validar equivalência no ready e no merge, medir tempo, ampliar paralelismo sob isolamento comprovado, reduzir duplicações onde houver equivalência e integrar.
 - **Recursos/arquivos principais envolvidos:** ci.yml, ci-main-integration, ci-merge-evidence, seleção e provas Playwright, testes de contrato.
-- **O que foi feito:** seleção, verificação de integral no ready e na main, duração anterior e ensaio manual da matriz em paralelo implementados localmente. 1.940 unitários sem pulos. Validação remota, medição real e promoção pendentes; 47/53.
+- **O que foi feito:** seleção, verificação de integral no ready e na main, duração anterior e ensaio manual da matriz em paralelo implementados localmente. 1.941 unitários sem pulos. Validação remota, medição real e promoção pendentes; 47/53.
+- **Ensaio integral:** descoberta offline confirmou que --no-deps isolado ainda selecionava auth-setup. Projetos explícitos: 110 desktop e 110 mobile em cada ambiente após preparação separada, sem segundo login.
