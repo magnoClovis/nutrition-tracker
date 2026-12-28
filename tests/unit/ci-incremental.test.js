@@ -243,6 +243,26 @@ test('public pair isolates output, drops credentials, waits for both and propaga
   for(const code of [1,null])await assert.rejects(publicPair([splash],a=>a.at(-1).endsWith('vite')?code:0));
 });
 
+test('only cumulative R2 public CSS drafts can omit redundant legacy fixtures',async()=>{
+  const {draftRuntime,publicCssOnly}=require('../../scripts/ci-incremental');
+  const {publicPair}=require('../../scripts/ci-focused');
+  const files=['embedded-camera-hotfix','manual-meal-result','meal-result-sheet']
+    .map(name=>'tests/smoke/'+name+'.visual.spec.js');
+  const inspect=()=>require('../../scripts/ci-impact.cjs').classify(files.map(path=>({path,status:'M'})));
+  const current=select(files,true);
+  assert.equal(draftRuntime(event,current,inspect),'vite');
+  assert.equal(draftRuntime({},current,inspect),'both');
+  assert.equal(draftRuntime(event,current,()=>({...inspect(),risk:'R3'})),'both');
+  assert.equal(draftRuntime(event,current,()=>({...inspect(),specs:files.slice(1)})),'both');
+  for(const extra of ['requireModular','require("./helper")','storageState','import("helper")'])
+    assert.equal(publicCssOnly(files,()=> 'innerHTML '+extra),false);
+  const calls=[];
+  assert.equal(await publicPair(files,args=>{calls.push(args[1]);return 0;},{TROFIA_DRAFT_RUNTIME:'vite'}),1);
+  assert.deepEqual(calls,['--config=playwright.vite.config.js']);
+  assert.equal(await publicPair([...files,splash],()=>0,{TROFIA_DRAFT_RUNTIME:'vite'}),2);
+  await assert.rejects(publicPair(files,()=>1,{TROFIA_DRAFT_RUNTIME:'vite'}));
+});
+
 test('parallel public run requires both devices, the expected runtime and clean cases',()=>{
   const {verifyPublic}=require('../../scripts/ci-focused');
   const tests=['desktop-chromium','mobile-chromium'].map(projectId=>({

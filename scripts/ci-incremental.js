@@ -80,6 +80,15 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
   }
 }
 
+function publicCssOnly(specs,read=file=>fs.readFileSync(file,'utf8')){
+  return specs.length>0 && specs.every(file=>{
+    if(!/^tests\/smoke\/(embedded-camera-hotfix|manual-meal-result|meal-result-sheet)\.visual\.spec\.js$/.test(file))return false;
+    const source=read(file);
+    return !require('./ci-legacy-review.cjs').runtimeSpecific(source) &&
+      !/\b(?:require|import|storageState|hasCredentials)\b/.test(source.replace("require('@playwright/test')",'')) &&
+      source.includes('innerHTML');
+  });
+}
 // Only reviewed, modified test files with no runtime-specific contracts.
 function legacySubset(specs){
   const safe=new Set(['desktop-shell.visual','generic-dialog.visual','metrics-numeric-field.visual',
@@ -91,11 +100,12 @@ function legacySubset(specs){
 // The final PR, release, shared helpers and uncertain diffs always retain both.
 function draftRuntime(event,current,inspect=require('./ci-impact.cjs').fromGit){
   const pr=event.pull_request;
-  if(pr?.draft!==true||current.mode!=='focused'||!current.specs.length)return 'both';
+  if(pr?.draft!==true||!['focused','public'].includes(current.mode)||!current.specs.length)return 'both';
   try{
     const impact=inspect(pr.base.sha,pr.head.sha);
     if(impact.mode!=='advisory'||!['R1','R2'].includes(impact.risk)||
       JSON.stringify(current.specs)!==JSON.stringify(impact.specs))return 'both';
+    if(current.mode==='public')return impact.risk==='R2'&&publicCssOnly(current.specs)?'vite':'both';
     const keep=legacySubset(current.specs);
     if(!keep.length)return 'vite';
     return impact.risk==='R2'&&keep.length<current.specs.length?'mixed':'both';
@@ -134,4 +144,4 @@ if (require.main === module) {
   fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
   fs.appendFileSync(process.env.GITHUB_OUTPUT, 'mode=' + mode + '\nspecs=' + JSON.stringify(specs) + '\n');
 }
-module.exports = {select, plan, isPublic,shadow,draftRuntime,legacySubset};
+module.exports = {select, plan, isPublic,shadow,draftRuntime,legacySubset,publicCssOnly};

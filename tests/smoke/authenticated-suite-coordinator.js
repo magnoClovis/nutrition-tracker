@@ -15,7 +15,11 @@ const execFile = util.promisify(childProcess.execFile);
 function lockFilePath(env = process.env) {
   const base = String(env.LOCALAPPDATA || '').trim()
     || path.join(os.tmpdir(), 'Trofia');
-  return path.join(base, 'Trofia', 'authenticated-smoke.lock');
+  // Only the isolated Windows runner may split its local mutex. The outer
+  // workflow concurrency group remains exclusive across jobs and local leases.
+  const secondary=env.GITHUB_ACTIONS==='true' && env.GITHUB_JOB==='focused' &&
+    env.TROFIA_AUTH_PARALLEL==='1' && env.TROFIA_AUTH_LANE==='secondary';
+  return path.join(base, 'Trofia', secondary?'authenticated-smoke-secondary.lock':'authenticated-smoke.lock');
 }
 
 function processIsAlive(pid, killProcess = process.kill) {

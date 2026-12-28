@@ -117,6 +117,7 @@ jobs:
         run: npm run build:vite
       - if: needs.plan.outputs.mode == 'public'
         env:
+          TROFIA_DRAFT_RUNTIME: ${{ needs.plan.outputs.runtime }}
           TROFIA_PUBLIC_WORKERS: '2'
           SELECTED_SPECS: ${{ needs.plan.outputs.specs }}
         run: node scripts/ci-focused.js
@@ -159,6 +160,9 @@ jobs:
           TROFIA_DRAFT_RUNTIME: ${{ needs.plan.outputs.runtime }}
           SELECTED_SPECS: ${{ needs.plan.outputs.specs }}
           NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
+          TROFIA_AUTH_PARALLEL: ${{ vars.TROFIA_AUTH_PARALLEL }}
+          NUTRITION_TEST_SECONDARY_EMAIL: ${{ secrets.NUTRITION_TEST_SECONDARY_EMAIL }}
+          NUTRITION_TEST_SECONDARY_PASSWORD: ${{ secrets.NUTRITION_TEST_SECONDARY_PASSWORD }}
           NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
           FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
           SMOKE_SERVER_IDLE_MS: 1800000

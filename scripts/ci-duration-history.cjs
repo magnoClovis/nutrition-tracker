@@ -80,12 +80,17 @@ if(require.main===module){
       check(git('rev-parse',rows.sha+'^{tree}')===git('rev-parse','HEAD^{tree}')&&
         !git('status','--porcelain','--','tests/smoke','playwright.config.js','playwright.vite.config.js','package.json','package-lock.json'));
       let observations;
+      const logs=[];
       if(verifyJobs){
         const id=rows.legacy.runId;
         const run=JSON.parse(get('actions/runs/'+id));
         check(source(run,repo)&&run.id===id&&run.head_sha===rows.sha);
         const jobs=JSON.parse(get('actions/runs/'+id+'/attempts/1/jobs?per_page=100'));
-        const log=job=>get('actions/jobs/'+job+'/logs').toString('utf8');
+        const log=job=>{
+          const text=get('actions/jobs/'+job+'/logs').toString('utf8');
+          logs.push(text);
+          return text;
+        };
         observations=['legacy','vite'].map(runtime=>
           require('./ci-job-proof.cjs').observation(repo,run,runtime,jobs,log,'success'));
         check(observations.every(o=>o.tree===git('rev-parse','HEAD^{tree}')));
@@ -101,6 +106,9 @@ if(require.main===module){
         result.runtimeSpecificFiles=specific.map(x=>x.file);
         result.legacyExposure=exposure(left,rows.legacy.cases,read);
         const review=require('./ci-legacy-review.cjs').reviewCases(left,rows.legacy.cases,read);
+        try{
+          result.assertionCosts=require('./ci-assertion-parity.cjs').prioritize(left,review,...logs);
+        }catch{result.assertionCosts=null;}
         result.reviewByFile={};
         for(const row of review){
           const item=result.reviewByFile[row.file]??={cases:0,ms:0,indirect:row.indirect};

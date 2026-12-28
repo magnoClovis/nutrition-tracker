@@ -1,5 +1,25 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral
+
+- **Revisão E5:** validada a distribuição esperada por arquivo e dispositivo no executor e no simulador, inclusive para contagens totais que ocultariam ausência de mobile ou troca de arquivo.
+
+- **28/12, lote local:** D4/D5 e E5. Inventário de consumidores: plano, mapa de impacto, executor focused, workflow e contratos unitários, estados de autenticação usados nos specs, coordenador, reporter e comparação de posições. Recorte CSS em draft e piloto autenticado restrito, desligado; matriz integral preservada. 174 testes focados e 1.935 unitários sem pulos. Descoberta Playwright 221/221, zero diferenças contratuais. Ensaio --list dos dois comandos de setup e das duas seleções de 12 testes com resultados simulados, sem login. Contraprovas de colisão, pulo, erro e identidade de sessão. Reverter seleção pública para ambos e manter piloto desligado se houver divergência. Sem publicação, alteração da UIUX ou configuração de contas.
+
+- **Ensaios controlados de 27/12/2026:** após 7e2a6d6, conferidos auth-retry, fixtures de backup, candidate, decide, dispatch, reporter e três specs CSS. Dois flaky sintéticos recuperados, vizinho intacto, três recusas esperadas. C8: histórico do #398 em leitura e diff sintético em memória, sem reuso real. E8: relógio deslocado e limites ao milissegundo. D4/D5: falha intermitente no ensaio da câmera antes da folha, controle negativo 4/4 e recuperação com barreira no servidor de teste; 32 pares aprovados. E5: 2/3/4 contextos com registros sintéticos e verificações de colisão. 1.930 unitários aprovados, zero pulos. Nenhum teste do produto alterado. Reversão: retirar sondas e testes complementares; sem dependência da CI ativa.
+
+- **Status:** em andamento.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** medir custos revisáveis e localizar recusas de integração.
+- **O que se planeja fazer:** consolidar B5/C8/D4/D5/E5/E8 sem alterar a execução do #400.
+- **Recursos/arquivos principais envolvidos:** ci-assertion-parity, ci-duration-history, ci-integrated-review e ci-isolation-probe.
+- **O que foi feito:** busca por compare, reviewCases, source, log-read, dispatch e consumidores nos testes e workflows. Leitura de custos por posição e ID, diagnóstico sanitizado e limpeza Chromium 2/3/4. Conferidos escopo de repetição e prazo de 15 dias. A amostra sintética inicialmente não tinha status Playwright, corrigido no teste preservando a rejeição de metadados inválidos. 1.929 unitários aprovados. Sem alterações de produto ou uso de conta.
+- **Alinhamento:** provas locais e retrospectivas, não dispensam gates nem autorizam paralelizar uma conta real.
+- **PRs/commits relacionados:** base a9871b8 (#400); evidências 52168977902 e 52179905580; pacote local ainda sem PR.
+
 28/12/2026 — #400 integrado em f5c9c49 (00:56:14 Madrid). SHA a9871b8 sobre 28f94d8. Preflight 52181107326 e CI integral 52181107402 verdes na primeira tentativa, checkout 2b4818d, árvore 28c34aa. Legado 211 aprovados e 10 pulos revisados; Vite 221/221 e CSP verde. Sem flaky, retry de cenário, ausência de casos ou erro global. Somente jobs de draft e integração curta inaplicáveis. Fora da preparação: 188 assinaturas iguais, 10 ramos distintos previstos e 22 sem prova no legado (10 pulos e 12 poll-attempt, tentativas internas de expect.poll). Nenhuma retirada de cobertura. Main 52191281343 verde em 94 min 35 s, mesma árvore, mesmos totais, pulos e distribuição 188/10/22; legado 37,6 min e Vite 52,4 min, sem flaky ou retry. Preflight 52191281406, Pages 52202757869 e advisory 52202757760 verdes.
 
 ### [CI-OPT-PARIDADE] - Investigar os 32 casos do #398

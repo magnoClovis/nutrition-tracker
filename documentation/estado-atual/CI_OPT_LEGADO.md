@@ -1,5 +1,22 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+28/12/2026 — Piloto local de retirada parcial: somente drafts públicos R2 cujo diff acumulado seleciona exclusivamente embedded-camera-hotfix, manual-meal-result e/ou meal-result-sheet, com montagem por innerHTML, sem dependências adicionais detectadas ou marcas de runtime. Plano e executor conferem elegibilidade. Até 32 casos legados deixam de ser duplicados nesse recorte; nenhuma economia de tempo medida. Inventário Vite obrigatório por projeto, sem falha, pulo ou repetição. Conjuntos públicos mistos preservam os dois ambientes, assim como revisão integral e main.
+
+No PR #400, 188 pares de posições iguais, dez diferentes e 22 sem prova (dez pulos e doze com tentativa interna de poll). CI_OPT_POLL_CONTROL é apenas contraprova: compara a posição terminal de uma espera bem-sucedida quando as tentativas anteriores são folhas com erro na mesma posição. Não troca o resultado estrito CI_OPT_ASSERTIONS, não suprime falha e não comprova igualdade dos valores. Não aposentar toda a bateria.
+
+27/12/2026 — Controle D4/D5 em scripts/ci-css-control.cjs (requer dist preparado). Usa as três specs visuais originais em dois projetos, via servidor efêmero exclusivo em loopback, sem carregar o aplicativo. Primeiro ensaio sem scripts: falha na abertura da câmera, seguida de uma rodada coincidente. Recorte Vite: dois erros na linha 53 de embedded-camera-hotfix.visual.spec.js. CSS atrasado 350 ms sem barreira reproduziu 4/4 no legado (htmlBackground e bodyBackground). O próprio ensaio permitia DOMContentLoaded antes da folha. Script local vazio depois do estilo restaura a espera sem executar código do app. Recorte com atraso: quatro pares coincidentes; rodada completa: 32/32 pares coincidentes. Não atribuir ao app ou ao hardware.
+
+Comandos: node scripts/ci-css-control.cjs --camera --late-css --no-barrier (controle negativo), depois sem --no-barrier e por fim sem argumentos. O diagnóstico compara posições, não valores brutos. Não retirar verificações de composição, CSP ou carregamento com base em CSS isolado.
+
+### CI-OPT-PROVA-400 — 27/12/2026, análise retrospectiva local
+
+Na main pós-398 (52168977902), artefatos de duração conferidos pelo digest, jobs 161319506328 e 161334251901. Cruzamento dos IDs dos compactos e das posições do reporter com a descoberta local (única mudança em tests/smoke entre 6d67ecd e a9871b8: diagnóstico em auth-retry.cjs). Não é uma execução da árvore nova. 211 limpos em comum e dez exceções verificadas. Nos 94 candidatos, os 94 pares de sequências de posições coincidiram. A soma de casos legados foi 970.890 ms. Não é tempo de parede economizado.
+
+- 32 sem indício indireto no scanner: 21.250 ms (embedded-camera-hotfix, manual-meal-result e meal-result-sheet).
+- 62 com dependências indiretas: 949.640 ms. Priorizar numeric-field (124.901 ms), registration-progressive (96.985 ms) e desktop-diary (90.225 ms). O cadastro não chama a interceptação do prato; os outros dois usam o helper sem habilitar legacyDish. O Diário também grava e relê dados. Verificar efeitos e preparação, não só a lista de expectativas.
+
+O modo --paired-jobs associa inventário, tempos e assinaturas em memória sem chamadas adicionais. Amostra ausente ou ambígua não dá crédito; assertionCosts nulo indica ausência de comparação. Sem retirar teste.
+
 28/12/2026 — #400 integrado em f5c9c49 (00:56:14 Madrid). SHA a9871b8 sobre 28f94d8. Preflight 52181107326 e CI integral 52181107402 verdes na primeira tentativa, checkout 2b4818d, árvore 28c34aa. Legado 211 aprovados e 10 pulos revisados; Vite 221/221 e CSP verde. Sem flaky, retry de cenário, ausência de casos ou erro global. Somente jobs de draft e integração curta inaplicáveis. Fora da preparação: 188 assinaturas iguais, 10 ramos distintos previstos e 22 sem prova no legado (10 pulos e 12 poll-attempt, tentativas internas de expect.poll). Nenhuma retirada de cobertura. Main 52191281343 verde em 94 min 35 s, mesma árvore, mesmos totais, pulos e distribuição 188/10/22; legado 37,6 min e Vite 52,4 min, sem flaky ou retry. Preflight 52191281406, Pages 52202757869 e advisory 52202757760 verdes.
 
 ## 27/12/2026 — CI-OPT-PARIDADE, investigação do #398 e validação no #400

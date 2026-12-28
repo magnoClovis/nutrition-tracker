@@ -1,5 +1,24 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-PROVA-400] - Aprofundar evidências sem repetir a integral
+
+- **E5:** conferência por projeto e arquivo, com controles negativos de cobertura incompleta mesmo com totais iguais.
+
+- **28/12, avanço local:** até 32 duplicações de CSS evitáveis em drafts elegíveis. Diagnóstico de poll separado da paridade estrita. Piloto de duas contas desativado; descoberta de uma preparação e 12 casos por ambiente, sem autenticação. 1.935 unitários verdes. Contagem conservada: 47/53, B5, C8, D4, D5, E5 e E8 em andamento.
+
+- **Ampliação planejada (28/12):** D4/D5 reduzir duplicação de fixtures CSS comprovadas em drafts, preservar a integral e medir o inventário; E5 preparar execução autenticada concorrente de recortes revisados com contas, estado e saídas independentes, desligada por padrão. Validar recusas e contenção sem credenciais reais.
+
+- **Ensaios planejados:** B5 injetar falhas em fixtures isoladas com recusas obrigatórias; C8 e E8 reproduzir decisões com evidências históricas e controles negativos sem acionar serviços; D4/D5 confrontar contratos CSS em Chromium sem rede; E5 comprovar colisões e limpeza de dados sintéticos sem contas reais.
+- **Ensaios locais:** 1.930 unitários verdes. Dois controles de recuperação e três recusas esperadas; 32 pares CSS iguais após corrigir a preparação do ensaio; isolamento sintético 2/3/4 e contenção aprovados. Reprodução local de decisões com registros históricos do GitHub em leitura. Sem CI adicional, dispensa de gate ou conta da UIUX.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 27/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** medir custos revisáveis e localizar recusas de integração sem flexibilizar gates.
+- **O que se planeja fazer:** B5 conferir escopo; C8 classificar leitura de logs sem expor conteúdo; D4/D5 priorizar por custo e dependência; E5 comprovar limpeza de até quatro contextos; E8 confrontar cadência com dados reais.
+- **Recursos/arquivos principais envolvidos:** scripts de diagnóstico CI, testes sem conta e registros de evidência.
+- **O que foi feito:** 1.929 unitários aprovados; 94 pares revisáveis com posições iguais na amostra histórica da main pós-398. Isolamento Chromium com 2/3/4 contextos e conferência de escopo B5 sem login. Não integra o SHA a9871b8 do #400.
+
 28/12/2026 — #400 integrado em f5c9c49 (00:56:14 Madrid). SHA a9871b8 sobre 28f94d8. Preflight 52181107326 e CI integral 52181107402 verdes na primeira tentativa, checkout 2b4818d, árvore 28c34aa. Legado 211 aprovados e 10 pulos revisados; Vite 221/221 e CSP verde. Sem flaky, retry de cenário, ausência de casos ou erro global. Somente jobs de draft e integração curta inaplicáveis. Fora da preparação: 188 assinaturas iguais, 10 ramos distintos previstos e 22 sem prova no legado (10 pulos e 12 poll-attempt, tentativas internas de expect.poll). Nenhuma retirada de cobertura. Main 52191281343 verde em 94 min 35 s, mesma árvore, mesmos totais, pulos e distribuição 188/10/22; legado 37,6 min e Vite 52,4 min, sem flaky ou retry. Preflight 52191281406, Pages 52202757869 e advisory 52202757760 verdes.
 
 ### [CI-OPT-PARIDADE] - Investigar os 32 casos do #398

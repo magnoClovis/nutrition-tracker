@@ -109,6 +109,10 @@ class AuthReporter {
         const row=parity.sample(test,result,this.root,
           gap=>console.log('CI_OPT_ASSERTION_GAP '+JSON.stringify(gap)));
         if(row)console.log(parity.marker+JSON.stringify(row));
+        if(row && row[1]===null){
+          const diagnostic=parity.pollSample(test,result,this.root);
+          if(diagnostic[1])console.log('CI_OPT_POLL_CONTROL '+JSON.stringify(diagnostic));
+        }
       }catch{console.log('CI_OPT_ASSERTIONS unavailable');}
     }
     if (this.remaining && authorize(test,result)) {
