@@ -10,6 +10,27 @@ test('job log diagnostics never echo private responses or arbitrary status text'
     [Error('private'),'unknown']])assert.equal(logFailure(err),reason);
 });
 
+test('job archive fallback binds run, attempt, job and observation step; refuses bad evidence',()=>{
+  const {jobLog}=require('../../scripts/ci-job-proof.cjs');
+  const job='Vite Playwright and CSP',step='Observe Vite smoke evidence (advisory)';
+  const line='2026-12-28T15:00:00Z CI_OPT_OBSERVATION {}';
+  const read=(raw,fail=Error('private'))=>jobLog('org/repo',12,{id:7,run_attempt:1},job,(cmd,...args)=>{
+    assert.equal(cmd,'gh');
+    if(args[0]==='api')throw fail;
+    assert.deepEqual(args,['run','view','7','--repo','org/repo','--attempt','1','--job','12','--log']);
+    return raw;
+  });
+  const archive=job+'\t'+step+'\t'+line;
+  assert.equal(read(archive),line);
+  assert.equal(read(archive.replace(step,'UNKNOWN STEP')),line);
+  for(const raw of ['',line,archive.replace(job,'other'),archive.replace(step,'Run smoke')])
+    assert.throws(()=>read(raw));
+  for(const stderr of ['(HTTP 401)','(HTTP 403)','(HTTP 404)','(HTTP 410)','(HTTP 429)'])
+    assert.throws(()=>read(archive,{stderr}));
+  let calls=0;
+  assert.equal(jobLog('org/repo',12,{id:7,run_attempt:1},job,()=>{calls++;return 'malformed';}),'malformed');
+  assert.equal(calls,1);
+});
 function fixture(){
   const repo='org/repo',repository={full_name:repo};
   const [merge,head,base,checkout,tree]=['a','b','c','d','e'].map(x=>x.repeat(40));

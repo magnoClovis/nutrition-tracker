@@ -1,7 +1,7 @@
 'use strict';
 // A separate read-only workflow compares provider records. No job in CI or
 // Pages consumes these results. Do not execute code from the PR or its artifacts.
-const {source,observation}=require('./ci-job-proof.cjs');
+const {source,observation,jobLog,logFailure}=require('./ci-job-proof.cjs');
 const {structuralProof}=require('./ci-merge-evidence.cjs');
 const check=value=>{if(!value)throw Error('Missing evidence');};
 const identical=['tree','inventoryDigest','suiteSources','workflow','dependencies','environment','buildInputs'];
@@ -42,8 +42,8 @@ function review(repo,id,api,log,diagnose=()=>{}){
     check(run.run_attempt===1&&run.conclusion==='success'&&Number.isSafeInteger(run.id)&&run.id>0);
     const prSamples=[];
     const pair=['legacy','vite'].map(runtime=>{
-      return source(repo,run,runtime,api,job=>{
-        const text=log(job);
+      return source(repo,run,runtime,api,(job,record,name)=>{
+        const text=log(job,record,name);
         prSamples.push(text);
         return text;
       },'success',step=>{phase='pr-'+runtime+'-'+step;});
@@ -59,8 +59,8 @@ function review(repo,id,api,log,diagnose=()=>{}){
     phase='main-jobs';
     const jobs=api('actions/runs/'+id+'/attempts/1/jobs?per_page=100');
     const samples=[];
-    const actual=['legacy','vite'].map(runtime=>observation(repo,main,runtime,jobs,job=>{
-      const text=log(job);
+    const actual=['legacy','vite'].map(runtime=>observation(repo,main,runtime,jobs,(job,record,name)=>{
+      const text=log(job,record,name);
       samples.push(text);
       return text;
     },'success',
@@ -93,15 +93,6 @@ function review(repo,id,api,log,diagnose=()=>{}){
     return review;
   }catch{diagnose(phase);return result;}
 }
-// Never forward stderr, signed redirects, response bodies or command arguments.
-function logFailure(error){
-  if(error?.code==='ETIMEDOUT')return 'timeout';
-  if(error?.code==='ENOBUFS')return 'size';
-  if(error?.code==='ENOENT')return 'client';
-  const status=String(error?.stderr||'').match(/\(HTTP (\d{3})\)/)?.[1];
-  if(['401','403','404','410','429'].includes(status))return 'http-'+status;
-  return /^5\d\d$/.test(status)?'http-5xx':'unknown';
-}
 module.exports={review,comparePair,logFailure};
 if(require.main===module){
   const repo=process.env.GITHUB_REPOSITORY;
@@ -114,11 +105,12 @@ if(require.main===module){
     }
     return cache.get(path);
   }
-  const result=review(repo,Number(process.argv[2]),get,job=>{
+  const result=review(repo,Number(process.argv[2]),get,(job,run,name)=>{
     try{
-      return require('node:child_process').execFileSync(
-        'gh',['api','repos/'+repo+'/actions/jobs/'+job+'/logs'],
-        {encoding:'utf8',timeout:12000,maxBuffer:32000000,stdio:['ignore','pipe','pipe']});
+      return jobLog(repo,job,run,name,(cmd,...args)=>
+        require('node:child_process').execFileSync(cmd,args,
+          {encoding:'utf8',timeout:12000,maxBuffer:32000000,stdio:['ignore','pipe','pipe']}),
+        reason=>console.log('CI_OPT_LOG_TRANSPORT '+reason));
     }catch(error){
       console.log('CI_OPT_LOG_FAILURE '+logFailure(error));
       throw Error('Log unavailable');

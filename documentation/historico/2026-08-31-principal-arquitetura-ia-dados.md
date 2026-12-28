@@ -2,6 +2,8 @@
 
 ### [CI-OPT-COBERTURA] - Recorte do Diário e integração verificada
 
+28/12/2026 — C8 após #409 (9f65bbc). Advisory 52345709961 informou pr-legacy-log-read / unknown no #408, sem causa de transporte confirmada. Adicionada leitura alternativa do arquivo de logs do GitHub somente quando falha o transporte direto (timeout, 5xx ou desconhecido). Fixar repositório, run, tentativa, ID/nome do job e etapa; preservar controle de intervalo, unicidade e demais gates. Nunca substituir evidência recebida inválida ou recusa HTTP identificada. Busca por source, observation, logFailure, fromInterval e candidate em scripts e testes. Simulação local com leitura direta indisponível e arquivos reais do GitHub para 52313267359 e 52329404208: quatro jobs recuperados, matched, zero divergências PR/main, sem autorizar reuso ou publicação. Legado/Vite: 188 iguais, 10 diferentes e 22 sem prova. A próxima execução remota ainda precisa confirmar o transporte. 1.952 unitários aprovados, incluindo 181 focados. Preflight da main pós-#409 52346296976 verde em 28 s.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 28/12/2026.
 - **Data de conclusão:** não concluído.

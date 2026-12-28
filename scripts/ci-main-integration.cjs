@@ -134,7 +134,8 @@ function inspect(env){
   return candidate({repo,sha,before:ready?event.pull_request.base.sha:event.before,now,git,api,inputs,
     ready:ready?event.number:undefined,currentRun:Number(env.GITHUB_RUN_ID),
     diagnose:phase=>console.log('CI_OPT_INTEGRATION_FALLBACK '+phase),
-    log:id=>exec('gh','api','repos/'+repo+'/actions/jobs/'+id+'/logs'),
+    log:(id,run,name)=>require('./ci-job-proof.cjs').jobLog(repo,id,run,name,exec,
+      reason=>console.log('CI_OPT_LOG_TRANSPORT '+reason)),
     recent:()=>{
       const history=api('actions/workflows/ci.yml/runs?branch=main&per_page=100').workflow_runs
         .filter(r=>String(r.id)!==env.GITHUB_RUN_ID);
