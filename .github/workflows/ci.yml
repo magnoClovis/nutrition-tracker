@@ -27,7 +27,7 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    runs-on: ${{ github.event_name == 'push' && 'windows-2022' || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'push' || github.event.action == 'ready_for_review') && 'windows-2022' || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       mode: ${{ steps.scope.outputs.mode || steps.periodic.outputs.mode || steps.integration.outputs.mode || 'full' }}
@@ -42,10 +42,10 @@ jobs:
         with:
           node-version: 24.18.0
       - id: scope
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.action != 'ready_for_review'
         run: node scripts/ci-incremental.js
       - id: integration
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action == 'ready_for_review')
         timeout-minutes: 2
         continue-on-error: true
         env:
@@ -415,7 +415,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Require both complete jobs on this revision
+        if: needs.plan.outputs.mode != 'verified'
         run: |
           test "${{ needs.plan.result }}" = success
           test "${{ needs.test.result }}" = success
           test "${{ needs.vite-smoke.result }}" = success
+      - name: Confirm prior integral on ready
+        if: needs.plan.outputs.mode == 'verified'
+        run: |
+          test "${{ github.event_name }}" = pull_request
+          test "${{ github.event.action }}" = ready_for_review
+          test "${{ needs.plan.result }}" = success
+          test "${{ needs.test.result }}" = skipped
+          test "${{ needs.vite-smoke.result }}" = skipped

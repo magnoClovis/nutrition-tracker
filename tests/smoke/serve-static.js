@@ -36,7 +36,10 @@ function resolveRequestPath(requestUrl) {
   const absolutePath = path.resolve(ROOT_DIR, `.${requestedPath}`);
   const relativePath = path.relative(ROOT_DIR, absolutePath);
 
-  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+  // Neither lane should serve persisted login state or private reports.
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath) ||
+      relativePath.split(path.sep).some(part=>/^\.auth[ .]*$/i.test(part)) ||
+      /^(test-results|playwright-report)([\\/]|$)/i.test(relativePath)) {
     return null;
   }
 

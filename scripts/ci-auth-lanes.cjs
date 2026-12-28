@@ -45,7 +45,10 @@ function launch(args,env){
 // One focused job owns the shared lock. Serialize fixture preparation; only
 // overlap the projects after inspecting both newly issued persisted sessions.
 async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.readFileSync(file,'utf8'))){
-  guard(eligible(specs,source) && source.FIREBASE_APPCHECK_DEBUG_TOKEN?.trim());
+  const full=specs===null && source.GITHUB_ACTIONS==='true' && source.GITHUB_JOB==='focused' &&
+    source.GITHUB_EVENT_NAME==='workflow_dispatch' && source.GITHUB_REF==='refs/heads/main' &&
+    source.TROFIA_AUTH_PARALLEL==='1' && source.TROFIA_DRAFT_RUNTIME==='both' && !source.TROFIA_PUBLIC_SMOKE;
+  guard((full||eligible(specs,source)) && source.FIREBASE_APPCHECK_DEBUG_TOKEN?.trim());
   const lanes=['vite','legacy'].map((runtime,i)=>{
     const env={...source,TROFIA_AUTH_LANE:i?'secondary':'primary'};
     for(const key of Object.keys(env))if(/NUTRITION_TEST|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML/i.test(key))delete env[key];
@@ -57,7 +60,8 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
     env.NUTRITION_TEST_PASSWORD=password;
     const state=path.resolve('playwright','.auth',i?'user-secondary.json':'user.json');
     const files=i&&source.TROFIA_DRAFT_RUNTIME==='mixed'?require('./ci-incremental').legacySubset(specs):specs;
-    const args=require('./ci-focused').argumentsFor(runtime,files);
+    const args=full?['test','--config='+(i?'playwright.config.js':'playwright.vite.config.js')]:
+      require('./ci-focused').argumentsFor(runtime,files);
     return {env,state,email,runtime,args,files,origin:'http://127.0.0.1:'+(i?8765:8766)};
   });
   guard(lanes[0].email!==lanes[1].email);
@@ -69,7 +73,9 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
       '--output='+name,'--reporter=list,json'],{...env,PLAYWRIGHT_JSON_OUTPUT_FILE:file});
     const report=read(file);
     const {rows,globalErrors}=analyze(report);
-    guard(report.config.metadata.trofiaRuntime===runtime && !globalErrors && rows.every(r=>r.clean));
+    guard(report.config.metadata.trofiaRuntime===runtime && !globalErrors);
+    if(full&&!setup)return report;
+    guard(rows.every(r=>r.clean));
     // A matching total in both runtimes can still hide a missing device.
     const pending=new Map();
     if(setup)pending.set('auth-setup:auth.setup.js',1);
@@ -82,19 +88,19 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
         const key=test.projectId+':'+spec.file;
         guard(pending.get(key)>0);
         pending.set(key,pending.get(key)-1);
-        if(lanes[1].files.includes('tests/smoke/'+spec.file))shared.push(rows[cursor].id);
+        if(!setup&&lanes[1].files.includes('tests/smoke/'+spec.file))shared.push(rows[cursor].id);
         cursor++;
       }
       for(const child of suite.suites||[])inspect(child);
     }
     report.suites.forEach(inspect);
     guard([...pending.values()].every(n=>n===0));
-    return shared.sort();
+    return setup?report:shared.sort();
   }
   const started=performance.now();
   const ids=[];
   for(const lane of lanes){
-    await stage(lane,true);
+    lane.setup=await stage(lane,true);
     ids.push(identity(read(lane.state),lane.origin,lane.email));
   }
   guard(ids[0]!==ids[1]);
@@ -107,10 +113,19 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
     if(results.some(r=>r.status!=='fulfilled'))throw Error('Authenticated matrix incomplete');
     pair=results.map(r=>r.value);
   }
+  if(full)pair=pair.map((report,i)=>fullInventory(lanes[i].runtime,lanes[i].setup,report));
   guard(pair[0].length>0);
   require('node:assert/strict').deepEqual(...pair);
   const end=performance.now();
   return {mode:serial?'serial':'parallel',common:pair[0].length,
     setupMs:Math.round(ready-started),wallMs:Math.round(end-started)};
 }
-module.exports={eligible,identity,parallel};
+function fullInventory(runtime,setup,report,discover=require('./ci-smoke-observation.cjs').discover){
+  guard(setup.config.metadata.trofiaRuntime===runtime&&report.config.metadata.trofiaRuntime===runtime);
+  const combined={...report,suites:[...setup.suites,...report.suites],errors:[...setup.errors,...report.errors]};
+  const coverage=require('./ci-smoke-observation.cjs').coverage(runtime,discover(runtime),combined);
+  guard(!coverage.missing&&coverage.pending===(runtime==='legacy'?10:0));
+  require('./ci-auth-parity.cjs').partition(runtime,combined);
+  return analyze(combined).rows.map(r=>r.id).sort();
+}
+module.exports={eligible,identity,parallel,fullInventory};

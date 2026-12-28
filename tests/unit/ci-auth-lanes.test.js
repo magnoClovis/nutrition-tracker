@@ -8,7 +8,15 @@ test('manual benchmark holds the existing mutex and fails closed before parallel
   const {benchmark}=require('../../scripts/ci-auth-benchmark.cjs');
   const y=require('node:fs').readFileSync('.github/workflows/ci-auth-benchmark.yml','utf8');
   assert.match(y,/workflow_dispatch:[\s\S]*refs\/heads\/main[\s\S]*group: nutrition-authenticated-suite/);
-  assert.doesNotMatch(y,/upload-artifact|pull_request:|push:|inputs:/);
+  assert.doesNotMatch(y,/upload-artifact|pull_request:|push:|\$\{\{\s*inputs/);
+  const workflow=require('playwright-core/lib/utilsBundle').yaml.parse(y);
+  const inputs=workflow.on.workflow_dispatch.inputs;
+  assert.deepEqual(Object.keys(inputs),['full_pair']);
+  assert.equal(inputs.full_pair.type,'boolean');
+  assert.equal(inputs.full_pair.default,false);
+  assert.deepEqual(workflow.jobs.focused.steps.slice(-2).map(s=>s.if),
+    ['success() && inputs.full_pair','success() && inputs.full_pair']);
+  await assert.rejects(parallel(null,env,()=>assert.fail('wrong event')));
   const calls=[];
   const run=async(files,child)=>{
     assert.ok(eligible(files,child));

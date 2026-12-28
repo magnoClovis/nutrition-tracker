@@ -44,7 +44,7 @@ function fixture(){
     {total_count:1,workflow_runs:[data['actions/runs/1']]};
   return {data,logs,read:()=>review(repo,2,p=>data[p],id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(logs[id]))};
 }
-test('only a fresh verified first-attempt same-tree title merge can use the integration job',()=>{
+test('ready and merge require fresh integral evidence on the same base, head and tree',()=>{
   const {candidate}=require('../../scripts/ci-main-integration.cjs');
   const [sha,head,before,tree]=['a','b','c','e'].map(x=>x.repeat(40));
   const when='2026-12-26T14:00:00Z';
@@ -70,10 +70,37 @@ test('only a fresh verified first-attempt same-tree title merge can use the inte
       return '<head>\n  <title>'+(args[0].startsWith(before)?'Old':'New')+'</title>\n</head>';
     };
     return candidate({repo:'org/repo',sha,before,git,now:Date.parse(when),
-      inputs:f.logs[11],recent:()=>true,api:p=>p==='branches/main'?{commit:{sha}}:f.data[p],
+      inputs:f.logs[11],recent:()=>true,api:p=>p==='branches/main'?{commit:{sha:patch.ready?before:sha}}:f.data[p],
       log:id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(f.logs[id]),...patch});
   };
-  assert.deepEqual(check(),{mode:'integration',pr:7,run:1});
+  assert.deepEqual(check(),{mode:'integration',pr:7,run:1,priorBrowserMs:0});
+  const ready={ready:7,currentRun:3};
+  const open=f=>Object.assign(f.data['pulls/7'],{state:'open',draft:false,merged:false});
+  assert.equal(check(ready,open).mode,'verified');
+  assert.equal(check(ready).mode,'full');
+  assert.equal(check(ready,f=>{open(f);f.data['pulls/7'].draft=true;}).mode,'full');
+  assert.equal(check({...ready,currentRun:1},open).mode,'full');
+  assert.equal(check({...ready,log:()=>''},open).mode,'full');
+  const receipt=f=>{
+    const history=Object.values(f.data).find(d=>d.workflow_runs);
+    history.total_count++;
+    history.workflow_runs.unshift({...history.workflow_runs[0],id:3});
+    const jobs=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral']
+      .map((name,i)=>({name,head_sha:head,run_id:3,run_attempt:1,status:'completed',
+        conclusion:i===0||i===3?'success':'skipped',
+        steps:i===3?[{name:'Confirm prior integral on ready',conclusion:'success'}]:[]}));
+    f.data['actions/runs/3/attempts/1/jobs?per_page=100']={jobs,total_count:jobs.length};
+    return jobs;
+  };
+  assert.equal(check({},receipt).run,1);
+  assert.equal(check({},f=>{receipt(f);f.logs[11].missing=1;}).mode,'full');
+  assert.equal(check({},f=>{receipt(f)[0].conclusion='failure';}).mode,'full');
+  assert.equal(check({},f=>{receipt(f)[3].steps=[];}).mode,'full');
+  const app={files:['src/composite/local-reminder-model.js','tests/unit/local-reminders.test.js']};
+  assert.equal(check(app).mode,'integration');
+  assert.equal(check({...app,...ready},open).mode,'verified');
+  for(const path of ['scripts/ci-main-integration.cjs','package.json','firestore.rules','.github/workflows/ci.yml'])
+    assert.equal(check({files:[...app.files,path]}).mode,'full');
   assert.equal(check({color:'#abcdef'}).mode,'integration');
   assert.equal(check({color:'red'}).mode,'full');
   for(const files of [['metrics-screen.js'],['pantry-screen.js','tests/unit/pantry-screen.test.js'],

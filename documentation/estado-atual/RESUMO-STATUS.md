@@ -3977,3 +3977,13 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **Recursos/arquivos principais envolvidos:** três specs de campos, Playwright, Chromium e preparação local de idioma e tema.
 - **O que foi feito:** piloto local opcional em quatro cenários. No Chromium com página simulada, 36 recargas na preparação original e 28 na combinada somando duas larguras. Sem medição de tempo autenticado e sem ativação na CI. Ver [protocolo](CI_OPT_UI_CAMPOS.md).
 - **Dupla conferência de 22/12:** listas de 221 casos idênticas entre base e piloto em cada configuração, segunda simulação de 36 para 28 recargas e inventário estático de 28 specs em CI_OPT_UI_CAMPOS.md. Ainda faltam comparação autenticada, medição de tempo e integração coordenada.
+
+### [CI-OPT-UNICA] - Uma matriz por conteúdo integrado
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar repetir uma integral comprovada, inclusive em C26-B.
+- **O que se planeja fazer:** validar equivalência no ready e no merge, medir tempo, ampliar paralelismo sob isolamento comprovado, reduzir duplicações onde houver equivalência e integrar.
+- **Recursos/arquivos principais envolvidos:** ci.yml, ci-main-integration, ci-merge-evidence, seleção e provas Playwright, testes de contrato.
+- **O que foi feito:** seleção, verificação de integral no ready e na main, duração anterior e ensaio manual da matriz em paralelo implementados localmente. 1.940 unitários sem pulos. Validação remota, medição real e promoção pendentes; 47/53.

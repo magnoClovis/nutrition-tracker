@@ -23,9 +23,16 @@ map('tests/smoke/ci-preparation.cjs','app.smoke backup-preview-diagnostic deskto
 const specPattern = /^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/;
 const isPublic = file => /^tests\/smoke\/(initial-loading|registration-progressive|embedded-camera-hotfix|manual-meal-result|meal-result-sheet)\.visual\.spec\.js(:\d+)?$/.test(file);
 const full = reason => ({mode: 'full', reason, specs: []});
+function reminderOnly(files){
+  const modules=/^src\/composite\/local-reminder-(copy|model|rotation)\.js$/;
+  return files.some(f=>modules.test(f))&&files.every(f=>modules.test(f)||
+    f==='tests/unit/local-reminders.test.js'||/^documentation\/(estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(f));
+}
 function select(files, draft) {
   if (!draft) return full('main ou revisão final');
   if (!files.length) return full('diff vazio');
+  if(reminderOnly(files))return {mode:'focused',reason:'módulo local de lembretes',runtime:'vite',
+    specs:['tests/smoke/app.smoke.spec.js','tests/smoke/generic-dialog.visual.spec.js']};
   const specs = new Set();
   for (const file of files) {
     if (/^(documentation\/.*|[^/]+\.(md|txt)|tests\/unit\/[\w.-]+\.test\.js)$/.test(file)) continue;
@@ -66,6 +73,10 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
     const range = base + '...' + head;
     const files = git('diff', '--no-renames', '--name-only', '-z', range, '--').split('\0').filter(Boolean);
     if (files.some(file => !fs.existsSync(file))) return full('remoção ou renomeação');
+    if(reminderOnly(files)){
+      const baseModule=base+':src/composite/local-reminder-model.js';
+      if(!/^[a-f0-9]{40}$/.test(git('rev-parse','--verify',baseModule).trim()))return full('novo módulo');
+    }
     // Literal document title or browser chrome color, never arbitrary markup.
     if (require('./ci-impact.cjs').titleScope(files)) {
       const impact=require('./ci-impact.cjs').fromGit(base,head,git);
@@ -135,8 +146,7 @@ function shadow(event,current,inspect=require('./ci-impact.cjs').fromGit) {
 
 if (require.main === module) {
   const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
-  const {mode, reason, specs} = plan(event);
-  const runtime=draftRuntime(event,{mode,specs});
+  const {mode, reason, specs, runtime=draftRuntime(event,{mode,specs})} = plan(event);
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'runtime='+runtime+'\n');
   const summary = ['### CI: ' + mode, reason, ...specs.map(file => '- ' + file)];
   if(runtime==='vite')summary.push('Vite primeiro e exclusivo neste recorte; revisão integral mantém os dois ambientes.');
