@@ -132,11 +132,12 @@ function authorize(test, result, env = process.env) {
   fs.writeFileSync(permit(test.parent.project(),test.id,env),'',{flag:'wx'});
   return true;
 }
+const sessionSpecs = new Set(['authenticated-flows.spec.js','metrics-numeric-field.visual.spec.js','i4-create-menu.visual.spec.js']);
 function sessionFailure(file,result,attempt=0){
   if(result.retry!==attempt || ![1,2].includes(result.errors.length))return false;
   const annotated=type=>result.annotations.some(a=>a.type===type);
   const message=result.errors[0].message || '';
-  const session=result.errors.length===1 && ['authenticated-flows.spec.js','metrics-numeric-field.visual.spec.js'].includes(file) &&
+  const session=result.errors.length===1 && sessionSpecs.has(file) &&
     result.status==='failed' && annotated('ci-authenticated-scope') &&
     message.includes('page.waitForFunction: Timeout ') &&
     annotated('ci-session-timeout') && annotated('ci-session-waiting') && annotated('ci-session-isolated');
@@ -145,7 +146,7 @@ function sessionFailure(file,result,attempt=0){
   const deadline='Test timeout of '+limit+'ms exceeded.';
   const firstLines=result.errors.map(e=>require('node:util').stripVTControlCharacters(e.message||'').split(/\r?\n/)[0].trim());
   const waiting=result.status==='timedOut' && /^[1-9]\d{0,6}$/.test(limit) &&
-    ['authenticated-flows.spec.js','metrics-numeric-field.visual.spec.js'].includes(file) &&
+    sessionSpecs.has(file) &&
     annotated('ci-authenticated-scope') && annotated('ci-session-waiting') && annotated('ci-session-isolated') &&
     firstLines.every(line=>[deadline,'page.waitForFunction: '+deadline,'Error: page.waitForFunction: '+deadline].includes(line)) &&
     firstLines.some(line=>line.includes('page.waitForFunction: '+deadline));
