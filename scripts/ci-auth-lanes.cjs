@@ -58,9 +58,40 @@ function launch(args,env){
     child.once('close',code=>code===0?resolve():reject(Error('Playwright failed')));
   });
 }
+// Intersect the unions of passed case intervals, not browser process lifetimes.
+function overlapMs(left,right){
+  const intervals=report=>{
+    const times=[];
+    function visit(s){
+      for(const spec of s.specs)for(const test of spec.tests)for(const result of test.results){
+        if(result.status!=='passed')continue;
+        const start=Date.parse(result.startTime);
+        guard(Number.isSafeInteger(start)&&new Date(start).toISOString()===result.startTime&&
+          Number.isSafeInteger(result.duration)&&result.duration>=0&&Number.isSafeInteger(start+result.duration));
+        times.push([start,start+result.duration]);
+      }
+      for(const child of s.suites||[])visit(child);
+    }
+    report.suites.forEach(visit);
+    const union=[];
+    for(const interval of times.sort((a,b)=>a[0]-b[0])){
+      const last=union.at(-1);
+      if(last&&last[1]>=interval[0])last[1]=Math.max(last[1],interval[1]);
+      else union.push(interval);
+    }
+    return union;
+  };
+  const a=intervals(left),b=intervals(right);
+  let total=0,i=0,j=0;
+  while(i<a.length&&j<b.length){
+    total+=Math.max(0,Math.min(a[i][1],b[j][1])-Math.max(a[i][0],b[j][0]));
+    if(a[i][1]<b[j][1])i++;else j++;
+  }
+  return total;
+}
 // One focused job owns the shared lock. Serialize fixture preparation; only
 // overlap the projects after inspecting both newly issued persisted sessions.
-async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.readFileSync(file,'utf8'))){
+async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.readFileSync(file,'utf8')),observe){
   const full=specs===null && source.GITHUB_ACTIONS==='true' && source.GITHUB_JOB==='focused' &&
     source.GITHUB_EVENT_NAME==='workflow_dispatch' && source.GITHUB_REF==='refs/heads/main' &&
     source.TROFIA_AUTH_PARALLEL==='1' && source.TROFIA_DRAFT_RUNTIME==='both' && !source.TROFIA_PUBLIC_SMOKE;
@@ -92,6 +123,7 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
     const report=read(file);
     const {rows,globalErrors}=analyze(report);
     guard(report.config.metadata.trofiaRuntime===runtime && !globalErrors);
+    if(!setup&&observe)lane.report=report;
     if(full&&!setup)return report;
     guard(rows.every(r=>r.clean));
     // A matching total in both runtimes can still hide a missing device.
@@ -135,6 +167,7 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
   guard(pair[0].length>0);
   require('node:assert/strict').deepEqual(...pair);
   const end=performance.now();
+  if(observe)observe({ids:pair[0],overlapMs:overlapMs(lanes[0].report,lanes[1].report)});
   return {mode:serial?'serial':'parallel',common:pair[0].length,
     setupMs:Math.round(ready-started),wallMs:Math.round(end-started)};
 }
@@ -146,4 +179,4 @@ function fullInventory(runtime,setup,report,discover=require('./ci-smoke-observa
   require('./ci-auth-parity.cjs').partition(runtime,combined);
   return analyze(combined).rows.map(r=>r.id).sort();
 }
-module.exports={eligible,identity,parallel,fullInventory};
+module.exports={eligible,identity,parallel,fullInventory,overlapMs};

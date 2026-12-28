@@ -10,6 +10,27 @@ test('job log diagnostics never echo private responses or arbitrary status text'
     [Error('private'),'unknown']])assert.equal(logFailure(err),reason);
 });
 
+test('job archive fallback binds run, attempt, job and observation step; refuses bad evidence',()=>{
+  const {jobLog}=require('../../scripts/ci-job-proof.cjs');
+  const job='Vite Playwright and CSP',step='Observe Vite smoke evidence (advisory)';
+  const line='2026-12-28T15:00:00Z CI_OPT_OBSERVATION {}';
+  const read=(raw,fail=Error('private'))=>jobLog('org/repo',12,{id:7,run_attempt:1},job,(cmd,...args)=>{
+    assert.equal(cmd,'gh');
+    if(args[0]==='api')throw fail;
+    assert.deepEqual(args,['run','view','7','--repo','org/repo','--attempt','1','--job','12','--log']);
+    return raw;
+  });
+  const archive=job+'\t'+step+'\t'+line;
+  assert.equal(read(archive),line);
+  assert.equal(read(archive.replace(step,'UNKNOWN STEP')),line);
+  for(const raw of ['',line,archive.replace(job,'other'),archive.replace(step,'Run smoke')])
+    assert.throws(()=>read(raw));
+  for(const stderr of ['(HTTP 401)','(HTTP 403)','(HTTP 404)','(HTTP 410)','(HTTP 429)'])
+    assert.throws(()=>read(archive,{stderr}));
+  let calls=0;
+  assert.equal(jobLog('org/repo',12,{id:7,run_attempt:1},job,()=>{calls++;return 'malformed';}),'malformed');
+  assert.equal(calls,1);
+});
 function fixture(){
   const repo='org/repo',repository={full_name:repo};
   const [merge,head,base,checkout,tree]=['a','b','c','d','e'].map(x=>x.repeat(40));
@@ -103,7 +124,14 @@ test('ready and merge require fresh integral evidence on the same base, head and
     assert.equal(check({files:[...app.files,path]}).mode,'full');
   assert.equal(check({color:'#abcdef'}).mode,'integration');
   assert.equal(check({color:'red'}).mode,'full');
+  for(const extra of ['index.html','src/native-barcode-scanner.css','scripts/ci-impact.cjs','diary-screen.js'])
+    assert.equal(check({files:['one-ui.css',extra]}).mode,'full');
+  assert.equal(check({files:['one-ui.css'],...ready},open).mode,'verified');
+  assert.equal(check({files:['one-ui.css']},f=>f.logs[12].pending++).mode,'full');
+  assert.equal(check({files:['one-ui.css'],now:Date.parse(when)+86400001}).mode,'full');
+  assert.equal(check({files:['one-ui.css'],extraHead:true}).mode,'full');
   for(const files of [['metrics-screen.js'],['pantry-screen.js','tests/unit/pantry-screen.test.js'],
+    ['diary-screen.js'],['diary-screen.js','tests/unit/diary-screen.test.js'],['one-ui.css'],
     ['tests/smoke/metrics-numeric-field.visual.spec.js']]){
     assert.equal(check({files,docs:['documentation/estado-atual/RESUMO-STATUS.md']}).mode,'integration');
     assert.equal(check({files,recent:()=>false}).mode,'full');
@@ -111,7 +139,7 @@ test('ready and merge require fresh integral evidence on the same base, head and
     assert.equal(check({files,extraHead:true}).mode,'full');
     assert.equal(check({files},f=>f.logs[12].environment=digest('other')).mode,'full');
   }
-  for(const files of [['diary-screen.js'],['tests/smoke/auth.setup.js'],['tests/smoke/ci-preparation.cjs'],
+  for(const files of [['diary-screen.js','metrics-screen.js'],['tests/smoke/auth.setup.js'],['tests/smoke/ci-preparation.cjs'],
     ['metrics-screen.js','tests/smoke/app.smoke.spec.js'],['pantry-screen.js','metrics-screen.js'],
     ['metrics-screen.js','package.json'],['src/App.jsx'],['tests/smoke/unknown.spec.js']])
     assert.equal(check({files}).mode,'full');

@@ -1,5 +1,22 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-COBERTURA] - Recorte do Diário e integração verificada
+
+28/12/2026 — C8 após #409 (9f65bbc). Advisory 52345709961 informou pr-legacy-log-read / unknown no #408, sem causa de transporte confirmada. Adicionada leitura alternativa do arquivo de logs do GitHub somente quando falha o transporte direto (timeout, 5xx ou desconhecido). Fixar repositório, run, tentativa, ID/nome do job e etapa; preservar controle de intervalo, unicidade e demais gates. Nunca substituir evidência recebida inválida ou recusa HTTP identificada. Busca por source, observation, logFailure, fromInterval e candidate em scripts e testes. Simulação local com leitura direta indisponível e arquivos reais do GitHub para 52313267359 e 52329404208: quatro jobs recuperados, matched, zero divergências PR/main, sem autorizar reuso ou publicação. Legado/Vite: 188 iguais, 10 diferentes e 22 sem prova. A próxima execução remota ainda precisa confirmar o transporte. 1.952 unitários aprovados, incluindo 181 focados. Preflight da main pós-#409 52346296976 verde em 28 s.
+
+E5, 28/12/2026 — Piloto 52345764729 em 9aabfff verde (6 min 11 s de workflow). Quatro casos comuns por ambiente e variante, preparações e identidades distintas verificadas. Serial 183.442 ms (20.290 ms de preparação); paralelo 116.543 ms (15.587 ms). Diferença de 66.899 ms com preparação e 62.196 ms sem preparação (163.152 contra 100.956 ms). O tutorial inicial foi dispensado no legado serial. Uma amostra de Métricas não comprova ganho integral nem autoriza promoção. Ensaio integral 52347965376 em 9f65bbc solicitado separadamente. No lote local, ci-auth-lanes e ci-auth-benchmark exigem os mesmos IDs entre variantes e medem interseção dos intervalos dos casos aprovados, excluindo setup, intervalos ociosos e pulos. Nenhum ID no resumo. Consumidores conferidos por busca de CI_OPT_AB, CI_OPT_FULL_PAIR, CI_OPT_LANES e setupMs. 1.954 unitários verdes (183 focados), preflight sem avisos. Não atribuir o novo controle ao ensaio já iniciado.
+
+E5 — 28/12/2026, ensaio 52347965376 (9f65bbc). Recorte de Métricas serial 181.627 ms, paralelo 111.756 ms. Par integral reprovado: Vite 220 casos aprovados além da preparação; legado secundário 205 aprovados, 10 pulos e 5 falhas. Desktop e mobile: app.smoke:226 não encontrou o período ativo e authenticated-flows:348 não confirmou a importação. Desktop RV-36: falha na restauração de duas operações da fixture. CSP não executado nesse ensaio. Não repetir a escrita na conta secundária antes de conferir a restauração e as pré-condições de dados, sem atribuir causa à concorrência. Manter a CI integral serial na conta primária; nenhum ganho integral reconhecido.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir duplicação sem perder consumidores ou aceitar aprovação incompleta.
+- **O que se planeja fazer:** D4/D5: validar as duas descobertas e reduzir o legado em drafts isolados do Diário; investigar as tentativas internas de poll. C8: revalidar o decisor com dados do provedor, ampliar o escopo comprovado sem dispensar integral no PR. B5, E5 e E8: verificar controles offline, sem usar contas nem mudar variáveis. Acompanhar provas remotas separadamente.
+- **Recursos/arquivos principais envolvidos:** ci-impact, ci-incremental, ci-main-integration, Playwright, testes unitários e políticas.
+- **O que foi feito:** em cópia isolada, 1.951 unitários verdes, 180 focados, preflight sem avisos. Recorte de draft do Diário 115 Vite + 95 legado por descoberta. Integração curta simulada para CSS e Diário; nenhum reuso remoto comprovado. Diagnóstico de poll separado, repetição 219 + 2 controlada, medição E5 e diagnóstico E8. 47/53, seis em andamento.
+
+
 ### [CI-OPT-VAZAO] - Evitar execuções redundantes e medir concorrência
 
 - **E5:** segunda conta verificada e distinta. Ensaio manual interrompido antes da medição na main, sem ativação global ou ganho presumido.

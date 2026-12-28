@@ -18,16 +18,42 @@ test('manual benchmark holds the existing mutex and fails closed before parallel
     ['success() && inputs.full_pair','success() && inputs.full_pair']);
   await assert.rejects(parallel(null,env,()=>assert.fail('wrong event')));
   const calls=[];
-  const run=async(files,child)=>{
+  const run=async(files,child,_execute,_read,observe)=>{
     assert.ok(eligible(files,child));
     calls.push(child.TROFIA_AUTH_PARALLEL);
+    observe({ids:['a','b','c','d'],overlapMs:calls.length===1?0:4});
     return {mode:calls.length===1?'serial':'parallel',common:4,wallMs:10,setupMs:2};
   };
-  await benchmark(env,run);
+  const results=await benchmark(env,run);
+  const {delta}=require('../../scripts/ci-auth-benchmark.cjs');
+  assert.deepEqual(delta(results),{wallSavedMs:0,scenariosSavedMs:0,promote:false});
+  assert.deepEqual(delta([results[0],{wallMs:12,setupMs:5}]),
+    {wallSavedMs:-2,scenariosSavedMs:1,promote:false});
+  await assert.rejects(benchmark(env,async()=>({...results[0],wallMs:Infinity})));
   assert.deepEqual(calls,['baseline','1']);
   calls.length=0;
   await assert.rejects(benchmark(env,async(...args)=>({...await run(...args),common:3})));
   assert.deepEqual(calls,['baseline']);
+});
+test('benchmark rejects shifted IDs, missing evidence and concurrency without actual overlap',async()=>{
+  const {benchmark}=require('../../scripts/ci-auth-benchmark.cjs');
+  for(const fault of ['ids','absent','sequential','baseline','excess']){
+    await assert.rejects(benchmark({},async(files,child,x,y,observe)=>{
+      const first=child.TROFIA_AUTH_PARALLEL==='baseline';
+      if(fault!=='absent')observe({ids:['a','b','c',!first&&fault==='ids'?'other':'d'],
+        overlapMs:first?(fault==='baseline'?1:0):fault==='sequential'?0:fault==='excess'?11:3});
+      return {mode:first?'serial':'parallel',common:4,wallMs:12,setupMs:2};
+    }));
+  }
+});
+test('overlap excludes gaps, setup, skips and double counting of overlapping intervals',()=>{
+  const {overlapMs}=require('../../scripts/ci-auth-lanes.cjs');
+  const report=(...times)=>({suites:[{specs:[],suites:[{specs:[{tests:[{results:times.map(
+    ([ms,duration,status='passed'])=>({startTime:new Date(ms).toISOString(),duration,status}))}]}]}]}]});
+  const first=report([20,10],[0,10],[2,5],[10,10,'skipped']);
+  assert.equal(overlapMs(first,report([5,20])),10);
+  assert.equal(overlapMs(first,report([10,10])),0);
+  assert.throws(()=>overlapMs(first,report([1,-1])));
 });
 const env={GITHUB_ACTIONS:'true',GITHUB_JOB:'focused',TROFIA_AUTH_PARALLEL:'1',
   TROFIA_DRAFT_RUNTIME:'both',FIREBASE_APPCHECK_DEBUG_TOKEN:'stub',

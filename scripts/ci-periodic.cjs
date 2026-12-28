@@ -29,7 +29,7 @@ function partialRetry(run,page){
     page.jobs.some(j=>j.name===name && Date.parse(j.started_at)<start &&
       Date.parse(j.completed_at)<=start));
 }
-function decide(now,repo,sha,records,readJobs,changes){
+function decide(now,repo,sha,records,readJobs,changes,stage=()=>{}){
   check(Number.isSafeInteger(now)&&now>0&&/^[a-f0-9]{40}$/.test(sha));
   const recent=records.filter(r=>['push','schedule'].includes(r.event)&&
     r.head_branch==='main'&&r.repository.full_name===repo&&r.head_repository.full_name===repo&&
@@ -37,7 +37,7 @@ function decide(now,repo,sha,records,readJobs,changes){
   if(recent.some(r=>r.status!=='completed'))return 'busy';
   for(const run of recent.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at))){
     check(Number.isSafeInteger(run.id)&&run.id>0&&Number.isSafeInteger(run.run_attempt)&&run.run_attempt>0);
-    if(run.conclusion!=='success')return 'review';
+    if(run.conclusion!=='success'){stage('previous-not-green');return 'review';}
     const jobs=readJobs(run);
     check(jobs.total_count===jobs.jobs.length);
     if(shortIntegration(run,jobs))continue;
@@ -69,6 +69,7 @@ function decide(now,repo,sha,records,readJobs,changes){
     const count=changes(end,run.head_sha);
     return now>=deadline(end,count)?'full':'recent';
   }
+  stage('no-complete-baseline');
   return 'review';
 }
 // Count first-parent changes with one Git traversal. Stop once the shorter
@@ -106,7 +107,7 @@ function schedule(env,now=Date.now(),execute,stage=()=>{}){
       stage('activity');
       // Fix the shorter deadline at the original validation, not after a quiet fortnight.
       return activity(exec,end,ref);
-    });
+    },stage);
   if(action!=='full')return action;
   stage('queue');
   for(const state of ['in_progress','queued','waiting','pending','requested']){

@@ -39,6 +39,22 @@ test('poll control only pairs failed direct attempts with a clean terminal at th
   for(const steps of [[fail,step(3)],[fail,fail],[fail,step(2),step(2)],[{...fail,steps:[step(2)]},step(2)]])
     assert.equal(run(steps),null);
   assert.equal(run([fail,step(2)],{retry:1}),null);
+  const read={...step(3),category:'pw:api',title:'Evaluate'};
+  assert.equal(run([read,fail,read,step(2)]),run([read,step(2)]));
+  for(const other of [{...read,error:Error('read')},{...read,title:'Click'},
+    {...read,location:{...location,line:6}},{...read,steps:[step(2)]},{...read,location:null}])
+    assert.equal(run([other,fail,read,step(2)]),null);
+  assert.equal(run([fail,read,step(2)]),null);
+  assert.equal(run([{...fail,title:'different'},step(2)]),null);
+});
+test('poll diagnostic never overwrites strict samples or accepts ambiguous evidence',()=>{
+  const missing=row([]),ok=row([step(1)]);
+  const control=ok.replace(marker,'CI_OPT_POLL_CONTROL ');
+  const data=missing+'\n'+control;
+  assert.equal(compare(data,ok,1).unverified,1);
+  assert.deepEqual(compare(data,ok,1,undefined,true),{matched:1,different:0,unverified:0,retire:false});
+  for(const bad of [ok+'\n'+control,data+'\n'+control,control,missing+'\nCI_OPT_POLL_CONTROL invalid'])
+    assert.throws(()=>compare(bad,ok,1,undefined,true));
 });
 
 test('poll attempts, caught errors and skips stay unverified with safe diagnostic codes',()=>{

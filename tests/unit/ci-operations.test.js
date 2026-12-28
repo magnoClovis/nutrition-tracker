@@ -122,7 +122,7 @@ test('screen impact includes direct navigation consumers across the smoke suite'
 
 test('screen maps retain incremental coverage and escalate broad selections', () => {
   for (const [file,required,mode] of [
-    ['diary-screen.js',['desktop-diary.visual','i4-create-menu.visual','i4b-add-sheet.visual','authenticated-flows'],'full'],
+    ['diary-screen.js',['desktop-diary.visual','i4-create-menu.visual','i4b-add-sheet.visual','authenticated-flows'],'advisory'],
     ['pantry-screen.js',['i8-pantry-shell.visual','pantry-choice-field.visual','searchable-choice-field.visual','authenticated-flows'],'advisory']
   ]) {
     const plan = classify([change(file)]);

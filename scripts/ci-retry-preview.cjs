@@ -91,7 +91,8 @@ function afterFix(base,head,git,inspect=require('./ci-impact.cjs').fromGit){
      git('merge-base','--all',base,head)!==base)throw Error('revision');
   const impact=inspect(base,head);
   if(impact.mode!=='advisory'||!['R1','R2','R3'].includes(impact.risk)||
-     !Array.isArray(impact.specs)||!impact.specs.length||impact.specs.length>8)throw Error('full');
+     !Array.isArray(impact.specs)||!impact.specs.length||
+     (impact.specs.length>8&&!require('./ci-impact.cjs').boundedScreen(impact)))throw Error('full');
   return impact.specs;
 }
 

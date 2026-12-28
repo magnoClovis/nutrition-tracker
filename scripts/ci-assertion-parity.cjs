@@ -5,8 +5,8 @@ const {createHash}=require('node:crypto');
 const hash=parts=>createHash('sha256').update(JSON.stringify(parts)).digest('hex');
 const check=ok=>{if(!ok)throw Error('Incomplete assertion sample');};
 const marker='CI_OPT_ASSERTIONS ';
-// Separate diagnostic only. Collapse a repeated direct leaf of a successful
-// poll if every failed attempt points to the exact final assertion.
+// Separate diagnostic only. Playwright interleaves page.evaluate steps
+// and matcher attempts. Require identical reads and a clean terminal.
 function pollSample(test,result,root){
   function normalize(steps){
     return steps.map(step=>{
@@ -14,10 +14,23 @@ function pollSample(test,result,root){
       if(step.category==='expect' && /^Expect "poll /.test(step.title) &&
           !step.error && children.length>1){
         const last=children.at(-1);
-        const same=child=>child.category==='expect'&&!child.steps?.length &&
+        const same=child=>child.category==='expect'&&!child.steps?.length && child.title===last.title &&
           child.location?.file===last.location?.file && child.location?.line===last.location?.line &&
           child.location?.column===last.location?.column;
-        if(!last.error && same(last) && children.slice(0,-1).every(c=>c.error&&same(c)))
+        const reads=[], attempts=[];
+        let valid=true;
+        for(const c of children){
+          if(c.category==='pw:api'&&c.title==='Evaluate'&&!c.steps?.length&&!c.error&&
+              c.location?.file&&Number.isSafeInteger(c.location.line)&&c.location.line>0&&
+              Number.isSafeInteger(c.location.column)&&c.location.column>0){
+            reads.push([c.location.file,c.location.line,c.location.column]);
+          }else if(same(c)){
+            attempts.push({reads:JSON.stringify(reads),failed:!!c.error});
+            reads.length=0;
+          }else {valid=false;break;}
+        }
+        if(valid&&!reads.length&&attempts.length>1&&!last.error&&same(last)&&
+            attempts.slice(0,-1).every(a=>a.failed&&a.reads===attempts.at(-1).reads))
           return {...step,steps:[last]};
       }
       return {...step,steps:normalize(children)};
@@ -57,21 +70,28 @@ function sample(test,result,root,diagnose=()=>{}){
   if(gaps.size)diagnose([id,[...gaps].sort()]);
   return [id,gaps.size?null:hash(sequence)];
 }
-function compare(left,right,count,inspect=()=>{}){
+function compare(left,right,count,inspect=()=>{},control=false){
   check(Number.isSafeInteger(count)&&count>0);
   function parse(log){
-    const rows=new Map();
+    const rows=new Map(),polls=new Map();
     for(const line of log.split(/\r?\n/)){
       const bare=line.replace(/^[\dT:.Z-]+ /,'');
-      if(!bare.startsWith(marker))continue;
-      const pair=JSON.parse(bare.slice(marker.length));
+      const poll='CI_OPT_POLL_CONTROL ';
+      const prefix=control&&bare.startsWith(poll)?poll:marker;
+      if(!bare.startsWith(prefix))continue;
+      const pair=JSON.parse(bare.slice(prefix.length));
       check(Array.isArray(pair)&&pair.length===2);
       const [id,value]=pair;
       const digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
-      check(digest(id)&&(value===null||digest(value))&&!rows.has(id));
-      rows.set(id,value);
+      const target=prefix===marker?rows:polls;
+      check(digest(id)&&(value===null||digest(value))&&!target.has(id));
+      target.set(id,value);
     }
     check(rows.size===count);
+    for(const [id,value] of polls){
+      check(rows.get(id)===null&&value!==null);
+      rows.set(id,value);
+    }
     return rows;
   }
   const a=parse(left),b=parse(right);

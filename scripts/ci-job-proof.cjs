@@ -15,7 +15,7 @@ function observation(repo,run,runtime,jobs,log,conclusion,stage=()=>{}){
     j.conclusion===conclusion&&Date.parse(j.started_at)>=Date.parse(run.run_started_at)&&
     Date.parse(j.completed_at)<=Date.parse(run.updated_at));
   stage('log-read');
-  const text=log(j.id);
+  const text=log(j.id,run,j.name);
   stage('log-check');
   check(fromInterval(text,runtime,j).mode==='diagnostic');
   const line=text.split(/\r?\n/).find(s=>/^[\dT:.Z-]+ CI_OPT_OBSERVATION /.test(s));
@@ -43,4 +43,40 @@ function source(repo,run,runtime,api,log,conclusion,stage=()=>{}){
     commit.parents[1].sha===run.head_sha&&commit.commit.tree.sha===item.tree);
   return item;
 }
-module.exports={source,digest,observation};
+// Never forward stderr, signed redirects, response bodies or command arguments.
+function logFailure(error){
+  if(error?.code==='ETIMEDOUT')return 'timeout';
+  if(error?.code==='ENOBUFS')return 'size';
+  if(error?.code==='ENOENT')return 'client';
+  const status=String(error?.stderr||'').match(/\(HTTP (\d{3})\)/)?.[1];
+  if(['401','403','404','410','429'].includes(status))return 'http-'+status;
+  return /^5\d\d$/.test(status)?'http-5xx':'unknown';
+}
+// The job endpoint and the run archive are separate transport paths.
+// Retry a transport error only, never replace incomplete or contradictory evidence.
+function jobLog(repo,id,run,name,exec,notify=()=>{}){
+  check(/^[\w-]+\/[\w.-]+$/.test(repo)&&[id,run.id,run.run_attempt].every(n=>Number.isSafeInteger(n)&&n>0));
+  check(['Preflight, unit and legacy Playwright','Vite Playwright and CSP'].includes(name));
+  try{return exec('gh','api','repos/'+repo+'/actions/jobs/'+id+'/logs');}
+  catch(error){
+    const reason=logFailure(error);
+    notify(reason);
+    if(!['unknown','timeout','http-5xx'].includes(reason))throw Error('Job unavailable');
+  }
+  const archive=exec('gh','run','view',String(run.id),'--repo',repo,'--attempt',String(run.run_attempt),
+    '--job',String(id),'--log');
+  const lines=[];
+  for(const line of archive.split(/\r?\n/)){
+    if(!line)continue;
+    const [job,step,...content]=line.split('\t');
+    check(job===name&&step&&content.length);
+    const raw=content.join('\t').replace(/^\uFEFF/,'');
+    if(raw.includes('CI_OPT_OBSERVATION '))check(step==='UNKNOWN STEP'||
+      step==='Observe '+(name.startsWith('Vite')?'Vite':'legacy')+' smoke evidence (advisory)');
+    lines.push(raw);
+  }
+  check(lines.length>0);
+  notify('archive-read');
+  return lines.join('\n');
+}
+module.exports={source,digest,observation,jobLog,logFailure};
