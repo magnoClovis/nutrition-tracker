@@ -1,18 +1,20 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+28/12/2026 — #400 integrado em f5c9c49 (00:56:14 Madrid). SHA a9871b8 sobre 28f94d8. Preflight 52181107326 e CI integral 52181107402 verdes na primeira tentativa, checkout 2b4818d, árvore 28c34aa. Legado 211 aprovados e 10 pulos revisados; Vite 221/221 e CSP verde. Sem flaky, retry de cenário, ausência de casos ou erro global. Somente jobs de draft e integração curta inaplicáveis. Fora da preparação: 188 assinaturas iguais, 10 ramos distintos previstos e 22 sem prova no legado (10 pulos e 12 poll-attempt, tentativas internas de expect.poll). Nenhuma retirada de cobertura. Main 52191281343 verde em 94 min 35 s, mesma árvore, mesmos totais, pulos e distribuição 188/10/22; legado 37,6 min e Vite 52,4 min, sem flaky ou retry. Preflight 52191281406, Pages 52202757869 e advisory 52202757760 verdes.
+
 ### [CI-OPT-PARIDADE] - Investigar os 32 casos do #398
 
-- **Status:** em andamento.
+- **Status:** concluído.
 - **Data de início:** 27/12/2026.
-- **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Data de conclusão:** 28/12/2026.
+- **Tempo decorrido:** 2 h 54 min 37 s (10.477 s)
+- **Minutos de CI:** 85 min 03 s (5.103 s; leve 29 s + pesada 84 min 34 s; execuções sobrepostas, não tempo corrido)
 - **Propósito:** separar ramos reais, pulos e lacunas de medição.
 - **O que se planeja fazer:** validar o conjunto em CI e comparar a integração sem retirar cobertura.
 - **Recursos/arquivos principais envolvidos:** ci-legacy-review, ci-assertion-parity, auth-retry, ci-incremental, ci-integrated-review, ci-periodic, ci-isolation-probe e testes.
 - **O que foi feito:** conferidas as assinaturas do #398 e consumidores de audit, runtimeSpecific, sample, compare, shortIntegration e decide. Dez divergências explicadas, dez exceções revistas e doze lacunas de legado sem causa individual comprovada. Cinco sondas Playwright, limpeza Chromium isolada, 221 casos comuns e 1.927 unitários aprovados.
-- **Alinhamento:** lote local sem conta compartilhada, sem mudar produto ou suprimir gates. B5/C8/D4/D5/E5/E8 abertos.
-- **PRs/commits relacionados:** base pós-#398, PR próprio pendente.
+- **Alinhamento:** lote integrado com CI integral, sem mudar produto ou suprimir gates. B5/C8/D4/D5/E5/E8 abertos.
+- **PRs/commits relacionados:** 675479a e a9871b8; #400, merge f5c9c49.
 
 27/12/2026 — #398, SHA 17d322e, merge 6d67ecd. Preflight 52158168689 e integral 52158168686 verdes na primeira tentativa: legado 211 limpos + 10 exceções revisadas, Vite 221/221 e CSP. Sem retry real de smoke. Main 52168977902 verde na primeira tentativa (91 min 36 s), mesmas contagens e sem retry real. Preflight 52168977913 e Pages 52179905662 aprovados. Advisory 52179905580 verde, mas comparação em modo integral por pr-legacy-log-read, sem autorização de reuso.
 
