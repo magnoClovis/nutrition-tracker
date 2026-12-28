@@ -1071,6 +1071,24 @@ O merge local `194367e` integrou a `main` após I4-A (#332); `npm test` foi repe
 - **Alinhamento:** implementação e validação automatizada entregam integralmente o escopo técnico aprovado; a conclusão da fatia permanece pendente exclusivamente da prova física de release, impacto neutro.
 - **PRs/commits relacionados:** planejamento aprovado em 25/09/2026; PR #354, commit `4cfa5f4`, merge `a2e52c9`; preflight `41639904052` (35 s), CI `41639904064` (1 h 44 min 21 s), preflight main `41667348649` (28 s) e CI main `41667348548` (tentativa 2 verde). — **Chat:** Trofia-Principal.
 
+### [C26-B-MSG] - Variação dos lembretes locais
+
+28/12/2026 — Retomada autorizada do #329: preservar o lote local, integrar a main com CI incremental, validar os consumidores e submeter o candidato integrado. Busca por localReminderRuntime, buildLocalReminderPlan, REMINDER_COPY e createReminderRotation em src, tests e scripts: entrada, adaptador, modelo, rotação e dois testes unitários. 34/34 aprovações antes da integração; sem prova física ou CI do novo candidato.
+
+- 26/12/2026 — Corrigidos três casos reproduzidos antes da mudança: preservar aviso pendente ainda válido a menos de 45 minutos sem criar um novo nesse intervalo, remover avisos próprios na troca direta de conta e rejeitar horário em array. Preferências da conta carregadas antes da reconciliação; sorteio único por horário também dentro do mesmo cálculo. 1.703/1.703 unitários, preflight sem avisos e build Vite (17 arquivos) aprovados; sem commit, CI ou prova física.
+
+- **Status:** em andamento — Trofia-Principal.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge
+- **Minutos de CI:** 0 min; não iniciado
+- **Propósito:** variar a redação sem alterar as duas categorias aprovadas.
+- **O que se planeja fazer:** 30 ideias por situação e idioma, sorteio no agendamento, evitar repetição e preservar recálculos equivalentes.
+- **Recursos/arquivos principais envolvidos:** local-reminder-copy.js, local-reminder-rotation.js, modelo, runtime e tests/unit/local-reminders.test.js.
+- **O que foi feito:** catálogo de 540 textos, rotação local por conta e situação, escolha preservada por instante e consolidada após confirmação. Busca por buildLocalReminderPlan, createLocalReminderRuntime, textos anteriores e preferências em fontes, testes e scripts: App.jsx e painel mantêm interfaces; novo callback interno opcional. Nenhum consumidor de smoke ou script exigiu mudança. Teste novo comparava ordem de retorno do plugin após reagendar; corrigido para comparar a mesma notificação por ID. 112 testes focados e 1.698 unitários totais verdes, Vite 859 módulos e 17 arquivos verificados (alerta de tamanho de chunk). Web sem solicitação de permissão; Android simulado, pendente aparelho e CI; iOS não aplicável.
+- **Alinhamento:** escopo local implementado, sem garantia de entrega física; sem novas categorias ou mudança em CI.
+- **PRs/commits relacionados:** trabalho local sobre 8c7c039, não enviado ao #329.
+
 ### [C26-B] - Lembretes locais
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

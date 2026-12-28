@@ -1,5 +1,23 @@
 # C26-B — lembretes locais
 
+## 26/12/2026 — C26-B-MSG, somente local
+
+28/12/2026 — Retomada autorizada do #329: preservar o lote local, integrar a main com CI incremental, validar os consumidores e submeter o candidato integrado. Busca por localReminderRuntime, buildLocalReminderPlan, REMINDER_COPY e createReminderRotation em src, tests e scripts: entrada, adaptador, modelo, rotação e dois testes unitários. 34/34 aprovações antes da integração; sem prova física ou CI do novo candidato.
+
+Simulação de HEAD 8c7c039 com origin/main 067208f (exclui alterações não commitadas): conflito em tests/unit/nutrition-tracker-controller.test.js. Preservar os contratos da UIUX e recompor as contagens observadas na função integrada (167 estados, 46 efeitos, 36 refs). Em memória, com os arquivos de ambas as frentes e leitura do controlador integrado inclusive pelos casos que usam readFileSync, 104/104 passaram. A primeira simulação ainda lia o controlador antigo do disco e falhou; não equivale a teste de integração da árvore completa. Revalidar na sincronização.
+
+26/12/2026 — Corrigidos três casos reproduzidos antes da mudança: preservar aviso pendente ainda válido a menos de 45 minutos sem criar um novo nesse intervalo, remover avisos próprios na troca direta de conta e rejeitar horário em array. Preferências da conta carregadas antes da reconciliação; sorteio único por horário também dentro do mesmo cálculo. 1.703/1.703 unitários, preflight sem avisos e build Vite (17 arquivos) aprovados; sem commit, CI ou prova física.
+
+Revisados usos de reminderConfig, reconcile, setReminderWaterState, getPending e clearOwned no App, controlador, adaptador, testes e plugin Android. O intervalo mínimo é para criação, não para apagar avisos já agendados. Horários passados e água com meta cumprida continuam excluídos. Na prova Android, reabrir um minuto antes, confirmar a permanência e verificar a remoção após desativação ou troca. Não inferir pontualidade de alarmes inexatos. Nenhuma nova categoria, alteração de permissão ou interface.
+
+Dois tipos configuráveis, sem mudança de janela, frequência, IDs, permissões ou destino do toque. Seis conjuntos: água, manhã, meio e fim do dia (estes dois com variante para atividade confirmada). Cada conjunto tem 30 ideias com redação em PT, EN e ES. Variação de tom sem cobranças, dados individuais ou afirmações de progresso; idiomas compartilham o índice da ideia.
+
+Escolha no agendamento, não na entrega. A cada ciclo sorteia sem reposição, evita a última frase na virada e prefere outra família temática quando há alternativa. O histórico é de agendamentos confirmados, não de visualizações: um aviso cancelado pode consumir uma frase. O mesmo instante e situação mantêm o índice mesmo ao mudar o ID nativo ou idioma. Outra situação ou outro horário pode sortear de novo.
+
+Armazenamento local por conta e dispositivo (trofia.reminder-copy.v1): índices restantes, último índice e horários recentes do horizonte, sem conteúdo do Diário ou quantidades. Não alterar a ordem das linhas sem migrar ou mudar a versão. Sem armazenamento persistente, a memória da conta atual evita trocas na sessão, sem garantia após reinício. O payload nativo continua com apenas o destino em extra. Para reverter, restaurar a seleção fixa e remover o uso da chave, sem tocar nas preferências.
+
+Testes locais: unicidade e contagem, três ciclos por situação, troca de idioma, conta e dia, manutenção de horário mesmo com mudança de ID, falha de persistência e agendamento não confirmado. 1.698/1.698 unitários; build Vite aprovado. Ainda validar em Android real com app fechado, reinício, troca de conta, toque e cancelamento. Nenhuma sincronização com o PR remoto nesta etapa.
+
 ## Estado em 21/12/2026
 
 A auditoria #328 entrou na main (`e17c5e7`). O #329 remoto (`a523181`) ainda não inclui a integração local `0030845` com `a0d15f7`.

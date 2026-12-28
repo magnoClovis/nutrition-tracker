@@ -939,6 +939,8 @@ export function App() {
     // Do not erase a returning user's pending reminders before Auth finishes
     // restoring the persisted session. A real signed-out state is handled below.
     if (checking || profileChecking || (authed && !reminderAccountId)) return undefined;
+    if (reminderAccountId && !requiredProfile && !profileLoadError &&
+        reminderConfig?.uid !== reminderAccountId) return undefined;
     let active = true;
     localReminderRuntime.reconcile({
       uid: requiredProfile || profileLoadError ? null : reminderAccountId,

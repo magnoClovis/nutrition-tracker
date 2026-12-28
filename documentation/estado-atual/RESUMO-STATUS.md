@@ -600,6 +600,22 @@
 - **Recursos/arquivos principais envolvidos:** toast de conquista, CSS de safe area, áudio, `@capacitor/haptics`, Android e testes PT/EN/ES.
 - **O que foi feito:** o PR #354 (`4cfa5f4`, merge `a2e52c9`) entregou marcador de safe area, transição mais curta e card com dimensão controlada; áudio de ~0,36 s/ganho 0,14; e Haptics Android com fallback web silencioso, preservando fila, textos e regras de metas. Preflight do PR passou em 35 s e CI em 1 h 44 min 21 s; a main confirmou preflight em 28 s e CI verde na segunda tentativa, após uma falha transitória no backup mobile sem relação demonstrada com a fatia. Falta somente a prova física no próximo AAB conjunto. Detalhes em [`C26_A_TOAST_INTERNO_AUDITORIA.md`](C26_A_TOAST_INTERNO_AUDITORIA.md).
 
+### [C26-B-MSG] - Variação dos lembretes locais
+
+28/12/2026 — Retomada autorizada do #329: preservar o lote local, integrar a main com CI incremental, validar os consumidores e submeter o candidato integrado. Busca por localReminderRuntime, buildLocalReminderPlan, REMINDER_COPY e createReminderRotation em src, tests e scripts: entrada, adaptador, modelo, rotação e dois testes unitários. 34/34 aprovações antes da integração; sem prova física ou CI do novo candidato.
+
+- 26/12/2026 — Corrigidos três casos reproduzidos antes da mudança: preservar aviso pendente ainda válido a menos de 45 minutos sem criar um novo nesse intervalo, remover avisos próprios na troca direta de conta e rejeitar horário em array. Preferências da conta carregadas antes da reconciliação; sorteio único por horário também dentro do mesmo cálculo. 1.703/1.703 unitários, preflight sem avisos e build Vite (17 arquivos) aprovados; sem commit, CI ou prova física.
+
+- **26/12 — em andamento local:** validar recálculo na janela de 45 minutos, preservação de avisos válidos, troca direta de conta e recuperação de preferências malformadas. Sem categorias novas, sincronização ou mudança visual.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir repetição sem aumentar o número de avisos.
+- **O que se planeja fazer:** catálogo PT/EN/ES de 30 frases por situação, sorteio sem reposição ao agendar e estabilidade no recálculo. Apenas hidratação e acompanhamento diário.
+- **O que foi feito:** catálogo, rotação e validação local implementados (1.698 unitários e build Vite aprovados). CI do candidato e prova física não iniciadas. Alterações locais sem commit ou sincronização.
+- **Recursos/arquivos principais envolvidos:** modelo e adaptador local-reminder, catálogo, armazenamento local e testes.
+
 ### [C26-B] - Lembretes locais
 
 - **Status:** em andamento — Tarefa 0 mesclada; implementação Android em validação — **Chat:** Trofia-Principal.
