@@ -198,6 +198,16 @@ function contractTest(name, callback, dependencyOverrides = {}) {
   });
 }
 
+test("limits the temporary navigation hide to mobile supplement inputs", () => {
+  assert.match(oneUiCss, /@media\s*\(max-width:\s*1023px\)\s*\{\s*(?:\/\*[^*]*\*\/\s*)?\[data-one-ui-root\]:has\(\.fr-supp-form input:focus\) \[data-app-nav\]\s*\{\s*display:\s*none !important;/);
+});
+
+test("reserves label width before adding a third category column", () => {
+  const grid = oneUiCss.match(/\.pantry-category-grid\s*\{([^}]+)\}/);
+  assert.ok(grid);
+  assert.match(grid[1], /repeat\(auto-fill,\s*minmax\(min\(100%,\s*max\(8\.5rem,/);
+});
+
 test("keeps the approved 40px pantry tabs above the compact desktop button rule", () => {
   const rule = oneUiCss.match(/\[data-one-ui-root\]\s+\.pantry-library-tabs button\s*\{([\s\S]*?)\}/);
   assert.ok(rule, "the pantry tab rule must include the app root to win the desktop cascade");
