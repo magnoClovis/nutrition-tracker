@@ -42,6 +42,26 @@ test('classic logout is mandatory; a flaky pass alone never authorizes B5',()=>{
   assert.throws(check,/Unconfirmed/);
 });
 const env={GITHUB_SHA:sha,GITHUB_EVENT_NAME:'pull_request',GITHUB_REPOSITORY:'owner/repo',GITHUB_RUN_ATTEMPT:'1'};
+test('JSON replay requires matching backup timeout, restoration and project',()=>{
+  const {checkRecoveries}=require('../../scripts/ci-legacy-minimum.cjs');
+  const first={retry:0,status:'timedOut',errors:[{message:'Test timeout of 90000ms exceeded.'}],
+    annotations:[{type:'backup-export-timeout-restored'}]};
+  const second={retry:1,status:'passed',errors:[],annotations:[
+    {type:'ci-authenticated-scope'},{type:'ci-retry-permit-consumed'}]};
+  const item={status:'flaky',projectId:'desktop-chromium',expectedStatus:'passed',timeout:90000,results:[first,second]};
+  const spec={file:'authenticated-flows.spec.js',title:'exports, previews, imports, and verifies a real backup round trip',tests:[item]};
+  const check=()=>checkRecoveries({suites:[{specs:[spec]}]},{...env,TROFIA_AUTH_RETRY:'1',GITHUB_ACTIONS:'true',
+    GITHUB_JOB:'vite-smoke',GITHUB_RUN_ID:'123'});
+  check();
+  item.timeout=30000;
+  assert.throws(check,/Unconfirmed/);
+  item.timeout=90000;
+  item.projectId='auth-setup';
+  assert.throws(check,/Unconfirmed/);
+  item.projectId='desktop-chromium';
+  first.annotations=[];
+  assert.throws(check,/Unconfirmed/);
+});
 const event={pull_request:{base:{sha:base,ref:'main'},head:{sha:head,repo:{full_name:'owner/repo'}}}};
 function git(files,extra=[]){
   return (cmd,...args)=>{

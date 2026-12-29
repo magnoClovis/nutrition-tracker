@@ -53,7 +53,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if ! git diff --quiet "$BASE_SHA...$HEAD_SHA" -- .github/workflows/ci.yml .github/workflows/ci-session-resume.yml scripts/ci-session-*.cjs scripts/ci-retry-demo scripts/ci-retry-local.cjs tests/fixtures/session-retry tests/smoke/auth-retry.cjs tests/smoke/app-check-fixture.js; then
+          if ! git diff --quiet "$BASE_SHA...$HEAD_SHA" -- .github/workflows/ci.yml .github/workflows/ci-session-resume.yml scripts/ci-session-*.cjs scripts/ci-retry-demo scripts/ci-retry-local.cjs tests/fixtures/session-retry tests/smoke/auth-retry.cjs tests/smoke/app-check-fixture.js tests/smoke/logout-precondition.cjs; then
             echo 'required=true' >> "$GITHUB_OUTPUT"
           fi
       - id: integration
@@ -361,6 +361,8 @@ jobs:
         if: ${{ success() && steps.chromium.outcome == 'success' && needs.plan.outputs.session_contract == 'true' }}
         timeout-minutes: 4
         run: |
+          node scripts/ci-session-logout.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/ci-session-controls.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/ci-retry-demo/run.cjs

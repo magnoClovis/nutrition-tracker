@@ -29,6 +29,8 @@
 
 ### [CI-OPT-COORTE] - Conferência das asserções por cenário
 
+29/12/2026 — Candidato local 593e5af reuniu o diagnóstico de logout e as proteções do QA. Inventários conferidos, 208/208 testes de CI/workflows e preflight sem avisos. Complemento offline em ci-session-logout.cjs: Chromium com login inicial, formulário oculto, login durante interrupção simulada e preservação do erro original sem login (4/4). Controles de sessão e mínimo clássico: 9/9, incluindo duração do backup, rejeição de projeto indevido e falta de restauração. O workflow seleciona a prova junto com a matriz de sessão. Sem autenticação real, sem alegar causa da falha de restauração e sem alteração do aplicativo.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 29/12/2026.
 - **Data de conclusão:** não concluído.

@@ -7,12 +7,14 @@ test('PR changing B5 runs the isolated matrix once, before the authenticated sui
   const selector=jobs.plan.steps.find(s=>s.id==='session_contract');
   assert.equal(selector.if,"github.event_name == 'pull_request'");
   assert.match(selector.run,/tests\/smoke\/auth-retry.cjs/);
+  assert.ok(selector.run.includes('tests/smoke/logout-precondition.cjs'));
   const steps=jobs.test.steps;
   const probes=steps.filter(s=>s.run?.includes('ci-session-controls.cjs'));
   assert.equal(probes.length,1);
   const probe=probes[0];
   assert.match(probe.if,/session_contract == 'true'/);
   assert.equal(probe.env,undefined);
+  assert.match(probe.run,/ci-session-logout\.cjs[\s\S]*LASTEXITCODE[\s\S]*ci-session-controls\.cjs/);
   assert.equal(probe['continue-on-error'],undefined);
   assert.match(probe.run,/LASTEXITCODE[\s\S]*ci-retry-demo\/run.cjs/);
   assert.ok(steps.indexOf(probe)<steps.findIndex(s=>s.id==='smoke'));
