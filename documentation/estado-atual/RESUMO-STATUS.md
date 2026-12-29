@@ -87,7 +87,7 @@
 - **Data de conclusão:** não concluído.
 - **Propósito:** Validar telefones e exclusões, traduções, recuperação e reabertura.
 - **O que se planeja fazer:** Executar recortes, conferir consumidores e lacunas físicas.
-- **O que foi feito:** 80/80 unitários direcionados e percurso local em Chromium nos dois carregadores. Pendentes CI, sessão autenticada e aparelho.
+- **O que foi feito:** 80/80 unitários e percurso em Chromium nos dois carregadores. #417, execução 52586121939 bloqueada antes da restauração de refeição no legado. Proteção local da limpeza validada offline, sem comprovação de recuperação da conta. Pendentes CI, sessão autenticada e aparelho.
 - **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
 
 ### [ATALHO-WEB-J] - Integração, publicação e documentação
