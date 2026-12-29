@@ -1,5 +1,7 @@
 # C26-B — lembretes locais
 
+29/12/2026 — #329: CI 52226968690 aprovada em af8092f (legado 211 aprovados e 10 pulos, Vite 221/221, CSP verde). Em 8ed69ee local: 154/154 focados, preflight sem avisos e build Vite verificado (859 módulos, 17 arquivos). Após integrar a main 2871493 em 9d5e3c0, 1.979/1.979 unitários aprovados. A CI anterior não certifica esta integração. Faltam CI do novo candidato e prova física dos lembretes no Galaxy via Play.
+
 ## 28/12/2026 — C26-B-MSG, candidato integrado
 
 28/12/2026 — #329 conciliado com 4b20527 (#403, apenas documentação) após f07fb66. Gradle offline não encontrou artefatos Kotlin 2.0.21 no cache; execução normal de :app:processDebugResources e :app:processReleaseMainManifest aprovada em 44 s. Manifestos mesclados debug e release com POST_NOTIFICATIONS, sem permissão de alarme exato. Sem APK distribuído, prova física ou publicação. CI integral do candidato obrigatória.
