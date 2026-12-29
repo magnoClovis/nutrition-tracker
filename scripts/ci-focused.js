@@ -124,13 +124,13 @@ if (require.main === module) {
         require('node:assert/strict').equal(inventories.length,count);
         if(count===2)require('node:assert/strict').deepEqual(inventories[0],inventories[1]);
       }).catch(()=>{console.error('Public matrix failed');process.exitCode=1;});
-    } else if(require('./ci-auth-lanes.cjs').eligible(specs,process.env)){
-      require('./ci-auth-lanes.cjs').parallel(specs,process.env)
-        .then(summary=>console.log('CI_OPT_LANES '+JSON.stringify(summary))).catch(error=>{
+    } else {
+      require('./ci-auth-lanes.cjs').focused(specs,process.env,runDraft)
+        .then(summary=>summary&&console.log('CI_OPT_LANES '+JSON.stringify(summary))).catch(error=>{
         console.error('Authenticated matrix failed:',error.code==='ISOLATION'?'isolation':'execution');
         process.exitCode=1;
       });
-    } else runDraft(specs,run,process.env.TROFIA_DRAFT_RUNTIME);
+    }
   } else {
     const [suite, spec, project] = process.argv.slice(2);
     run(suite, [spec], project);

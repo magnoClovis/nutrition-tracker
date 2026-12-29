@@ -14,6 +14,12 @@ function eligible(specs,env){
       (env.TROFIA_DRAFT_RUNTIME==='both' &&
         specs.every(file=>/^tests\/smoke\/(metrics-choice-field|choice-field|temporal-field)\.visual\.spec\.js$/.test(file))));
 }
+class EvidenceUnavailable extends Error {
+  constructor(){
+    super('Missing fixture evidence');
+    this.code='EVIDENCE_UNAVAILABLE';
+  }
+}
 function guard(valid){
   if(!valid)throw Object.assign(Error('Missing account isolation'),{code:'ISOLATION'});
 }
@@ -147,9 +153,14 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
     guard([...pending.values()].every(n=>n===0));
     return setup?report:shared.sort();
   }
-  // No live reader has been approved. Neither secrets nor workflow flags
-  // constitute proof. Only a synthetic executor may use an injected reader.
-  guard(execute!==launch && typeof probe==='function');
+  const {reader,digest}=require('./ci-auth-evidence.cjs');
+  if(execute===launch || !probe){
+    try { probe=reader(source); }
+    catch(error){
+      if(error.code==='ENOENT')throw new EvidenceUnavailable();
+      guard(false);
+    }
+  }
   async function check(phase,baseline){
     // Inspect both accounts even if the first inspection fails. Never forward
     // reader errors or private values to Playwright, summaries or assertions.
@@ -157,10 +168,10 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
       const account=lane.env.TROFIA_AUTH_LANE;
       const proof=await probe(account,phase);
       guard(proof.account===account && proof.email===lane.email &&
-        typeof proof.uid==='string' && proof.uid.trim() && proof.uid===proof.uid.trim() &&
+        typeof proof.uidHash==='string' && /^[a-f0-9]{64}$/.test(proof.uidHash) &&
         proof.profileReady===true && proof.metricsReady===true && proof.backupReady===true &&
         proof.sessionReady===true && proof.restored===true);
-      const values=[proof.uid];
+      const values=[proof.uidHash];
       for(const key of ['profile','metrics','backup','mealTemplates','pantry','language','tutorials','diary']){
         const value=proof.current?.[key];
         guard(typeof value==='string' && value.length>0 && value.trim()===value &&
@@ -169,6 +180,8 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
       }
       return values;
     }));
+    if(phase==='before' && results.some(r=>r.status==='rejected') &&
+      results.every(r=>r.status==='fulfilled'||['ENOENT','ECONNREFUSED'].includes(r.reason?.code)))throw new EvidenceUnavailable();
     guard(results.every(r=>r.status==='fulfilled'));
     const pair=results.map(r=>r.value);
     guard(pair[0][0]!==pair[1][0]);
@@ -182,7 +195,7 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
   try {
     for(const [index,lane] of lanes.entries()){
       lane.setup=await stage(lane,true);
-      guard(identity(read(lane.state),lane.origin,lane.email)===baseline[index][0]);
+      guard(digest(identity(read(lane.state),lane.origin,lane.email))===baseline[index][0]);
       await check(index===0?'primary-ready':'prepared',baseline);
     }
     ready=performance.now();
@@ -214,4 +227,18 @@ function fullInventory(runtime,setup,report,discover=require('./ci-smoke-observa
   require('./ci-auth-parity.cjs').partition(runtime,combined);
   return analyze(combined).rows.map(r=>r.id).sort();
 }
-module.exports={eligible,identity,parallel,fullInventory,overlapMs};
+// Only the ordinary focused entry point may fall back. Never replay a
+// started matrix, a failed identity check or a negative fixture attestation.
+async function focused(specs,source,serial){
+  if(!eligible(specs,source) || !source.TROFIA_E5_REFERENCE_SHA256 ||
+    !source.NUTRITION_TEST_SECONDARY_EMAIL?.trim() || !source.NUTRITION_TEST_SECONDARY_PASSWORD?.trim()){
+    serial(specs,undefined,source.TROFIA_DRAFT_RUNTIME);
+    return;
+  }
+  try { return await parallel(specs,source); }
+  catch(error){
+    if(!(error instanceof EvidenceUnavailable))throw error;
+    serial(specs,undefined,source.TROFIA_DRAFT_RUNTIME);
+  }
+}
+module.exports={focused,eligible,identity,parallel,fullInventory,overlapMs};

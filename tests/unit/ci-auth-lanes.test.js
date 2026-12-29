@@ -2,6 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {eligible,parallel}=require('../../scripts/ci-auth-lanes.cjs');
 const {lockFilePath}=require('../smoke/authenticated-suite-coordinator');
+const {digest,reader}=require('../../scripts/ci-auth-evidence.cjs');
 const specs=['tests/smoke/temporal-field.visual.spec.js'];
 
 test('manual benchmark holds the existing mutex and fails closed before parallel',async()=>{
@@ -93,7 +94,7 @@ function proof(account){
   const trusted={profile:'p',metrics:'m',backup:'b',mealTemplates:'t',pantry:'food',
     language:'lang',tutorials:'seen',diary:'day'};
   return {account,email:first?env.NUTRITION_TEST_EMAIL:env.NUTRITION_TEST_SECONDARY_EMAIL,
-    uid:first?'a':'b',profileReady:true,metricsReady:true,backupReady:true,sessionReady:true,
+    uidHash:digest(first?'a':'b'),profileReady:true,metricsReady:true,backupReady:true,sessionReady:true,
     restored:true,trusted,current:{...trusted}};
 }
 
@@ -196,7 +197,7 @@ test('both accounts need independent identity, readiness and a trusted clean bas
   }
   const s=simulation();
   await assert.rejects(parallel(specs,env,s.execute,s.read,undefined,
-    name=>({...proof(name),uid:'same'})),{code:'ISOLATION'});
+    name=>({...proof(name),uidHash:digest('same')})),{code:'ISOLATION'});
   assert.equal(s.calls.length,0);
 });
 
@@ -243,4 +244,90 @@ test('benchmark cannot progress without confirmed restoration',async()=>{
     return {mode:'serial',common:4,wallMs:10,setupMs:2};
   }));
   assert.equal(calls,1);
+});
+
+function witness(t){
+  const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'e5-'));
+  const file=path.join(root,'trofia-e5-reference.json');
+  t.after(()=>{fs.rmSync(file,{force:true});fs.rmdirSync(root);});
+  const {publicKey,privateKey}=crypto.generateKeyPairSync('ed25519');
+  const manifest={version:1,publicKey:publicKey.export({type:'spki',format:'pem'})};
+  for(const name of ['primary','secondary']){
+    const row=proof(name);
+    manifest[name]={emailHash:digest(row.email),uidHash:row.uidHash,
+      fixtures:Object.fromEntries(Object.keys(row.current).map(k=>[k,digest(name+k)]))};
+  }
+  const bytes=JSON.stringify(manifest);
+  fs.writeFileSync(file,bytes);
+  const source={...env,RUNNER_TEMP:root,GITHUB_RUN_ID:String(crypto.randomInt(100000000,999999999)),
+    GITHUB_RUN_ATTEMPT:'1',GITHUB_SHA:'a'.repeat(40),TROFIA_E5_REFERENCE_SHA256:digest(bytes)};
+  function reply(request,override={}){
+    const {emailHash,uidHash,fixtures}=manifest[request.account];
+    const payload=JSON.stringify({...request,emailHash,uidHash,current:fixtures,profileReady:true,
+      metricsReady:true,sessionReady:true,backupReady:true,restored:true,...override});
+    return JSON.stringify({payload,signature:crypto.sign(null,Buffer.from(payload),privateKey).toString('base64')});
+  }
+  return {source,reply,file};
+}
+
+test('focused falls back to primary serial only before setup, explicit benchmarks refuse missing proof',async t=>{
+  const {focused}=require('../../scripts/ci-auth-lanes.cjs');
+  const {source,file}=witness(t);
+  const calls=[];
+  const serial=(files,execute,runtime)=>require('../../scripts/ci-focused').runDraft(files,
+    (suite,selected)=>calls.push([suite,selected]),runtime);
+  await focused(specs,env,serial);
+  await assert.rejects(focused(specs,{...source,TROFIA_E5_REFERENCE_SHA256:'0'.repeat(64)},serial),{code:'ISOLATION'});
+  await focused(specs,source,serial); // no witness listening
+  require('node:fs').unlinkSync(file);
+  await focused(specs,source,serial);
+  assert.deepEqual(calls,Array.from({length:3},()=>[['vite',specs],['legacy',specs]]).flat());
+  await assert.rejects(require('../../scripts/ci-auth-benchmark.cjs').benchmark(source),{code:'EVIDENCE_UNAVAILABLE'});
+});
+
+test('pinned manifest, signed challenge and live fixture digests are independent',async t=>{
+  const {source,reply}=witness(t);
+  for(const override of [{nonce:'old'},{run:'other'},{sha:'other'},{attempt:'2'},{reference:'other'},
+    {phase:'after'},{account:'other'},{emailHash:'wrong'},{uidHash:'wrong'},{restored:false},
+    {current:{},trusted:{}}]){
+    const s=simulation();
+    await assert.rejects(parallel(specs,source,s.execute,s.read,undefined,
+      reader(source,(_,q)=>reply(q,override))),{code:'ISOLATION'});
+    assert.equal(s.calls.length,0);
+  }
+  const invalid=reader(source,(_,q)=>reply(q).replace('before','forged'));
+  await assert.rejects(invalid('primary','before'));
+  let cached;
+  const replay=reader(source,(_,q)=>cached??=reply(q));
+  await replay('primary','before');
+  await assert.rejects(replay('primary','before'));
+});
+
+test('real local evidence transport with synthetic witness and simulated projects',async t=>{
+  const {source,reply}=witness(t);
+  const path=require('node:path');
+  const pipe=process.platform==='win32'?'\\\\.\\pipe\\trofia-e5-'+source.GITHUB_RUN_ID+'-1':
+    path.join(source.RUNNER_TEMP,'trofia-e5-'+source.GITHUB_RUN_ID+'-1.sock');
+  const seen=[];
+  const server=require('node:net').createServer(socket=>{
+    let buffer='';
+    socket.on('data',data=>{
+      buffer+=data;
+      if(!buffer.endsWith('\n'))return;
+      const request=JSON.parse(buffer);
+      seen.push(request);
+      socket.end(reply(request));
+    });
+  });
+  await new Promise((resolve,reject)=>server.once('error',reject).listen(pipe,resolve));
+  const s=simulation();
+  let result;
+  try { result=await parallel(specs,source,s.execute,s.read); }
+  finally { await new Promise(resolve=>server.close(resolve)); }
+  assert.equal(result.common,4);
+  assert.equal(new Set(seen.map(r=>r.nonce)).size,8);
+  assert.deepEqual([...new Set(seen.map(r=>r.phase))],['before','primary-ready','prepared','after']);
+  for(const request of seen)assert.deepEqual(Object.keys(request).sort(),
+    ['account','attempt','nonce','phase','reference','run','sha']);
 });

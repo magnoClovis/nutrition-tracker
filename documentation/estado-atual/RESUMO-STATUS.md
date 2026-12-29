@@ -4065,4 +4065,5 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **Propósito:** impedir escrita do piloto sem prova de isolamento e restauração das duas contas.
 - **O que se planeja fazer:** investigar 52347965376, implementar bloqueio e verificação antes e depois do piloto, testar sinteticamente e propor distribuição entre PRs ao Principal. Sem ativação ou acesso real.
 - **Recursos/arquivos principais envolvidos:** scripts/ci-auth-lanes.cjs, scripts/ci-auth-benchmark.cjs, testes unitários, CI_OPT_POLITICAS.md e histórico QA.
-- **O que foi feito:** diagnóstico e implementação locais com 68 testes sintéticos verdes. Piloto bloqueado antes do login, sem prova real da restauração. Integração e gates pendentes. Ver [histórico QA](../historico/2026-12-29-trofia-qa.md).
+- **O que foi feito:** diagnóstico, leitor local de provas assinadas e retorno serial em ci-focused.js com 71 testes sintéticos verdes. Piloto inativo, sem emissor nem prova real da restauração. Integração e gates pendentes. Ver [histórico QA](../historico/2026-12-29-trofia-qa.md).
+- **Complemento aprovado em 29/12/2026:** preparar leitor real de evidência independente com referência confiável, preservar execução serial primária quando faltar prova antes do início e recusar benchmark explícito. Em andamento, apenas testes sintéticos, sem alterar workflows.
