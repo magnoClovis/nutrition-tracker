@@ -3302,3 +3302,31 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **PRs/commits relacionados:** base ca19c17 após #368. Trabalho local separado do diagnóstico de preferências.
 - **Compatibilidade:** busca por setTheme, setAppLanguage, recargas e nomes dos três specs em testes e scripts. Preservadas as três matrizes de idioma, preparação da sessão de Métricas, fixture de Despensa, persistência de idioma e verificações de tema e abertura. Descoberta em legado e Vite de 14 casos por configuração mais a preparação. Sem alterações no app Web, Android ou iOS.
 - **Dupla conferência de 22/12:** listas de 221 casos idênticas entre base e piloto em cada configuração, segunda simulação de 36 para 28 recargas e inventário estático de 28 specs em CI_OPT_UI_CAMPOS.md. Ainda faltam comparação autenticada, medição de tempo e integração coordenada.
+
+### [RV-39.01] - Suplementos sem sobreposição
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Resolver a divergência da auditoria física da versão 39 na Despensa.
+- **O que se planeja fazer:** Manter notas e ações acessíveis com teclado aberto e preservar a navegação ao sair da edição.
+- **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, Chromium e capturas do Galaxy nos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **PRs/commits relacionados:** base 9f65bbc.
+- **O que foi feito:** A barra fixa sai apenas com foco em input do cadastro em largura móvel e reaparece ao perder foco. Sobreposição em 24 de 30 combinações antes e zero depois. Recorte Vite autenticado da Despensa aprovado em 13e36e9 (9/9 no conjunto). CI e Galaxy pendentes.
+- **Evidência local:** Chromium com painéis da Despensa em estrutura isolada, altura móvel reduzida para simular teclado, larguras 320/360/384/412/1366, PT/EN/ES e dois temas. O conjunto passou em 60/60 após correção. Unitários de Despensa, cabeçalho e layout desktop passaram em 72/72. Preflight sem avisos. Busca por fr-supp-form, pantry-category-grid, data-pantry-category-tile, pantry-supplement-unit e data-app-nav encontrou pantry-screen.test.js, i8-pantry-shell, pantry-choice-field e desktop-shell. Sem alteração de DOM ou seletores. Web e Android compartilham CSS. Os recortes isolado e unitário usaram a base 9f65bbc. Após sincronização e instalação isolada das dependências ausentes, build Vite de 852 módulos e recorte autenticado em 13e36e9 com i8-pantry-shell e pantry-choice-field em desktop e mobile, quatro casos por projeto e preparação em série (196,67 s). A prova de layout com teclado reduzido é simulada. Sem prova física nova, validação iOS ou CI deste candidato.
+
+### [RV-39.02] - Nomes das categorias
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Resolver a divergência da auditoria física da versão 39 na Despensa.
+- **O que se planeja fazer:** Adaptar a grade à largura útil para evitar a última letra isolada sem cortar o nome.
+- **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, Chromium e capturas do Galaxy nos dois temas.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **PRs/commits relacionados:** base 9f65bbc.
+- **O que foi feito:** A grade usa até três colunas com mínimo responsivo de 8,5 rem por cartão. Quebra de rótulo em 16 de 30 combinações antes e zero depois. Recorte Vite autenticado da Despensa aprovado em 13e36e9 (9/9 no conjunto). CI e Galaxy pendentes.
+- **Evidência local:** Chromium com painéis da Despensa em estrutura isolada, altura móvel reduzida para simular teclado, larguras 320/360/384/412/1366, PT/EN/ES e dois temas. O conjunto passou em 60/60 após correção. Unitários de Despensa, cabeçalho e layout desktop passaram em 72/72. Preflight sem avisos. Busca por fr-supp-form, pantry-category-grid, data-pantry-category-tile, pantry-supplement-unit e data-app-nav encontrou pantry-screen.test.js, i8-pantry-shell, pantry-choice-field e desktop-shell. Sem alteração de DOM ou seletores. Web e Android compartilham CSS. Os recortes isolado e unitário usaram a base 9f65bbc. Após sincronização e instalação isolada das dependências ausentes, build Vite de 852 módulos e recorte autenticado em 13e36e9 com i8-pantry-shell e pantry-choice-field em desktop e mobile, quatro casos por projeto e preparação em série (196,67 s). A prova de layout com teclado reduzido é simulada. Sem prova física nova, validação iOS ou CI deste candidato.
