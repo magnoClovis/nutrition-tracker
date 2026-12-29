@@ -15,7 +15,7 @@ function comparePair(pair,tree,checkout){
   if(a.legacyPolicy==='minimum'){
     const {digest,fullDigest}=require('./ci-legacy-minimum.cjs');
     return a.runtime==='legacy'&&b.runtime==='vite'&&a.inventoryDigest===digest&&b.inventoryDigest===fullDigest&&
-      a.expected===15&&b.expected===221&&[a,b].every(x=>x.allClean===true&&x.pending===0&&
+      a.expected===17&&b.expected===221&&[a,b].every(x=>x.allClean===true&&x.pending===0&&
         x.clean===x.expected&&Array.isArray(x.reviewedSkips)&&!x.reviewedSkips.length);
   }
   check(!a.legacyPolicy&&a.runtime==='legacy'&&b.runtime==='vite'&&b.allClean&&a.inventoryDigest===b.inventoryDigest&&

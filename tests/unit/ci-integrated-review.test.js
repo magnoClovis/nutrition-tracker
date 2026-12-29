@@ -109,7 +109,7 @@ test('ready and merge require fresh integral evidence on the same base, head and
     const policy=require('../../scripts/ci-legacy-minimum.cjs');
     const legacy=f.logs[11],vite=f.logs[12];
     Object.assign(legacy,{legacyPolicy:'minimum',inventoryDigest:policy.digest,observedIds:policy.digest,
-      expected:15,observed:15,clean:15,pending:0,allClean:true,reviewedSkips:[]});
+      expected:17,observed:17,clean:17,pending:0,allClean:true,reviewedSkips:[]});
     vite.inventoryDigest=vite.observedIds=policy.fullDigest;
     const job=f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[1];
     job.steps.push({...job.steps.at(-1),name:policy.marker});
@@ -118,6 +118,8 @@ test('ready and merge require fresh integral evidence on the same base, head and
     return job;
   };
   assert.equal(check({},minimum).mode,'integration');
+  assert.equal(check({files:['diary-screen.js']},minimum).mode,'full');
+  assert.equal(check({},f=>{minimum(f);Object.assign(f.logs[11],{expected:15,observed:15,clean:15});}).mode,'full');
   assert.equal(check({},f=>minimum(f).steps.pop()).mode,'full');
   assert.equal(check({},f=>{minimum(f);f.logs[12].expected=15;}).mode,'full');
   assert.equal(check({},f=>{minimum(f);f.logs[11].inventoryDigest=f.logs[11].observedIds=digest('other');}).mode,'full');

@@ -23,6 +23,8 @@
 - **O que se planeja fazer:** seleção, cadência, evidência de integração e regressões preparadas localmente; sincronizar após #415 e janela UIUX, validar no GitHub e medir antes de fechar D4/D5.
 - **Recursos/arquivos principais envolvidos:** CI, Playwright, comparador de integração, calendário, governança e documentação.
 - **O que foi feito:** candidato local sobre d38cf78 (#415), sem alterar o PR. Descoberta real de 15 entradas clássicas e 221 Vite, verificador exercitado com resultados simulados, 1.960 unitários verdes, preflight sem avisos. Sem ensaio autenticado deste pacote ou economia medida.
+- **Revisão de 29/12/2026 após contraprova QA:** o primeiro mínimo de 15 não cobria a saída. Agora são 17 entradas (inclui logout desktop e mobile) e 221 Vite. Descoberta dos dois inventários completos e do recorte antes da reserva, sem credenciais. A validação de B5 exige causa permitida e consumo do comprovante no mesmo job, até quatro recuperações; nenhuma recuperação conta como resultado limpo para reuso. Conferidos consumidores em ci-integrated-review, ci-main-integration, ci-smoke-observation, cadência, workflow e controles de sessão. 33 testes focados verdes após ajustar o prefixo do título no teste; Chromium sintético confirmou 219 sem repetição e duas recuperações, recusando 403, limpeza e asserção, e mantendo reincidência vermelha. Sem prova de ganho remoto.
+- **Contrato candidato:** título R1, Métricas e Despensa delimitadas ou CSS no contrato revisado, primeira tentativa e ambos os diffs elegíveis. Diário, I4-B e TemporalField mantêm validação dupla por diferenças de transporte de IA (legacyDish versus HTTP). Ambos os jobs continuam obrigatórios; o mínimo não substitui Vite integral e CSP. Regenerar IDs e amostras de asserção na mesma árvore após alterações de linhas. Recortes de draft não aprovam merge.
 
 ### [CI-OPT-COORTE] - Conferência das asserções por cenário
 
@@ -206,9 +208,9 @@ Teste de controle scripts/ci-retry-demo/run.cjs: três casos iniciais, uma falha
 |---|---|---|
 | B5 — repetição seletiva | Controle sintético de 219 aprovados e 2 falhas. | Recuperação real elegível, sem repetir aprovados nem omitir falhos ou não executados. Não mascarar falhas funcionais. |
 | C8 — reuso após merge | Árvore idêntica é necessária, mas o #413 voltou à integral por escopo. | Prova aceita na integração real, com base, ambiente, dependências, workflow e inventários equivalentes; preservar build, CSP e Pages. |
-| D4 — redução do legado | 2ae11a7 seleciona localmente 15 entradas clássicas e mantém 221 Vite no escopo elegível. | Confirmar em CI o recorte, retorno à matriz completa em caso de dúvida e duração. Não remover o carregador. |
+| D4 — redução do legado | Revisão local de 2ae11a7 após QA: 17 entradas clássicas com logout e 221 Vite no escopo elegível. | Confirmar em CI o recorte, retorno à matriz completa em caso de dúvida e duração. Não remover o carregador. |
 | D5 — paridade | #413: 188 coincidências, 10 divergências e 22 sem prova. A análise posterior distingue 12 tentativas de espera e 10 pulos; divergências em ChoiceField e perfil. | Demonstrar equivalência de efeitos ou preservar a verificação específica; IDs iguais não bastam. |
-| E5 — duas contas | No ensaio 52347965376, Métricas passou de 181.627 para 111.756 ms. A matriz integral falhou em cinco casos do legado secundário. | Validar estado anterior, isolamento, restauração e ganho integral. Piloto desligado. |
+| E5 — duas contas | No ensaio 52347965376, Métricas passou de 181.627 para 111.756 ms. A matriz integral falhou em cinco casos do legado secundário. Os runs anteriores 52345764729, 52310620107 e 52278025833 não tinham artefato de referência recuperável; o workflow guardava métricas. | Validar estado anterior, isolamento, restauração e ganho integral. Não adotar estado atual como referência. Piloto desligado. |
 | E8 — periodicidade | Decisor ensaiado e execução agendada 52287715894 observada. | Comprovar disparo integral devido: 30 dias ou 15 com pelo menos dez mudanças técnicas no intervalo. O mínimo legado não deve renovar o prazo. |
 
 ### Limite de segurança do piloto E5

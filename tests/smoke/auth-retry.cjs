@@ -63,6 +63,7 @@ function configureAuthenticated(test) {
   test.describe.configure({ retries: 1 });
   test.beforeEach(async ({}, info) => {
     consume(info);
+    if(info.retry===1) info.annotations.push({type:'ci-retry-permit-consumed'});
     info.annotations.push({type:'ci-authenticated-scope'});
   });
 }

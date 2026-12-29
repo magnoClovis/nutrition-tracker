@@ -5,9 +5,13 @@ test('minimum requires independent Vite verification and no credentials for disc
   const {yaml}=require('playwright-core/lib/utilsBundle');
   const jobs=yaml.parse(require('node:fs').readFileSync('.github/workflows/ci.yml','utf8')).jobs;
   assert.match(jobs.plan.steps.find(s=>s.id==='legacy_policy').if,/!= 'schedule'/);
-  assert.equal(jobs.test.steps.find(s=>s.id==='selection').env,undefined);
-  assert.match(jobs.test.outputs.legacy,/selection.outputs.legacy/);
-  assert.match(jobs.test.steps.find(s=>s.name===marker).if,/selection.outputs.legacy/);
+  const selection=jobs.checks.steps.find(s=>s.id==='selection');
+  assert.equal(selection.env,undefined);
+  assert.equal(selection.run,'node scripts/ci-legacy-minimum.cjs prepare');
+  assert.equal(jobs.checks.concurrency,undefined);
+  assert.match(jobs.checks.outputs.legacy,/selection.outputs.legacy/);
+  assert.match(jobs.test.outputs.legacy,/needs.checks.outputs.legacy/);
+  assert.match(jobs.test.steps.find(s=>s.name===marker).if,/needs.checks.outputs.legacy/);
   const vite=jobs['vite-smoke'].steps;
   const check=vite.find(s=>s.run==='node scripts/ci-legacy-minimum.cjs verify-vite');
   assert.match(check.if,/needs.test.outputs.legacy == 'minimum'/);
@@ -15,6 +19,28 @@ test('minimum requires independent Vite verification and no credentials for disc
   assert.ok(vite.indexOf(check)>vite.findIndex(s=>s.id==='vite_smoke'));
 });
 const base='a'.repeat(40),head='b'.repeat(40),sha='c'.repeat(40);
+test('classic logout is mandatory; a flaky pass alone never authorizes B5',()=>{
+  const {pattern,checkRecoveries}=require('../../scripts/ci-legacy-minimum.cjs');
+  const title='signs out and returns to the login screen';
+  for(const project of ['desktop-chromium','mobile-chromium'])
+    assert.match(project+' app.smoke.spec.js authenticated app smoke tests '+title,new RegExp(pattern));
+  const auth={TROFIA_AUTH_RETRY:'1',GITHUB_ACTIONS:'true',GITHUB_JOB:'test',
+    GITHUB_RUN_ID:'123',GITHUB_SHA:sha,GITHUB_RUN_ATTEMPT:'1'};
+  const first={retry:0,status:'failed',errors:[{message:'app-bootstrap-failed; sanitized diagnostics:'}],
+    annotations:[{type:'ci-initial-transient'},{type:'ci-authenticated-scope'}]};
+  const second={retry:1,status:'passed',errors:[],annotations:[{type:'ci-authenticated-scope'}]};
+  const item={status:'flaky',projectId:'mobile-chromium',expectedStatus:'passed',results:[first,second]};
+  const spec={file:'app.smoke.spec.js',title,tests:[item]};
+  const check=()=>checkRecoveries({suites:[{specs:[spec]}]},auth);
+  assert.throws(check,/Unconfirmed/);
+  second.annotations.push({type:'ci-retry-permit-consumed'});
+  check();
+  spec.tests=Array(5).fill(item);
+  assert.throws(check,/Unconfirmed/);
+  spec.tests=[item];
+  first.errors[0].message='logout-precondition-login-visible:before-settings';
+  assert.throws(check,/Unconfirmed/);
+});
 const env={GITHUB_SHA:sha,GITHUB_EVENT_NAME:'pull_request',GITHUB_REPOSITORY:'owner/repo',GITHUB_RUN_ATTEMPT:'1'};
 const event={pull_request:{base:{sha:base,ref:'main'},head:{sha:head,repo:{full_name:'owner/repo'}}}};
 function git(files,extra=[]){
@@ -28,7 +54,7 @@ function git(files,extra=[]){
   };
 }
 test('ordinary PR and exact integration can use minimum; shared contracts stay full',()=>{
-  for(const file of ['one-ui.css','pantry-screen.js','metrics-screen.js','diary-screen.js']){
+  for(const file of ['one-ui.css','pantry-screen.js','metrics-screen.js']){
     const read=git([file,'documentation/estado-atual/RESUMO-STATUS.md']);
     assert.equal(scope(env,event,read),'minimum');
     assert.equal(scope({...env,GITHUB_EVENT_NAME:'push',GITHUB_REF:'refs/heads/main'},
@@ -37,7 +63,8 @@ test('ordinary PR and exact integration can use minimum; shared contracts stay f
       assert.equal(scope({...env,...delta},event,read),'full');
     assert.equal(scope(env,event,git([file],['app.js'])),'full');
   }
-  for(const file of ['index.html','app.js','tests/smoke/app.smoke.spec.js','firestore.rules',
+  for(const file of ['index.html','app.js','diary-screen.js','tests/smoke/app.smoke.spec.js','firestore.rules',
+    'tests/smoke/i4b-add-sheet.visual.spec.js','tests/smoke/temporal-field.visual.spec.js',
     'package.json','tests/fixtures/index.legacy.html','.github/workflows/ci.yml','src/App.jsx'])
     assert.equal(scope(env,event,git([file])),'full');
   assert.throws(()=>verify({errors:[],suites:[]}));

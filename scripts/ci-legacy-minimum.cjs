@@ -3,8 +3,8 @@ const {execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const fs=require('node:fs');
 const {analyze}=require('./ci-smoke-report.cjs');
-const pattern='^(?:.* )(?:boots without startup errors and renders login controls|opens settings and backup modal|matches the approved light/dark sheet on desktop and mobile|required profile combines inline gender with described sheets in (?:light|dark) mode|required profile also uses the shared (?:light|dark) date picker|authenticate disposable test account)$';
-const digest='4e6238470f50bf4ca99c580e1c084eb23deb79cf5d4bb713a8304fc5ff8f27e3';
+const pattern='^(?:.* )(?:boots without startup errors and renders login controls|opens settings and backup modal|signs out and returns to the login screen|matches the approved light/dark sheet on desktop and mobile|required profile combines inline gender with described sheets in (?:light|dark) mode|required profile also uses the shared (?:light|dark) date picker|authenticate disposable test account)$';
+const digest='11cce15c36a7cebb2071cc7fa208acd33775c043e0eeb7f17101930d9f0b1e20';
 const fullDigest='3a1f21a9aa7757d5deeb7f4dca90c06a89c2a2c7be0bde4c1656d45df4481f4a';
 const marker='Record legacy minimum';
 function reduced(page){
@@ -30,25 +30,46 @@ function scope(env,event,git){
   }
   return 'minimum';
 }
-function verify(report,discovery=false,full=false){
-  if(!discovery&&report.config?.metadata?.trofiaRuntime!==(full?'vite':'legacy'))
+// The reporter remains authoritative. Fail closed if its single-use permit
+// or the original B5 decision cannot also be confirmed in the JSON report.
+function checkRecoveries(report,env){
+  const {decision}=require('../tests/smoke/auth-retry.cjs');
+  let count=0;
+  function visit(suite){
+    for(const spec of suite.specs)for(const test of spec.tests){
+      if(test.results.length<2)continue;
+      const [first,second]=test.results;
+      const policy={expectedStatus:test.expectedStatus,retries:1,location:{file:spec.file},
+        title:spec.title,timeout:test.timeout};
+      if(++count>4||test.results.length!==2||test.status!=='flaky'||
+         !['desktop-chromium','mobile-chromium'].includes(test.projectId)||
+         !Array.isArray(first.errors)||!Array.isArray(first.annotations)||
+         !['failed','timedOut'].includes(first.status)||
+         second.retry!==1||second.status!=='passed'||second.error||second.errors?.length||
+         !['ci-authenticated-scope','ci-retry-permit-consumed'].every(type=>
+           second.annotations?.filter(a=>a.type===type).length===1)||
+         !['bootstrap','backup','session'].includes(decision(policy,first,env)))
+        throw Error('Unconfirmed selective recovery');
+    }
+    for(const child of suite.suites||[])visit(child);
+  }
+  for(const suite of report.suites)visit(suite);
+}
+function verify(report,discovery=false,full=false,runtime=full?'vite':'legacy'){
+  if(report.config?.metadata?.trofiaRuntime!==runtime)
     throw Error('Wrong Playwright runtime');
   const {rows,globalErrors}=analyze(report);
+  if(!discovery)checkRecoveries(report,process.env);
   const fingerprint=createHash('sha256').update(JSON.stringify(rows.map(r=>r.id).sort())).digest('hex');
   if(globalErrors||fingerprint!==(full?fullDigest:digest)||
      rows.some(r=>discovery?r.outcomes.length:!r.clean&&!(r.status==='flaky'&&r.retries===1&&
        r.outcomes.length===2&&['failed','timedOut'].includes(r.outcomes[0])&&r.outcomes[1]==='passed')))
     throw Error('Legacy inventory or outcome mismatch');
 }
-function prepare(){
-  const cli=require.resolve('@playwright/test/cli');
-  const args=[cli,'test','--config','playwright.config.js','--grep',pattern];
-  const env={...process.env};
-  for(const key of Object.keys(env))if(/^PLAYWRIGHT_JSON|^NUTRITION_TEST_|APPCHECK|APP_CHECK/.test(key))delete env[key];
-  const list=a=>JSON.parse(execFileSync(process.execPath,[...a,'--list','--reporter=json'],
-    {env,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:16000000}));
-  verify(list(args.slice(0,4)),true,true);
-  verify(list(args),true);
+function prepare(discover=require('./ci-smoke-observation.cjs').discover){
+  verify(discover('legacy'),true,true,'legacy');
+  verify(discover('vite'),true,true);
+  verify(discover('legacy',true),true);
 }
 function run(){
   execFileSync(process.execPath,[require.resolve('@playwright/test/cli'),'test','--config','playwright.config.js','--grep',pattern],{stdio:'inherit'});
@@ -69,4 +90,4 @@ if(require.main===module){
   }else if(process.argv[2]==='run')run();
   else throw Error('Unknown legacy command');
 }
-module.exports={scope,pattern,verify,digest,fullDigest,reduced,marker,prepare};
+module.exports={scope,pattern,verify,digest,fullDigest,reduced,marker,prepare,checkRecoveries};

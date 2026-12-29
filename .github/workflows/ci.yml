@@ -195,6 +195,8 @@ jobs:
 
   checks:
     name: Independent - unit and Worker
+    outputs:
+      legacy: ${{ steps.selection.outputs.legacy || 'full' }}
     needs: plan
     if: needs.plan.outputs.mode == 'full'
     runs-on: windows-2022
@@ -219,6 +221,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify both inventories before reserving the account
+        id: selection
+        if: success() && needs.plan.outputs.legacy == 'minimum'
+        run: node scripts/ci-legacy-minimum.cjs prepare
 
       - name: Install Worker dependencies
         run: npm --prefix worker ci
@@ -318,7 +325,7 @@ jobs:
     concurrency: *account
     name: Preflight, unit and legacy Playwright
     outputs:
-      legacy: ${{ steps.selection.outputs.legacy || 'full' }}
+      legacy: ${{ needs.checks.outputs.legacy || 'full' }}
     runs-on: windows-2022
     # The previous 60-minute job cap repeatedly cut off the authenticated
     # suite near its final cases. This bounds the whole job only; per-test
@@ -358,12 +365,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/ci-retry-demo/run.cjs
 
-      - name: Verify legacy selection before authentication
-        id: selection
-        if: success() && steps.chromium.outcome == 'success' && needs.plan.outputs.legacy == 'minimum'
-        run: node scripts/ci-legacy-minimum.cjs prepare
       - name: Record legacy minimum
-        if: steps.selection.outputs.legacy == 'minimum'
+        if: needs.checks.outputs.legacy == 'minimum'
         run: echo "Legacy minimum; Vite and CSP remain mandatory"
       - name: Run legacy Playwright smoke tests
         if: ${{ success() && steps.chromium.outcome == 'success' }}
@@ -371,7 +374,7 @@ jobs:
         continue-on-error: true
         env:
           TROFIA_AUTH_RETRY: '1'
-          TROFIA_LEGACY_POLICY: ${{ steps.selection.outputs.legacy }}
+          TROFIA_LEGACY_POLICY: ${{ needs.checks.outputs.legacy }}
           NUTRITION_TEST_EMAIL: ${{ secrets.NUTRITION_TEST_EMAIL }}
           NUTRITION_TEST_PASSWORD: ${{ secrets.NUTRITION_TEST_PASSWORD }}
           FIREBASE_APPCHECK_DEBUG_TOKEN: ${{ secrets.FIREBASE_APPCHECK_DEBUG_TOKEN }}
@@ -394,7 +397,7 @@ jobs:
         if: ${{ !cancelled() && steps.smoke.outcome != 'skipped' }}
         continue-on-error: true
         env:
-          TROFIA_LEGACY_POLICY: ${{ steps.selection.outputs.legacy }}
+          TROFIA_LEGACY_POLICY: ${{ needs.checks.outputs.legacy }}
         run: node scripts/ci-smoke-observation.cjs legacy
 
       - name: Save anonymous legacy durations (advisory)
@@ -481,6 +484,8 @@ jobs:
 
       - name: Require complete Vite inventory after legacy minimum
         if: success() && needs.test.outputs.legacy == 'minimum'
+        env:
+          TROFIA_AUTH_RETRY: '1'
         run: node scripts/ci-legacy-minimum.cjs verify-vite
 
       # Diagnostic only. Do not mask the failed step or replace the original report.

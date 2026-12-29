@@ -17,6 +17,8 @@ function reusableScope(paths,impact){
 }
 function evidenceScope(paths,before,ref,git){
   const impact=fromGit(before,ref,git);
+  // Diary flows exercise distinct legacyDish and HTTP paths in I4-B and TemporalField.
+  if(impact.screen==='diary-screen.js'&&reusableScope(paths,impact))return 'dual';
   if(reusableScope(paths,impact))return ['R1','R3'].includes(impact.risk)?'minimum':'dual';
   return styleOnly(paths,before,ref,git)?'minimum':'other';
 }

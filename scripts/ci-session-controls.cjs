@@ -14,6 +14,9 @@ for(const mode of ['ok','forbidden','cleanup','assert','repeat']){
     '--config=tests/fixtures/session-retry/playwright.config.cjs',...(mode==='ok'?[]:['--grep','session (deadline|wait)$'])],
     {env,encoding:'utf8',timeout:45000});
   const report=JSON.parse(fs.readFileSync(file,'utf8'));
+  const check=()=>require('./ci-legacy-minimum.cjs').checkRecoveries(report,env);
+  if(mode==='ok')check();
+  else assert.throws(check,/Unconfirmed selective recovery/);
   if(mode==='repeat')assert.equal(require('./ci-session-resume.cjs').safeFailures(report),2);
   const {rows,globalErrors}=require('./ci-smoke-report.cjs').analyze(report);
   const counts=require('./ci-smoke-observation.cjs').retries(report);
