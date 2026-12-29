@@ -7678,6 +7678,13 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
 }
 
 /* RV-20 · Supplements */
+@media (max-width:1023px) {
+  /* The fixed tabs otherwise sit over notes and save when the IME reduces the viewport. */
+  [data-one-ui-root]:has(.fr-supp-form input:focus) [data-app-nav] {
+    display:none !important;
+  }
+  .fr-supp-form input { scroll-margin-block:16px; }
+}
 .fr-supp-form > div:first-child { align-items:flex-end; }
 [data-one-ui-root] .fr-supp-form > div:first-child input { height:50px !important; min-height:50px !important; margin-bottom:0 !important; box-sizing:border-box; }
 @media (max-width: 600px) {
@@ -7705,7 +7712,12 @@ dialog[data-quantity-pad][open], [data-quantity-pad] [data-numeric-keypad] {
 [data-theme="dark"] .foods-collection > .fr-panel.fr-categories {
   --cat-blue:#11253a; --cat-blue-ink:#a9cdf3; --cat-green:#0f2a12; --cat-green-ink:#a9d47a;
 }
-.pantry-category-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.pantry-category-grid {
+  display:grid;
+  gap:8px;
+  /* Keep at most three tracks and reserve room for the localized fallback label. */
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,max(8.5rem,calc((100% - 16px) / 3))),1fr));
+}
 [data-one-ui-root] .pantry-category-grid button {
   display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between;
   min-height:78px; min-width:0; padding:11px 12px; border:0; border-radius:18px !important;
