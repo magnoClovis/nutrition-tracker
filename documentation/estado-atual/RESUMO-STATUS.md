@@ -1,5 +1,104 @@
 # Resumo de status do Trofia
 
+### [ATALHO-WEB-A] - Pesquisa dos cinco navegadores
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Distinguir atalhos de instalação, incluindo caminhos via Safari.
+- **O que se planeja fazer:** Conferir Safari, Chrome, Edge, Firefox e Opera com Nativo.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-B] - Elegibilidade e primeira visita
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Restringir ao navegador no iPhone, sem depender de login.
+- **O que se planeja fazer:** Definir precedências e persistência local com QA.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-C] - Desenho R3
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Apresentar passo 1, Pular, sequência e troca de navegador.
+- **O que se planeja fazer:** Revisar as pranchas da UIUX.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-D] - Ilustrações e traduções
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Representar menus reais, temas claro e escuro, PT/EN/ES.
+- **O que se planeja fazer:** Preparar os quadros dos cinco caminhos.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-E] - Apresentação para aprovação
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Confirmar direção visual com o usuário.
+- **O que se planeja fazer:** Apresentar prévias ao usuário.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-F] - Refinamentos visuais
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Ampliar ilustrações e simplificar linguagem.
+- **O que se planeja fazer:** Comparar R2/R3 com UIUX.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-G] - Detecção, persistência e rotas protegidas
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Preservar verificação, cadastro, recuperação e sessões; marcador local sem conta.
+- **O que se planeja fazer:** Adicionar lógica isolada e testes.
+- **O que foi feito:** marcador na primeira exibição, filtragem de plataforma e exclusão de links transitórios.
+- **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
+
+### [ATALHO-WEB-H] - Integração ao login, configurações e abertura
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Integrar nos carregadores Vite e clássico sem interferir nos demais tutoriais.
+- **O que se planeja fazer:** Conectar guia R3 e acessos manuais.
+- **O que foi feito:** conectado ao login, Configurações e à entrada Vite e clássica.
+- **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
+
+### [ATALHO-WEB-I] - Validação de consumidores e acessibilidade
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Validar telefones e exclusões, traduções, recuperação e reabertura.
+- **O que se planeja fazer:** Executar recortes, conferir consumidores e lacunas físicas.
+- **O que foi feito:** 80/80 unitários direcionados e percurso local em Chromium nos dois carregadores. Pendentes CI, sessão autenticada e aparelho.
+- **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
+
+### [ATALHO-WEB-J] - Integração, publicação e documentação
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal.
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Conferir CI integrada, Pages, registros e pendências de prova física.
+- **O que se planeja fazer:** Reunir evidências e métricas sem dispensar gates.
+- **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
+
 ### [RV-39.01] - Suplementos sem sobreposição
 
 - **Status:** em andamento — **Chat:** Trofia-UIUX.

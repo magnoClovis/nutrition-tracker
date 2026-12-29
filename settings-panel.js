@@ -267,6 +267,7 @@
               sectionTitle(S.intelligence),
               infoRow(S.aiReady, S.aiReadyHint, '\u2726'),
               sectionTitle(S.feedbackSupport),
+              typeof window !== 'undefined' && window.TrofiaShortcutHost?.access(React, normalizedLang),
               rowBtn(S.feedbackLabel, ()=>setShowFeedbackConfirm(true), false, S.feedbackHint, '\ud83d\udcac'),
               sectionTitle(S.account),
               rowBtn(S.logout, doLogout, true, null, '\u23fb')
