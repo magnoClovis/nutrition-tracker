@@ -13,7 +13,7 @@ test('budget separates browser cost, smoke and elapsed time without claiming sav
   assert.equal(result.totalSmokeMs,200000);
   assert.equal(result.savingsMs,null);
   for(const input of [[],[row,row],[{...row,rows:[{},{}]}],[{...row,steps:row.steps.slice(1)}],
-    ...[{runtime:'legacy'},{attempt:2},{conclusion:'failure'},{smokeStepMs:0}]
+    ...[{runtime:'legacy'},{minimum:true},{attempt:2},{conclusion:'failure'},{smokeStepMs:0}]
       .map(change=>[{...row,steps:[{...row.steps[0],...change},row.steps[1]]}])])
     assert.throws(()=>budget(input));
 });

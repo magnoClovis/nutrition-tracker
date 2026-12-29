@@ -63,6 +63,7 @@ function decide(now,repo,sha,records,readJobs,changes,stage=()=>{}){
         Date.parse(j.started_at)>=Date.parse(run.run_started_at)&&
         Date.parse(j.started_at)<=Date.parse(j.completed_at)&&Date.parse(j.completed_at)<=end);
     }
+    if(require('./ci-legacy-minimum.cjs').reduced(jobs))continue;
     const age=now-end;
     if(age<15*day)return 'recent';
     check(/^[a-f0-9]{40}$/.test(run.head_sha));

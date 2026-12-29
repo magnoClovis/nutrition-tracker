@@ -1,5 +1,17 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-LEGADO-MIN] - Vite integral e legado por risco
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar duplicação sem perder os contratos do carregador clássico.
+- **O que se planeja fazer:** seleção, cadência, evidência de integração e regressões preparadas localmente; sincronizar após #415 e janela UIUX, validar no GitHub e medir antes de fechar D4/D5.
+- **Recursos/arquivos principais envolvidos:** CI, Playwright, comparador de integração, calendário, governança e documentação.
+- **O que foi feito:** candidato local sobre d38cf78 (#415), sem alterar o PR. Descoberta real de 15 entradas clássicas e 221 Vite, verificador exercitado com resultados simulados, 1.960 unitários verdes, preflight sem avisos. Sem ensaio autenticado deste pacote ou economia medida.
+
 ### [CI-OPT-COORTE] - Conferência das asserções por cenário
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

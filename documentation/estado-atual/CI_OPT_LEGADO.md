@@ -1,5 +1,19 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+### [CI-OPT-LEGADO-MIN] - Vite integral e legado por risco
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar duplicação sem perder os contratos do carregador clássico.
+- **O que se planeja fazer:** seleção, cadência, evidência de integração e regressões preparadas localmente; sincronizar após #415 e janela UIUX, validar no GitHub e medir antes de fechar D4/D5.
+- **Recursos/arquivos principais envolvidos:** CI, Playwright, comparador de integração, calendário, governança e documentação.
+- **O que foi feito:** candidato local sobre d38cf78 (#415), sem alterar o PR. Descoberta real de 15 entradas clássicas e 221 Vite, verificador exercitado com resultados simulados, 1.960 unitários verdes, preflight sem avisos. Sem ensaio autenticado deste pacote ou economia medida.
+- **Contrato candidato:** na primeira tentativa de PR interno integrado ou merge normal em main, validar os dois diffs contra a base. Só título R1, telas delimitadas R3 ou one-ui.css no contrato restrito da Despensa admitem o mínimo. Os dois jobs continuam obrigatórios no gate integral: preparação, abertura, sessão e dez casos divergentes (ChoiceField e perfil) no clássico; Vite completo e CSP. Recortes de draft não aprovam merge.
+- **Proteções:** escopo desconhecido, infraestrutura, carregador, execução periódica devida ou TROFIA_FORCE_FULL=1 mantêm ambas as suítes integrais. Inventário clássico divergente antes da autenticação retorna ao completo; divergência de resultado ou de inventário no gate reduzido bloqueia aprovação. O mínimo não renova a auditoria de 15/30 dias nem compõe a amostra de duração dual. Reuso pós-merge exige o mesmo escopo permitido, marcadores dos jobs, inventários exatos, resultados limpos e os demais critérios de equivalência. Para reversão operacional, forçar o integral.
+
 29/12/2026 — Etapa em andamento: reduzir duplicação de Jornada e ChoiceField de Métricas apenas em draft com ambas as fontes revisadas, manter Vite completo e restaurar legado em qualquer divergência. Conferir seletores, descoberta e validação integral antes de promover.
 
 29/12/2026 — Nos logs #413 e main, oito casos de Jornada e ChoiceField de Métricas têm posições de asserção coincidentes em ambos os ambientes. Revisão das chamadas de tema, idioma, navegação e seletores sem ramificação de runtime nessas specs. Busca por legacySubset e mixed: ci-incremental, ci-focused, ci-auth-lanes e testes. Recorte local de metrics-screen.js em draft, descoberta com preparação: legado 61 → 53; Vite 65 preservados. Sem economia em tempo medida. Somente fontes com digest revisado (CRLF normalizado); mudanças exigem reavaliação. Desktop Diário preservado por contexto e escritas próprias. B5: Chromium sintético com 219 casos limpos sem repetição e dois recuperados; bloqueios por 403, limpeza e asserção sem permissão, reincidência permanece vermelha. Códigos conferidos nos cinco controles. Corrigido ambiente local de descoberta com CLI da própria instalação e dependência Worker instalada offline após ERR_MODULE_NOT_FOUND. 1.957/1.957 unitários, preflight sem avisos. Falta CI remota; sem alterar gate integral.

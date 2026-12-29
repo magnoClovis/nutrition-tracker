@@ -95,6 +95,23 @@ test('ready and merge require fresh integral evidence on the same base, head and
       log:id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(f.logs[id]),...patch});
   };
   assert.deepEqual(check(),{mode:'integration',pr:7,run:1,priorBrowserMs:0});
+  const minimum=f=>{
+    const policy=require('../../scripts/ci-legacy-minimum.cjs');
+    const legacy=f.logs[11],vite=f.logs[12];
+    Object.assign(legacy,{legacyPolicy:'minimum',inventoryDigest:policy.digest,observedIds:policy.digest,
+      expected:15,observed:15,clean:15,pending:0,allClean:true,reviewedSkips:[]});
+    vite.inventoryDigest=vite.observedIds=policy.fullDigest;
+    const job=f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[1];
+    job.steps.push({...job.steps.at(-1),name:policy.marker});
+    const viteJob=f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[2];
+    viteJob.steps.push({...viteJob.steps.at(-1),name:'Require complete Vite inventory after legacy minimum'});
+    return job;
+  };
+  assert.equal(check({},minimum).mode,'integration');
+  assert.equal(check({},f=>minimum(f).steps.pop()).mode,'full');
+  assert.equal(check({},f=>{minimum(f);f.logs[12].expected=15;}).mode,'full');
+  assert.equal(check({},f=>{minimum(f);f.logs[11].inventoryDigest=f.logs[11].observedIds=digest('other');}).mode,'full');
+  assert.equal(check({recent:()=>false},minimum).mode,'full');
   const ready={ready:7,currentRun:3};
   const open=f=>Object.assign(f.data['pulls/7'],{state:'open',draft:false,merged:false});
   assert.equal(check(ready,open).mode,'verified');

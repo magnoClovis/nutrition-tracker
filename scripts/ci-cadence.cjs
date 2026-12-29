@@ -6,6 +6,7 @@ const check=value=>{if(!value)throw Error('Incomplete cadence evidence');};
 const day=86400000;
 const required=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
 function cadence(now,repo,run,jobs,commits){
+  check(!require('./ci-legacy-minimum.cjs').reduced(jobs));
   check(!partialRetry(run,jobs));
   check(/^[\w.-]+\/[\w.-]+$/.test(repo)&&run.repository.full_name===repo&&
     run.head_repository.full_name===repo&&run.path==='.github/workflows/ci.yml'&&
@@ -52,6 +53,10 @@ if(require.main===module){
     const jobs=api('actions/runs/'+id+'/attempts/'+run.run_attempt+'/jobs?per_page=100');
     if(require('./ci-periodic.cjs').shortIntegration(run,jobs)){
       console.log('Integration only: preserving last full validation date.');
+      return;
+    }
+    if(require('./ci-legacy-minimum.cjs').reduced(jobs)){
+      console.log('Legacy minimum: preserving the full audit date.');
       return;
     }
     if(partialRetry(run,jobs)){
