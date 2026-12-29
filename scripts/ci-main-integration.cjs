@@ -101,7 +101,9 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
 // A stylesheet still needs full PR coverage. Only allow the existing shared
 // stylesheet, never scripts, generated assets, renames or changes to the harness.
 function styleOnly(paths,before,ref,git){
-  if(!paths.includes('one-ui.css')||!paths.every(p=>p==='one-ui.css'||
+  // The pantry CSS contract is exercised by this exact unit file in the
+  // prior full run. Never generalize to test helpers or arbitrary tests.
+  if(!paths.includes('one-ui.css')||!paths.every(p=>p==='one-ui.css'||p==='tests/unit/pantry-screen.test.js'||
     /^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p)))return false;
   const raw=git('diff','--no-ext-diff','--no-renames','--raw','--no-abbrev','-z',before,ref).split('\0');
   if(raw.pop()!==''||raw.length!==2*paths.length)return false;

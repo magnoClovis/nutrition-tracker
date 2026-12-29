@@ -37,6 +37,15 @@ test('countercheck rejects mixed failure, cleanup, setup, or unconfirmed isolati
   const spec={id:'case',file:'authenticated-flows.spec.js',tests:[{projectId:'desktop-chromium',
     expectedStatus:'passed',status:'unexpected',results:[failure,{...failure,retry:1}]}]};
   const run=()=>safeFailures({errors:[],suites:[{specs:[spec]}]});
+  for (const file of ['i4-create-menu.visual.spec.js','metrics-numeric-field.visual.spec.js']) {
+    spec.file=file;
+    assert.equal(run(),1);
+  }
+  for (const file of ['other.spec.js','../i4-create-menu.visual.spec.js','auth.setup.js']) {
+    spec.file=file;
+    assert.throws(run);
+  }
+  spec.file='authenticated-flows.spec.js';
   assert.equal(run(),1);
   spec.tests[0].results[1].errors=[{message:'assertion failure'}];
   assert.throws(run);

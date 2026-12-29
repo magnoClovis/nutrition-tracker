@@ -17,6 +17,18 @@ test.describe('I4-A Diary creation menu', () => {
   test.use({ storageState: AUTH_STATE_PATH });
   require('./auth-retry.cjs').configureAuthenticated(test);
 
+  async function openAuthenticatedDiary(page) {
+    const errors = await openApp(page);
+    await require('./auth-retry.cjs').initialSession(page, async current => {
+      await current.waitForFunction(() => {
+        if (document.querySelector('input[type="password"]')?.getClientRects().length)
+          throw new Error('i4-login-visible-before-language');
+        return window.fbIsLoggedIn?.() && typeof window.storage?.set === 'function';
+      });
+    });
+    return errors;
+  }
+
   async function openCreateMenu(page) {
     await dismissTutorialIfVisible(page);
     const addButton = page.locator(
@@ -35,7 +47,7 @@ test.describe('I4-A Diary creation menu', () => {
   test('uses the approved responsive menu in light and dark modes', async ({ page }) => {
     test.setTimeout(60000);
     await interceptOptionalExternalApis(page);
-    const errors = await openApp(page);
+    const errors = await openAuthenticatedDiary(page);
     await setAppLanguage(page, 'pt');
 
     for (const theme of ['light', 'dark']) {
@@ -99,7 +111,7 @@ test.describe('I4-A Diary creation menu', () => {
   test('takes all visible copy from PT, EN, and ES and routes manual creation', async ({ page }) => {
     test.setTimeout(60000);
     await interceptOptionalExternalApis(page);
-    const errors = await openApp(page);
+    const errors = await openAuthenticatedDiary(page);
     const languages = [
       ['pt', 'Registrar alimento', 'Buscar'],
       ['en', 'Log food', 'Search'],

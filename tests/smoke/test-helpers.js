@@ -193,16 +193,24 @@ async function formatLanguageReloadFailure(page, errors, criticalStart = 0, diag
   return `language-reload-failed; sanitized diagnostics:\n${state}\n${recent.join('\n') || 'none'}`;
 }
 
+// Only forward paths built here, never exception text from storage or the page.
+const restorePaths = new WeakMap();
 async function restoreFixtureActions(actions) {
   const failed = [];
   for (const [index, action] of actions.entries()) {
     try {
       await action();
-    } catch {
-      failed.push(index + 1);
+    } catch (error) {
+      const nested = restorePaths.get(error);
+      if (nested) failed.push(...nested.map(path => (index + 1) + '.' + path));
+      else failed.push(String(index + 1));
     }
   }
-  if (failed.length) throw new Error(`authenticated-fixture-restore-failed:${failed.join(',')}`);
+  if (failed.length) {
+    const error = new Error(`authenticated-fixture-restore-failed:${failed.join(',')}`);
+    restorePaths.set(error, failed);
+    throw error;
+  }
 }
 
 async function openApp(page) {

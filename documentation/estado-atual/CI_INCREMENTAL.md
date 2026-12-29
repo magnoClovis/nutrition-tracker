@@ -1,5 +1,17 @@
 # CI incremental do Trofia
 
+### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar repetições sem aprovar falhas de login ou limpeza.
+- **O que se planeja fazer:** validar B5, diagnóstico E5 e elegibilidade C8 em conjunto e conferir os gates remotos.
+- **Recursos/arquivos principais envolvidos:** auth-retry, i4-create-menu, test-helpers, ci-session-resume, ci-main-integration e unitários.
+- **O que foi feito:** 29/12/2026 — Base 13e36e9, candidato faed8d4. Sessão inicial verificada antes de mudar idioma no I4, índices aninhados sem dados da fixture e extensão restrita de integração CSS. Preflight sem avisos, 193/193 unitários CI e filtro, build Vite 852 módulos e 16 arquivos, recorte autenticado Vite via coordenador 5/5 em 1,8 min: preparação e dois casos desktop e mobile (temas e PT/EN/ES). Sem prova de recuperação de falha real, paralelismo integral ou economia pós-merge.
+
+Reuso somente após integral válida na mesma árvore e base, com insumos equivalentes. O unitário existente tests/unit/pantry-screen.test.js pode acompanhar one-ui.css e Markdown permitido. I4 não admite repetição automática por perda de sessão após alteração de idioma.
+
 28/12/2026 — Merge técnico 9098ee6 às 21:10:18 UTC, árvore 95945b1 idêntica ao candidato. #410, SHA 55c03c4 sobre 9f65bbc. Preflight 52358889371 verde em 26 s. CI 52358889420 tentativa 1 (92 min 05 s): legado 211 aprovados e 10 pulos revisados, Vite 220/221. I4 desktop, artefato 18081179731: tela de login após troca de idioma, sem prova de causa. Repetição seletiva recusada por asserção funcional. Recorte Vite desktop local pelo coordenador 2/2 em 59,8 s com preparação. Tentativa 2 (52 min 53 s) apenas job Vite/CSP 162006131839 e dependentes: 221/221 sem retries, CSP e integral aprovados. Não comprova recuperação automática B5. Retificação do ensaio E5 52347965376: :2 indica a segunda ação externa de restauração, não duas falhas.
 
 Main 52386281154 verde na primeira tentativa em 85 min 33 s: 211 aprovados e 10 pulos no legado (34,9 min), Vite 221/221 (46,7 min), CSP e integral verdes, sem repetições. Preflight 52386281258 verde em 27 s. Pages 52400423144 aprovado. Infraestrutura fora do escopo de reuso (scope). Advisory 52400423108 verde com fallback pr-history: a segunda tentativa do PR impede comprovar paridade pelo comparador atual. Sem economia atribuída; 47/53, B5, C8, D4, D5, E5 e E8 em andamento.
