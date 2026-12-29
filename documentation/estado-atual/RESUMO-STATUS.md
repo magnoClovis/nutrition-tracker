@@ -20,7 +20,7 @@
 - **Propósito:** Resolver a divergência da auditoria física da versão 39 na Despensa.
 - **O que se planeja fazer:** Manter notas e ações acessíveis com teclado aberto e preservar a navegação ao sair da edição.
 - **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, Chromium e capturas do Galaxy nos dois temas.
-- **O que foi feito:** A barra fixa sai apenas com foco em input do cadastro em largura móvel e reaparece ao perder foco. Sobreposição em 24 de 30 combinações antes e zero depois. Recorte Vite autenticado da Despensa aprovado em 13e36e9 (9/9 no conjunto). CI e Galaxy pendentes.
+- **O que foi feito:** A barra fixa sai apenas com foco em input do cadastro em largura móvel e reaparece ao perder foco. Sobreposição em 24 de 30 combinações antes e zero depois. Recorte Vite autenticado da Despensa aprovado em 13e36e9 (9/9 no conjunto). Integrado no #412 em bacbf19 em 29/12/2026. Preflights 52404045133 e 52481906197, integrais de draft 52404045122 e 52481906217 e revisão integral 52521090204 aprovados. Tempo decorrido: 16 h 35 min 24 s. Minutos de CI: 269 min 01 s (leve: 0 min 49 s, pesado: 268 min 12 s). Totais únicos do #412 para ambas as etapas. CI da main 52553762595 verde na segunda tentativa e Pages 52584794449 publicado. Falta a conferência física no Galaxy.
 
 ### [RV-39.02] - Nomes das categorias
 
@@ -30,7 +30,7 @@
 - **Propósito:** Resolver a divergência da auditoria física da versão 39 na Despensa.
 - **O que se planeja fazer:** Adaptar a grade à largura útil para evitar a última letra isolada sem cortar o nome.
 - **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, Chromium e capturas do Galaxy nos dois temas.
-- **O que foi feito:** A grade usa até três colunas com mínimo responsivo de 8,5 rem por cartão. Quebra de rótulo em 16 de 30 combinações antes e zero depois. Recorte Vite autenticado da Despensa aprovado em 13e36e9 (9/9 no conjunto). CI e Galaxy pendentes.
+- **O que foi feito:** A grade usa até três colunas com mínimo responsivo de 8,5 rem por cartão. Quebra de rótulo em 16 de 30 combinações antes e zero depois. Recorte Vite autenticado da Despensa aprovado em 13e36e9 (9/9 no conjunto). Integrado no #412 em bacbf19 em 29/12/2026. Preflights 52404045133 e 52481906197, integrais de draft 52404045122 e 52481906217 e revisão integral 52521090204 aprovados. Tempo decorrido: 16 h 35 min 24 s. Minutos de CI: 269 min 01 s (leve: 0 min 49 s, pesado: 268 min 12 s). Totais únicos do #412 para ambas as etapas. CI da main 52553762595 verde na segunda tentativa e Pages 52584794449 publicado. Falta a conferência física no Galaxy.
 
 ### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
 
