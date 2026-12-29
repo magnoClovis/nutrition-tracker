@@ -2,6 +2,12 @@
 
 29/12/2026 — #329: CI 52226968690 aprovada em af8092f (legado 211 aprovados e 10 pulos, Vite 221/221, CSP verde). Em 8ed69ee local: 154/154 focados, preflight sem avisos e build Vite verificado (859 módulos, 17 arquivos). Após integrar a main 2871493 em 9d5e3c0, 1.979/1.979 unitários aprovados. A CI anterior não certifica esta integração. Faltam CI do novo candidato e prova física dos lembretes no Galaxy via Play.
 
+29/12/2026 — C26-B-MSG em andamento: validar a recuperação de rotação inconsistente sem repetir a última frase; sem novas categorias.
+
+29/12/2026 — 1.980/1.980 unitários verdes após correção. Simulação de b931264 com #412 c22870e indicou conflito apenas em RESUMO-STATUS; reconferir após integração real. Um único candidato de prova com UIUX, sem build nesta etapa.
+
+Falha reproduzida com uma lista restante contendo a última frase sorteada. A rotação rejeita a lista incoerente sem invalidar o horário já salvo. Conferidos snapshot e consumo no runtime; 20/20 testes de lembretes e preflight sem avisos na base 9b6b293. Não comprova entrega física nem CI do novo candidato.
+
 ## 28/12/2026 — C26-B-MSG, candidato integrado
 
 28/12/2026 — #329 conciliado com 4b20527 (#403, apenas documentação) após f07fb66. Gradle offline não encontrou artefatos Kotlin 2.0.21 no cache; execução normal de :app:processDebugResources e :app:processReleaseMainManifest aprovada em 44 s. Manifestos mesclados debug e release com POST_NOTIFICATIONS, sem permissão de alarme exato. Sem APK distribuído, prova física ou publicação. CI integral do candidato obrigatória.

@@ -21,7 +21,8 @@ export function createReminderRotation(saved, random = Math.random) {
       const remaining = previous?.remaining;
       state[kind] = {
         remaining: Array.isArray(remaining) && remaining.length <= size &&
-          remaining.every(valid) && new Set(remaining).size === remaining.length
+          remaining.every(valid) && !remaining.includes(previous.last) &&
+          new Set(remaining).size === remaining.length
           ? [...remaining] : [],
         last: valid(previous?.last) ? previous.last : null,
         slots: {},

@@ -244,6 +244,19 @@ test('asking twice for one instant consumes a single message even before saving'
   assert.equal(rotation.snapshot(now).water.remaining.length,29);
 });
 
+test('a damaged deck cannot repeat the last reminder or invalidate an existing slot', async () => {
+  const {createReminderRotation} = await import('../../src/composite/local-reminder-rotation.js');
+  const at=new Date(2026,1,1,9);
+  const next=new Date(2026,1,1,12);
+  for(const remaining of [[0],[0,0],[0,31],null]){
+    const saved={water:{last:0,remaining,slots:{[at.getTime()]:0}}};
+    const rotation=createReminderRotation(saved,()=>0);
+    assert.equal(rotation.choose('water',at),0);
+    assert.notEqual(rotation.choose('water',next),0);
+    assert.equal(rotation.snapshot(at).water.remaining.length,29);
+  }
+});
+
 test('each situation draws without replacement across restarts and cycle boundaries', async () => {
   const {createReminderRotation} = await import('../../src/composite/local-reminder-rotation.js');
   const {REMINDER_COPY} = await import('../../src/composite/local-reminder-copy.js');

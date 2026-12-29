@@ -1085,6 +1085,12 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 
 29/12/2026 — #329: CI 52226968690 aprovada em af8092f (legado 211 aprovados e 10 pulos, Vite 221/221, CSP verde). Em 8ed69ee local: 154/154 focados, preflight sem avisos e build Vite verificado (859 módulos, 17 arquivos). Após integrar a main 2871493 em 9d5e3c0, 1.979/1.979 unitários aprovados. A CI anterior não certifica esta integração. Faltam CI do novo candidato e prova física dos lembretes no Galaxy via Play.
 
+29/12/2026 — C26-B-MSG em andamento: validar a recuperação de rotação inconsistente sem repetir a última frase; sem novas categorias.
+
+29/12/2026 — 1.980/1.980 unitários verdes após correção. Simulação de b931264 com #412 c22870e indicou conflito apenas em RESUMO-STATUS; reconferir após integração real. Um único candidato de prova com UIUX, sem build nesta etapa.
+
+Falha reproduzida com uma lista restante contendo a última frase sorteada. A rotação rejeita a lista incoerente sem invalidar o horário já salvo. Conferidos snapshot e consumo no runtime; 20/20 testes de lembretes e preflight sem avisos na base 9b6b293. Não comprova entrega física nem CI do novo candidato.
+
 28/12/2026 — Catálogo e rotação preservados em 53e3cd9. Integração local com d03ab4c (#402): único conflito no contador de hooks do controlador. Preservados testes RV e de notificações; 167 estados, 46 efeitos e 36 refs (dois efeitos e duas refs novos). Falha inicial do teste de câmera na dependência instalada sem o patch atualizado da main; npm run postinstall reaplicou o patch oficial 8.0.1 apenas nesta cópia. 1.959 unitários aprovados sem pulos, build Vite verificado (17 arquivos, aviso de tamanho), preflight sem avisos. Faltam CI do candidato e prova física Android. Sem alteração de serviços.
 
 28/12/2026 — Retomada autorizada do #329: preservar o lote local, integrar a main com CI incremental, validar os consumidores e submeter o candidato integrado. Busca por localReminderRuntime, buildLocalReminderPlan, REMINDER_COPY e createReminderRotation em src, tests e scripts: entrada, adaptador, modelo, rotação e dois testes unitários. 34/34 aprovações antes da integração; sem prova física ou CI do novo candidato.
