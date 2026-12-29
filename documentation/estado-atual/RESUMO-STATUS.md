@@ -1,5 +1,25 @@
 # Resumo de status do Trofia
 
+### [RV-39.01] - Suplementos sem sobreposição
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Resolver a divergência da auditoria física da versão 39 na Despensa.
+- **O que se planeja fazer:** Manter notas e ações acessíveis com teclado aberto e preservar a navegação ao sair da edição.
+- **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, Chromium e capturas do Galaxy nos dois temas.
+- **O que foi feito:** A barra fixa sai apenas com foco em input do cadastro em largura móvel e reaparece ao perder foco. Sobreposição em 24 de 30 combinações antes e zero depois. Recorte Vite autenticado da Despensa aprovado em 13e36e9 (9/9 no conjunto). CI e Galaxy pendentes.
+
+### [RV-39.02] - Nomes das categorias
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Resolver a divergência da auditoria física da versão 39 na Despensa.
+- **O que se planeja fazer:** Adaptar a grade à largura útil para evitar a última letra isolada sem cortar o nome.
+- **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, Chromium e capturas do Galaxy nos dois temas.
+- **O que foi feito:** A grade usa até três colunas com mínimo responsivo de 8,5 rem por cartão. Quebra de rótulo em 16 de 30 combinações antes e zero depois. Recorte Vite autenticado da Despensa aprovado em 13e36e9 (9/9 no conjunto). CI e Galaxy pendentes.
+
 ### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
 
 29/12/2026 — Integrado em 2871493 às 02:00:04 UTC, árvore 5bda124 idêntica ao candidato. #413 em 9a02b22 sobre 13e36e9. Preflight 52417621454 aprovado em 31 s e CI 52417621442 verde na primeira tentativa em 87 min 04 s. Legado 211 aprovados e 10 pulos (36,4 min), Vite 221/221 (45,4 min), CSP e integral verdes. Sem repetição de cenário nos dois ambientes. Não comprova recuperação real B5, reuso C8 nem paralelismo E5. Preflight da main 52429556912 aprovado em 28 s.
@@ -21,6 +41,40 @@
 29/12/2026 (Madrid) — C8 local, base 13e36e9. O #412 modificou one-ui.css, tests/unit/pantry-screen.test.js (leitor direto do CSS) e três Markdown. Simulação dessa lista com comprovante integral sintético: verified em ready e integration no merge. Arquivos adicionais não previstos, mudança de tipo, inclusão, exclusão, divergência dos testes, cadência vencida ou head diferente mantêm integral. Busca por styleOnly, one-ui.css e candidate em scripts e unitários; 193/193 verdes. Só M regular, sem ampliar a seleção parcial do draft. Não afeta o #412 em execução nem comprova economia em produção.
 
 28/12/2026 — B5 após #411: a contraprova e o reporter usam a mesma lista fechada de specs em sessionFailure. Testes cobrem Diário, Métricas e fluxos autenticados; caminhos relativos externos, setup e specs fora do escopo são rejeitados. 193/193 unitários CI e filtro de console, preflight sem avisos na base 13e36e9. Sem equivalência entre runs ou autorização de retry de asserção.
+
+## Organização do desenvolvimento — 29/12/2026
+
+[Mapa e critérios de fechamento](ORGANIZACAO_DESENVOLVIMENTO.md). Registro organizacional; não acrescenta itens ao denominador da CI.
+
+### [ORG-FRENTES-01] - Coordenação de nove frentes
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Separar responsabilidades sem multiplicar versões do produto.
+- **O que se planeja fazer:** Padronizar os nomes, iniciar a preparação consultiva da C12 e manter as demais especialidades sob demanda.
+- **Recursos/arquivos principais envolvidos:** Codex, AGENTS.md e mapa das frentes.
+- **O que foi feito:** Nativo, QA, Segurança e Monetização receberam escopo e limites. O QA assumiu o isolamento E5; a preparação de iOS não autoriza código nativo nem publicação.
+
+### [ORG-WORKTREES-01] - Isolamento por frente
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar que edições simultâneas compartilhem o mesmo diretório.
+- **O que se planeja fazer:** Sincronizar o Principal, preservar alterações, vincular as bases e conferir a transferência efetiva de cada conversa.
+- **Recursos/arquivos principais envolvidos:** Git, worktrees e diretórios ativos do Codex.
+- **O que foi feito:** Principal sincronizado; seis frentes com ambiente próprio ativo. Docs e Automações têm bases vinculadas, mas a transferência está bloqueada.
+
+### [ORG-CI-01] - Coordenação dos trabalhos paralelos
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Reduzir espera sem disputar contas ou aprovar validações incompletas.
+- **O que se planeja fazer:** Separar trabalhos sem conta, proteger a execução autenticada, medir na CI e revisar o saldo de 53 entregas.
+- **Recursos/arquivos principais envolvidos:** CI_INCREMENTAL.md, CI_OPT_POLITICAS.md e histórico do Principal.
+- **O que foi feito:** A separação dos jobs e a proteção do QA foram reunidas em candidato local. Uso simultâneo de contas e ganho remoto não comprovados.
 
 ### [CI-OPT-COBERTURA] - Recorte do Diário e integração verificada
 
