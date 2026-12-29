@@ -84,7 +84,7 @@ test('ready and merge require fresh integral evidence on the same base, head and
       if(cmd==='rev-parse')return sha;
       if(cmd==='merge-base')return before;
       if(cmd==='diff')return [...(patch.files||['index.html']),...(patch.docs||[]),...(args.at(-1)===head&&patch.extraHead?['README.txt']:[])].map(file=>
-        (args.includes('--raw')?':100644 100644 '+before+' '+head+' M\0':'')+file+'\0').join('');
+        (args.includes('--raw')?':100644 100644 '+before+' '+head+' '+(patch.operation||'M')+'\0':'')+file+'\0').join('');
       if(cmd==='show'&&args[0]==='-s')return [tree,before,head].join(' ');
       if(patch.color)return '<head>\n  <title>App</title>\n  <meta name="theme-color" content="'+
         (args[0].startsWith(before)?'#123456':patch.color)+'"/>\n</head>';
@@ -127,6 +127,18 @@ test('ready and merge require fresh integral evidence on the same base, head and
   for(const extra of ['index.html','src/native-barcode-scanner.css','scripts/ci-impact.cjs','diary-screen.js'])
     assert.equal(check({files:['one-ui.css',extra]}).mode,'full');
   assert.equal(check({files:['one-ui.css'],...ready},open).mode,'verified');
+  const pantryStyle={files:['one-ui.css','tests/unit/pantry-screen.test.js'],docs:[
+    'documentation/estado-atual/RESUMO-STATUS.md','documentation/estado-atual/UI-VISUALS-FATIAMENTO.md',
+    'documentation/historico/2026-08-31-ui-campos-customizados.md']};
+  assert.equal(check(pantryStyle).mode,'integration');
+  assert.equal(check({...pantryStyle,...ready},open).mode,'verified');
+  for(const operation of ['A','D','T'])
+    assert.equal(check({...pantryStyle,operation}).mode,'full');
+  for(const extra of ['tests/unit/other.test.js','tests/smoke/test-helpers.js','package-lock.json'])
+    assert.equal(check({files:[...pantryStyle.files,extra]}).mode,'full');
+  assert.equal(check(pantryStyle,f=>f.logs[12].suiteSources=digest('other')).mode,'full');
+  assert.equal(check({...pantryStyle,recent:()=>false}).mode,'full');
+  assert.equal(check({...pantryStyle,extraHead:true}).mode,'full');
   assert.equal(check({files:['one-ui.css']},f=>f.logs[12].pending++).mode,'full');
   assert.equal(check({files:['one-ui.css'],now:Date.parse(when)+86400001}).mode,'full');
   assert.equal(check({files:['one-ui.css'],extraHead:true}).mode,'full');

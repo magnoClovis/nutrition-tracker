@@ -36,6 +36,8 @@ console messages merely to satisfy a test assertion.
 Fixture restoration must be inside `finally` and every independent restore
 action must be attempted even when an earlier one fails. A failure is reported
 as `authenticated-fixture-restore-failed:<step>`, without the fixture value.
+Each comma-separated path uses one-based action indices, not counts. For example,
+`2.1,2.3` denotes failures in children 1 and 3 of the second restoration action.
 
 ## One-time setup
 

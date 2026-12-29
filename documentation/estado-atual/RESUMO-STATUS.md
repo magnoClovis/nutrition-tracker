@@ -20,6 +20,62 @@
 - **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, Chromium e capturas do Galaxy nos dois temas.
 - **O que foi feito:** A grade usa até três colunas com mínimo responsivo de 8,5 rem por cartão. Quebra de rótulo em 16 de 30 combinações antes e zero depois. Recorte Vite autenticado da Despensa aprovado em 13e36e9 (9/9 no conjunto). CI e Galaxy pendentes.
 
+### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
+
+29/12/2026 — Integrado em 2871493 às 02:00:04 UTC, árvore 5bda124 idêntica ao candidato. #413 em 9a02b22 sobre 13e36e9. Preflight 52417621454 aprovado em 31 s e CI 52417621442 verde na primeira tentativa em 87 min 04 s. Legado 211 aprovados e 10 pulos (36,4 min), Vite 221/221 (45,4 min), CSP e integral verdes. Sem repetição de cenário nos dois ambientes. Não comprova recuperação real B5, reuso C8 nem paralelismo E5. Preflight da main 52429556912 aprovado em 28 s.
+
+29/12/2026 — Main 2871493: CI 52429556964 verde em 1 h 36 min 31 s, legado 211 aprovados (36,9 min), Vite 221/221 (54,7 min), CSP aprovado, sem repetições. Integração curta recusada por escopo (scope). Pages 52442295283 e advisory 52442295147 verdes. Comparação PR/main matched, sem reuso: Vite 220 coincidentes, legado 198 coincidentes e 22 sem prova. Entre ambientes: 188 coincidentes, 10 divergentes, 22 sem prova; retirada do legado não autorizada pelo diagnóstico. Encerrado somente o pacote #413; B5, C8, D4, D5, E5 e E8 permanecem abertos.
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** 29/12/2026.
+- **Propósito:** evitar repetições sem aprovar falhas de login ou limpeza.
+- **O que se planeja fazer:** validar B5, diagnóstico E5 e elegibilidade C8 em conjunto e conferir os gates remotos.
+- **Recursos/arquivos principais envolvidos:** auth-retry, i4-create-menu, test-helpers, ci-session-resume, ci-main-integration e unitários.
+- **O que foi feito:** 29/12/2026 — Base 13e36e9, candidato faed8d4. Sessão inicial verificada antes de mudar idioma no I4, índices aninhados sem dados da fixture e extensão restrita de integração CSS. Preflight sem avisos, 193/193 unitários CI e filtro, build Vite 852 módulos e 16 arquivos, recorte autenticado Vite via coordenador 5/5 em 1,8 min: preparação e dois casos desktop e mobile (temas e PT/EN/ES). Sem prova de recuperação de falha real, paralelismo integral ou economia pós-merge.
+
+28/12/2026 — CI-OPT-E5, diagnóstico local após 52347965376. Retificação: o sufixo :2 representa a segunda ação externa (restauração de prepareMeal), não duas falhas. Não identifica se houve erro em armazenamento, diário, recarga, sessão ou comparação. A ação 1 de mealTemplates não lançou erro; a conferência posterior não foi alcançada. Em métricas, JourneyCharts omite períodos sem entradas ou fora da vista ativa; range inválido volta a 6M. Hipótese de pré-condição, não prova sobre a conta. Backup: a falta do aviso não permite inferir se a escrita ocorreu. Sem reuso da conta secundária. Piloto local preserva índices aninhados sem copiar mensagens; busca por authenticated-fixture-restore-failed em scripts, testes e workflows: consumidores README e unitário, sem parser de CI identificado. 10/10 unitários de smoke-console-filter, sem execução autenticada. Pendente validação integrada em lote; sem promoção.
+
+28/12/2026 — B5/I4, piloto isolado fora do #410. O artefato 18081179731 mostra login no lugar do botão do Diário após setAppLanguage, não a causa. No SHA 55c03c4, Vite desktop original 2/2 com preparação (59,8 s; cenário 16,7 s). O piloto verifica sessão e storage antes da primeira gravação. Login visível, perda após reload, asserções e falhas de limpeza continuam bloqueantes. Apenas timeout isolado da sessão inicial admite repetição sob o contrato já existente. Consumidores localizados buscando initialSession, sessionFailure e o inventário de ci-session-resume. 7/7 unitários de retry e descoberta Vite de 4 casos mais preparação; validação autenticada posterior registrada acima.
+
+29/12/2026 (Madrid) — C8 local, base 13e36e9. O #412 modificou one-ui.css, tests/unit/pantry-screen.test.js (leitor direto do CSS) e três Markdown. Simulação dessa lista com comprovante integral sintético: verified em ready e integration no merge. Arquivos adicionais não previstos, mudança de tipo, inclusão, exclusão, divergência dos testes, cadência vencida ou head diferente mantêm integral. Busca por styleOnly, one-ui.css e candidate em scripts e unitários; 193/193 verdes. Só M regular, sem ampliar a seleção parcial do draft. Não afeta o #412 em execução nem comprova economia em produção.
+
+28/12/2026 — B5 após #411: a contraprova e o reporter usam a mesma lista fechada de specs em sessionFailure. Testes cobrem Diário, Métricas e fluxos autenticados; caminhos relativos externos, setup e specs fora do escopo são rejeitados. 193/193 unitários CI e filtro de console, preflight sem avisos na base 13e36e9. Sem equivalência entre runs ou autorização de retry de asserção.
+
+## Organização do desenvolvimento — 29/12/2026
+
+[Mapa e critérios de fechamento](ORGANIZACAO_DESENVOLVIMENTO.md). Registro organizacional; não acrescenta itens ao denominador da CI.
+
+### [ORG-FRENTES-01] - Coordenação de nove frentes
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Separar responsabilidades sem multiplicar versões do produto.
+- **O que se planeja fazer:** Padronizar os nomes, iniciar a preparação consultiva da C12 e manter as demais especialidades sob demanda.
+- **Recursos/arquivos principais envolvidos:** Codex, AGENTS.md e mapa das frentes.
+- **O que foi feito:** Nativo, QA, Segurança e Monetização receberam escopo e limites. O QA assumiu o isolamento E5; a preparação de iOS não autoriza código nativo nem publicação.
+
+### [ORG-WORKTREES-01] - Isolamento por frente
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar que edições simultâneas compartilhem o mesmo diretório.
+- **O que se planeja fazer:** Sincronizar o Principal, preservar alterações, vincular as bases e conferir a transferência efetiva de cada conversa.
+- **Recursos/arquivos principais envolvidos:** Git, worktrees e diretórios ativos do Codex.
+- **O que foi feito:** Principal sincronizado; seis frentes com ambiente próprio ativo. Docs e Automações têm bases vinculadas, mas a transferência está bloqueada.
+
+### [ORG-CI-01] - Coordenação dos trabalhos paralelos
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Reduzir espera sem disputar contas ou aprovar validações incompletas.
+- **O que se planeja fazer:** Separar trabalhos sem conta, proteger a execução autenticada, medir na CI e revisar o saldo de 53 entregas.
+- **Recursos/arquivos principais envolvidos:** CI_INCREMENTAL.md, CI_OPT_POLITICAS.md e histórico do Principal.
+- **O que foi feito:** A separação dos jobs e a proteção do QA foram reunidas em candidato local. Uso simultâneo de contas e ganho remoto não comprovados.
+
 ### [CI-OPT-COBERTURA] - Recorte do Diário e integração verificada
 
 28/12/2026 — Merge técnico 9098ee6 às 21:10:18 UTC, árvore 95945b1 idêntica ao candidato. #410, SHA 55c03c4 sobre 9f65bbc. Preflight 52358889371 verde em 26 s. CI 52358889420 tentativa 1 (92 min 05 s): legado 211 aprovados e 10 pulos revisados, Vite 220/221. I4 desktop, artefato 18081179731: tela de login após troca de idioma, sem prova de causa. Repetição seletiva recusada por asserção funcional. Recorte Vite desktop local pelo coordenador 2/2 em 59,8 s com preparação. Tentativa 2 (52 min 53 s) apenas job Vite/CSP 162006131839 e dependentes: 221/221 sem retries, CSP e integral aprovados. Não comprova recuperação automática B5. Retificação do ensaio E5 52347965376: :2 indica a segunda ação externa de restauração, não duas falhas.

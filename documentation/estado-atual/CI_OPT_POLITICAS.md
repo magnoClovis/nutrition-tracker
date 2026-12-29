@@ -1,5 +1,27 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
+
+29/12/2026 — Integrado em 2871493 às 02:00:04 UTC, árvore 5bda124 idêntica ao candidato. #413 em 9a02b22 sobre 13e36e9. Preflight 52417621454 aprovado em 31 s e CI 52417621442 verde na primeira tentativa em 87 min 04 s. Legado 211 aprovados e 10 pulos (36,4 min), Vite 221/221 (45,4 min), CSP e integral verdes. Sem repetição de cenário nos dois ambientes. Não comprova recuperação real B5, reuso C8 nem paralelismo E5. Preflight da main 52429556912 aprovado em 28 s.
+
+29/12/2026 — Main 2871493: CI 52429556964 verde em 1 h 36 min 31 s, legado 211 aprovados (36,9 min), Vite 221/221 (54,7 min), CSP aprovado, sem repetições. Integração curta recusada por escopo (scope). Pages 52442295283 e advisory 52442295147 verdes. Comparação PR/main matched, sem reuso: Vite 220 coincidentes, legado 198 coincidentes e 22 sem prova. Entre ambientes: 188 coincidentes, 10 divergentes, 22 sem prova; retirada do legado não autorizada pelo diagnóstico. Encerrado somente o pacote #413; B5, C8, D4, D5, E5 e E8 permanecem abertos.
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** 29/12/2026.
+- **Propósito:** evitar repetições sem aprovar falhas de login ou limpeza.
+- **O que se planeja fazer:** validar B5, diagnóstico E5 e elegibilidade C8 em conjunto e conferir os gates remotos.
+- **Recursos/arquivos principais envolvidos:** auth-retry, i4-create-menu, test-helpers, ci-session-resume, ci-main-integration e unitários.
+- **O que foi feito:** 29/12/2026 — Base 13e36e9, candidato faed8d4. Sessão inicial verificada antes de mudar idioma no I4, índices aninhados sem dados da fixture e extensão restrita de integração CSS. Preflight sem avisos, 193/193 unitários CI e filtro, build Vite 852 módulos e 16 arquivos, recorte autenticado Vite via coordenador 5/5 em 1,8 min: preparação e dois casos desktop e mobile (temas e PT/EN/ES). Sem prova de recuperação de falha real, paralelismo integral ou economia pós-merge.
+
+28/12/2026 — CI-OPT-E5, diagnóstico local após 52347965376. Retificação: o sufixo :2 representa a segunda ação externa (restauração de prepareMeal), não duas falhas. Não identifica se houve erro em armazenamento, diário, recarga, sessão ou comparação. A ação 1 de mealTemplates não lançou erro; a conferência posterior não foi alcançada. Em métricas, JourneyCharts omite períodos sem entradas ou fora da vista ativa; range inválido volta a 6M. Hipótese de pré-condição, não prova sobre a conta. Backup: a falta do aviso não permite inferir se a escrita ocorreu. Sem reuso da conta secundária. Piloto local preserva índices aninhados sem copiar mensagens; busca por authenticated-fixture-restore-failed em scripts, testes e workflows: consumidores README e unitário, sem parser de CI identificado. 10/10 unitários de smoke-console-filter, sem execução autenticada. Pendente validação integrada em lote; sem promoção.
+
+28/12/2026 — B5/I4, piloto isolado fora do #410. O artefato 18081179731 mostra login no lugar do botão do Diário após setAppLanguage, não a causa. No SHA 55c03c4, Vite desktop original 2/2 com preparação (59,8 s; cenário 16,7 s). O piloto verifica sessão e storage antes da primeira gravação. Login visível, perda após reload, asserções e falhas de limpeza continuam bloqueantes. Apenas timeout isolado da sessão inicial admite repetição sob o contrato já existente. Consumidores localizados buscando initialSession, sessionFailure e o inventário de ci-session-resume. 7/7 unitários de retry e descoberta Vite de 4 casos mais preparação; validação autenticada posterior registrada acima.
+
+29/12/2026 (Madrid) — C8 local, base 13e36e9. O #412 modificou one-ui.css, tests/unit/pantry-screen.test.js (leitor direto do CSS) e três Markdown. Simulação dessa lista com comprovante integral sintético: verified em ready e integration no merge. Arquivos adicionais não previstos, mudança de tipo, inclusão, exclusão, divergência dos testes, cadência vencida ou head diferente mantêm integral. Busca por styleOnly, one-ui.css e candidate em scripts e unitários; 193/193 verdes. Só M regular, sem ampliar a seleção parcial do draft. Não afeta o #412 em execução nem comprova economia em produção.
+
+28/12/2026 — B5 após #411: a contraprova e o reporter usam a mesma lista fechada de specs em sessionFailure. Testes cobrem Diário, Métricas e fluxos autenticados; caminhos relativos externos, setup e specs fora do escopo são rejeitados. 193/193 unitários CI e filtro de console, preflight sem avisos na base 13e36e9. Sem equivalência entre runs ou autorização de retry de asserção.
+
 28/12/2026 — Merge técnico 9098ee6 às 21:10:18 UTC, árvore 95945b1 idêntica ao candidato. #410, SHA 55c03c4 sobre 9f65bbc. Preflight 52358889371 verde em 26 s. CI 52358889420 tentativa 1 (92 min 05 s): legado 211 aprovados e 10 pulos revisados, Vite 220/221. I4 desktop, artefato 18081179731: tela de login após troca de idioma, sem prova de causa. Repetição seletiva recusada por asserção funcional. Recorte Vite desktop local pelo coordenador 2/2 em 59,8 s com preparação. Tentativa 2 (52 min 53 s) apenas job Vite/CSP 162006131839 e dependentes: 221/221 sem retries, CSP e integral aprovados. Não comprova recuperação automática B5. Retificação do ensaio E5 52347965376: :2 indica a segunda ação externa de restauração, não duas falhas.
 
 Main 52386281154 verde na primeira tentativa em 85 min 33 s: 211 aprovados e 10 pulos no legado (34,9 min), Vite 221/221 (46,7 min), CSP e integral verdes, sem repetições. Preflight 52386281258 verde em 27 s. Pages 52400423144 aprovado. Infraestrutura fora do escopo de reuso (scope). Advisory 52400423108 verde com fallback pr-history: a segunda tentativa do PR impede comprovar paridade pelo comparador atual. Sem economia atribuída; 47/53, B5, C8, D4, D5, E5 e E8 em andamento.
@@ -131,6 +153,27 @@ E1: a primeira amostra 2+2 passou; na contraprova, 25/26 em cada ambiente. Em in
 Escopo-alvo de seis entregas: A4, A6, C5, E1, E3, E9. Acrescentar A8 se a comparação válida por fase e dispositivo estiver disponível; a proteção contra falha precoce ajuda I2 sem encerrar por si só a ordem por risco. B4/B5: prévia após correção e execução local não são recibos independentes. E8 ainda não agenda CI pesada. C8 não dispensa a main. Sem remoção de legado ou ativação de cache de executáveis.
 
 Teste de controle scripts/ci-retry-demo/run.cjs: três casos iniciais, uma falha induzida, um repetido, dois preservados, sem aprovar CI. O par público executado localmente com saída JSON isolada passou 26/26 em cada ambiente; verificador confirmou igualdade de IDs. Para comparar em duas larguras, node scripts/ci-temporal-timing.cjs BASELINE.json REDUCED.json; exige identidade do teste e quatro fases na ordem correta por dispositivo. Não divulgar relatórios brutos.
+
+## Saldo consolidado em 29/12/2026 — base 9b6b293
+
+47 concluídas, 6 em andamento e 0 não iniciadas entre as 53 entregas. As tabelas anteriores são retratos datados. A reorganização dos chats e os controles adicionais não criam itens extras. A validação do #415 não inclui o candidato local 3b217c1.
+
+| Item aberto | Evidência disponível | O que falta comprovar |
+|---|---|---|
+| B5 — repetição seletiva | Controle sintético de 219 aprovados e 2 falhas. | Recuperação real elegível, sem repetir aprovados nem omitir falhos ou não executados. Não mascarar falhas funcionais. |
+| C8 — reuso após merge | Árvore idêntica é necessária, mas o #413 voltou à integral por escopo. | Prova aceita na integração real, com base, ambiente, dependências, workflow e inventários equivalentes; preservar build, CSP e Pages. |
+| D4 — redução do legado | 2ae11a7 seleciona localmente 15 entradas clássicas e mantém 221 Vite no escopo elegível. | Confirmar em CI o recorte, retorno à matriz completa em caso de dúvida e duração. Não remover o carregador. |
+| D5 — paridade | #413: 188 coincidências, 10 divergências e 22 sem prova. A análise posterior distingue 12 tentativas de espera e 10 pulos; divergências em ChoiceField e perfil. | Demonstrar equivalência de efeitos ou preservar a verificação específica; IDs iguais não bastam. |
+| E5 — duas contas | No ensaio 52347965376, Métricas passou de 181.627 para 111.756 ms. A matriz integral falhou em cinco casos do legado secundário. | Validar estado anterior, isolamento, restauração e ganho integral. Piloto desligado. |
+| E8 — periodicidade | Decisor ensaiado e execução agendada 52287715894 observada. | Comprovar disparo integral devido: 30 dias ou 15 com pelo menos dez mudanças técnicas no intervalo. O mínimo legado não deve renovar o prazo. |
+
+### Limite de segurança do piloto E5
+
+O erro RV-36 na segunda ação de restauração não prova perda de dados nem restauração completa. Os benchmarks anteriores 52278025833, 52310620107 e 52345764729 não forneceram artefatos na consulta de 29/12. Seus tempos não são referência do conteúdo das contas. Não adotar o estado posterior ao incidente como referência anterior.
+
+O candidato QA exige referência independente e evidência assinada antes e depois do uso das contas. Sem referência ou emissor disponível antes da preparação, o draft comum segue em série na primária. Benchmark explícito recusa a ausência. Prova inválida ou falha depois do início interrompe a execução sem repetição automática em série. Não há emissor real provisionado por este trabalho.
+
+Principal coordena a referência; Segurança deve revisar a procedência e o isolamento antes de eventual implantação autorizada; QA valida o contrato e mede. Até lá, manter fila autenticada única. A separação dos [jobs sem conta](CI_INCREMENTAL.md) não depende desse piloto.
 
 ## Três lotes — 26/12/2026, depois de 97d70eb
 

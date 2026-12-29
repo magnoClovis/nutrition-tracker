@@ -6,6 +6,12 @@ Os itens concluídos permanecem no início como registro histórico. C24 aparece
 
 A sequência está dividida em dois grupos: **A — indispensável para lançamento público**, que reúne os gates de segurança, estabilidade, responsabilidade nutricional e manutenção que devem fechar antes da abertura ao público geral; e **B — pode ser lançado depois**, que reúne funcionalidades e expansões desejáveis, mas não bloqueantes para um lançamento seguro. A ordem numérica continua única entre os dois grupos.
 
+## Engenharia de desenvolvimento — 29/12/2026
+
+Frente transversal, sem renumerar as 39 posições. A [organização em nove frentes](documentation/estado-atual/ORGANIZACAO_DESENVOLVIMENTO.md) separa coordenação, produto e integrações. Restam duas transferências de ambiente. O trabalho de QA prioriza verificações independentes em paralelo e reuso comprovado; a [política de CI](documentation/estado-atual/CI_OPT_POLITICAS.md) distingue o piloto local da operação validada.
+
+Android e Web mantêm prioridade. Nativo pode estudar a portabilidade para iOS em paralelo; a implementação da C12 continua no grupo B após C15. Segurança e Monetização atuam sob demanda, sem antecipar alterações externas ou cobrança.
+
 ## Gate concluído — G01
 
 > **G01 — Backup restaurado sobrescrito silenciosamente por autosave pendente no mobile**

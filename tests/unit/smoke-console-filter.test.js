@@ -134,6 +134,15 @@ test('attempts every fixture restoration even when the first fails', async () =>
   assert.deepEqual(calls, ['meal', 'pantry', 'language']);
 });
 
+test('nested fixture failures preserve action paths but not untrusted error messages', async () => {
+  const fail = async () => { throw new Error('authenticated-fixture-restore-failed:99 private'); };
+  await assert.rejects(restoreFixtureActions([
+    async () => {},
+    () => restoreFixtureActions([fail, async () => {}, fail]),
+    async () => { throw null; }
+  ]), { message: 'authenticated-fixture-restore-failed:2.1,2.3,3' });
+});
+
 test('bootstrap DOM diagnostic exposes only fixed boolean and ready-state fields', async () => {
   const diagnostic = await readSafeBootstrapState({
     evaluate: async () => ({

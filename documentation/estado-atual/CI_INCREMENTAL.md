@@ -1,5 +1,21 @@
 # CI incremental do Trofia
 
+### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
+
+29/12/2026 — Integrado em 2871493 às 02:00:04 UTC, árvore 5bda124 idêntica ao candidato. #413 em 9a02b22 sobre 13e36e9. Preflight 52417621454 aprovado em 31 s e CI 52417621442 verde na primeira tentativa em 87 min 04 s. Legado 211 aprovados e 10 pulos (36,4 min), Vite 221/221 (45,4 min), CSP e integral verdes. Sem repetição de cenário nos dois ambientes. Não comprova recuperação real B5, reuso C8 nem paralelismo E5. Preflight da main 52429556912 aprovado em 28 s.
+
+29/12/2026 — Main 2871493: CI 52429556964 verde em 1 h 36 min 31 s, legado 211 aprovados (36,9 min), Vite 221/221 (54,7 min), CSP aprovado, sem repetições. Integração curta recusada por escopo (scope). Pages 52442295283 e advisory 52442295147 verdes. Comparação PR/main matched, sem reuso: Vite 220 coincidentes, legado 198 coincidentes e 22 sem prova. Entre ambientes: 188 coincidentes, 10 divergentes, 22 sem prova; retirada do legado não autorizada pelo diagnóstico. Encerrado somente o pacote #413; B5, C8, D4, D5, E5 e E8 permanecem abertos.
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 28/12/2026.
+- **Data de conclusão:** 29/12/2026.
+- **Propósito:** evitar repetições sem aprovar falhas de login ou limpeza.
+- **O que se planeja fazer:** validar B5, diagnóstico E5 e elegibilidade C8 em conjunto e conferir os gates remotos.
+- **Recursos/arquivos principais envolvidos:** auth-retry, i4-create-menu, test-helpers, ci-session-resume, ci-main-integration e unitários.
+- **O que foi feito:** 29/12/2026 — Base 13e36e9, candidato faed8d4. Sessão inicial verificada antes de mudar idioma no I4, índices aninhados sem dados da fixture e extensão restrita de integração CSS. Preflight sem avisos, 193/193 unitários CI e filtro, build Vite 852 módulos e 16 arquivos, recorte autenticado Vite via coordenador 5/5 em 1,8 min: preparação e dois casos desktop e mobile (temas e PT/EN/ES). Sem prova de recuperação de falha real, paralelismo integral ou economia pós-merge.
+
+Reuso somente após integral válida na mesma árvore e base, com insumos equivalentes. O unitário existente tests/unit/pantry-screen.test.js pode acompanhar one-ui.css e Markdown permitido. I4 não admite repetição automática por perda de sessão após alteração de idioma.
+
 28/12/2026 — Merge técnico 9098ee6 às 21:10:18 UTC, árvore 95945b1 idêntica ao candidato. #410, SHA 55c03c4 sobre 9f65bbc. Preflight 52358889371 verde em 26 s. CI 52358889420 tentativa 1 (92 min 05 s): legado 211 aprovados e 10 pulos revisados, Vite 220/221. I4 desktop, artefato 18081179731: tela de login após troca de idioma, sem prova de causa. Repetição seletiva recusada por asserção funcional. Recorte Vite desktop local pelo coordenador 2/2 em 59,8 s com preparação. Tentativa 2 (52 min 53 s) apenas job Vite/CSP 162006131839 e dependentes: 221/221 sem retries, CSP e integral aprovados. Não comprova recuperação automática B5. Retificação do ensaio E5 52347965376: :2 indica a segunda ação externa de restauração, não duas falhas.
 
 Main 52386281154 verde na primeira tentativa em 85 min 33 s: 211 aprovados e 10 pulos no legado (34,9 min), Vite 221/221 (46,7 min), CSP e integral verdes, sem repetições. Preflight 52386281258 verde em 27 s. Pages 52400423144 aprovado. Infraestrutura fora do escopo de reuso (scope). Advisory 52400423108 verde com fallback pr-history: a segunda tentativa do PR impede comprovar paridade pelo comparador atual. Sem economia atribuída; 47/53, B5, C8, D4, D5, E5 e E8 em andamento.
@@ -133,6 +149,14 @@ O grupo nutrition-authenticated-suite é compartilhado por cada job que usa cont
 A main estava sem proteção de branch na inspeção. O workflow sinaliza resultado integral, mas não impede administradores de ignorarem a política. Proteção remota exige decisão separada, inclusive tratamento do fluxo documental sem CI pesada. Não configurar o check como obrigatório global sem resolver esse caso. Não há mudança no gatilho de Pages.
 
 Para ampliar o mapa, revisar as dependências e adicionar contrato unitário, verificar a seleção com --list e executar em draft. Novos specs públicos exigem revisão de ausência de autenticação e escrita remota. Em dúvida, remover o mapeamento para voltar ao modo integral. Para reverter toda a política, restaurar workflows e scripts por PR técnico revisado, preservando a exclusão mútua com o lease.
+
+### Paralelismo por recurso — 29/12/2026
+
+**Base 9b6b293:** recortes públicos já podem trabalhar fora da fila autenticada. Na integral, o primeiro job ainda reserva a conta durante preflight, unitários, Worker, emuladores e legado. Vite/CSP depende dele. A aprovação do #415 não ativa a divisão abaixo.
+
+**Candidato local 6d4e47d, agregado em 3b217c1:** após o plano integral, um executor roda preflight, unitários e Worker; outro roda Functions nos emuladores. Ambos dispensam credenciais de teste e podem avançar durante o uso da conta por outro PR, se houver executores. Só após os dois passarem entra o Playwright autenticado. O gate exige os dois resultados, legado e Vite/CSP. Um job ausente, cancelado ou falho não vale como aprovação. O caminho de reuso exige evidência das etapas da mesma integração.
+
+Isso separa paralelismo **dentro de uma execução** de concorrência **entre PRs**. Não habilita dois PRs a escrever simultaneamente com a mesma conta. Comparar na mesma base espera pela conta, tempo corrido, duração por job, minutos consumidos e cobertura. Se o custo de preparação superar o ganho, reavaliar a divisão. Ver [políticas](CI_OPT_POLITICAS.md) e [coordenação](ORGANIZACAO_DESENVOLVIMENTO.md).
 
 ## Evidências e medição
 

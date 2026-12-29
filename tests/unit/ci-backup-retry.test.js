@@ -27,7 +27,7 @@ test('isolated initial session deadline requires teardown proof and a full clean
     process.env[key]=value;
   }
   t.mock.method(console,'log',()=>{});
-  for(const [file,timeout] of [['authenticated-flows.spec.js',30000],['metrics-numeric-field.visual.spec.js',150000]]){
+  for(const [file,timeout] of [['authenticated-flows.spec.js',30000],['metrics-numeric-field.visual.spec.js',150000],['i4-create-menu.visual.spec.js',60000]]){
     const item={...scenario,timeout,location:{file},title:'session',parent:{project:()=>runtime}};
     const page={isClosed:()=>false},info={timeout,annotations:[{type:'ci-authenticated-scope'}]};
     const deadline='Test timeout of '+timeout+'ms exceeded.';
@@ -40,6 +40,9 @@ test('isolated initial session deadline requires teardown proof and a full clean
     await assert.rejects(retry.initialSession(page,async()=>{throw Error(errors[1].message);}));
     assert.equal(retry.authorize(item,failure,env),false);
     retry.finishSession(page,info);
+    for (const message of ['i4-login-visible-before-language','expect(locator).toBeVisible() failed']) {
+      assert.equal(retry.authorize(item,{...failure,status:'failed',errors:[{message}]},env),false);
+    }
     assert.equal(retry.authorize(item,{...failure,errors:[errors[1],{message:'cleanup'}]},env),false);
     const reporter=new retry();
     reporter.notify=()=>{};
