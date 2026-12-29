@@ -2,16 +2,20 @@
 
 ### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+29/12/2026 — Integrado em 2871493 às 02:00:04 UTC, árvore 5bda124 idêntica ao candidato. #413 em 9a02b22 sobre 13e36e9. Preflight 52417621454 aprovado em 31 s e CI 52417621442 verde na primeira tentativa em 87 min 04 s. Legado 211 aprovados e 10 pulos (36,4 min), Vite 221/221 (45,4 min), CSP e integral verdes. Sem repetição de cenário nos dois ambientes. Não comprova recuperação real B5, reuso C8 nem paralelismo E5. Preflight da main 52429556912 aprovado em 28 s.
+
+29/12/2026 — Main 2871493: CI 52429556964 verde em 1 h 36 min 31 s, legado 211 aprovados (36,9 min), Vite 221/221 (54,7 min), CSP aprovado, sem repetições. Integração curta recusada por escopo (scope). Pages 52442295283 e advisory 52442295147 verdes. Comparação PR/main matched, sem reuso: Vite 220 coincidentes, legado 198 coincidentes e 22 sem prova. Entre ambientes: 188 coincidentes, 10 divergentes, 22 sem prova; retirada do legado não autorizada pelo diagnóstico. Encerrado somente o pacote #413; B5, C8, D4, D5, E5 e E8 permanecem abertos.
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 28/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 29/12/2026.
 - **Propósito:** evitar repetições sem aprovar falhas de login ou limpeza.
 - **O que se planeja fazer:** validar B5, diagnóstico E5 e elegibilidade C8 em conjunto e conferir os gates remotos.
 - **Recursos/arquivos principais envolvidos:** auth-retry, i4-create-menu, test-helpers, ci-session-resume, ci-main-integration e unitários.
 - **O que foi feito:** 29/12/2026 — Base 13e36e9, candidato faed8d4. Sessão inicial verificada antes de mudar idioma no I4, índices aninhados sem dados da fixture e extensão restrita de integração CSS. Preflight sem avisos, 193/193 unitários CI e filtro, build Vite 852 módulos e 16 arquivos, recorte autenticado Vite via coordenador 5/5 em 1,8 min: preparação e dois casos desktop e mobile (temas e PT/EN/ES). Sem prova de recuperação de falha real, paralelismo integral ou economia pós-merge.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
-- **PRs/commits relacionados:** 5474558, 8dcb927, 84587ab, faed8d4.
+- **Tempo decorrido:** 5 h 59 min 02 s (21.542 s)
+- **Minutos de CI:** 87 min 35 s (5.255 s; leve 31 s + pesada 87 min 04 s; execuções sobrepostas, não tempo corrido)
+- **PRs/commits relacionados:** #413, 5474558 a 9a02b22, merge 2871493.
 
 28/12/2026 — CI-OPT-E5, diagnóstico local após 52347965376. Retificação: o sufixo :2 representa a segunda ação externa (restauração de prepareMeal), não duas falhas. Não identifica se houve erro em armazenamento, diário, recarga, sessão ou comparação. A ação 1 de mealTemplates não lançou erro; a conferência posterior não foi alcançada. Em métricas, JourneyCharts omite períodos sem entradas ou fora da vista ativa; range inválido volta a 6M. Hipótese de pré-condição, não prova sobre a conta. Backup: a falta do aviso não permite inferir se a escrita ocorreu. Sem reuso da conta secundária. Piloto local preserva índices aninhados sem copiar mensagens; busca por authenticated-fixture-restore-failed em scripts, testes e workflows: consumidores README e unitário, sem parser de CI identificado. 10/10 unitários de smoke-console-filter, sem execução autenticada. Pendente validação integrada em lote; sem promoção.
 
