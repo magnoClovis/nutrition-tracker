@@ -154,6 +154,27 @@ Escopo-alvo de seis entregas: A4, A6, C5, E1, E3, E9. Acrescentar A8 se a compar
 
 Teste de controle scripts/ci-retry-demo/run.cjs: três casos iniciais, uma falha induzida, um repetido, dois preservados, sem aprovar CI. O par público executado localmente com saída JSON isolada passou 26/26 em cada ambiente; verificador confirmou igualdade de IDs. Para comparar em duas larguras, node scripts/ci-temporal-timing.cjs BASELINE.json REDUCED.json; exige identidade do teste e quatro fases na ordem correta por dispositivo. Não divulgar relatórios brutos.
 
+## Saldo consolidado em 29/12/2026 — base 9b6b293
+
+47 concluídas, 6 em andamento e 0 não iniciadas entre as 53 entregas. As tabelas anteriores são retratos datados. A reorganização dos chats e os controles adicionais não criam itens extras. A validação do #415 não inclui o candidato local 3b217c1.
+
+| Item aberto | Evidência disponível | O que falta comprovar |
+|---|---|---|
+| B5 — repetição seletiva | Controle sintético de 219 aprovados e 2 falhas. | Recuperação real elegível, sem repetir aprovados nem omitir falhos ou não executados. Não mascarar falhas funcionais. |
+| C8 — reuso após merge | Árvore idêntica é necessária, mas o #413 voltou à integral por escopo. | Prova aceita na integração real, com base, ambiente, dependências, workflow e inventários equivalentes; preservar build, CSP e Pages. |
+| D4 — redução do legado | 2ae11a7 seleciona localmente 15 entradas clássicas e mantém 221 Vite no escopo elegível. | Confirmar em CI o recorte, retorno à matriz completa em caso de dúvida e duração. Não remover o carregador. |
+| D5 — paridade | #413: 188 coincidências, 10 divergências e 22 sem prova. A análise posterior distingue 12 tentativas de espera e 10 pulos; divergências em ChoiceField e perfil. | Demonstrar equivalência de efeitos ou preservar a verificação específica; IDs iguais não bastam. |
+| E5 — duas contas | No ensaio 52347965376, Métricas passou de 181.627 para 111.756 ms. A matriz integral falhou em cinco casos do legado secundário. | Validar estado anterior, isolamento, restauração e ganho integral. Piloto desligado. |
+| E8 — periodicidade | Decisor ensaiado e execução agendada 52287715894 observada. | Comprovar disparo integral devido: 30 dias ou 15 com pelo menos dez mudanças técnicas no intervalo. O mínimo legado não deve renovar o prazo. |
+
+### Limite de segurança do piloto E5
+
+O erro RV-36 na segunda ação de restauração não prova perda de dados nem restauração completa. Os benchmarks anteriores 52278025833, 52310620107 e 52345764729 não forneceram artefatos na consulta de 29/12. Seus tempos não são referência do conteúdo das contas. Não adotar o estado posterior ao incidente como referência anterior.
+
+O candidato QA exige referência independente e evidência assinada antes e depois do uso das contas. Sem referência ou emissor disponível antes da preparação, o draft comum segue em série na primária. Benchmark explícito recusa a ausência. Prova inválida ou falha depois do início interrompe a execução sem repetição automática em série. Não há emissor real provisionado por este trabalho.
+
+Principal coordena a referência; Segurança deve revisar a procedência e o isolamento antes de eventual implantação autorizada; QA valida o contrato e mede. Até lá, manter fila autenticada única. A separação dos [jobs sem conta](CI_INCREMENTAL.md) não depende desse piloto.
+
 ## Três lotes — 26/12/2026, depois de 97d70eb
 
 Classificação operacional das 22 pendências por próximo bloqueio, sem renumerar as 53 entregas. As categorias são mutuamente exclusivas: 31 no critério histórico de feito (não significa necessariamente ativado), 6 com implementação local à espera de validação, 6 em piloto/medição, 10 ainda com desenvolvimento ou decisão técnica. Sem item novo fora do denominador. A distribuição por ID explicita o critério usado nesta revisão.
