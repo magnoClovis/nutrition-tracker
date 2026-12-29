@@ -13,7 +13,7 @@ function cadence(now,repo,run,jobs,commits){
     run.head_branch==='main'&&run.event==='push'&&run.status==='completed'&&run.conclusion==='success'&&
     Number.isSafeInteger(run.id)&&run.id>0&&Number.isSafeInteger(run.run_attempt)&&run.run_attempt>0&&
     jobs.total_count===jobs.jobs.length&&run.head_sha===commits[0].sha);
-  for(const name of required){
+  for(const name of [...required,...require('./ci-independent-jobs.cjs').expected(jobs.jobs)]){
     const matches=jobs.jobs.filter(job=>job.name===name);
     const j=matches[0];
     check(matches.length===1&&j.head_sha===run.head_sha&&j.run_id===run.id&&

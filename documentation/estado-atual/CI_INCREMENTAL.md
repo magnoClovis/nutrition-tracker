@@ -1,5 +1,17 @@
 # CI incremental do Trofia
 
+### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** liberar o recurso autenticado durante testes independentes.
+- **O que se planeja fazer:** separação e contratos preparados localmente; validar no GitHub e comparar tempo de fila, duração e minutos de execução antes de concluir. E5 autenticada em frente QA distinta, sem ativação neste pacote.
+- **Recursos/arquivos principais envolvidos:** CI, Playwright, comparador de integração, calendário, governança e documentação.
+- **O que foi feito:** checks (preflight, unitários e Worker) e emulators (Functions) dependem apenas do plano no modo integral. Executores distintos sem segredos de conta nem fila autenticada; ambos obrigatórios antes do legado e Vite/CSP. O nome histórico do job legado foi preservado para compatibilidade. Busca por nomes, outcomes, needs e gates em scripts, workflows e testes identificou e atualizou resumo, evidência de merge, reuso pós-merge, cadência, CI incremental e testes de contrato. Orçamento de navegador continua baseado nas etapas Playwright. Duas expectativas antigas corrigidas para exigir os novos pré-requisitos. 1.961 unitários aprovados, zero pulos; preflight sem avisos. Não mede economia remota nem habilita duas contas. Sem alteração em Web, Android, iOS ou serviços.
+
 ### [CI-OPT-LEGADO-MIN] - Vite integral e legado por risco
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.

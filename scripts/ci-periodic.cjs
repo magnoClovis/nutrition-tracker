@@ -1,4 +1,5 @@
 'use strict';
+const independent=require('./ci-independent-jobs.cjs');
 // Schedule events only. Insufficient history is not proof of a missed deadline.
 const day=86400000;
 function check(ok){if(!ok)throw Error('Incomplete schedule history');}
@@ -10,7 +11,7 @@ function shortIntegration(run,page){
   if(run.event!=='push'||run.run_attempt!==1||run.conclusion!=='success'||page.total_count!==page.jobs.length)return false;
   const pass=['plan',page.jobs.some(j=>j.name==='Main - verified integration')?
     'Main - verified integration':'Main - verified title integration'];
-  const skip=['Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
+  const skip=['Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral',...independent.expected(page.jobs)];
   const names=new Set(page.jobs.map(j=>j.name));
   const optional=['Draft - preflight and unit tests (partial)','Draft - affected Playwright specs (partial)'];
   return names.size===page.jobs.length&&[...pass,...skip].every(name=>names.has(name))&&
@@ -25,7 +26,7 @@ function partialRetry(run,page){
   const start=Date.parse(run.run_started_at);
   // GitHub can reissue a successful job under the new attempt number
   // without running it again. Its original timestamps survive.
-  return required.some(name=>!page.jobs.some(j=>j.name===name) ||
+  return [...required,...independent.expected(page.jobs)].some(name=>!page.jobs.some(j=>j.name===name) ||
     page.jobs.some(j=>j.name===name && Date.parse(j.started_at)<start &&
       Date.parse(j.completed_at)<=start));
 }
@@ -56,7 +57,7 @@ function decide(now,repo,sha,records,readJobs,changes,stage=()=>{}){
     }
     const end=Date.parse(run.updated_at);
     check(end<=now);
-    for(const name of required){
+    for(const name of [...required,...independent.expected(jobs.jobs)]){
       const matches=jobs.jobs.filter(j=>j.name===name),j=matches[0];
       check(matches.length===1&&j.run_id===run.id&&j.run_attempt===run.run_attempt&&
         j.head_sha===run.head_sha&&j.status==='completed'&&j.conclusion==='success'&&
