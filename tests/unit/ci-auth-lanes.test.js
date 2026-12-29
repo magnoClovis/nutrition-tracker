@@ -21,7 +21,7 @@ test('manual benchmark holds the existing mutex and fails closed before parallel
   const run=async(files,child,_execute,_read,observe)=>{
     assert.ok(eligible(files,child));
     calls.push(child.TROFIA_AUTH_PARALLEL);
-    observe({ids:['a','b','c','d'],overlapMs:calls.length===1?0:4});
+    observe({restored:true,ids:['a','b','c','d'],overlapMs:calls.length===1?0:4});
     return {mode:calls.length===1?'serial':'parallel',common:4,wallMs:10,setupMs:2};
   };
   const results=await benchmark(env,run);
@@ -40,7 +40,7 @@ test('benchmark rejects shifted IDs, missing evidence and concurrency without ac
   for(const fault of ['ids','absent','sequential','baseline','excess']){
     await assert.rejects(benchmark({},async(files,child,x,y,observe)=>{
       const first=child.TROFIA_AUTH_PARALLEL==='baseline';
-      if(fault!=='absent')observe({ids:['a','b','c',!first&&fault==='ids'?'other':'d'],
+      if(fault!=='absent')observe({restored:true,ids:['a','b','c',!first&&fault==='ids'?'other':'d'],
         overlapMs:first?(fault==='baseline'?1:0):fault==='sequential'?0:fault==='excess'?11:3});
       return {mode:first?'serial':'parallel',common:4,wallMs:12,setupMs:2};
     }));
@@ -82,11 +82,20 @@ test('full trial selects only the two consumer projects after isolated setup',as
     seen.push(args.filter(a=>a.startsWith('--project=')));
     if(args.includes('--no-deps'))throw Error('stop');
     await s.execute(args,child);
-  },s.read),/Authenticated matrix incomplete/);
+  },s.read,undefined,proof),/Authenticated matrix incomplete/);
   const setup=['--project=auth-setup'];
   const consumers=['--project=desktop-chromium','--project=mobile-chromium'];
   assert.deepEqual(seen,[setup,setup,consumers,consumers]);
 });
+
+function proof(account){
+  const first=account==='primary';
+  const trusted={profile:'p',metrics:'m',backup:'b',mealTemplates:'t',pantry:'food',
+    language:'lang',tutorials:'seen',diary:'day'};
+  return {account,email:first?env.NUTRITION_TEST_EMAIL:env.NUTRITION_TEST_SECONDARY_EMAIL,
+    uid:first?'a':'b',profileReady:true,metricsReady:true,backupReady:true,sessionReady:true,
+    restored:true,trusted,current:{...trusted}};
+}
 
 function simulation(fault){
   const files=new Map(),calls=[];
@@ -127,20 +136,20 @@ function simulation(fault){
 test('invalid legacy REST state prevents either project from starting',async()=>{
   for(const fault of ['missing','duplicate','mixed','email','origin']){
     const s=simulation(fault);
-    await assert.rejects(parallel(specs,env,s.execute,s.read),{code:'ISOLATION'});
+    await assert.rejects(parallel(specs,env,s.execute,s.read,undefined,proof),{code:'ISOLATION'});
     assert.equal(s.calls.length,2);
   }
 });
 test('sequential setup, independent session formats and simultaneous project start',async()=>{
   const s=simulation();
-  const timing=await parallel(specs,env,s.execute,s.read);
+  const timing=await parallel(specs,env,s.execute,s.read,undefined,proof);
   assert.equal(timing.mode,'parallel');
   assert.equal(timing.common,4);
   assert.equal(new Set(s.calls).size,4);
 });
 test('baseline uses both verified identities but never overlaps the two executions',async()=>{
   const s=simulation();
-  const result=await parallel(specs,{...env,TROFIA_AUTH_PARALLEL:'baseline'},s.execute,s.read);
+  const result=await parallel(specs,{...env,TROFIA_AUTH_PARALLEL:'baseline'},s.execute,s.read,undefined,proof);
   assert.deepEqual(Object.keys(result),['mode','common','setupMs','wallMs']);
   assert.equal(result.mode,'serial');
   assert.ok(result.wallMs>=result.setupMs);
@@ -154,12 +163,84 @@ test('baseline uses both verified identities but never overlaps the two executio
 test('refuse missing credentials, account alias, skipped setup and failure on either side',async()=>{
   for(const email of ['',env.NUTRITION_TEST_EMAIL.toUpperCase()]){
     const s=simulation();
-    await assert.rejects(parallel(specs,{...env,NUTRITION_TEST_SECONDARY_EMAIL:email},s.execute,s.read));
+    await assert.rejects(parallel(specs,{...env,NUTRITION_TEST_SECONDARY_EMAIL:email},s.execute,s.read,undefined,proof));
     assert.equal(s.calls.length,0);
   }
   for(const [fault,n] of [['same',2],['skip',1],['failure',4],['device',4],['wrong-file',4]]){
     const s=simulation(fault);
-    await assert.rejects(parallel(specs,env,s.execute,s.read));
+    await assert.rejects(parallel(specs,env,s.execute,s.read,undefined,proof));
     assert.equal(s.calls.length,n);
   }
+});
+
+test('workflow flags alone cannot start setup, including the manual full pair',async()=>{
+  for(const files of [specs,null]){
+    const s=simulation();
+    const trial={...env,GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main'};
+    await assert.rejects(parallel(files,trial,s.execute,s.read),{code:'ISOLATION'});
+    assert.deepEqual(s.calls,[]);
+  }
+});
+
+test('both accounts need independent identity, readiness and a trusted clean baseline',async()=>{
+  for(const account of ['primary','secondary']){
+    for(const field of Object.keys(proof(account))){
+      const s=simulation();
+      await assert.rejects(parallel(specs,env,s.execute,s.read,undefined,name=>{
+        const row=proof(name);
+        if(name===account)delete row[field];
+        return row;
+      }),{code:'ISOLATION'});
+      assert.equal(s.calls.length,0);
+    }
+  }
+  const s=simulation();
+  await assert.rejects(parallel(specs,env,s.execute,s.read,undefined,
+    name=>({...proof(name),uid:'same'})),{code:'ISOLATION'});
+  assert.equal(s.calls.length,0);
+});
+
+test('fixture drift blocks consumers, next serial lane or measurement even with a shifted reference',async()=>{
+  for(const [phase,count] of [['primary-ready',1],['prepared',2],['between',3],['after',4]]){
+    for(const key of Object.keys(proof('primary').current)){
+      const s=simulation();
+      let observed=false;
+      const source={...env,TROFIA_AUTH_PARALLEL:phase==='between'?'baseline':'1'};
+      await assert.rejects(parallel(specs,source,s.execute,s.read,()=>{observed=true;},(name,step)=>{
+        const row=proof(name);
+        if(name==='secondary'&&step===phase){
+          row.current[key]='changed';
+          if(phase==='after')row.trusted[key]='changed';
+        }
+        return row;
+      }),{code:'ISOLATION'});
+      assert.equal(observed,false);
+      assert.equal(s.calls.length,count);
+    }
+  }
+});
+
+test('setup and consumer failures still inspect both accounts and sanitize reader errors',async()=>{
+  for(const fault of ['skip','failure']){
+    const s=simulation(),checked=[];
+    await assert.rejects(parallel(specs,env,s.execute,s.read,undefined,(name,step)=>{
+      if(step==='after'){
+        checked.push(name);
+        if(name==='primary')throw Error('private');
+      }
+      return proof(name);
+    }),{code:'ISOLATION',message:'Missing account isolation'});
+    assert.deepEqual(checked,['primary','secondary']);
+  }
+});
+
+test('benchmark cannot progress without confirmed restoration',async()=>{
+  const {benchmark}=require('../../scripts/ci-auth-benchmark.cjs');
+  let calls=0;
+  await assert.rejects(benchmark(env,async(files,child,x,y,observe)=>{
+    calls++;
+    observe({ids:['a','b','c','d'],overlapMs:0});
+    return {mode:'serial',common:4,wallMs:10,setupMs:2};
+  }));
+  assert.equal(calls,1);
 });

@@ -91,7 +91,7 @@ function overlapMs(left,right){
 }
 // One focused job owns the shared lock. Serialize fixture preparation; only
 // overlap the projects after inspecting both newly issued persisted sessions.
-async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.readFileSync(file,'utf8')),observe){
+async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.readFileSync(file,'utf8')),observe,probe){
   const full=specs===null && source.GITHUB_ACTIONS==='true' && source.GITHUB_JOB==='focused' &&
     source.GITHUB_EVENT_NAME==='workflow_dispatch' && source.GITHUB_REF==='refs/heads/main' &&
     source.TROFIA_AUTH_PARALLEL==='1' && source.TROFIA_DRAFT_RUNTIME==='both' && !source.TROFIA_PUBLIC_SMOKE;
@@ -147,27 +147,62 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
     guard([...pending.values()].every(n=>n===0));
     return setup?report:shared.sort();
   }
-  const started=performance.now();
-  const ids=[];
-  for(const lane of lanes){
-    lane.setup=await stage(lane,true);
-    ids.push(identity(read(lane.state),lane.origin,lane.email));
+  // No live reader has been approved. Neither secrets nor workflow flags
+  // constitute proof. Only a synthetic executor may use an injected reader.
+  guard(execute!==launch && typeof probe==='function');
+  async function check(phase,baseline){
+    // Inspect both accounts even if the first inspection fails. Never forward
+    // reader errors or private values to Playwright, summaries or assertions.
+    const results=await Promise.allSettled(lanes.map(async lane=>{
+      const account=lane.env.TROFIA_AUTH_LANE;
+      const proof=await probe(account,phase);
+      guard(proof.account===account && proof.email===lane.email &&
+        typeof proof.uid==='string' && proof.uid.trim() && proof.uid===proof.uid.trim() &&
+        proof.profileReady===true && proof.metricsReady===true && proof.backupReady===true &&
+        proof.sessionReady===true && proof.restored===true);
+      const values=[proof.uid];
+      for(const key of ['profile','metrics','backup','mealTemplates','pantry','language','tutorials','diary']){
+        const value=proof.current?.[key];
+        guard(typeof value==='string' && value.length>0 && value.trim()===value &&
+          value===proof.trusted?.[key]);
+        values.push(value);
+      }
+      return values;
+    }));
+    guard(results.every(r=>r.status==='fulfilled'));
+    const pair=results.map(r=>r.value);
+    guard(pair[0][0]!==pair[1][0]);
+    if(baseline)guard(require('node:util').isDeepStrictEqual(pair,baseline));
+    return pair;
   }
-  guard(ids[0]!==ids[1]);
-  const ready=performance.now();
+  const baseline=await check('before');
+  const started=performance.now();
   const serial=source.TROFIA_AUTH_PARALLEL==='baseline';
-  let pair;
-  if(serial)pair=[await stage(lanes[0],false),await stage(lanes[1],false)];
-  else {
-    const results=await Promise.allSettled(lanes.map(lane=>stage(lane,false)));
-    if(results.some(r=>r.status!=='fulfilled'))throw Error('Authenticated matrix incomplete');
-    pair=results.map(r=>r.value);
+  let pair,ready;
+  try {
+    for(const [index,lane] of lanes.entries()){
+      lane.setup=await stage(lane,true);
+      guard(identity(read(lane.state),lane.origin,lane.email)===baseline[index][0]);
+      await check(index===0?'primary-ready':'prepared',baseline);
+    }
+    ready=performance.now();
+    if(serial){
+      const first=await stage(lanes[0],false);
+      await check('between',baseline);
+      pair=[first,await stage(lanes[1],false)];
+    }else{
+      const results=await Promise.allSettled(lanes.map(lane=>stage(lane,false)));
+      if(results.some(r=>r.status!=='fulfilled'))throw Error('Authenticated matrix incomplete');
+      pair=results.map(r=>r.value);
+    }
+  } finally {
+    await check('after',baseline);
   }
   if(full)pair=pair.map((report,i)=>fullInventory(lanes[i].runtime,lanes[i].setup,report));
   guard(pair[0].length>0);
   require('node:assert/strict').deepEqual(...pair);
   const end=performance.now();
-  if(observe)observe({ids:pair[0],overlapMs:overlapMs(lanes[0].report,lanes[1].report)});
+  if(observe)observe({restored:true,ids:pair[0],overlapMs:overlapMs(lanes[0].report,lanes[1].report)});
   return {mode:serial?'serial':'parallel',common:pair[0].length,
     setupMs:Math.round(ready-started),wallMs:Math.round(end-started)};
 }

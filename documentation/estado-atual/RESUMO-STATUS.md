@@ -4056,3 +4056,13 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **O que se planeja fazer:** acompanhar uma recuperação real e confirmar isolamento, evidência e duração. Não declarar B5 encerrado por simulação.
 - **Recursos/arquivos principais envolvidos:** auth-retry.cjs, app-check-fixture.js, authenticated-flows, ci-session-resume, ci-retry-local e controles offline.
 - **O que foi feito:** o reporter confere prazo dinâmico, assinatura, primeira página, erros e encerramento da fixture. Uma repetição por caso, até quatro por job. Chromium offline: 219 limpos + 2 recuperados (flaky), 0 inesperados. Erro 403 simulado, limpeza, asserção e segunda falha continuaram bloqueantes. 1.946 unitários verdes, 185 focados na primeira etapa. Prova separada em processos Playwright: 219 preservados, 2 repetidos, sem aprovação. Sem alteração do produto.
+
+### CI-OPT-E5-ISOLAMENTO - Aptidão e restauração das duas contas
+
+- **Status:** em andamento — **Chat:** Trofia-QA.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** impedir escrita do piloto sem prova de isolamento e restauração das duas contas.
+- **O que se planeja fazer:** investigar 52347965376, implementar bloqueio e verificação antes e depois do piloto, testar sinteticamente e propor distribuição entre PRs ao Principal. Sem ativação ou acesso real.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-auth-lanes.cjs, scripts/ci-auth-benchmark.cjs, testes unitários, CI_OPT_POLITICAS.md e histórico QA.
+- **O que foi feito:** diagnóstico e implementação locais com 68 testes sintéticos verdes. Piloto bloqueado antes do login, sem prova real da restauração. Integração e gates pendentes. Ver [histórico QA](../historico/2026-12-29-trofia-qa.md).
