@@ -69,6 +69,48 @@
 
 28/12/2026 — B5 após #411: a contraprova e o reporter usam a mesma lista fechada de specs em sessionFailure. Testes cobrem Diário, Métricas e fluxos autenticados; caminhos relativos externos, setup e specs fora do escopo são rejeitados. 193/193 unitários CI e filtro de console, preflight sem avisos na base 13e36e9. Sem equivalência entre runs ou autorização de retry de asserção.
 
+### [ORG-FRENTES-01] - Coordenação de nove frentes
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge (registro documental; duração das operações locais não determinada).
+- **Minutos de CI:** 0 min; não iniciado no momento do registro. Contabilizar o PR documental uma única vez, separadamente das execuções técnicas.
+- **Propósito:** Separar responsabilidades sem multiplicar versões do produto.
+- **O que se planeja fazer:** Padronizar os nomes, iniciar a preparação consultiva da C12 e manter as demais especialidades sob demanda.
+- **Recursos/arquivos principais envolvidos:** Codex, AGENTS.md e mapa das frentes.
+- **O que foi feito:** Nativo, QA, Segurança e Monetização receberam escopo e limites. O QA assumiu o isolamento E5; a preparação de iOS não autoriza código nativo nem publicação. A padronização dos títulos não altera os identificadores de origem nem transfere poderes de publicação. A coordenação continua no Principal.
+- **Alinhamento:** pendente de fechamento documental.
+- **PRs/commits relacionados:** organização local, sem commit de produto; [mapa das frentes](../estado-atual/ORGANIZACAO_DESENVOLVIMENTO.md).
+
+### [ORG-WORKTREES-01] - Isolamento por frente
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge (registro documental; duração das operações locais não determinada).
+- **Minutos de CI:** 0 min; não iniciado no momento do registro. Contabilizar o PR documental uma única vez, separadamente das execuções técnicas.
+- **Propósito:** Evitar que edições simultâneas compartilhem o mesmo diretório.
+- **O que se planeja fazer:** Sincronizar o Principal, preservar alterações, vincular as bases e conferir a transferência efetiva de cada conversa.
+- **Recursos/arquivos principais envolvidos:** Git, worktrees e diretórios ativos do Codex.
+- **O que foi feito:** Principal sincronizado; seis frentes com ambiente próprio ativo. Docs e Automações têm bases vinculadas, mas a transferência está bloqueada. Avanço local de cd97e61 a 9b6b293 por fast-forward: 235 commits, zero à frente e zero atrás. Confirmada a equivalência do material de Automações já integrado. Após as transferências, conferidos os conteúdos originais dos dois arquivos Gradle e do inventário de bugs. Não houve sincronização forçada das branches de tarefa.
+- **Alinhamento:** pendente de fechamento documental e das duas transferências restantes.
+- **PRs/commits relacionados:** #414 (base); #412 permaneceu isolado.
+
+### [ORG-CI-01] - Coordenação dos trabalhos paralelos
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge (registro documental; duração das operações locais não determinada).
+- **Minutos de CI:** 0 min; não iniciado no momento do registro. Contabilizar o PR documental uma única vez, separadamente das execuções técnicas.
+- **Propósito:** Reduzir espera sem disputar contas ou aprovar validações incompletas.
+- **O que se planeja fazer:** Separar trabalhos sem conta, proteger a execução autenticada, medir na CI e revisar o saldo de 53 entregas.
+- **Recursos/arquivos principais envolvidos:** CI_INCREMENTAL.md, CI_OPT_POLITICAS.md e histórico do Principal.
+- **O que foi feito:** A separação dos jobs e a proteção do QA foram reunidas em candidato local. Uso simultâneo de contas e ganho remoto não comprovados. Candidato 3b217c1: 1.969 unitários aprovados, zero pulos e preflight sem avisos. As 71 verificações sintéticas informadas por QA são evidência específica, não somar à suíte integrada. Nenhum ganho de ponta a ponta inferido.
+- **Alinhamento:** pendente de fechamento documental e da validação remota.
+- **PRs/commits relacionados:** [CI #415](https://github.com/magnoClovis/nutrition-tracker/actions/runs/52447260248) verde em d38cf78, 1 h 36 min 26 s de execução (04:15:18–05:51:44 UTC); não inclui os commits locais 2ae11a7, 6d4e47d e a integração de 8461014 + 807e8b4 em 3b217c1.
+
 ### [CI-OPT-COBERTURA] - Recorte do Diário e integração verificada
 
 28/12/2026 — Merge técnico 9098ee6 às 21:10:18 UTC, árvore 95945b1 idêntica ao candidato. #410, SHA 55c03c4 sobre 9f65bbc. Preflight 52358889371 verde em 26 s. CI 52358889420 tentativa 1 (92 min 05 s): legado 211 aprovados e 10 pulos revisados, Vite 220/221. I4 desktop, artefato 18081179731: tela de login após troca de idioma, sem prova de causa. Repetição seletiva recusada por asserção funcional. Recorte Vite desktop local pelo coordenador 2/2 em 59,8 s com preparação. Tentativa 2 (52 min 53 s) apenas job Vite/CSP 162006131839 e dependentes: 221/221 sem retries, CSP e integral aprovados. Não comprova recuperação automática B5. Retificação do ensaio E5 52347965376: :2 indica a segunda ação externa de restauração, não duas falhas.
