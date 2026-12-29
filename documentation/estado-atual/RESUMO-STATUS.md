@@ -1,5 +1,17 @@
 # Resumo de status do Trofia
 
+### [AUTH-EMAIL-1221] - Verificação após login e cadastro
+
+29/12/2026 — Reconciliação local de bddc71c sobre 30d706e. Preservados os dois históricos nos conflitos de inserção; sem conflito de código. Conferidos envio explícito, restauração neutra, erro do provedor, reenvio sem cadastro e bloqueio de acesso em login-screen, verify-email-screen, app.js, src/App.jsx, adaptadores REST/SDK e consumidores de teste. Passaram 88/88 unitários de login, verificação, entrada, perfil e recuperação; preflight sem avisos. O aceite do pedido não comprova chegada à caixa postal. Revalidar os fluxos simulados nos dois carregadores após a integração com #415; pendentes CI, prova de recebimento/link em caixa controlada e distribuição Web/Android. Nenhuma mensagem real enviada.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** permitir verificar a conta existente sem afirmar entrega de e-mail não comprovada.
+- **O que se planeja fazer:** solicitar verificação no login explícito pendente, distinguir aceitação de erro, proteger contra envios duplicados e testar os dois carregadores. Sem alteração de infraestrutura.
+- **Recursos/arquivos principais envolvidos:** login-screen.js, verify-email-screen.js, hosts legado e Vite, Firebase Auth.
+- **O que foi feito:** login explícito pendente solicita o link; sessão restaurada não envia. Reenvio isolado do perfil, com mensagens de aceitação, limitação e erro. 1.685/1.685 unitários (46 de login/verificação), 4/4 Playwright legado e 4/4 Vite (desktop e mobile, Firebase simulado), build Vite com 16 arquivos permitidos e preflight sem avisos. CI, distribuição e entrega real pendentes.
+
 ### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
 
 29/12/2026 — Integrado em 2871493 às 02:00:04 UTC, árvore 5bda124 idêntica ao candidato. #413 em 9a02b22 sobre 13e36e9. Preflight 52417621454 aprovado em 31 s e CI 52417621442 verde na primeira tentativa em 87 min 04 s. Legado 211 aprovados e 10 pulos (36,4 min), Vite 221/221 (45,4 min), CSP e integral verdes. Sem repetição de cenário nos dois ambientes. Não comprova recuperação real B5, reuso C8 nem paralelismo E5. Preflight da main 52429556912 aprovado em 28 s.

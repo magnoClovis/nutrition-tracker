@@ -1,5 +1,20 @@
 # C14-E — Auth, sessão e onboarding recuperável
 
+### [AUTH-EMAIL-1221] - Verificação após login e cadastro
+
+29/12/2026 — Reconciliação local de bddc71c sobre 30d706e. Preservados os dois históricos nos conflitos de inserção; sem conflito de código. Conferidos envio explícito, restauração neutra, erro do provedor, reenvio sem cadastro e bloqueio de acesso em login-screen, verify-email-screen, app.js, src/App.jsx, adaptadores REST/SDK e consumidores de teste. Passaram 88/88 unitários de login, verificação, entrada, perfil e recuperação; preflight sem avisos. O aceite do pedido não comprova chegada à caixa postal. Revalidar os fluxos simulados nos dois carregadores após a integração com #415; pendentes CI, prova de recebimento/link em caixa controlada e distribuição Web/Android. Nenhuma mensagem real enviada.
+
+Em 21/12/2026, identificado que o login de conta não verificada abria uma tela que alegava envio sem solicitá-lo. No cadastro, a primeira solicitação dependia da conclusão da escrita do perfil. A métrica agregada de sucesso de uma chamada de código fora de banda não identifica destinatário nem comprova entrega. Consulta somente leitura: transporte padrão, modelo com marcador de link e ação HTTPS. Sem diagnóstico conclusivo de entrega.
+
+| Entrada | Comportamento local |
+|---|---|
+| Login explícito, senha aceita, verificação pendente | Solicitar um link. Não liberar acesso antes da verificação. |
+| Login verificado ou restauração de sessão | Não enviar automaticamente. Sessão pendente restaurada não alega envio. |
+| Perfil salvo, pedido recusado | Manter verificação pendente. Permitir novo pedido sem recriar a identidade ou gravar o perfil novamente. |
+| Reenvio | Impedir chamadas concorrentes e separar aceitação, erro e limite. Nunca mostrar a mensagem bruta do provedor. |
+
+1.685/1.685 unitários (46 de login/verificação), 4/4 Playwright legado e 4/4 Vite (desktop e mobile, Firebase simulado), build Vite com 16 arquivos permitidos e preflight sem avisos. Falta validar a versão distribuída com caixa de teste controlada: confirmar recebimento, abertura do link, verificação efetiva e retomada do perfil incompleto. Não registrar endereço, token ou URL de ação.
+
 ### [BUG-SIGNUP-APPCHECK-2026-12-20] - Recuperação do cadastro Android
 
 - [CI 50634328848](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50634328848) em 6b24dd4: legado aprovado, Vite 208/209. No desktop o menu mostrava “Copia y restauración” e o teste de backup buscava apenas PT/EN. Ajustado o teste para os três idiomas, exigindo o título específico da tela aberta em vez de texto genérico. Sem alteração de produto, conta ou timeout.

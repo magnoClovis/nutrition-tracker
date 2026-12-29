@@ -17,6 +17,10 @@ function createHookHarness(Component, props) {
     let hookIndex = 0;
     const pendingEffects = [];
     const dispatcher = {
+      useRef(initialValue) {
+        const index = hookIndex++;
+        return state[index] ??= { current: initialValue };
+      },
       useState(initialValue) {
         const index = hookIndex++;
         if (!(index in state)) state[index] = typeof initialValue === "function" ? initialValue() : initialValue;
@@ -80,7 +84,7 @@ function findButton(tree, label) {
   return match;
 }
 
-function createFixture(createVerifyEmailScreen, { lang = "en", storedLang = "pt", name = "", checkResults = [] } = {}) {
+function createFixture(createVerifyEmailScreen, { lang = "en", storedLang = "pt", name = "", checkResults = [], initialResult, send } = {}) {
   const intervals = [];
   const events = [];
   let checkIndex = 0;
@@ -94,6 +98,7 @@ function createFixture(createVerifyEmailScreen, { lang = "en", storedLang = "pt"
       },
       async sendVerificationEmail() {
         sendCount += 1;
+        return send?.();
       }
     },
     localStorage: {
@@ -117,6 +122,7 @@ function createFixture(createVerifyEmailScreen, { lang = "en", storedLang = "pt"
   const verified = [];
   const harness = createHookHarness(VerifyEmailScreen, {
     email: "person@example.com",
+    initialResult,
     name,
     lang,
     onVerified(isNew) {
@@ -193,7 +199,7 @@ contractTest("resends the verification email through the injected service", asyn
   fixture.harness.render();
 
   assert.equal(fixture.sendCount, 1);
-  assert.match(elementText(fixture.harness.tree), /Email resent!/);
+  assert.match(elementText(fixture.harness.tree), /Request accepted/);
   fixture.harness.unmount();
 
   const spanish = createFixture(createVerifyEmailScreen, { lang: "es" });
@@ -203,8 +209,41 @@ contractTest("resends the verification email through the injected service", asyn
   await spanishResend.props.onClick();
   spanish.harness.render();
   assert.equal(spanish.sendCount, 1);
-  assert.match(elementText(spanish.harness.tree), /Correo reenviado!/);
+  assert.match(elementText(spanish.harness.tree), /Solicitud aceptada/);
   spanish.harness.unmount();
+});
+
+contractTest("restored sessions never auto-send; a retry is single-flight and sanitized", async createVerifyEmailScreen => {
+  let reject;
+  const fixture = createFixture(createVerifyEmailScreen, {
+    send: () => new Promise((_, fail) => { reject = fail; })
+  });
+  const button = findButton(fixture.harness.render(), "Resend verification email");
+  assert.doesNotMatch(elementText(fixture.harness.tree), /Request accepted|We sent/);
+  assert.equal(fixture.sendCount, 0);
+  const request = button.props.onClick();
+  await button.props.onClick();
+  assert.equal(fixture.sendCount, 1);
+  assert.equal(findButton(fixture.harness.render(), "Resend verification email").props.disabled, true);
+  reject({code: "auth/too-many-requests", message: "private-message"});
+  await request;
+  const text = elementText(fixture.harness.render());
+  assert.match(text, /Too many attempts/);
+  assert.doesNotMatch(text, /private-message|Request accepted/);
+  assert.equal(findButton(fixture.harness.tree, "Resend verification email").props.disabled, false);
+  assert.deepEqual(fixture.verified, []);
+  fixture.harness.unmount();
+});
+
+contractTest("recovers from initial refusal without profile writes", async createVerifyEmailScreen => {
+  const fixture = createFixture(createVerifyEmailScreen, { initialResult: "error", lang: "pt", name: "Ana" });
+  assert.match(elementText(fixture.harness.render()), /Não foi possível confirmar/);
+  assert.equal(fixture.sendCount, 0);
+  await findButton(fixture.harness.tree, "Reenviar email de verificação").props.onClick();
+  assert.match(elementText(fixture.harness.render()), /Pedido de envio aceito/);
+  assert.equal(fixture.sendCount, 1);
+  assert.deepEqual(fixture.verified, []);
+  fixture.harness.unmount();
 });
 
 contractTest("clears polling on unmount and the active guard prevents late verification", async createVerifyEmailScreen => {

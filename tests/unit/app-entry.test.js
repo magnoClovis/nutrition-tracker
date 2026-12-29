@@ -26,7 +26,10 @@ function matches(pattern, source = appSource) {
 }
 
 test('preserves the App hook and helper-function contract', () => {
-  assert.equal(matches(/React\.useState\(/g).length, 17);
+  assert.equal(matches(/React\.useState\(/g).length, 18);
+  assert.match(appSource, /initialResult=\{verificationResult\}/);
+  assert.match(appSource, /setVerificationResult\(result\)/);
+  assert.equal(matches(/setVerificationResult\(''\);/g).length, 2);
   assert.equal(matches(/React\.useEffect\(/g).length, 5);
 
   assert.deepEqual(

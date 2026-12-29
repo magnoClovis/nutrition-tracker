@@ -639,6 +639,7 @@ function App() {
   const [showPrivacy, setShowPrivacy]  = React.useState(false);
   const [showBackup,  setShowBackup]   = React.useState(false);
   const [pendingEmail, setPendingEmail] = React.useState('');
+  const [verificationResult, setVerificationResult] = React.useState('');
   const [pendingName,  setPendingName]  = React.useState('');
   const [requiredProfile, setRequiredProfile] = React.useState(null);
   const [profileLoadError, setProfileLoadError] = React.useState(null);
@@ -779,6 +780,7 @@ function App() {
         const verified = await fbCheckEmailVerified();
         if (!verified) {
           setAuthed(false);
+          setVerificationResult('');
           setPendingEmail(localStorage.getItem('fb_email') || '');
           setChecking(false);
           setProfileChecking(false);
@@ -827,6 +829,7 @@ function App() {
   if (checking || profileChecking) return null;
   if (pendingEmail) return React.createElement(VerifyEmailScreen, {
     email: pendingEmail,
+    initialResult: verificationResult,
     name: pendingName,
     lang,
     onVerified: (isNew) => {
@@ -841,7 +844,8 @@ function App() {
       setLang(localStorage.getItem('appLang') || 'pt');
       afterAuthenticated(isNew);
     },
-    onPendingVerification: (email, name) => {
+    onPendingVerification: (email, name, result) => {
+      setVerificationResult(result);
       setPendingEmail(email);
       setPendingName(name || '');
       setLang(localStorage.getItem('appLang') || 'pt');

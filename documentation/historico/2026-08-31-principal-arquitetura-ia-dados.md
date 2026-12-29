@@ -1,5 +1,21 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [AUTH-EMAIL-1221] - Verificação após login e cadastro
+
+29/12/2026 — Reconciliação local de bddc71c sobre 30d706e. Preservados os dois históricos nos conflitos de inserção; sem conflito de código. Conferidos envio explícito, restauração neutra, erro do provedor, reenvio sem cadastro e bloqueio de acesso em login-screen, verify-email-screen, app.js, src/App.jsx, adaptadores REST/SDK e consumidores de teste. Passaram 88/88 unitários de login, verificação, entrada, perfil e recuperação; preflight sem avisos. O aceite do pedido não comprova chegada à caixa postal. Revalidar os fluxos simulados nos dois carregadores após a integração com #415; pendentes CI, prova de recebimento/link em caixa controlada e distribuição Web/Android. Nenhuma mensagem real enviada.
+
+- **Status:** em andamento.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar que a pessoa espere por um pedido não realizado ou repita a gravação do perfil para pedir novo link.
+- **O que se planeja fazer:** corrigir o fluxo de verificação, preservar o bloqueio de acesso, validar com Firebase simulado e separar aceite de entrega.
+- **Recursos/arquivos principais envolvidos:** login-screen.js, verify-email-screen.js, app.js, nutrition-tracker.jsx, src/App.jsx, contratos unitários e app.smoke.spec.js.
+- **O que foi feito:** busca por onPendingVerification, fbSendVerificationEmail e textos de sucesso nos dois hosts, adaptadores, mocks e testes. O login antes só abria a tela. Agora aguarda o serviço e transmite resultado sanitizado. O cadastro separa recusa de envio de falha de perfil. Revisados mocks, contrato de hooks e asserções de bloqueio e envio. A worktree nova exigiu dependência local do Worker e postinstall Android; atualizado teste para o novo estado e duas restaurações neutras. 1.685/1.685 unitários (46 de login/verificação), 4/4 Playwright legado e 4/4 Vite (desktop e mobile, Firebase simulado), build Vite com 16 arquivos permitidos e preflight sem avisos.
+- **Alinhamento:** validação local; entrega real, CI e distribuição não demonstradas. Sem alteração em Firebase ou faturamento.
+- **PRs/commits relacionados:** base cd97e61, recuperação de perfil #366. PR próprio pendente da fila.
+
 ### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
 
 29/12/2026 — Integrado em 2871493 às 02:00:04 UTC, árvore 5bda124 idêntica ao candidato. #413 em 9a02b22 sobre 13e36e9. Preflight 52417621454 aprovado em 31 s e CI 52417621442 verde na primeira tentativa em 87 min 04 s. Legado 211 aprovados e 10 pulos (36,4 min), Vite 221/221 (45,4 min), CSP e integral verdes. Sem repetição de cenário nos dois ambientes. Não comprova recuperação real B5, reuso C8 nem paralelismo E5. Preflight da main 52429556912 aprovado em 28 s.

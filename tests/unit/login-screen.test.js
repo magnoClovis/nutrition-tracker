@@ -35,6 +35,10 @@ function createHookHarness(Component, props) {
     let hookIndex = 0;
     const pendingEffects = [];
     const dispatcher = {
+      useRef(initialValue) {
+        const index = hookIndex++;
+        return state[index] ??= { current: initialValue };
+      },
       useState(initialValue) {
         const index = hookIndex++;
         if (!(index in state)) state[index] = typeof initialValue === "function" ? initialValue() : initialValue;
@@ -173,8 +177,8 @@ function createFixture(createLoginScreen, { stored = {}, session = {}, auth = {}
   });
   const harness = createHookHarness(LoginScreen, {
     onLogin(isNew) { calls.push(["onLogin", isNew]); loggedIn.push(isNew); },
-    onPendingVerification(email, name) {
-      calls.push(["onPendingVerification", email, name]);
+    onPendingVerification(email, name, result) {
+      calls.push(["onPendingVerification", email, name, result]);
       pending.push([email, name]);
     },
     onThemePreferenceChange(preference) { calls.push(["onThemePreferenceChange", preference]); }
@@ -314,12 +318,27 @@ contractTest("keeps loading active when login returns to pending verification", 
   await submit(fixture);
 
   assert.deepEqual(fixture.pending, [["pending@example.com", undefined]]);
+  assert.equal(fixture.calls.filter(c => c[0] === "sendVerificationEmail").length, 1);
+  assert.equal(fixture.calls.find(c => c[0] === "onPendingVerification")[3], "accepted");
   const submitButton = elementsByType(fixture.harness.tree, "button").find(button => button.props.type === "submit");
   assert.equal(submitButton.props.disabled, true);
   assert.equal(elementText(submitButton), "Processing...");
 });
 
-contractTest("preserves the lack of a synchronous double-submit guard", async createLoginScreen => {
+contractTest("keeps a rate-limited login pending without exposing provider messages", async createLoginScreen => {
+  const fixture = createFixture(createLoginScreen, {
+    auth: {
+      async checkEmailVerified() { return false; },
+      async sendVerificationEmail() { throw new Error("TOO_MANY_ATTEMPTS_TRY_LATER"); }
+    }
+  });
+  fillLogin(fixture, "pending@example.com");
+  await submit(fixture);
+  assert.deepEqual(fixture.loggedIn, []);
+  assert.equal(fixture.calls.find(c => c[0] === "onPendingVerification")[3], "limited");
+});
+
+contractTest("prevents concurrent login submissions", async createLoginScreen => {
   const fixture = createFixture(createLoginScreen);
   fillLogin(fixture);
   const form = elementsByType(fixture.harness.tree, "form")[0];
@@ -328,7 +347,7 @@ contractTest("preserves the lack of a synchronous double-submit guard", async cr
     form.props.onSubmit({ preventDefault() {} })
   ]);
 
-  assert.equal(fixture.calls.filter(call => call[0] === "signIn").length, 2);
+  assert.equal(fixture.calls.filter(call => call[0] === "signIn").length, 1);
 });
 
 contractTest("uses SESSION by default, LOCAL after opt-in, and always LOCAL on native", async createLoginScreen => {
@@ -512,7 +531,9 @@ contractTest("distinguishes verification delivery failure from profile persisten
   await submit(fixture);
 
   const rendered = elementText(fixture.harness.tree);
-  assert.match(rendered, /EMAIL_DELIVERY_FAILED/);
+  assert.doesNotMatch(rendered, /EMAIL_DELIVERY_FAILED/);
+  assert.deepEqual(fixture.calls.find(c => c[0] === "onPendingVerification"), ["onPendingVerification", "new@example.com", "New User", "error"]);
+  assert.deepEqual(fixture.loggedIn, []);
   assert.doesNotMatch(rendered, /profile could not be saved/i);
   assert.equal(fixture.calls.filter(call => call[0] === "setValue").length, 9);
 });
