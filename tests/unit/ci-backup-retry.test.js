@@ -79,6 +79,11 @@ test('one permission per case, four per job; a fifth incident blocks approval', 
     }
   }
   assert.equal(notices.length,4);
+  const decisions=output.mock.calls.map(c=>c.arguments[0]).filter(line=>line.startsWith('CI_OPT_AUTH_DECISION '))
+    .map(line=>JSON.parse(line.slice('CI_OPT_AUTH_DECISION '.length)));
+  assert.deepEqual(decisions.map(([,code])=>code),['backup','backup','backup','backup','budget-exhausted']);
+  assert.ok(decisions.every(([id])=>/^[a-f0-9]{64}$/.test(id)));
+  assert.equal(new Set(decisions.map(([id])=>id)).size,5);
   assert.equal(output.mock.calls.filter(c=>c.arguments[0]==='CI_OPT_AUTH selective retry permitted').length,4);
   assert.deepEqual(reporter.onEnd({status:'passed'}),{status:'failed'});
 });
@@ -116,6 +121,12 @@ test('reject missing proof, foreign cases, retries and additional teardown error
     {errors:[{message:'assertion failed'}]}])
     assert.equal(retry.authorize(scenario,{...attempt,...bad},env),false);
   assert.equal(retry.authorize({...scenario,location:{file:'auth.setup.js'}},attempt,env),false);
+  assert.equal(retry.decision(scenario,attempt,env),'bootstrap');
+  assert.equal(retry.decision(scenario,{...attempt,errors:[{message:'private'}]},env),'no-transient-proof');
+  assert.equal(retry.decision(scenario,{...attempt,annotations:[{type:'ci-session-waiting'}]},env),'isolation-unproven');
+  assert.equal(retry.decision(scenario,{...attempt,retry:1},env),'outside-scope');
+  assert.equal(retry.decision(scenario,{...attempt,errors:[]},env),'error-count');
+  assert.equal(retry.decision({...scenario,location:{file:'auth.setup.js'}},attempt,env),'unreviewed');
   const reporter=new retry();
   reporter.pending.add('missing');
   assert.deepEqual(reporter.onEnd({status:'passed'}),{status:'failed'});

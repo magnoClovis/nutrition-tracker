@@ -114,10 +114,10 @@ function consume(info, env = process.env) {
     throw Error('ci-retry-not-authorized: missing or consumed permit; inspect original failure');
   }
 }
-function authorize(test, result, env = process.env) {
+function decision(test, result, env = process.env) {
   if (!enabled(env) || result.retry !== 0 ||
-      test.expectedStatus !== 'passed' || test.retries !== 1 ||
-      ![1,2].includes(result.errors.length)) return false;
+      test.expectedStatus !== 'passed' || test.retries !== 1) return 'outside-scope';
+  if (![1,2].includes(result.errors.length)) return 'error-count';
   const file=path.basename(test.location.file);
   const annotated=type=>result.annotations.some(a=>a.type===type);
   const message=result.errors[0].message || '';
@@ -128,7 +128,15 @@ function authorize(test, result, env = process.env) {
     Number.isSafeInteger(test.timeout) && test.timeout>0 &&
     message.includes('Test timeout of '+test.timeout+'ms exceeded.') &&
     annotated('backup-export-timeout-restored');
-  if (!(result.errors.length===1 && (boot || backup)) && !sessionFailure(file,result)) return false;
+  if (result.errors.length===1 && boot) return 'bootstrap';
+  if (result.errors.length===1 && backup) return 'backup';
+  if (sessionFailure(file,result)) return 'session';
+  if (!reviewed.has(file)) return 'unreviewed';
+  if (annotated('ci-session-waiting') && !annotated('ci-session-isolated')) return 'isolation-unproven';
+  return 'no-transient-proof';
+}
+function authorize(test, result, env = process.env) {
+  if (!['bootstrap','backup','session'].includes(decision(test,result,env))) return false;
   fs.writeFileSync(permit(test.parent.project(),test.id,env),'',{flag:'wx'});
   return true;
 }
@@ -175,6 +183,11 @@ class AuthReporter {
         }
       }catch{console.log('CI_OPT_ASSERTIONS unavailable');}
     }
+    if (enabled() && result.retry===0 && !['passed','skipped'].includes(result.status)) {
+      // Report only a bounded reason and an opaque correlation key, never the failure text.
+      const key=createHash('sha256').update(test.id).digest('hex');
+      console.log('CI_OPT_AUTH_DECISION '+JSON.stringify([key,this.remaining?decision(test,result):'budget-exhausted']));
+    }
     if (this.remaining && authorize(test,result)) {
       if(result.annotations.some(a=>a.type==='ci-session-isolated'))
         this.notify('CI: espera inicial isolada; repetir o cenário completo no mesmo job.');
@@ -199,4 +212,5 @@ class AuthReporter {
 module.exports = AuthReporter;
 module.exports.finishSession=finishSession;
 module.exports.sessionFailure=sessionFailure;
+module.exports.decision=decision;
 Object.assign(module.exports,{enabled,authorize,consume,configureAuthenticated,track,begin,transient,openedForSession,initialSession});

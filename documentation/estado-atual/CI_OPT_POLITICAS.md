@@ -1,5 +1,25 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### [CI-OPT-COORTE] - Conferência das asserções por cenário
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** distinguir divergências estáveis entre ambientes de mudanças de cenário entre PR e main, sem dispensar gates.
+- **O que se planeja fazer:** comparação por identidade e validação sintética/histórica concluídas localmente; conferência no advisory remoto não iniciada.
+- **Recursos/arquivos principais envolvidos:** ci-assertion-parity, ci-integrated-review e testes unitários.
+- **O que foi feito:** o advisory 52442295147 classificou 188/10/22; o controle separado chegou a 200/10/10. Contagens iguais não demonstram que os mesmos casos mudaram.
+
+29/12/2026 — Complemento em andamento: identificar divergências D4/D5 e registrar a decisão B5 por cenário sem revelar dados, mantendo as condições de permissão. Conferir com controles locais; validação remota ainda não iniciada.
+
+29/12/2026 — Cruzamento local dos 220 IDs de asserção da main 52429556964 com descoberta sem login (sem delta em tests/smoke desde 2871493): ChoiceField:35 (2), ProfileChoiceField:127 (4) e TemporalFieldDate:121 (4). São ramos explícitos de carregador e perfil, não os dez pulos do inventário ci-auth-parity. B5: códigos de decisão por ID opaco, sem texto da falha, sem mudar os critérios de retry ou o limite de quatro. Conferidos auth-retry, ci-session-resume, ci-retry-controls e ci-session-controls; preservado o marcador de permissão. Primeira validação sem dependências não encontrou playwright-core; com NODE_PATH local de mesmo lockfile, 184/184 unitários ci-* verdes. E8: o único agendamento visível continua 52287715894; jobs pulados salvo plan, sem causa comprovada para review.
+
+29/12/2026 — Etapa em andamento: reduzir duplicação de Jornada e ChoiceField de Métricas apenas em draft com ambas as fontes revisadas, manter Vite completo e restaurar legado em qualquer divergência. Conferir seletores, descoberta e validação integral antes de promover.
+
+29/12/2026 — Nos logs #413 e main, oito casos de Jornada e ChoiceField de Métricas têm posições de asserção coincidentes em ambos os ambientes. Revisão das chamadas de tema, idioma, navegação e seletores sem ramificação de runtime nessas specs. Busca por legacySubset e mixed: ci-incremental, ci-focused, ci-auth-lanes e testes. Recorte local de metrics-screen.js em draft, descoberta com preparação: legado 61 → 53; Vite 65 preservados. Sem economia em tempo medida. Somente fontes com digest revisado (CRLF normalizado); mudanças exigem reavaliação. Desktop Diário preservado por contexto e escritas próprias. B5: Chromium sintético com 219 casos limpos sem repetição e dois recuperados; bloqueios por 403, limpeza e asserção sem permissão, reincidência permanece vermelha. Códigos conferidos nos cinco controles. Corrigido ambiente local de descoberta com CLI da própria instalação e dependência Worker instalada offline após ERR_MODULE_NOT_FOUND. 1.957/1.957 unitários, preflight sem avisos. Falta CI remota; sem alterar gate integral.
+
+29/12/2026 — Busca de integrationAssertions, assertionCohort e pollControl em scripts, testes e workflows: saída consultiva e testes, sem consumidor de publicação. 13/13 unitários focados em base 9b6b293. Reanálise local dos logs de #413 (52417621442) e main (52429556964): mesmos 188 casos com posições coincidentes, 10 divergentes, 12 coincidentes apenas no controle de tentativas internas e 10 sem prova. Zero mudanças de classe entre PR e main. Nos dois runs, os marcadores de lacuna identificam 12 poll-attempt com controle e 10 skipped sem controle. A classificação não prova igualdade de valores nem justifica remover a suíte. Sem alteração em runtime, gates ou permissões.
+
 ### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
 
 29/12/2026 — Integrado em 2871493 às 02:00:04 UTC, árvore 5bda124 idêntica ao candidato. #413 em 9a02b22 sobre 13e36e9. Preflight 52417621454 aprovado em 31 s e CI 52417621442 verde na primeira tentativa em 87 min 04 s. Legado 211 aprovados e 10 pulos (36,4 min), Vite 221/221 (45,4 min), CSP e integral verdes. Sem repetição de cenário nos dois ambientes. Não comprova recuperação real B5, reuso C8 nem paralelismo E5. Preflight da main 52429556912 aprovado em 28 s.

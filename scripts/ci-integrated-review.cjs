@@ -72,7 +72,7 @@ function review(repo,id,api,log,diagnose=()=>{}){
       differences.push('exceptions');
     const review={...result,mode:differences.length?'divergent':'matched',pr:pr.number,run:run.id,differences};
     try{
-      const {compare}=require('./ci-assertion-parity.cjs');
+      const {compare,cohort}=require('./ci-assertion-parity.cjs');
       const count=actual[0].expected-1;
       if(second)review.assertions=compare(...samples,count);
       if(second){
@@ -84,6 +84,8 @@ function review(repo,id,api,log,diagnose=()=>{}){
         const legacy=compare(prSamples[0],samples[0],count);
         const vite=compare(prSamples[1],samples[1],count);
         review.integrationAssertions={legacy,vite};
+        try{review.assertionCohort=cohort(prSamples,samples,count);}
+        catch{review.assertionCohort=null;}
         if(legacy.different||vite.different){
           differences.push('assertion-drift');
           review.mode='divergent';

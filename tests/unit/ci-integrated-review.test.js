@@ -217,6 +217,9 @@ test('PR/main assertion drift is not confused with deliberate runtime branches',
   assert.equal(stable.assertions.different,210);
   assert.equal(stable.integrationAssertions.legacy.unverified,10);
   assert.equal(stable.integrationAssertions.vite.matched,220);
+  assert.equal(stable.assertionCohort.different,210);
+  assert.equal(stable.assertionCohort.unverified,10);
+  assert.equal(stable.assertionCohort.retire,false);
   const drift=run(true);
   assert.equal(drift.mode,'divergent');
   assert.equal(drift.integrationAssertions.vite.different,1);
