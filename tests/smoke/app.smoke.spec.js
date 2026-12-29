@@ -314,7 +314,7 @@ test.describe('authenticated app smoke tests', () => {
   test('signs out and returns to the login screen', async ({ page }) => {
     const errors = await openApp(page);
 
-    await clickByTutorialKeyOrText(page, 'menu-settings', /Settings|Configura/i);
+    await require('./logout-precondition.cjs').openSettingsForLogout(page, errors);
     await clickFirstButtonMatching(page, /Sair|Sign out|Log out|Cerrar sesión/i);
 
     await expect(page.locator('input[type="email"]')).toBeVisible({ timeout: 10000 });
