@@ -170,6 +170,14 @@ A main estava sem proteção de branch na inspeção. O workflow sinaliza result
 
 Para ampliar o mapa, revisar as dependências e adicionar contrato unitário, verificar a seleção com --list e executar em draft. Novos specs públicos exigem revisão de ausência de autenticação e escrita remota. Em dúvida, remover o mapeamento para voltar ao modo integral. Para reverter toda a política, restaurar workflows e scripts por PR técnico revisado, preservando a exclusão mútua com o lease.
 
+### Paralelismo por recurso — 29/12/2026
+
+**Base 9b6b293:** recortes públicos já podem trabalhar fora da fila autenticada. Na integral, o primeiro job ainda reserva a conta durante preflight, unitários, Worker, emuladores e legado. Vite/CSP depende dele. A aprovação do #415 não ativa a divisão abaixo.
+
+**Candidato local 6d4e47d, agregado em 3b217c1:** após o plano integral, um executor roda preflight, unitários e Worker; outro roda Functions nos emuladores. Ambos dispensam credenciais de teste e podem avançar durante o uso da conta por outro PR, se houver executores. Só após os dois passarem entra o Playwright autenticado. O gate exige os dois resultados, legado e Vite/CSP. Um job ausente, cancelado ou falho não vale como aprovação. O caminho de reuso exige evidência das etapas da mesma integração.
+
+Isso separa paralelismo **dentro de uma execução** de concorrência **entre PRs**. Não habilita dois PRs a escrever simultaneamente com a mesma conta. Comparar na mesma base espera pela conta, tempo corrido, duração por job, minutos consumidos e cobertura. Se o custo de preparação superar o ganho, reavaliar a divisão. Ver [políticas](CI_OPT_POLITICAS.md) e [coordenação](ORGANIZACAO_DESENVOLVIMENTO.md).
+
 ## Evidências e medição
 
 No [run integral do #367](https://github.com/magnoClovis/nutrition-tracker/actions/runs/50649977225), o mesmo cenário ChoiceField falhou em desktop e mobile antes de Vite/CSP. Para abrir a sugestão de refeições, instale a fixture de tests/smoke/meal-suggestion-pantry.js antes da primeira navegação. Ela intercepta get/set de pantry_v2 no documento e é reinstalada a cada recarga. Não pressupor que outro teste deixou alimentos na conta. Validar o cenário e selection-controls nos dois projetos, depois a matriz integral. O recorte não substitui a matriz.
