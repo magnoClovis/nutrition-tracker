@@ -14,6 +14,10 @@ Pendentes: CI integral, sessão restaurada e Configurações autenticadas, confi
 
 ## Incidente na validação do #417 — 29/12/2026
 
+Contraprova independente do incidente: em Chromium offline a perda do registro sintético de autenticação no IndexedDB do cenário preservou a identidade do contexto separado de limpeza. Não comprova recuperação do estado remoto.
+
+Na revisão de Configurações, a busca por TrofiaShortcutHost, createSettingsPanel, window.open e openUrl identificou um objeto local chamado window que ocultava o guia em settings-panel.js, compartilhado por app.js e src/App.jsx. O teste em scripts/check-shortcut-guide.cjs reproduziu a falta do botão após Pular. Removido o objeto intermediário, preservando a chamada injetada do feedback. 28/28 unitários de painel e elegibilidade, build Vite, entrada nos dois carregadores e painel React isolado com sessão simulada passaram, inclusive reabertura e retorno de foco. Não equivale a login real ou teste físico.
+
 Em 28cd04c, preflight 52586122000 aprovado. CI 52586121939, artefato 18174439800: legado 210 aprovados, 10 pulos, uma falha desktop no histórico semanal. O teardown expirou em mealFixture:39 antes de chamar restore; o relatório mostrava login. O êxito mobile não comprova a restauração. Não atribuir causa ao guia ou à base. Vite/CSP não executado. Os valores anteriores estavam apenas na memória do processo; não foi localizada referência confiável nos artefatos. Não repetir nem usar a conta como referência sem resolver essa lacuna.
 
 Após f969ad2, busca de mealFixture, prepareMeal e authenticated-flows identificou seis consumidores, inclusive backup e RV-36. Preservados títulos, prazos, asserções, controles de repetição e conferências finais. Limpeza em contexto separado com estado inicial da suíte, sem página concorrente, comparando identidade antes da alteração e antes/depois de restaurar. Erros continuam bloqueantes. 25/25 unitários no recorte e simulação Chromium offline com sessão original apagada. Não recupera dados anteriores nem comprova restauração real.

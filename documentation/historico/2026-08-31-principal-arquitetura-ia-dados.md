@@ -13,6 +13,7 @@
 - **O que foi feito:** recebidas matriz Nativo, critérios QA e aprovação das prévias UIUX R3. Integração local em ambos os carregadores, 80/80 unitários direcionados, build Vite e guia offline nos dois carregadores aprovados. Evidências e limitações em ATALHO-WEB.md.
 - **Alinhamento:** pendente.
 - **PRs/commits relacionados:** #417, 28cd04c, 52586121939 (falha na limpeza da refeição), 52586122000 (verde), integração local f969ad2 com #418. Ver ATALHO-WEB.md para a prova isolada da proteção de limpeza. Sem nova CI autenticada.
+- **29/12/2026 — contraprova local:** após 522542c, reproduzida e corrigida ausência do link no painel compartilhado. 28/28 unitários, build Vite e guia offline aprovados. Sessão simulada; sem envio, prova física ou uso da conta.
 
 ### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
 

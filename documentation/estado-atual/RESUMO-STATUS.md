@@ -77,7 +77,7 @@
 - **Data de conclusão:** não concluído.
 - **Propósito:** Integrar nos carregadores Vite e clássico sem interferir nos demais tutoriais.
 - **O que se planeja fazer:** Conectar guia R3 e acessos manuais.
-- **O que foi feito:** conectado ao login, Configurações e à entrada Vite e clássica.
+- **O que foi feito:** conectado ao login e à entrada Vite e clássica. Corrigido localmente o acesso ausente em Configurações, com prova de reabertura e retorno de foco em sessão simulada. #417 ainda sem publicação.
 - **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
 
 ### [ATALHO-WEB-I] - Validação de consumidores e acessibilidade

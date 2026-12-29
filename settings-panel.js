@@ -53,7 +53,6 @@
 
     const LANGUAGE_OPTIONS = languageOptions;
     const fbSignOut = signOut;
-    const window = { open: openUrl };
 
     /**
      * Renders settings and delegates application actions through explicit callbacks.
@@ -146,7 +145,7 @@
         onClose();
       }
       function openFeedbackForm() {
-        window.open(feedbackFormUrl, '_blank', 'noopener,noreferrer');
+        openUrl(feedbackFormUrl, '_blank', 'noopener,noreferrer');
         setShowFeedbackConfirm(false);
         onClose();
       }

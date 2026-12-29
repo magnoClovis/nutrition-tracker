@@ -5,6 +5,48 @@ const path = require('node:path');
 const fs = require('node:fs');
 const origin = 'https://shortcut.invalid';
 
+// Exercise the shared panel with real React, without starting Auth or using an account.
+async function checkSettings(browser) {
+  const page = await browser.newPage({...devices['iPhone 13'], reducedMotion:'reduce'});
+  try {
+    await page.route('**/*', route => route.fulfill({contentType:'text/html', body:'<!doctype html><main></main>'}));
+    await page.goto(origin);
+    for (const file of ['vendor/react.production.min.js','vendor/react-dom.production.min.js',
+      'i18n.js','settings-panel.js','shortcut-eligibility.js','shortcut-guide.js','shortcut-host.js']) {
+      await page.addScriptTag({path:path.resolve(__dirname, '..', file)});
+    }
+    await page.evaluate(() => {
+      const lang = window.I18n.createI18n();
+      const noop = () => {};
+      const {SettingsPanel} = window.SettingsPanelModule.createSettingsPanel({
+        ...lang, React, languageOptions:lang.LANGUAGE_OPTIONS, signOut:noop, openUrl:noop
+      });
+      function RestoredSession({busy}) {
+        const first = window.TrofiaShortcutHost.useFirstVisit(React, 'pt', busy, false);
+        return busy ? null : first || React.createElement(SettingsPanel, {
+          lang:'pt', onClose:noop, onLogout:noop, onOpenPrivacy:noop, onOpenBackup:noop,
+          toggleLang:noop, toggleDark:noop, themePreference:'light'
+        });
+      }
+      const root = ReactDOM.createRoot(document.querySelector('main'));
+      window.finishBoot = () => root.render(React.createElement(RestoredSession, {busy:false}));
+      ReactDOM.flushSync(() => root.render(React.createElement(RestoredSession, {busy:true})));
+    });
+    const guide = page.locator('[data-shortcut-guide]');
+    const open = page.locator('[data-shortcut-action=open]');
+    await expect(guide).toHaveCount(0);
+    await page.evaluate(() => window.finishBoot());
+    await expect(guide).toBeVisible();
+    await page.locator('[data-shortcut-action=skip]').click();
+    await expect(open).toBeVisible();
+    await open.click();
+    await expect(guide).toBeVisible();
+    await page.locator('[data-shortcut-action=skip]').click();
+    await expect(open).toBeFocused();
+    console.log('Settings: simulated session, first visit, reopen and focus OK');
+  } finally { await page.close(); }
+}
+
 async function check(browser, vite) {
   const root = path.resolve(__dirname, '..', vite ? 'dist' : '.');
   const page = await browser.newPage({...devices['iPhone 13'], reducedMotion:'reduce'});
@@ -59,6 +101,7 @@ async function check(browser, vite) {
 (async () => {
   const browser = await chromium.launch();
   try {
+    await checkSettings(browser);
     await check(browser, false);
     await check(browser, true);
   } finally { await browser.close(); }
