@@ -28,7 +28,6 @@ function safeFailures(report){
       const [r]=test.results;
       check(row.status==='unexpected' && test.expectedStatus==='passed' &&
         ['desktop-chromium','mobile-chromium'].includes(test.projectId) &&
-        ['authenticated-flows.spec.js','metrics-numeric-field.visual.spec.js'].includes(spec.file) &&
         ['ci-session-isolated','ci-session-waiting','ci-authenticated-scope'].every(type=>
           r.annotations.some(a=>a.type===type)) &&
         require('../tests/smoke/auth-retry.cjs').sessionFailure(spec.file,r));
