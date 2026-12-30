@@ -1800,6 +1800,8 @@ O merge local `194367e` integrou a `main` após I4-A (#332); `npm test` foi repe
 
 ### [C26-B-MSG] - Variação dos lembretes locais
 
+30/12/2026 — #329: integração local de #417 e #415 em 0d52ac7. Recorte 161/161 (lembretes, controlador, painel, entrada e descoberta do legado mínimo), preflight sem avisos e diff limpo. Sincronização posterior com 2d8e834 (#420) exclusivamente documental. Mantidas categorias originais e prova física pendente. Validar o novo SHA no GitHub antes de coordenar com UIUX um único candidato de teste via Play; sem build Android nesta etapa.
+
 29/12/2026 — #329: CI 52226968690 aprovada em af8092f (legado 211 aprovados e 10 pulos, Vite 221/221, CSP verde). Em 8ed69ee local: 154/154 focados, preflight sem avisos e build Vite verificado (859 módulos, 17 arquivos). Após integrar a main 2871493 em 9d5e3c0, 1.979/1.979 unitários aprovados. A CI anterior não certifica esta integração. Faltam CI do novo candidato e prova física dos lembretes no Galaxy via Play.
 
 29/12/2026 — C26-B-MSG em andamento: validar a recuperação de rotação inconsistente sem repetir a última frase; sem novas categorias.
