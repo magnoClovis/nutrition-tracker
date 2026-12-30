@@ -601,7 +601,8 @@
               mode === 'register' && registrationStep >= 0 && !registrationCheckpoint && React.createElement('button', {type:'button','data-registration-back':'true',onClick:()=>{setError('');setRegistrationStep(step=>Math.max(-1,step-1));},style:{minWidth:96,background:'transparent',border:'1px solid var(--border2)',color:'var(--text3)',padding:'13px',borderRadius:8,fontSize:12,cursor:'pointer',fontFamily:'inherit'}}, P.back),
               React.createElement('button', {type:'submit',disabled:loading,style:{flex:1,width:'100%',background:loading?'var(--btn-inactive)':mode==='login'?'var(--btn-ok)':'var(--btn-info)',border:'1px solid ' + (mode==='login'?'var(--btn-ok-border)':'var(--btn-info-border)'),color:loading?'var(--muted)':mode==='login'?'var(--btn-ok-text)':'var(--btn-info-text)',padding:'13px',borderRadius:8,fontSize:12,letterSpacing:1,textTransform:'uppercase',cursor:loading?'default':'pointer',fontFamily:'inherit',transition:'all 0.2s'}}, loading ? S.processing : mode==='login' ? S.loginBtn : registrationCheckpoint ? S.retryRegistration : registrationStep === 6 ? P.finish : P.continue)
             )
-          )
+          ),
+          mode === 'login' && typeof window !== 'undefined' && window.TrofiaShortcutHost?.access(React, loginLang)
         )
       );
     }
