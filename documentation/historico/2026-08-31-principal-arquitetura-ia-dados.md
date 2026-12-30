@@ -2,18 +2,19 @@
 
 ### [CI-OPT-1230] - Redução do legado, reuso e isolamento autenticado
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 30/12/2026.
-- **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge
-- **Minutos de CI:** 0 min; não iniciado
+- **Data de conclusão:** 30/12/2026.
+- **Pós-merge:** 30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.
+- **Tempo decorrido:** 2 h 14 min 39 s
+- **Minutos de CI:** 91 min 34 s (leve: 0 min 27 s; pesado: 91 min 07 s)
 - **Propósito:** reduzir revalidações sem perder a prova de integração.
 - **O que se planeja fazer:** ampliar D4/C8, auditar D5 e preparar E5 em lote único, sem ocupar a conta da UIUX.
 - **Recursos/arquivos principais envolvidos:** ci-main-integration, ci-integrated-review, ci-duration-history, ci-assertion-parity, ci-auth-lanes, ci-focused, meal-cleanup e testes de contrato.
 - **O que foi feito:** busca por evidenceScope, verifiedApp, styleOnly, identity, valueEncoded, legacyPolicy, prioritize e imports dos adaptadores em scripts, entradas, fixtures, testes e workflows. Recorte node --test de ci-*.test.js, github-workflows e meal-cleanup: 225/225, sem pulos. Cobertos desvios de base/ambiente, falha transitória, inventários diferentes, identidades conflitantes e proteção dos filhos. Sem alteração em app Web, Android, iOS ou workflows.
 - **Evidência:** auditoria local do inventário e logs de 52741085420 (mesmas specs, delta de 1486913 a 2d8e834 só documental), sem execução autenticada. Simulação de ready para #329 em memória, sem mudar draft, assumindo checkout, entradas iguais às anteriores e cadência recente: primeira consulta recusada na fase pull-request, causa não isolada; segunda aceitou 52757919490 (4.838 s prévios de Playwright, não economia). O PR de infraestrutura exige matriz completa.
 - **Alinhamento:** parcial; ganhos remotos e restauração independente não comprovados. Contagem CI-OPT preservada.
-- **PRs/commits relacionados:** base 2d8e834 após #415 e #420; lote ainda local.
+- **PRs/commits relacionados:** #422 sobre 2d8e834 após #415 e #420. Primeiro commit 927591a às 15:56:14 UTC, merge 3e55858 às 18:10:53 UTC de 30/12/2026, árvore 378f5a5 idêntica. Preflight 52792836298 e CI 52792836194 verdes na primeira tentativa: independentes, legado 211 aprovados e 10 pulos, Vite 221/221, CSP e integral; zero repetições internas. Main 52810104030 e preflight 52810104077 não entram nas métricas do PR.
 
 ### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
 

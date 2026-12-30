@@ -2,13 +2,15 @@
 
 ### [CI-OPT-1230] - Redução do legado, reuso e isolamento autenticado
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 30/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 30/12/2026.
+- **Pós-merge:** 30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.
+- **Alinhamento:** pacote integrado; impacto operacional ainda não medido. Permanecem 47/53, sem fechar itens por simulação.
 - **Propósito:** evitar validações redundantes sem perder cobertura.
 - **O que se planeja fazer:** D4/D5: identificar mais alterações elegíveis ao legado mínimo mantendo Vite integral; C8: permitir reuso verificável de árvores equivalentes em mais recortes; E5: preparar isolamento e evidências para paralelismo sem acessar a secundária. Depois testar controles negativos, revisar consumidores e medir em CI coordenada.
 - **Recursos/arquivos principais envolvidos:** scripts de seleção, integração e sessões; testes de contrato, documentação CI-OPT.
-- **O que foi feito:** pacote local sobre 2d8e834; 225/225 no recorte. Auditoria de 52741085420 encontrou as dez divergências no mínimo e as dez lacunas nos pulos revisados. Reuso ampliado sob prova e identidade de sessão unificada. Sem ativação da secundária, retirada integral, CI do lote ou economia confirmada.
+- **O que foi feito:** #422 integrado em 3e55858, 225/225 locais, preflight 52792836298 e CI integral 52792836194 verdes. Auditoria de 52741085420 encontrou as dez divergências no mínimo e as dez lacunas nos pulos revisados. Reuso ampliado sob prova e identidade de sessão unificada. Sem ativação da secundária, retirada integral ou economia confirmada.
 
 ### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
 
