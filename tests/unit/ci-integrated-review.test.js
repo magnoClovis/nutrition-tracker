@@ -70,7 +70,7 @@ test('minimum advisory compares each runtime with its own prior inventory',()=>{
   const {digest:small,fullDigest}=require('../../scripts/ci-legacy-minimum.cjs');
   for(const [key,row] of Object.entries(logs)){
     const legacy=row.runtime==='legacy';
-    const size=legacy?17:221;
+    const size=legacy?27:221;
     Object.assign(row,{expected:size,observed:size,clean:size,pending:0,reviewedSkips:[],allClean:true,
       inventoryDigest:legacy?small:fullDigest,observedIds:legacy?small:fullDigest});
     if(legacy)row.legacyPolicy='minimum';
@@ -85,7 +85,7 @@ test('minimum advisory compares each runtime with its own prior inventory',()=>{
     });
   }
   const clean=read();
-  assert.equal(clean.integrationAssertions.legacy.matched,16);
+  assert.equal(clean.integrationAssertions.legacy.matched,26);
   assert.equal(clean.integrationAssertions.vite.matched,220);
   for(const id of [21,22]){
     assert.equal(read(id).mode,'divergent');
@@ -152,7 +152,7 @@ test('ready and merge require fresh integral evidence on the same base, head and
     const policy=require('../../scripts/ci-legacy-minimum.cjs');
     const legacy=f.logs[11],vite=f.logs[12];
     Object.assign(legacy,{legacyPolicy:'minimum',inventoryDigest:policy.digest,observedIds:policy.digest,
-      expected:17,observed:17,clean:17,pending:0,allClean:true,reviewedSkips:[]});
+      expected:27,observed:27,clean:27,pending:0,allClean:true,reviewedSkips:[]});
     vite.inventoryDigest=vite.observedIds=policy.fullDigest;
     const job=f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[1];
     job.steps.push({...job.steps.at(-1),name:policy.marker});
@@ -161,7 +161,11 @@ test('ready and merge require fresh integral evidence on the same base, head and
     return job;
   };
   assert.equal(check({},minimum).mode,'integration');
-  assert.equal(check({files:['diary-screen.js']},minimum).mode,'full');
+  assert.equal(check({files:['diary-screen.js']},minimum).mode,'integration');
+  assert.equal(check({files:['diary-screen.js']},f=>{
+    minimum(f);
+    Object.assign(f.logs[11],{expected:17,observed:17,clean:17});
+  }).mode,'full');
   for(const files of [['tests/unit/metrics-screen.test.js'],['one-ui.css','tests/unit/diary-screen.test.js'],
       ['src/components/pantry-screen.js'],['src/components/metrics-screen.js']])
     assert.equal(check({files},minimum).mode,'integration');
@@ -198,6 +202,20 @@ test('ready and merge require fresh integral evidence on the same base, head and
     return jobs;
   };
   assert.equal(check({},receipt).run,1);
+  const shell=['index.html','tests/fixtures/index.legacy.html','app.js','src/App.jsx'];
+  const visual={files:[...shell,'one-ui.css','diary-screen.js','tests/smoke/i4b-add-sheet.visual.spec.js',
+    'tests/smoke/embedded-camera-hotfix.visual.spec.js','tests/unit/app-entry.test.js'],
+    docs:['documentation/estado-atual/RESUMO-STATUS.md']};
+  assert.equal(check({...visual,...ready},open).mode,'verified');
+  assert.equal(check(visual,receipt).mode,'integration');
+  assert.equal(check(visual,minimum).mode,'full');
+  for(const path of shell)assert.equal(check({files:visual.files.filter(p=>p!==path)}).mode,'full');
+  for(const path of ['scripts/ci-impact.cjs','tests/smoke/test-helpers.js','package-lock.json',
+    'firestore.rules','.github/workflows/ci.yml','tests/smoke/unknown.spec.js'])
+    assert.equal(check({files:[...visual.files,path]}).mode,'full');
+  for(const patch of [{operation:'A'},{extraHead:true},{recent:()=>false},{log:()=>''}])
+    assert.equal(check({...visual,...patch}).mode,'full');
+  assert.equal(check(visual,f=>f.logs[12].suiteSources=digest('other')).mode,'full');
   assert.equal(check({},f=>{receipt(f);f.logs[11].missing=1;}).mode,'full');
   assert.equal(check({},f=>{receipt(f)[0].conclusion='failure';}).mode,'full');
   assert.equal(check({},f=>{receipt(f)[3].steps=[];}).mode,'full');

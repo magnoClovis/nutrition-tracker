@@ -1,5 +1,24 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 30/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge
+- **Minutos de CI:** 0 min; não iniciado
+- **Propósito:** evitar fila autenticada para apresentações e preservar transportes específicos ao reduzir o clássico.
+- **O que se planeja fazer:** validar recortes públicos em Chromium, verificar o contrato legado e integrar após #422.
+- **Recursos/arquivos principais envolvidos:** ci-incremental, ci-focused, ci-legacy-minimum, ci-integrated-review e ci-main-integration; consumidores em specs, testes de contrato, relatórios e workflow CI.
+- **O que foi feito:** buscas por isPublic, publicPair, legacyDish, requireModular, legacyPolicy, minimum, digest e tamanho do inventário. Revisadas as simulações de autenticação de app-orchestration e a exclusão de credenciais no executor. Build Vite aprovado (16 arquivos), 227/227 testes de CI, workflows e limpeza. Seleção real --list 27 no clássico mínimo, 221 em cada descoberta completa. Sem alteração em app, testes de produto ou prazos.
+- **Experimentos:** no código de app da 2d8e834, quatro workers públicos em paralelo: 57/58 clássico e 56/58 Vite; falhas em initial-loading.visual.spec.js:110 móvel, primeira visibilidade antes do limite. Sinal repassado à UIUX, sem atribuir causa ao paralelismo. Limite de quatro descartado. Com dois totais, abertura e orquestração 16/16 clássico (41,354 s) e 16/16 Vite (40,134 s) simultâneos; três fixtures CSS Vite 32/32 (22,0 s). Durações Playwright locais, não tempo de CI nem economia comprovada.
+- **Alinhamento:** parcial. Sem liberação da conta secundária ou aposentadoria total. Evidência física Android e iOS não se aplica à mudança de infraestrutura.
+- **PRs/commits relacionados:** base inicial 927591a do #422; combinação local sobre 014dd43 de #421 com 9999819 integrada. Sem envio.
+- **30/12 — reuso visual:** busca por evidenceScope, presentationScope e verifiedApp no seletor, redutor e testes. O diff real 9999819→014dd43 (25 caminhos) obteve dual localmente. Testes sintéticos cobrem ready, recibo após merge e rejeição de mínimo, entradas ausentes, arquivos externos, adição, divergência de fonte, logs ausentes ou cadência inválida. 227/227 contratos e preflight sem avisos. A decisão de escopo não prova reuso remoto nem reduz o gate inicial.
+- **30/12/2026 — contraprova CSS:** dois workers totais, 58/58 Vite e 57/58 clássico, zero pulos ou instáveis, saída 1. Em initial-loading.visual.spec.js:110, mobile claro, marca visível em 0 ms (mínimo 70 ms). Sem alterar limite ou repetir a matriz. Prova isolada Chromium com HTML interrompido antes de settleAndroidBrand e rede interceptada: na 2d8e834, marca visível em ambas as entradas no Pixel 5 simulado; na d473482 (#421), oculta nas duas. Desktop visível nas quatro combinações. Confirma a diferença de proteção inicial, não o resultado do smoke combinado. Verificar o recorte afetado após integrar #421. Sem alteração na frente UIUX.
+
+- **30/12/2026 — revalidação com #421:** em ad4995b com os oito arquivos técnicos FAST, 227/227 contratos e 1/2 no recorte clássico móvel (claro 16,7 ms, mínimo 70 ms). UIUX corrigiu a origem do prazo de estabilização em 014dd43. Na combinação isolada corrigida, abertura móvel clássica 2/2 em 2,3 s, build Vite verde. Matriz CSS pública com um worker por ambiente: clássico 58/58 (134,342 s), Vite 58/58 (135,647 s), início separado por 618 ms, janela conjunta de 136,265 s pelos relatórios Playwright, sem pulos, falhas, instabilidades ou erros globais, saída 0. Não mede tempo total da CI, não usa a conta e não comprova E5.
+
 ### [CI-OPT-1230] - Redução do legado, reuso e isolamento autenticado
 
 - **Status:** concluído — **Chat:** Trofia-Principal.

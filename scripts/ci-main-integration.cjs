@@ -17,8 +17,7 @@ function reusableScope(paths,impact){
 }
 function evidenceScope(paths,before,ref,git){
   const impact=fromGit(before,ref,git);
-  // Diary flows exercise distinct legacyDish and HTTP paths in I4-B and TemporalField.
-  if(impact.screen==='diary-screen.js'&&reusableScope(paths,impact))return 'dual';
+  // The minimum now retains I4-B, ChoiceField and TemporalField transports.
   if(reusableScope(paths,impact))return ['R1','R3'].includes(impact.risk)?'minimum':'dual';
   return presentationScope(paths,before,ref,git);
 }
@@ -126,6 +125,17 @@ function presentationScope(paths,before,ref,git){
   const code=paths.filter(p=>!/^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p));
   if(!code.length)return 'other';
   const tests=/^tests\/unit\/(?:pantry|metrics|diary)-screen\.test\.js$/;
+  // Paired shell edits require BOTH full browsers before any reuse.
+  // This path cannot select a compact run or change the initial draft.
+  const shell=['index.html','tests/fixtures/index.legacy.html','app.js','src/App.jsx'];
+  const visual=new Set([...shell,'one-ui.css','i18n.js','nutrition-tracker-controller.js',
+    'nutrition-tracker.jsx','temporal-field.js','body-metrics-charts.js','ga-result-card.js',
+    'image-meal-screen.js','metrics-screen.js','diary-screen.js','pantry-screen.js',
+    'tests/smoke/embedded-camera-hotfix.visual.spec.js','tests/smoke/i4b-add-sheet.visual.spec.js',
+    'tests/unit/initial-loading.test.js','tests/unit/app-entry.test.js',
+    'tests/unit/ga-result-card.test.js','tests/unit/image-meal-screen.test.js']);
+  if(shell.every(p=>code.includes(p))&&code.every(p=>visual.has(p)||tests.test(p))&&
+    modifiedOnly(paths,before,ref,git))return 'dual';
   // These adapters are imported only by the Vite entry points. Never infer
   // that their top-level UMD implementations are Vite-only too.
   if(code.every(p=>tests.test(p)||/^src\/components\/(?:metrics|pantry)-screen\.js$/.test(p)))

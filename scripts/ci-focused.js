@@ -39,8 +39,8 @@ function run(suite, specs, project) {
 
 // Only reviewed public specs. The runtimes serve distinct ports;
 // override the default shared output and reporters before starting either.
-function verifyPublic(runtime,specs,report,list){
-  if(report.config.metadata.trofiaRuntime!==runtime || report.config.workers!==1)
+function verifyPublic(runtime,specs,report,list,workers=1){
+  if(![1,2].includes(workers)||report.config.metadata.trofiaRuntime!==runtime || report.config.workers!==workers)
     throw Error('Wrong public environment');
   const {rows,globalErrors}=require('./ci-smoke-report.cjs').analyze(report);
   if(globalErrors||rows.some(row=>!row.clean))throw Error('Public results incomplete');
@@ -72,8 +72,10 @@ async function publicPair(specs, launch, source=process.env) {
   for (const k of Object.keys(env))
     if (/NUTRITION_TEST|APPCHECK|APP_CHECK|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML|^TROFIA_E5_/i.test(k)) delete env[k];
   const single=source.TROFIA_DRAFT_RUNTIME==='vite' && require('./ci-incremental').publicCssOnly(specs);
+  // Two workers total: one per runtime, or both on isolated Vite fixtures.
+  const workers=single&&source.TROFIA_PUBLIC_WORKERS==='2'&&specs.length>1?2:1;
   const commands=(single?['vite']:['legacy','vite']).map(runtime=>[
-    ...argumentsFor(runtime,specs,undefined,1),'--reporter=list','--output=test-results/public-'+runtime
+    ...argumentsFor(runtime,specs,undefined,workers),'--reporter=list','--output=test-results/public-'+runtime
   ]);
   const results=await Promise.allSettled(commands.map(async args=>launch(args,env)));
   if (results.some(r=>r.status!=='fulfilled'||r.value!==0)) throw Error('Public matrix failed');
@@ -115,7 +117,8 @@ if (require.main === module) {
             return resolve(code);
           }
           try{
-            inventories.push(verifyPublic(runtime,specs,JSON.parse(fs.readFileSync(file,'utf8')),list));
+            inventories.push(verifyPublic(runtime,specs,JSON.parse(fs.readFileSync(file,'utf8')),list,
+              args.includes('--workers=2')?2:1));
             resolve(code);
           }catch(error){reject(error);}
         });

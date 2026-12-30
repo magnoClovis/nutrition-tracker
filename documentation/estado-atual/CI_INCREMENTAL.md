@@ -1,5 +1,13 @@
 # CI incremental do Trofia
 
+### CI-OPT-FAST — recortes em validação local, 30/12/2026
+
+Lote visual com as quatro entradas pareadas (index.html, tests/fixtures/index.legacy.html, app.js, src/App.jsx) e somente arquivos modificados da lista de apresentação: primeira matriz dupla completa. Em ready e main, permitir conferir o comprovante dessa mesma integral; nunca aceitar mínimo nesse lote. Falta de evidência, divergência ou prazo vencido volta à integral. Não muda execuções em andamento.
+
+Em draft, título ou cor de tema literais passam pelos mesmos fluxos de abertura e orquestração simulada sem conta. Alteração apenas em one-ui.css (opcionais: contratos unitários das três telas e registros de estado/histórico, somente arquivos modificados na base integrada) usa cinco specs públicas: abertura, cadastro progressivo, câmera e duas folhas de refeição. Exigir descoberta e IDs completos em cada ambiente. Mistura com código, arquivo removido, modificação de modo ou histórico incerto volta à integral. Não usar a amostra para aprovar merge.
+
+No executor público, dois workers no total: um por ambiente simultâneo, ou dois no conjunto isolado de múltiplas fixtures Vite. Nunca usar esse limite para testes com conta. A revisão preserva os dois jobs, Vite completo e CSP. Consultar CI_OPT_LEGADO sobre o inventário de 27, que substitui o de 17 no candidato.
+
 ### CI-OPT-1230 — integrado em 30/12/2026
 
 30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.

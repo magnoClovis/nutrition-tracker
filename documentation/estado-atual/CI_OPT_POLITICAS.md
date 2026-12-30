@@ -1,5 +1,13 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### CI-OPT-FAST — 30/12/2026
+
+C8: presentationScope aceita como dual o lote visual pareado com caminhos conhecidos e modo 100644 M. O consumidor ci-legacy-minimum exige minimum, portanto não compacta esse lote. Reuso continua condicionado a inventários, entradas, ambiente, jobs, base, árvore e cadência. Sem alteração em permissões ou ativação da conta secundária.
+
+Candidato local: dois workers públicos no total. Quatro descartados após falhas no primeiro quadro móvel em ambos os ambientes. Para CSS e título, consultar CI_INCREMENTAL. Para o Diário e seus ramos distintos de transporte, consultar CI_OPT_LEGADO. Não confundir testes públicos simultâneos com E5 autenticado; a conta secundária permanece inativa.
+
+Com dois workers o conjunto CSS também detectou a primeira pintura antecipada no clássico (57/58; Vite 58/58). Não atribuir a falha exclusivamente à concorrência. Com a correção de estabilização do #421 em 014dd43 e FAST, o conjunto público passou 116/116 sem pulos ou repetições instáveis. Evidência local, sem promoção da conta secundária ou conclusão da CI remota.
+
 ### CI-OPT-1230 — integrado em 30/12/2026
 
 30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.

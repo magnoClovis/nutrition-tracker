@@ -1,5 +1,18 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
+
+- **Complemento planejado (30/12):** reconhecer lotes visuais com entradas pareadas na revisão e na main, somente com prova integral dupla da mesma árvore e sem reduzir o primeiro gate. Validar regressões e exclusões localmente e depois no remoto.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 30/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir espera sem sacrificar os fluxos específicos do carregador clássico.
+- **O que se planeja fazer:** restringir o draft de CSS a recorte público, paralelizar trabalhos sem conta, proteger os ramos de IA no mínimo, ampliar a seleção delimitada e validar inventário, contratos e retornos à integral antes de integração.
+- **Recursos/arquivos principais envolvidos:** ci-incremental, ci-focused, ci-legacy-minimum, ci-main-integration, testes de CI e documentação operacional.
+- **O que foi feito:** seleção pública sem conta para drafts de título/cor e CSS delimitados, dois workers totais, mínimo com 27 entradas para incluir os seis cenários de transporte nas duas telas. 227/227 contratos e build local verdes. Piloto de quatro workers rejeitado. Sem promoção remota.
+- **Contraprova:** após 115/116 na base, #421 corrigido em 014dd43 com os oito arquivos técnicos FAST passou 2/2 na abertura móvel clássica e 116/116 no recorte público simultâneo. Ainda falta integração na main e validação remota do pacote.
+
 ### [CI-OPT-1230] - Redução do legado, reuso e isolamento autenticado
 
 - **Status:** concluído — **Chat:** Trofia-Principal.

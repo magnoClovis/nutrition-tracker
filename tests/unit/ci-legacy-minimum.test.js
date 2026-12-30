@@ -91,7 +91,7 @@ function git(files,extra=[]){
   };
 }
 test('ordinary PR and exact integration can use minimum; shared contracts stay full',()=>{
-  for(const file of ['one-ui.css','pantry-screen.js','metrics-screen.js']){
+  for(const file of ['one-ui.css','pantry-screen.js','metrics-screen.js','diary-screen.js']){
     const read=git([file,'documentation/estado-atual/RESUMO-STATUS.md']);
     assert.equal(scope(env,event,read),'minimum');
     assert.equal(scope({...env,GITHUB_EVENT_NAME:'push',GITHUB_REF:'refs/heads/main'},
@@ -100,7 +100,7 @@ test('ordinary PR and exact integration can use minimum; shared contracts stay f
       assert.equal(scope({...env,...delta},event,read),'full');
     assert.equal(scope(env,event,git([file],['app.js'])),'full');
   }
-  for(const file of ['index.html','app.js','diary-screen.js','tests/smoke/app.smoke.spec.js','firestore.rules',
+  for(const file of ['index.html','app.js','tests/smoke/app.smoke.spec.js','firestore.rules',
     'tests/smoke/i4b-add-sheet.visual.spec.js','tests/smoke/temporal-field.visual.spec.js',
     'package.json','tests/fixtures/index.legacy.html','.github/workflows/ci.yml','src/App.jsx'])
     assert.equal(scope(env,event,git([file])),'full');
@@ -118,6 +118,16 @@ test('screen contracts alone and with CSS use minimum, never mixed runtime chang
     assert.equal(scope(env,event,git(['src/components/pantry-screen.js',other])),'full');
   for(const file of ['metrics-screen.js','pantry-screen.js','diary-screen.js'])
     assert.equal(scope(env,event,git(['one-ui.css',file])),'full');
+});
+test('a new legacyDish branch cannot be left outside the reviewed pair',()=>{
+  const {checkTransport}=require('../../scripts/ci-legacy-minimum.cjs');
+  const list=projects=>({errors:[],suites:[{specs:[{file:'example.spec.js',id:'case',line:2,
+    tests:projects.map(projectId=>({projectId,status:'skipped',results:[]}))}]}]});
+  const both=list(['mobile-chromium','desktop-chromium']);
+  const read=()=>'\ntest\nlegacyDish: true';
+  checkTransport(both,both,read);
+  assert.throws(()=>checkTransport(both,list(['desktop-chromium']),read),/Uncovered/);
+  assert.throws(()=>checkTransport(both,both,()=> 'legacyDish'),/Uncovered/);
 });
 test('minimum does not refresh the audit deadline',()=>{
   const {decide}=require('../../scripts/ci-periodic.cjs');
