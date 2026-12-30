@@ -215,16 +215,18 @@
     if (!document.documentElement.classList.contains('android-brand-pending')) return;
     var layer = document.getElementById('loading');
     var mark = layer.querySelector('.initial-loading-mark');
-    var previous = '', stableSince = 0;
+    var previous = '', stableSince = 0, firstFrame;
     function frame(now){
       if (!mark.isConnected) return;
+      // A late first paint must not consume the geometry budget before any sample.
+      if (firstFrame === undefined) firstFrame = now;
       var rect = layer.getBoundingClientRect();
       var geometry = [rect.top, rect.left, rect.width, rect.height].join(',');
       if (geometry !== previous) {
         previous = geometry;
         stableSince = now;
       }
-      if (now - stableSince < 100 && now - window.initialLoadingStartedAt < 300) {
+      if (now - stableSince < 100 && now - firstFrame < 300) {
         requestAnimationFrame(frame);
         return;
       }

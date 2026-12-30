@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '../..');
 const sources = [
@@ -10,6 +11,34 @@ const sources = [
 ];
 
 for (const [label, file] of sources) {
+  test(`${label}: measures Android stability from the first rendered frame even after a stalled parser`, () => {
+    const source = fs.readFileSync(file, 'utf8');
+    const script = source.match(/\(function settleAndroidBrand\(\)[\s\S]*?\}\)\(\);/)[0];
+    for (const offset of [0, 320]) {
+      let next, height, visible = false;
+      const layer = {
+        querySelector: () => ({ isConnected: true }),
+        getBoundingClientRect: () => ({ height }),
+      };
+      vm.runInNewContext(script, {
+        window: { initialLoadingStartedAt: 0 },
+        requestAnimationFrame: callback => { next = callback; },
+        document: {
+          getElementById: () => layer,
+          documentElement: { classList: {
+            contains: () => true,
+            remove: name => { visible = name === 'android-brand-pending'; },
+          } },
+        },
+      });
+      for (const elapsed of [0, 35, 70, 169, 170]) {
+        height = elapsed < 35 ? 619.2 : elapsed < 70 ? 551 : 600;
+        next(offset + elapsed);
+        assert.equal(visible, elapsed === 170);
+      }
+    }
+  });
+
   test(`${label}: renders the approved branded startup layer`, () => {
     const source = fs.readFileSync(file, 'utf8');
 
