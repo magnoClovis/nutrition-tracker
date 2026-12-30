@@ -42,17 +42,17 @@
    * @param {Function} dependencies.SliderField Native-semantic continuous value control.
    * @returns {Object} Controlled Diary component API and meal-ordering helper.
    */
-  function createDiaryScreen({ React, pickLang, sortLocaleForLang, localeForLang, addDays, monthDays, shiftMonth, calendarMonthStats, Ring, Bar, GaResultCard, ChoiceField, SearchableChoiceField, CheckboxField, SliderField, collectValidMealEvaluationGroups }) {
+  function createDiaryScreen({ React, TemporalField, pickLang, sortLocaleForLang, localeForLang, addDays, monthDays, shiftMonth, calendarMonthStats, Ring, Bar, GaResultCard, ChoiceField, SearchableChoiceField, CheckboxField, SliderField, collectValidMealEvaluationGroups }) {
     if (!React || typeof React.createElement !== "function"
       || typeof pickLang !== "function" || typeof sortLocaleForLang !== "function"
       || typeof localeForLang !== "function" || typeof addDays !== "function"
       || typeof monthDays !== "function" || typeof shiftMonth !== "function"
       || typeof calendarMonthStats !== "function" || typeof Ring !== "function"
       || typeof Bar !== "function" || typeof GaResultCard !== "function"
-      || typeof ChoiceField !== "function" || typeof SearchableChoiceField !== "function"
+      || typeof TemporalField !== "function" || typeof ChoiceField !== "function" || typeof SearchableChoiceField !== "function"
       || typeof CheckboxField !== "function" || typeof SliderField !== "function"
       || typeof collectValidMealEvaluationGroups !== "function") {
-      throw new TypeError("DiaryScreen requires React, i18n/date/calendar helpers, Ring, Bar, GaResultCard, ChoiceField, SearchableChoiceField, CheckboxField, SliderField, and meal evaluation groups");
+      throw new TypeError("DiaryScreen requires React, i18n/date/calendar helpers, Ring, Bar, GaResultCard, TemporalField, ChoiceField, SearchableChoiceField, CheckboxField, SliderField, and meal evaluation groups");
     }
 
     const inp = { width: "100%", background: "var(--input)", border: "1px solid var(--border2)", color: "var(--text2)", padding: "9px 12px", borderRadius: 6, fontSize: 14, fontFamily: "inherit", boxSizing: "border-box", outline: "none", marginTop: 3 };
@@ -97,6 +97,29 @@
         .map(category => category.meal);
     }
 
+    function timeField({ uiText, registerBackHandler, backHandlerPriority }, props) {
+      return React.createElement(TemporalField, {
+        nested: true, registerBackHandler, backHandlerPriority,
+        label: uiText("Horário", "Time", "Hora"),
+        title: uiText("Escolher horário", "Choose time", "Elegir hora"),
+        hourLabel: uiText("Hora", "Hour", "Hora"),
+        minuteLabel: uiText("Minutos", "Minutes", "Minutos"),
+        increaseHourLabel: uiText("Aumentar hora", "Increase hour", "Aumentar hora"),
+        decreaseHourLabel: uiText("Diminuir hora", "Decrease hour", "Disminuir hora"),
+        increaseMinuteLabel: uiText("Aumentar minutos", "Increase minutes", "Aumentar minutos"),
+        decreaseMinuteLabel: uiText("Diminuir minutos", "Decrease minutes", "Disminuir minutos"),
+        editHourLabel: uiText("Digitar hora", "Type hour", "Escribir hora"),
+        editMinuteLabel: uiText("Digitar minutos", "Type minute", "Escribir minuto"),
+        nowLabel: uiText("Agora", "Now", "Ahora"),
+        cancelLabel: uiText("Cancelar", "Cancel", "Cancelar"),
+        confirmLabel: uiText("Confirmar", "Confirm", "Confirmar"),
+        backspaceLabel: uiText("Apagar dígito", "Delete digit", "Borrar dígito"),
+        invalidHourLabel: uiText("Digite um valor de 0 a 23.", "Enter a value from 0 to 23.", "Escribe un valor de 0 a 23."),
+        invalidMinuteLabel: uiText("Digite um valor de 0 a 59.", "Enter a value from 0 to 59.", "Escribe un valor de 0 a 59."),
+        ...props
+      });
+    }
+
     function renderCreateMenu(props) {
       const h = React.createElement;
       const { uiText: t, MEALS = [], mealLabel = m => m, createMeal = MEALS[0], createTime = "",
@@ -130,7 +153,6 @@
           h("small", null, when, " · ", mealLabel(item.meal)),
           h("strong", null, name), h("span", null, item.kcal, " kcal"));
       }
-      const timeLabel = t("Horário", "Time", "Hora");
       return h(React.Fragment, null,
         h("div", { "data-create-menu-backdrop": "true", "aria-hidden": true, onClick: close }),
         h("section", { id: "diary-create-menu", role: "dialog", "aria-modal": true, "data-diary-create-menu": props.isMobileView ? "sheet" : "popover",
@@ -147,9 +169,8 @@
               onChange: onCreateMeal, disabled: busy || !MEALS.length,
               closeLabel: t("Fechar seletor", "Close selector", "Cerrar selector")
             }),
-            h("label", null, (createTime || props.lang === "en") && h("span", null, t("Às", "At", "A las")), createTime || t("Agora", "Now", "Ahora"), " ▾",
-              h("input", { type: "time", "aria-label": timeLabel, value: createTime, disabled: busy,
-                onClick: e => { if (e.isTrusted && e.currentTarget.showPicker) e.currentTarget.showPicker(); }, onChange: e => onCreateTime(e.target.value) })),
+            timeField(props, { id: "log-time", className: "log-time", value: createTime, disabled: busy,
+              placeholder: t("Agora", "Now", "Ahora"), onChange: onCreateTime }),
             createTime && h("button", { type: "button", disabled: busy, onClick: () => onCreateTime("") }, t("Agora", "Now", "Ahora"))),
           h("button", { ...route("image"), className: "log-photo" },
             h("span", null, icon("M4 8h3l2-3h6l2 3h3v11H4z", { cx:12, cy:13, r:3.5 })),
@@ -210,11 +231,12 @@
           setDraft(null);
           return;
         }
-        const form = editor.current.form;
+        const control = action === "time" ? editor.current.querySelector("[data-temporal-field-trigger]") : editor.current;
+        const form = control.form;
         const card = form.closest("details");
         const reset = () => { if (!card.open) setDraft(null); };
         card?.addEventListener("toggle", reset);
-        editor.current.focus({ preventScroll: true });
+        control.focus({ preventScroll: true });
         form.scrollIntoView({ block: "nearest" });
         return () => card?.removeEventListener("toggle", reset);
       }, [action]);
@@ -249,7 +271,9 @@
           h("strong", null, remove ? uiText("Excluir a refeição inteira?", "Delete entire meal?", "¿Eliminar toda la comida?") : names[action]),
           h("span", null, mealLabel(meal), " · ", entries.length, " ",
             entries.length === 1 ? uiText("item", "item", "elemento") : uiText("itens", "items", "elementos")),
-          action === "time" && h("input", { ...field, type: "time" }),
+          action === "time" && h("div", { ref: editor }, timeField(diary, {
+            value: field.value, onChange: value => setDraft({ ...draft, value })
+          })),
           action === "move" && h("select", field,
             h("option", { value: "", disabled: true }, names.move),
             MEALS.filter(m => m !== meal).map(m => h("option", { key: m, value: m }, mealLabel(m)))),
@@ -605,8 +629,7 @@
             "aria-label": title + " (ml)", value: draft, onChange: e => setDraft(e.target.value) }), " ml"),
           h("button", { type: "button", disabled: valid && amount >= 2000, onClick: () => step(50), "aria-label": "+50 ml" }, "+")),
         h("small", null, valid ? uiText("Passos de 50 ml", "Steps of 50 ml", "Pasos de 50 ml") : "1 – 2000 ml"),
-        entry ? h("label",{className:"water-edit-time"},uiText("Horário","Time","Hora"),
-          h("input",{type:"time",value:time,onChange:e=>setTime(e.target.value)})) :
+        entry ? timeField(diary, { className: "water-edit-time", value: time, onChange: setTime }) :
         h("label", { className: "water-save" },
           h("input", { type: "checkbox", checked: save, onChange: e => setSave(e.target.checked) }),
           h("span", null, uiText("Salvar como medida rápida", "Save as my quick amount", "Guardar como medida rápida"),
@@ -672,12 +695,8 @@
       return h(DiarySheet, { close, trigger: "[data-log-supplement]", kind: "supplements", uiText,
         title: uiText("Registrar suplemento", "Log a supplement", "Registrar suplemento") },
         h("div", { className: "dose-time" },
-          time === null ? h("button", { type: "button", onClick: () => setTime(new Date().toTimeString().slice(0, 5)) },
-            now, h("span", { "aria-hidden": true }, "▾"))
-          : h(React.Fragment, null, h("span", null, uiText("Às", "At", "A las")),
-            h("input", { type: "time", autoFocus: true, value: time,
-            "aria-label": uiText("Horário", "Time", "Hora"), onChange: e => setTime(e.target.value) }),
-            h("button", { type: "button", onClick: () => setTime(null) }, now))),
+          timeField(diary, { value: time || "", placeholder: now, onChange: setTime }),
+          time !== null && h("button", { type: "button", onClick: () => setTime(null) }, now)),
         suppPantry.length > 6 && h("input", { type: "search", value: query,
           placeholder: uiText("Buscar suplemento", "Search supplement", "Buscar suplemento"),
           "aria-label": uiText("Buscar suplemento", "Search supplement", "Buscar suplemento"),

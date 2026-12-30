@@ -288,7 +288,16 @@ test.describe('I4-B Add sheet orchestration', () => {
       const menu = page.locator('[data-diary-create-menu]');
       await menu.locator('#log-destination-trigger').click();
       await menu.getByRole('option', {name: 'Almoço', exact: true}).click();
-      await menu.locator('input[type="time"]').fill('12:35');
+      const timeTrigger = menu.locator('#log-time-trigger');
+      await timeTrigger.click();
+      for (const [part, digits] of [['hour', '12'], ['minute', '35']]) {
+        await menu.locator('[data-temporal-field-segment="' + part + '"] [data-temporal-field-value]').click();
+        const keypad = menu.locator('[data-numeric-keypad]');
+        for (const name of digits) await keypad.getByRole('button', { name, exact: true }).click();
+        await keypad.locator('[data-numeric-keypad-confirm]').click();
+      }
+      await menu.locator('[data-temporal-field-confirm]').click();
+      await expect(timeTrigger).toContainText('12:35');
       await menu.locator('.log-recent button').filter({hasText: marker}).click();
       await expect(menu).toBeHidden();
       await expect.poll(async () => {

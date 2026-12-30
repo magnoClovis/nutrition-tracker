@@ -15,6 +15,10 @@ for (const [label, file] of sources) {
 
     assert.match(source, /id="loading" role="status" aria-live="polite" aria-atomic="true"/);
     assert.match(source, /class="initial-loading-mark"/);
+    const guard = source.indexOf("classList.add('android-brand-pending')");
+    assert.ok(guard >= 0 && guard < source.indexOf('class="initial-loading-mark"'));
+    assert.match(source, /\.android-brand-pending \.initial-loading-mark\{visibility:hidden;animation-play-state:paused\}/);
+    assert.ok(source.includes("classList.remove('android-brand-pending')"));
     const artwork = source.split('class="initial-loading-mark"')[1].split('</svg>')[0];
     const curves = svg => Array.from(svg.matchAll(/<path[^>]* d="([^"]+)"/g), m => m[1]);
     const master = fs.readFileSync(path.join(root, 'assets/brand/trofia-wordmark-claro.svg'), 'utf8');

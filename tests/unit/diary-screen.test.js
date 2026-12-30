@@ -22,6 +22,7 @@ function GaResultCard({ result, onAdd, evaluateMealItems }) {
   );
 }
 
+function TemporalField() { return null; }
 function ChoiceField() {
   return null;
 }
@@ -290,6 +291,7 @@ function contractTest(name, callback) {
         Ring,
         Bar,
         GaResultCard,
+        TemporalField,
         ChoiceField,
         SearchableChoiceField,
         CheckboxField,
@@ -1288,7 +1290,7 @@ contractTest("RV-09 keeps context, routes and recent actions distinct on mobile"
   const menu = render();
   const options = findNodes(menu, n => n.props?.["data-create-menu-option"]);
   findNodes(menu, n => n.props?.id === "log-destination")[0].props.onChange("Dinner");
-  findNodes(menu, n => n.props?.type === "time")[0].props.onChange({target:{value:"12:30"}});
+  findNodes(menu, n => n.type === TemporalField && n.props?.id === "log-time")[0].props.onChange("12:30");
   options.forEach(n => n.props.onClick());
   const cards = view => findNodes(view, n => n.props?.className === "log-recent");
   findNodes(cards(menu)[0], n => n.type === "button")[0].props.onClick();

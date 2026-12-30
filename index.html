@@ -2,13 +2,14 @@
 <html lang="pt">
 <head>
   <meta charset="UTF-8"/>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-6RE1AqpFWHBdzc1+qf0yZsPiDOHH5DTojvE4pFLunzQ=' 'sha256-ZIpCStsUDki8ovY5+M6lUa4BvEBdZAzghzww6dWL0Pc=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://apis.google.com/js/api.js https://apis.google.com/_/scs/; style-src 'self' 'sha256-bNTTGKjFRAvj+XH/2fBkzw4adRW/PLh4wPpwUlh0ttY='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.google.com/images/cleardot.gif; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://apis.google.com/js/gen_204 https://trofia-ai-proxy.cmagno-dev.workers.dev https://europe-southwest1-nutrition-tracker-780b3.cloudfunctions.net https://world.openfoodfacts.org; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://nutrition-tracker-780b3.firebaseapp.com; worker-src 'self' blob:; manifest-src 'self'"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-hhSj/Z+RX7uGiP/YQqG4phq2rBrN2T6THek7jGRZz+s=' 'sha256-Gvw39CgX4g4Xi5KxCdKb+Jjf2PZjYgd4qqG0Hzn8rMQ=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://apis.google.com/js/api.js https://apis.google.com/_/scs/; style-src 'self' 'sha256-KqdabU/76WRvJij+2UNZAlVbmYCWs4qs10KtwlXZdRk='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.google.com/images/cleardot.gif; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://firebaseinstallations.googleapis.com https://www.google.com/recaptcha/ https://apis.google.com/js/gen_204 https://trofia-ai-proxy.cmagno-dev.workers.dev https://europe-southwest1-nutrition-tracker-780b3.cloudfunctions.net https://world.openfoodfacts.org; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://nutrition-tracker-780b3.firebaseapp.com; worker-src 'self' blob:; manifest-src 'self'"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
   <meta name="mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="theme-color" content="#124434"/>
   <script>
+    if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android-brand-pending');
     // Apply I3 before styles or body content can be painted.
     (function(){
       var root=document.documentElement;
@@ -85,6 +86,7 @@
       background:#102b28 linear-gradient(168deg,#103c35,#102b28,#101e1c);
       color:#fff9de;--leaf:#abd975;--dot:#d99a3b;
     }
+    .android-brand-pending .initial-loading-mark{visibility:hidden;animation-play-state:paused}
     .initial-loading-mark{width:min(100vw,520px,200vh);animation:brandBreath 1.36s ease-in-out infinite}
     .initial-loading-mark svg{display:block;width:100%;height:auto;fill:currentColor}
     .brand-leaf{fill:var(--leaf)}
@@ -231,11 +233,9 @@
   // Android can dispatch successive window inset changes on a cold start.
   // Paint the gradient immediately, then reveal the mark at its settled centre.
   (function settleAndroidBrand(){
-    if (!/Android/i.test(navigator.userAgent)) return;
+    if (!document.documentElement.classList.contains('android-brand-pending')) return;
     var layer = document.getElementById('loading');
     var mark = layer.querySelector('.initial-loading-mark');
-    mark.style.visibility = 'hidden';
-    mark.style.animationPlayState = 'paused';
     var previous = '', stableSince = 0;
     function frame(now){
       if (!mark.isConnected) return;
@@ -249,8 +249,7 @@
         requestAnimationFrame(frame);
         return;
       }
-      mark.style.removeProperty('visibility');
-      mark.style.removeProperty('animation-play-state');
+      document.documentElement.classList.remove('android-brand-pending');
     }
     requestAnimationFrame(frame);
   })();
