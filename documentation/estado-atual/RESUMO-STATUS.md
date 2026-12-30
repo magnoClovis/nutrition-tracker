@@ -87,16 +87,17 @@
 - **Data de conclusão:** não concluído.
 - **Propósito:** Validar telefones e exclusões, traduções, recuperação e reabertura.
 - **O que se planeja fazer:** Executar recortes, conferir consumidores e lacunas físicas.
-- **O que foi feito:** 80/80 unitários e percurso em Chromium nos dois carregadores. #417, execução 52586121939 bloqueada antes da restauração de refeição no legado. Proteção local da limpeza validada offline, sem comprovação de recuperação da conta. Pendentes CI, sessão autenticada e aparelho.
+- **O que foi feito:** 80/80 unitários e percurso em Chromium nos dois carregadores. Após 52586121939, recorte autenticado clássico 2/2; em 52666596698 legado verde e Vite 208/221. Ajuste do leitor IndexedDB: 20/20 unitários e 15/15 no recorte Vite autenticado (30/12). Não comprova recuperação dos dados anteriores, menu real no iPhone nem publicação.
 - **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
 
 ### [ATALHO-WEB-J] - Integração, publicação e documentação
 
-- **Status:** não iniciado — **Chat:** Trofia-Principal.
-- **Data de início:** não iniciado.
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
 - **Data de conclusão:** não concluído.
 - **Propósito:** Conferir CI integrada, Pages, registros e pendências de prova física.
 - **O que se planeja fazer:** Reunir evidências e métricas sem dispensar gates.
+- **O que foi feito:** #417 em revisão técnica sobre 17ede19. Nova integral, merge e Pages pendentes.
 - **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
 
 ### [RV-39.01] - Suplementos sem sobreposição

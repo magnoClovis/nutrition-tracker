@@ -32,6 +32,32 @@ for (const port of [8765,8766]) {
     };
     return {calls,isolated,options};
   }
+  if (port === 8766) {
+    function encoded(uid, duplicate = false) {
+      const result = state(uid);
+      const db = result.origins[0].indexedDB[0];
+      db.name = 'firebaseLocalStorageDb';
+      db.stores[0].name = 'firebaseLocalStorage';
+      db.stores[0].records = [{valueEncoded:{o:[
+        {k:'fbase_key',v:'firebase:authUser:test'},
+        {k:'value',v:{o:[{k:'uid',v:uid},{k:'email',v:email},{k:'optional',v:{v:'undefined'}},
+          ...(duplicate ? [{k:'uid',v:uid}] : [])]}}
+      ]}}];
+      return result;
+    }
+    test('Vite verifies encoded IndexedDB on registration and restoration',async()=>{
+      const {calls,isolated,options}=fixture();
+      isolated.storageState=options.context.storageState=async()=>encoded('first');
+      await isolateCleanup(options);
+      assert.deepEqual(calls,['write','close original','prepare','restore','closed']);
+    });
+    for(const duplicate of [true,false]) test('Vite blocks '+(duplicate?'duplicate UID':'different encoded account'),async()=>{
+      const {calls,isolated,options}=fixture();
+      isolated.storageState=async()=>encoded(duplicate?'first':'other',duplicate);
+      await assert.rejects(isolateCleanup(options),/cleanup-(account-changed|session-unverified)/);
+      assert.deepEqual(calls,['closed']);
+    });
+  }
   test(port+' cleanup survives loss of the original session',async()=>{
     const {calls,options}=fixture();
     await isolateCleanup(options);

@@ -14,6 +14,10 @@ Pendentes: CI integral, sessão restaurada e Configurações autenticadas, confi
 
 ## Incidente na validação do #417 — 29/12/2026
 
+Seguimento em 30/12: autorizado reutilizar a conta primária descartável, não presumir restauração histórica. Legado local 2/2, lease 52666394395. Em 17ac108, preflight 52666596627 e legado aprovados. Vite 52666596698 (job 163005027888): 208/221. Doze falhas em meal-cleanup-session-unverified e uma em desktop-shell.visual.spec.js:87 durante splash-hide, sem causa comprovada para esta última.
+
+Busca por mealFixture, meal-cleanup, identity e valueEncoded: seis fluxos × dois projetos; o Playwright pode codificar todo o registro IndexedDB por um campo opcional undefined. Falha reproduzida antes e corrigida depois em Chromium sintético, sem inspecionar sessões privadas. A fixture projeta somente UID e e-mail para o verificador existente, rejeitando campos ambíguos. Sem mudar o aplicativo, o executor E5, prazos ou política de retry. 20/20 unitários, build Vite e recorte coordenado 15/15 em 6,1 min (preparação, doze fluxos e geometria nos dois projetos). Não comprova o formato exato no runner nem dispensa o gate remoto.
+
 Contraprova independente do incidente: em Chromium offline a perda do registro sintético de autenticação no IndexedDB do cenário preservou a identidade do contexto separado de limpeza. Não comprova recuperação do estado remoto.
 
 Na revisão de Configurações, a busca por TrofiaShortcutHost, createSettingsPanel, window.open e openUrl identificou um objeto local chamado window que ocultava o guia em settings-panel.js, compartilhado por app.js e src/App.jsx. O teste em scripts/check-shortcut-guide.cjs reproduziu a falta do botão após Pular. Removido o objeto intermediário, preservando a chamada injetada do feedback. 28/28 unitários de painel e elegibilidade, build Vite, entrada nos dois carregadores e painel React isolado com sessão simulada passaram, inclusive reabertura e retorno de foco. Não equivale a login real ou teste físico.
