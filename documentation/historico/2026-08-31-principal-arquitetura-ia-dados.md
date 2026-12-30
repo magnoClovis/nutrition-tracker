@@ -1,5 +1,21 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [ATALHO-WEB] - Guia de atalho no iPhone
+
+- **Status:** em andamento.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** em apuração até o merge.
+- **Propósito:** facilitar o acesso pelo navegador sem instalar um app.
+- **O que se planeja fazer:** integrar R3 aprovada, validar os consumidores e registrar as provas conforme ATALHO-WEB.md.
+- **Recursos/arquivos principais envolvidos:** login, configurações, arranque e persistência Web local.
+- **O que foi feito:** recebidas matriz Nativo, critérios QA e aprovação das prévias UIUX R3. Integração local em ambos os carregadores, 80/80 unitários direcionados, build Vite e guia offline nos dois carregadores aprovados. Evidências e limitações em ATALHO-WEB.md.
+- **Alinhamento:** pendente.
+- **PRs/commits relacionados:** #417, 28cd04c, 52586121939 (falha na limpeza da refeição), 52586122000 (verde), integração local f969ad2 com #418. Ver ATALHO-WEB.md para a prova isolada da proteção de limpeza.
+- **30/12/2026:** reuso autorizado da conta primária, legado 2/2 local. Em 17ac108, preflight 52666596627 e legado verdes; Vite 208/221 em 52666596698. Leitura de identidade codificada ajustada só na fixture, 20/20 unitários e recorte Vite autenticado 15/15 em 6,1 min, lease 52679993681 encerrado. Integral pendente.
+- **29/12/2026 — contraprova local:** após 522542c, reproduzida e corrigida ausência do link no painel compartilhado. 28/28 unitários, build Vite e guia offline aprovados. Sessão simulada; sem envio, prova física ou uso da conta.
+
 ### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
 
 29/12/2026 — Integrado em 2871493 às 02:00:04 UTC, árvore 5bda124 idêntica ao candidato. #413 em 9a02b22 sobre 13e36e9. Preflight 52417621454 aprovado em 31 s e CI 52417621442 verde na primeira tentativa em 87 min 04 s. Legado 211 aprovados e 10 pulos (36,4 min), Vite 221/221 (45,4 min), CSP e integral verdes. Sem repetição de cenário nos dois ambientes. Não comprova recuperação real B5, reuso C8 nem paralelismo E5. Preflight da main 52429556912 aprovado em 28 s.

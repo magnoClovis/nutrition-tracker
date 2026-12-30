@@ -39,6 +39,11 @@ as `authenticated-fixture-restore-failed:<step>`, without the fixture value.
 Each comma-separated path uses one-based action indices, not counts. For example,
 `2.1,2.3` denotes failures in children 1 and 3 of the second restoration action.
 
+In authenticated-flows, await mealFixture registration before the first fixture write.
+The cleanup context uses the existing setup state, not the scenario's mutable
+storage. It opens its page only after the scenario page closes. Identity or
+restoration errors block reuse; never infer recovery from a subsequent green case.
+
 ## One-time setup
 
 ```powershell
