@@ -286,7 +286,8 @@ test('isolated camera geometry and meal sheets use only public projects in draft
 test('public pair isolates output, drops credentials, waits for both and propagates failures',async()=>{
   const {publicPair}=require('../../scripts/ci-focused');
   const started=[];
-  const env={NUTRITION_TEST_EMAIL:'dummy',TROFIA_CI_APP_CHECK_TOKEN:'dummy',PLAYWRIGHT_JSON_OUTPUT_FILE:'x'};
+  const env={NUTRITION_TEST_EMAIL:'dummy',TROFIA_CI_APP_CHECK_TOKEN:'dummy',PLAYWRIGHT_JSON_OUTPUT_FILE:'x',
+    TROFIA_E5_REFERENCE_SHA256:'stub',NUTRITION_TEST_SECONDARY_PASSWORD:'stub'};
   await publicPair([splash],async(args,clean)=>{
     assert.deepEqual(clean,{TROFIA_PUBLIC_SMOKE:'1'});
     assert.ok(args.includes('--workers=1') && args.includes('--no-deps'));

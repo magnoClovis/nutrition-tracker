@@ -27,8 +27,7 @@ function run(suite, specs, project) {
   const args = argumentsFor(suite, specs, project,Number(process.env.TROFIA_PUBLIC_WORKERS || 2));
   const publicOnly = specs.every(require('./ci-incremental').isPublic);
   const env = {...process.env};
-  delete env.NUTRITION_TEST_SECONDARY_EMAIL;
-  delete env.NUTRITION_TEST_SECONDARY_PASSWORD;
+  for(const key of Object.keys(env))if(/^(TROFIA_E5_|NUTRITION_TEST_SECONDARY_)/i.test(key))delete env[key];
   if (publicOnly) {
     env.TROFIA_PUBLIC_SMOKE = '1';
     for (const key of ['NUTRITION_TEST_EMAIL', 'NUTRITION_TEST_PASSWORD', 'FIREBASE_APPCHECK_DEBUG_TOKEN', 'TROFIA_CI_APP_CHECK_TOKEN']) delete env[key];
@@ -71,7 +70,7 @@ async function publicPair(specs, launch, source=process.env) {
     typeof s==='string' && require('./ci-incremental').isPublic(s))) throw Error('Public specs required');
   const env = {...source,TROFIA_PUBLIC_SMOKE:'1'};
   for (const k of Object.keys(env))
-    if (/NUTRITION_TEST|APPCHECK|APP_CHECK|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML/i.test(k)) delete env[k];
+    if (/NUTRITION_TEST|APPCHECK|APP_CHECK|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML|^TROFIA_E5_/i.test(k)) delete env[k];
   const single=source.TROFIA_DRAFT_RUNTIME==='vite' && require('./ci-incremental').publicCssOnly(specs);
   const commands=(single?['vite']:['legacy','vite']).map(runtime=>[
     ...argumentsFor(runtime,specs,undefined,1),'--reporter=list','--output=test-results/public-'+runtime
