@@ -1,5 +1,15 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-1230] - Redução do legado, reuso e isolamento autenticado
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 30/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar validações redundantes sem perder cobertura.
+- **O que se planeja fazer:** D4/D5: identificar mais alterações elegíveis ao legado mínimo mantendo Vite integral; C8: permitir reuso verificável de árvores equivalentes em mais recortes; E5: preparar isolamento e evidências para paralelismo sem acessar a secundária. Depois testar controles negativos, revisar consumidores e medir em CI coordenada.
+- **Recursos/arquivos principais envolvidos:** scripts de seleção, integração e sessões; testes de contrato, documentação CI-OPT.
+- **O que foi feito:** pacote local sobre 2d8e834; 225/225 no recorte. Auditoria de 52741085420 encontrou as dez divergências no mínimo e as dez lacunas nos pulos revisados. Reuso ampliado sob prova e identidade de sessão unificada. Sem ativação da secundária, retirada integral, CI do lote ou economia confirmada.
+
 ### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
 
 - **30/12/2026 — #415:** integrado em 1486913, árvore b557411 idêntica ao candidato e58f183. Preflight 52724899319 e integral 52724899359 verdes: legado 211 aprovados e 10 pulos, Vite 221/221 e CSP; sem repetição interna. Functions e unitários/Worker simultâneos por 82 s, sem prova de economia líquida. Métricas do pacote único desde d38cf78 (quatro execuções pesadas e três leves, não somar entre subfatias). O PR de infraestrutura não exerceu a matriz mínima nem a segunda conta.

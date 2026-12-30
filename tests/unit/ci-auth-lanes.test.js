@@ -4,6 +4,31 @@ const {eligible,parallel}=require('../../scripts/ci-auth-lanes.cjs');
 const {lockFilePath}=require('../smoke/authenticated-suite-coordinator');
 const {digest,reader}=require('../../scripts/ci-auth-evidence.cjs');
 const specs=['tests/smoke/temporal-field.visual.spec.js'];
+test('Vite identity reads encoded IndexedDB without mutation or ambiguous fallback',()=>{
+  const {identity}=require('../../scripts/ci-auth-lanes.cjs');
+  const origin='http://127.0.0.1:8766',email='fixture@example.invalid',key='firebase:authUser:stub';
+  const user={o:[{k:'uid',v:'a'},{k:'email',v:email}]};
+  const encoded={valueEncoded:{o:[{k:'fbase_key',v:key},{k:'value',v:user}]}};
+  const records=[encoded];
+  const state={origins:[{origin,localStorage:[],indexedDB:[{name:'firebaseLocalStorageDb',
+    stores:[{name:'firebaseLocalStorage',records}]}]}]};
+  const original=structuredClone(state);
+  const read=()=>identity(state,origin,email);
+  assert.equal(read(),'a');
+  assert.deepEqual(state,original);
+  records.push({value:{fbase_key:key,value:{uid:'b',email}}});
+  assert.throws(read,{code:'ISOLATION'});
+  records[1].value.value.uid='a';
+  assert.equal(read(),'a');
+  user.o.push({k:'uid',v:'a'});
+  assert.throws(read,{code:'ISOLATION'});
+  user.o.pop();
+  encoded.value=records[1].value;
+  assert.throws(read,{code:'ISOLATION'});
+  delete encoded.value;
+  user.o.pop();
+  assert.throws(read,{code:'ISOLATION'});
+});
 
 test('manual benchmark holds the existing mutex and fails closed before parallel',async()=>{
   const {benchmark}=require('../../scripts/ci-auth-benchmark.cjs');
@@ -103,6 +128,7 @@ function simulation(fault){
   async function execute(args,child){
     const vite=args[1].includes('vite'),setup=args.includes('--project=auth-setup');
     assert.ok(!Object.keys(child).some(k=>k.includes('SECONDARY')));
+    assert.ok(!Object.keys(child).some(k=>/^TROFIA_E5_/i.test(k)));
     assert.equal(child.NUTRITION_TEST_PASSWORD,vite?'first':'second');
     assert.equal(args.includes('--no-deps'),!setup);
     calls.push(args.find(a=>a.startsWith('--output=')));
@@ -143,7 +169,7 @@ test('invalid legacy REST state prevents either project from starting',async()=>
 });
 test('sequential setup, independent session formats and simultaneous project start',async()=>{
   const s=simulation();
-  const timing=await parallel(specs,env,s.execute,s.read,undefined,proof);
+  const timing=await parallel(specs,{...env,TROFIA_E5_REFERENCE_SHA256:'stub'},s.execute,s.read,undefined,proof);
   assert.equal(timing.mode,'parallel');
   assert.equal(timing.common,4);
   assert.equal(new Set(s.calls).size,4);

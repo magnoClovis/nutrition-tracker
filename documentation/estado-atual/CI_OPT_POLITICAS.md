@@ -1,5 +1,9 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### CI-OPT-1230 — 30/12/2026, candidato local
+
+E5: limpeza e executor compartilham leitura sem mutação do IndexedDB bruto ou valueEncoded. Projeção só de chave, UID e e-mail no banco e store Firebase; chaves ambíguas, identidades conflitantes ou formatos simultâneos impedem prosseguir. Os filhos focados não recebem variáveis TROFIA_E5_ nem credenciais da outra conta. Provas sintéticas não permitem usar a secundária: faltam referência independente anterior a 52347965376 e emissor confiável. Mantida a fila autenticada única. C8 e D4/D5 detalhados em CI_INCREMENTAL e CI_OPT_LEGADO. Nenhuma promoção por simulação.
+
 ### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
 
 - **30/12/2026 — #415:** integrado em 1486913, árvore b557411 idêntica ao candidato e58f183. Preflight 52724899319 e integral 52724899359 verdes: legado 211 aprovados e 10 pulos, Vite 221/221 e CSP; sem repetição interna. Functions e unitários/Worker simultâneos por 82 s, sem prova de economia líquida. Métricas do pacote único desde d38cf78 (quatro execuções pesadas e três leves, não somar entre subfatias). O PR de infraestrutura não exerceu a matriz mínima nem a segunda conta.

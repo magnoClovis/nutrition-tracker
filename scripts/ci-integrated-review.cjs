@@ -82,6 +82,19 @@ function review(repo,id,api,log,diagnose=()=>{}){
       if(pair[0].legacyPolicy!==actual[0].legacyPolicy){
         differences.push('legacy-policy');
         review.mode='divergent';
+      }else if(first&&second){
+        // Compare like with like, never the 16 classical scenarios against
+        // the 220 Vite ones. Setup is not sampled by the assertion reporter.
+        try{
+          const {compare}=require('./ci-assertion-parity.cjs');
+          const legacy=compare(prSamples[0],samples[0],pair[0].expected-1);
+          const vite=compare(prSamples[1],samples[1],pair[1].expected-1);
+          review.integrationAssertions={legacy,vite};
+          if(legacy.different||vite.different){
+            differences.push('assertion-drift');
+            review.mode='divergent';
+          }
+        }catch{review.integrationAssertions=null;}
       }
       return review;
     }
