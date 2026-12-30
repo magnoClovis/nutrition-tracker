@@ -6,6 +6,7 @@ const {comparePair}=require('./ci-integrated-review.cjs');
 const {structuralProof}=require('./ci-merge-evidence.cjs');
 const {activity,decide}=require('./ci-periodic.cjs');
 const {fromGit,titleScope,boundedScreen}=require('./ci-impact.cjs');
+const independent=require('./ci-independent-jobs.cjs');
 function reusableScope(paths,impact){
   if(titleScope(paths))return impact.risk==='R1';
   const code=paths.filter(p=>p!=='README.md'&&!/^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p));
@@ -14,6 +15,13 @@ function reusableScope(paths,impact){
   if(impact.risk==='R2')return code.every(p=>/^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/.test(p)&&impact.specs.includes(p));
   return boundedScreen(impact)&&code.includes(impact.screen);
 }
+function evidenceScope(paths,before,ref,git){
+  const impact=fromGit(before,ref,git);
+  // Diary flows exercise distinct legacyDish and HTTP paths in I4-B and TemporalField.
+  if(impact.screen==='diary-screen.js'&&reusableScope(paths,impact))return 'dual';
+  if(reusableScope(paths,impact))return ['R1','R3'].includes(impact.risk)?'minimum':'dual';
+  return styleOnly(paths,before,ref,git)?'minimum':'other';
+}
 const check=value=>{if(!value)throw Error('Full matrix required');};
 function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentRun,diagnose=()=>{}}){
   let phase='scope';
@@ -21,10 +29,13 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
     check(/^[\w-]+\/[\w.-]+$/.test(repo)&&[sha,before].every(s=>/^[a-f0-9]{40}$/.test(s)));
     const [tree,parent,head,...extra]=git('show','-s','--format=%T %P',sha).trim().split(' ');
     check(!extra.length&&parent===before&&/^[a-f0-9]{40}$/.test(head)&&git('rev-parse','HEAD').trim()===sha);
+    let allowsMinimum=true;
     for(const ref of [sha,head]){
       const paths=git('diff','--no-renames','--name-only','-z',before,ref).split('\0');
       check(paths.pop()==='');
-      if(!reusableScope(paths,fromGit(before,ref,git))&&!styleOnly(paths,before,ref,git))
+      const policy=evidenceScope(paths,before,ref,git);
+      if(policy!=='minimum')allowsMinimum=false;
+      if(policy==='other')
         check(require('./ci-app-scope.cjs').verifiedApp(paths,before,ref,git));
     }
     check(git('merge-base','--all',before,head).trim()===before);
@@ -67,14 +78,22 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
       Number.isSafeInteger(item.expected)&&Number.isSafeInteger(item.clean)));
     phase='steps';
     const jobs=api('actions/runs/'+run.id+'/attempts/1/jobs?per_page=100').jobs;
+    const minimum=require('./ci-legacy-minimum.cjs');
+    const compact=pair[0].legacyPolicy==='minimum';
+    check(!compact||allowsMinimum);
+    check(compact===minimum.reduced({jobs}));
     let browserMs=0;
     for(const [name,steps] of [
-      ['Preflight, unit and legacy Playwright',['Run preflight','Run unit tests','Run Worker tests',
-        'Run Functions emulator tests','Run legacy Playwright smoke tests','Fail job when a verification failed']],
+      [independent.checks,['Run preflight','Run unit tests','Run Worker tests','Require independent checks']],
+      [independent.emulators,['Run Functions emulator tests']],
+      ['Preflight, unit and legacy Playwright',['Run legacy Playwright smoke tests','Fail job when a verification failed']],
       ['Vite Playwright and CSP',['Run Vite Playwright smoke tests and CSP']]
     ]){
       const job=jobs.find(j=>j.name===name);
-      check(job.runner_name&&job.labels.includes('windows-2022')&&
+      if(compact&&name.startsWith('Preflight'))steps.push(minimum.marker);
+      if(compact&&name.startsWith('Vite'))steps.push('Require complete Vite inventory after legacy minimum');
+      check(job.run_id===run.id&&job.run_attempt===1&&job.head_sha===head&&job.conclusion==='success'&&
+        job.runner_name&&job.labels.includes('windows-2022')&&
         Date.parse(job.started_at)<=Date.parse(job.completed_at));
       for(const stepName of steps){
         const matches=job.steps.filter(s=>s.name===stepName);
@@ -153,4 +172,4 @@ if(require.main===module){
   if(result.run)console.log('CI_OPT_REUSE '+JSON.stringify(result));
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'mode='+result.mode+'\n');
 }
-module.exports={candidate};
+module.exports={candidate,styleOnly,reusableScope,evidenceScope};

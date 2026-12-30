@@ -211,9 +211,18 @@ test('only mapped draft checks without runtime branches may defer legacy to the 
   runDraft(['tests/smoke/desktop-shell.visual.spec.js'],s=>calls.push(s),'vite');
   assert.deepEqual(calls,['vite']);
 });
+test('metrics visual review expires when a spec changes, not for CRLF',()=>{
+  const {legacySubset}=require('../../scripts/ci-incremental');
+  const specs=['i10-metrics-journey','metrics-choice-field'].map(n=>'tests/smoke/'+n+'.visual.spec.js');
+  const read=file=>require('node:fs').readFileSync(file,'utf8').replaceAll('\r\n','\n');
+  assert.deepEqual(legacySubset(specs,file=>read(file).replaceAll('\n','\r\n')),[]);
+  assert.deepEqual(legacySubset(specs,file=>read(file)+'// changed'),specs);
+  assert.deepEqual(legacySubset(specs,file=>read(file)+(file===specs[0]?'legacyDish':'')),[specs[0]]);
+  assert.deepEqual(legacySubset([...specs,'unknown']),['unknown']);
+});
 test('bounded screen drafts only drop reviewed duplicates and keep Vite complete',()=>{
   const {draftRuntime,legacySubset}=require('../../scripts/ci-incremental');
-  for(const [path,count] of [['metrics-screen.js',3],['pantry-screen.js',2],['diary-screen.js',6]]){
+  for(const [path,count] of [['metrics-screen.js',1],['pantry-screen.js',2],['diary-screen.js',6]]){
     const current=select([path],true);
     const impact=require('../../scripts/ci-impact.cjs').classify([{path,status:'M'}]);
     assert.equal(draftRuntime(event,current,()=>impact),'mixed');

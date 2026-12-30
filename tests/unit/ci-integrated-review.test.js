@@ -72,10 +72,14 @@ test('ready and merge require fresh integral evidence on the same base, head and
   const check=(patch={},mutate=()=>{})=>{
     const f=fixture();
     const jobs=f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs;
+    const independent=require('../../scripts/ci-independent-jobs.cjs');
+    jobs.push(...independent.names.map((name,i)=>({...jobs[0],name,id:14+i,steps:[]})));
+    f.data['actions/runs/1/attempts/1/jobs?per_page=100'].total_count=jobs.length;
     for(const job of jobs){
       job.runner_name='runner';job.labels=['windows-2022'];
-      const steps=job.id===11?['Run preflight','Run unit tests','Run Worker tests','Run Functions emulator tests',
-        'Run legacy Playwright smoke tests','Fail job when a verification failed']:['Run Vite Playwright smoke tests and CSP'];
+      const steps=job.id===14?['Run preflight','Run unit tests','Run Worker tests','Require independent checks']:
+        job.id===15?['Run Functions emulator tests']:job.id===11?['Run legacy Playwright smoke tests','Fail job when a verification failed']:
+        job.id===12?['Run Vite Playwright smoke tests and CSP']:[];
       for(const name of steps)job.steps.push({name,status:'completed',conclusion:'success',
         started_at:when,completed_at:when});
     }
@@ -95,6 +99,31 @@ test('ready and merge require fresh integral evidence on the same base, head and
       log:id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(f.logs[id]),...patch});
   };
   assert.deepEqual(check(),{mode:'integration',pr:7,run:1,priorBrowserMs:0});
+  for(const index of [4,5]){
+    for(const failure of ['skipped','failure','cancelled']){
+      assert.equal(check({},f=>{f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[index].conclusion=failure;}).mode,'full');
+    }
+    assert.equal(check({},f=>{f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[index].steps=[];}).mode,'full');
+  }
+  const minimum=f=>{
+    const policy=require('../../scripts/ci-legacy-minimum.cjs');
+    const legacy=f.logs[11],vite=f.logs[12];
+    Object.assign(legacy,{legacyPolicy:'minimum',inventoryDigest:policy.digest,observedIds:policy.digest,
+      expected:17,observed:17,clean:17,pending:0,allClean:true,reviewedSkips:[]});
+    vite.inventoryDigest=vite.observedIds=policy.fullDigest;
+    const job=f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[1];
+    job.steps.push({...job.steps.at(-1),name:policy.marker});
+    const viteJob=f.data['actions/runs/1/attempts/1/jobs?per_page=100'].jobs[2];
+    viteJob.steps.push({...viteJob.steps.at(-1),name:'Require complete Vite inventory after legacy minimum'});
+    return job;
+  };
+  assert.equal(check({},minimum).mode,'integration');
+  assert.equal(check({files:['diary-screen.js']},minimum).mode,'full');
+  assert.equal(check({},f=>{minimum(f);Object.assign(f.logs[11],{expected:15,observed:15,clean:15});}).mode,'full');
+  assert.equal(check({},f=>minimum(f).steps.pop()).mode,'full');
+  assert.equal(check({},f=>{minimum(f);f.logs[12].expected=15;}).mode,'full');
+  assert.equal(check({},f=>{minimum(f);f.logs[11].inventoryDigest=f.logs[11].observedIds=digest('other');}).mode,'full');
+  assert.equal(check({recent:()=>false},minimum).mode,'full');
   const ready={ready:7,currentRun:3};
   const open=f=>Object.assign(f.data['pulls/7'],{state:'open',draft:false,merged:false});
   assert.equal(check(ready,open).mode,'verified');
@@ -217,6 +246,9 @@ test('PR/main assertion drift is not confused with deliberate runtime branches',
   assert.equal(stable.assertions.different,210);
   assert.equal(stable.integrationAssertions.legacy.unverified,10);
   assert.equal(stable.integrationAssertions.vite.matched,220);
+  assert.equal(stable.assertionCohort.different,210);
+  assert.equal(stable.assertionCohort.unverified,10);
+  assert.equal(stable.assertionCohort.retire,false);
   const drift=run(true);
   assert.equal(drift.mode,'divergent');
   assert.equal(drift.integrationAssertions.vite.different,1);

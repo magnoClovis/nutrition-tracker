@@ -145,4 +145,25 @@ function prioritize(list,review,legacy,vite){
   }
   return {groups:[...groups.values()].sort((a,b)=>b.caseMs-a.caseMs),retire:false};
 }
-module.exports={sample,compare,marker,prioritize,pollSample};
+// Diagnostic only. Compare the same IDs in both trees, not just totals.
+function cohort(pr,main,count){
+  const index=(pair,control)=>{
+    const kinds=new Map();
+    compare(pair[0],pair[1],count,(id,kind)=>kinds.set(id,kind),control);
+    return kinds;
+  };
+  const before=index(pr,false),after=index(main,false);
+  const beforeControl=index(pr,true),afterControl=index(main,true);
+  const result={matched:0,different:0,pollMatched:0,pollDifferent:0,unverified:0,changed:0,retire:false};
+  for(const [id,kind] of before){
+    check(after.has(id));
+    const controlled=beforeControl.get(id);
+    if(kind!==after.get(id)||controlled!==afterControl.get(id))result.changed++;
+    else if(kind!=='unverified')result[kind]++;
+    else if(controlled==='matched')result.pollMatched++;
+    else if(controlled==='different')result.pollDifferent++;
+    else result.unverified++;
+  }
+  return result;
+}
+module.exports={sample,compare,marker,prioritize,pollSample,cohort};

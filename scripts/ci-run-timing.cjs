@@ -96,6 +96,7 @@ function stepBudget(attempts) {
         return b-a;
       };
       samples.push({runtime,attempt:run.run_attempt,conclusion:job.conclusion,
+        ...(require('./ci-legacy-minimum.cjs').reduced({jobs:[job]})?{minimum:true}:{}),
         chromiumInstallMs:duration('Install Playwright Chromium',true),
         smokeStepMs:duration(smoke,false)});
     }
@@ -156,7 +157,7 @@ function budget(runs) {
   requireValid(Array.isArray(runs) && runs.length && new Set(runs.map(r=>r.id)).size===runs.length);
   const rows=runs.map(run=>{
     requireValid(run.rows.length===1 && run.steps.length===2 && run.steps.every(s=>
-      s.attempt===1 && s.conclusion==='success' && [s.chromiumInstallMs,s.smokeStepMs]
+      !s.minimum && s.attempt===1 && s.conclusion==='success' && [s.chromiumInstallMs,s.smokeStepMs]
         .every(n=>Number.isSafeInteger(n)&&n>0)));
     const pair=['legacy','vite'].map(name=>run.steps.find(s=>s.runtime===name));
     requireValid(pair.every(Boolean));

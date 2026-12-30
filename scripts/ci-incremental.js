@@ -112,13 +112,24 @@ function publicCssOnly(specs,read=file=>fs.readFileSync(file,'utf8')){
   });
 }
 // Only reviewed, modified test files with no runtime-specific contracts.
-function legacySubset(specs){
+function legacySubset(specs,read=file=>fs.readFileSync(file,'utf8')){
+  // Both jobs in #413 and main exercised these exact visual contracts.
+  // Never apply that review to a rewritten spec, even under the same name.
+  const metrics=new Map([
+    ['tests/smoke/i10-metrics-journey.visual.spec.js','27f81408914e85a9babaedda51cb70fc738215fee8c9b52fdcff6b0f0e9ba2d5'],
+    ['tests/smoke/metrics-choice-field.visual.spec.js','502e5a55fa98ec1128977820c80f60357c69baefa586587d2d66aab449ab6e47']
+  ]);
   const safe=new Set(['desktop-shell.visual','generic-dialog.visual','metrics-numeric-field.visual',
     'numeric-field.visual','searchable-choice-field.visual','selection-controls.visual',
     'i4-create-menu.visual','pantry-choice-field.visual','i8-pantry-shell.visual',
     'app-orchestration','initial-loading.visual'].map(n=>'tests/smoke/'+n+'.spec.js'));
-  return specs.filter(file=>!safe.has(file)||
-    require('./ci-legacy-review.cjs').runtimeSpecific(fs.readFileSync(file,'utf8')));
+  return specs.filter(file=>{
+    if(!safe.has(file)&&!metrics.has(file))return true;
+    const source=read(file);
+    if(require('./ci-legacy-review.cjs').runtimeSpecific(source))return true;
+    return metrics.has(file)&&require('node:crypto').createHash('sha256')
+      .update(source.replaceAll('\r\n','\n')).digest('hex')!==metrics.get(file);
+  });
 }
 // The final PR, release, shared helpers and uncertain diffs always retain both.
 function draftRuntime(event,current,inspect=require('./ci-impact.cjs').fromGit){
