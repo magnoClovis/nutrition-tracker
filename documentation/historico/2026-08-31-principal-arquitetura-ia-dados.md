@@ -2,6 +2,8 @@
 
 ### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
 
+- **30/12/2026 — #415:** logout mobile clássico autenticado 2/2 em 47,8 s com preparação (e24e319, lease 52724215475 encerrado); #419 só documentação, integrado em 802e96a. Corrigida descoberta mínima via CLI: exportar pattern antes de prepare evita retorno indevido à integral por dependência circular. Conferidos consumidores em ci-smoke-observation, workflow e testes. Recorte CI e workflows 210/210 incluindo processo real. Aguardar validação remota. Sem uso da conta secundária.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 29/12/2026.
 - **Data de conclusão:** não concluído.

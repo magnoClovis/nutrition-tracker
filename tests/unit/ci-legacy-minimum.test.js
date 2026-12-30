@@ -1,6 +1,23 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {scope,verify,marker}=require('../../scripts/ci-legacy-minimum.cjs');
+test('real prepare CLI exposes the minimum pattern before discovery',()=>{
+  const fs=require('node:fs');
+  const path=require('node:path');
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'trofia-inventory-'));
+  const output=path.join(dir,'output');
+  try{
+    const env={...process.env,GITHUB_OUTPUT:output};
+    for(const key of Object.keys(env))
+      if(/^NUTRITION_TEST_|APPCHECK|APP_CHECK/.test(key))delete env[key];
+    require('node:child_process').execFileSync(process.execPath,
+      [require.resolve('../../scripts/ci-legacy-minimum.cjs'),'prepare'],{env,stdio:'pipe'});
+    assert.equal(fs.readFileSync(output,'utf8').trim(),'legacy=minimum');
+  }finally{
+    fs.rmSync(output,{force:true});
+    fs.rmdirSync(dir);
+  }
+});
 test('minimum requires independent Vite verification and no credentials for discovery',()=>{
   const {yaml}=require('playwright-core/lib/utilsBundle');
   const jobs=yaml.parse(require('node:fs').readFileSync('.github/workflows/ci.yml','utf8')).jobs;

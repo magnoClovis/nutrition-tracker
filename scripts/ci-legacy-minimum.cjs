@@ -75,6 +75,8 @@ function run(){
   execFileSync(process.execPath,[require.resolve('@playwright/test/cli'),'test','--config','playwright.config.js','--grep',pattern],{stdio:'inherit'});
   verify(JSON.parse(fs.readFileSync('test-results/playwright-results.json','utf8')));
 }
+// Discovery reads pattern from this module even when prepare runs as the CLI.
+module.exports={scope,pattern,verify,digest,fullDigest,reduced,marker,prepare,checkRecoveries};
 if(require.main===module){
   if(process.argv[2]==='plan'){
     let mode='full';
@@ -90,4 +92,3 @@ if(require.main===module){
   }else if(process.argv[2]==='run')run();
   else throw Error('Unknown legacy command');
 }
-module.exports={scope,pattern,verify,digest,fullDigest,reduced,marker,prepare,checkRecoveries};

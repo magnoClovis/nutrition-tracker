@@ -1,5 +1,9 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+## 30/12/2026 — Pré-seleção real no #415
+
+O comando prepare carregava o seletor por uma referência circular antes da exportação de pattern. A chamada direta ao módulo passava, mas o executável caía em integral. Exportação antecipada e regressão por processo real com saída temporária isolada: descoberta completa em ambos os ambientes e mínimo com logout. Se o inventário divergir, permanece o retorno seguro à integral. Não equivale a prova de execução remota ou economia.
+
 ### [CI-OPT-LEGADO-MIN] - Vite integral e legado por risco
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
