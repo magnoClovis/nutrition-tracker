@@ -2,11 +2,14 @@
 
 ### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
 
+- **30/12/2026 — #415:** integrado em 1486913, árvore b557411 idêntica ao candidato e58f183. Preflight 52724899319 e integral 52724899359 verdes: legado 211 aprovados e 10 pulos, Vite 221/221 e CSP; sem repetição interna. Functions e unitários/Worker simultâneos por 82 s, sem prova de economia líquida. Métricas do pacote único desde d38cf78 (quatro execuções pesadas e três leves, não somar entre subfatias). O PR de infraestrutura não exerceu a matriz mínima nem a segunda conta.
+- **Pós-merge:** main 52741085420 (211 + 10 pulos no clássico, 221/221 no Vite e CSP, sem repetições internas), preflight 52741085542 e Pages 52756327305 aprovados. Fora das métricas do PR. A análise 52756327310 confirmou a mesma coorte entre PR e main: 188 coincidências diretas, 12 adicionais no controle de espera, 10 divergências e 10 sem prova entre ambientes. Nenhum caso mudou de grupo. Não autoriza retirar todo o legado nem comprova reuso, recuperação B5 ou paralelismo entre contas.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 29/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** 31 h 17 min 10 s
+- **Minutos de CI:** 320 min 12 s (leve: 1 min 21 s; pesado: 318 min 51 s)
 - **Propósito:** liberar o recurso autenticado durante testes independentes.
 - **O que se planeja fazer:** separação e contratos preparados localmente; validar no GitHub e comparar tempo de fila, duração e minutos de execução antes de concluir. E5 autenticada em frente QA distinta, sem ativação neste pacote.
 - **Recursos/arquivos principais envolvidos:** CI, Playwright, comparador de integração, calendário, governança e documentação.
@@ -17,8 +20,8 @@
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 29/12/2026.
 - **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Tempo decorrido:** 31 h 17 min 10 s
+- **Minutos de CI:** 320 min 12 s (leve: 1 min 21 s; pesado: 318 min 51 s)
 - **Propósito:** evitar duplicação sem perder os contratos do carregador clássico.
 - **O que se planeja fazer:** seleção, cadência, evidência de integração e regressões preparadas localmente; sincronizar após #415 e janela UIUX, validar no GitHub e medir antes de fechar D4/D5.
 - **Recursos/arquivos principais envolvidos:** CI, Playwright, comparador de integração, calendário, governança e documentação.
