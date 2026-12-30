@@ -1,5 +1,57 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
+
+- **30/12/2026 — #415:** logout mobile clássico autenticado 2/2 em 47,8 s com preparação (e24e319, lease 52724215475 encerrado); #419 só documentação, integrado em 802e96a. Corrigida descoberta mínima via CLI: exportar pattern antes de prepare evita retorno indevido à integral por dependência circular. Conferidos consumidores em ci-smoke-observation, workflow e testes. Recorte CI e workflows 210/210 incluindo processo real. Aguardar validação remota. Sem uso da conta secundária.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** liberar o recurso autenticado durante testes independentes.
+- **O que se planeja fazer:** separação e contratos preparados localmente; validar no GitHub e comparar tempo de fila, duração e minutos de execução antes de concluir. E5 autenticada em frente QA distinta, sem ativação neste pacote.
+- **Recursos/arquivos principais envolvidos:** CI, Playwright, comparador de integração, calendário, governança e documentação.
+- **O que foi feito:** checks (preflight, unitários e Worker) e emulators (Functions) dependem apenas do plano no modo integral. Executores distintos sem segredos de conta nem fila autenticada; ambos obrigatórios antes do legado e Vite/CSP. O nome histórico do job legado foi preservado para compatibilidade. Busca por nomes, outcomes, needs e gates em scripts, workflows e testes identificou e atualizou resumo, evidência de merge, reuso pós-merge, cadência, CI incremental e testes de contrato. Orçamento de navegador continua baseado nas etapas Playwright. Duas expectativas antigas corrigidas para exigir os novos pré-requisitos. 1.961 unitários aprovados, zero pulos; preflight sem avisos. Não mede economia remota nem habilita duas contas. Sem alteração em Web, Android, iOS ou serviços.
+
+### [CI-OPT-LEGADO-MIN] - Vite integral e legado por risco
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar duplicação sem perder os contratos do carregador clássico.
+- **O que se planeja fazer:** seleção, cadência, evidência de integração e regressões preparadas localmente; sincronizar após #415 e janela UIUX, validar no GitHub e medir antes de fechar D4/D5.
+- **Recursos/arquivos principais envolvidos:** CI, Playwright, comparador de integração, calendário, governança e documentação.
+- **O que foi feito:** candidato local sobre d38cf78 (#415), sem alterar o PR. Descoberta real de 15 entradas clássicas e 221 Vite, verificador exercitado com resultados simulados, 1.960 unitários verdes, preflight sem avisos. Sem ensaio autenticado deste pacote ou economia medida.
+- **Revisão de 29/12/2026 após contraprova QA:** o primeiro mínimo de 15 não cobria a saída. Agora são 17 entradas (inclui logout desktop e mobile) e 221 Vite. Descoberta dos dois inventários completos e do recorte antes da reserva, sem credenciais. A validação de B5 exige causa permitida e consumo do comprovante no mesmo job, até quatro recuperações; nenhuma recuperação conta como resultado limpo para reuso. Conferidos consumidores em ci-integrated-review, ci-main-integration, ci-smoke-observation, cadência, workflow e controles de sessão. 33 testes focados verdes após ajustar o prefixo do título no teste; Chromium sintético confirmou 219 sem repetição e duas recuperações, recusando 403, limpeza e asserção, e mantendo reincidência vermelha. Sem prova de ganho remoto.
+- **Contrato candidato:** título R1, Métricas e Despensa delimitadas ou CSS no contrato revisado, primeira tentativa e ambos os diffs elegíveis. Diário, I4-B e TemporalField mantêm validação dupla por diferenças de transporte de IA (legacyDish versus HTTP). Ambos os jobs continuam obrigatórios; o mínimo não substitui Vite integral e CSP. Regenerar IDs e amostras de asserção na mesma árvore após alterações de linhas. Recortes de draft não aprovam merge.
+
+### [CI-OPT-COORTE] - Conferência das asserções por cenário
+
+29/12/2026 — Candidato local 593e5af reuniu o diagnóstico de logout e as proteções do QA. Inventários conferidos, 208/208 testes de CI/workflows e preflight sem avisos. Complemento offline em ci-session-logout.cjs: Chromium com login inicial, formulário oculto, login durante interrupção simulada e preservação do erro original sem login (4/4). Controles de sessão e mínimo clássico: 9/9, incluindo duração do backup, rejeição de projeto indevido e falta de restauração. O workflow seleciona a prova junto com a matriz de sessão. Sem autenticação real, sem alegar causa da falha de restauração e sem alteração do aplicativo.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** distinguir divergências estáveis entre ambientes de mudanças de cenário entre PR e main, sem dispensar gates.
+- **O que se planeja fazer:** comparação por identidade e validação sintética/histórica concluídas localmente; conferência no advisory remoto não iniciada.
+- **Recursos/arquivos principais envolvidos:** ci-assertion-parity, ci-integrated-review e testes unitários.
+- **O que foi feito:** o advisory 52442295147 classificou 188/10/22; o controle separado chegou a 200/10/10. Contagens iguais não demonstram que os mesmos casos mudaram.
+
+29/12/2026 — Complemento em andamento: identificar divergências D4/D5 e registrar a decisão B5 por cenário sem revelar dados, mantendo as condições de permissão. Conferir com controles locais; validação remota ainda não iniciada.
+
+29/12/2026 — #415 em 6174138 sobre 30d706e: CI 52461629059 verde (legado 211 + 10 pulos, Vite 221 e CSP). Na revisão 52475530000, legado 210 + 10 pulos + 1 falha, Vite não executado. O artefato 18128710007 mostra o formulário público antes da ação de sair, na busca de Configurações (app.smoke.spec.js:317). Apenas ci-authenticated-scope na tentativa inicial, sem prova de falha transitória; repetição bloqueada. Não comprova defeito no logout, nem a origem da perda ou ausência da sessão. Diagnóstico local restrito à entrada do logout: distinguir login público antes/durante a abertura de Configurações, sem relogar, ler valores, ampliar retry ou alterar limites. Três simulações Chromium isoladas passaram (login inicial, formulário oculto com menu válido, login durante espera). Pendente recorte autenticado coordenado e gate remoto.
+
+29/12/2026 — Cruzamento local dos 220 IDs de asserção da main 52429556964 com descoberta sem login (sem delta em tests/smoke desde 2871493): ChoiceField:35 (2), ProfileChoiceField:127 (4) e TemporalFieldDate:121 (4). São ramos explícitos de carregador e perfil, não os dez pulos do inventário ci-auth-parity. B5: códigos de decisão por ID opaco, sem texto da falha, sem mudar os critérios de retry ou o limite de quatro. Conferidos auth-retry, ci-session-resume, ci-retry-controls e ci-session-controls; preservado o marcador de permissão. Primeira validação sem dependências não encontrou playwright-core; com NODE_PATH local de mesmo lockfile, 184/184 unitários ci-* verdes. E8: o único agendamento visível continua 52287715894; jobs pulados salvo plan, sem causa comprovada para review.
+
+29/12/2026 — Etapa em andamento: reduzir duplicação de Jornada e ChoiceField de Métricas apenas em draft com ambas as fontes revisadas, manter Vite completo e restaurar legado em qualquer divergência. Conferir seletores, descoberta e validação integral antes de promover.
+
+29/12/2026 — Nos logs #413 e main, oito casos de Jornada e ChoiceField de Métricas têm posições de asserção coincidentes em ambos os ambientes. Revisão das chamadas de tema, idioma, navegação e seletores sem ramificação de runtime nessas specs. Busca por legacySubset e mixed: ci-incremental, ci-focused, ci-auth-lanes e testes. Recorte local de metrics-screen.js em draft, descoberta com preparação: legado 61 → 53; Vite 65 preservados. Sem economia em tempo medida. Somente fontes com digest revisado (CRLF normalizado); mudanças exigem reavaliação. Desktop Diário preservado por contexto e escritas próprias. B5: Chromium sintético com 219 casos limpos sem repetição e dois recuperados; bloqueios por 403, limpeza e asserção sem permissão, reincidência permanece vermelha. Códigos conferidos nos cinco controles. Corrigido ambiente local de descoberta com CLI da própria instalação e dependência Worker instalada offline após ERR_MODULE_NOT_FOUND. 1.957/1.957 unitários, preflight sem avisos. Falta CI remota; sem alterar gate integral.
+
+29/12/2026 — Busca de integrationAssertions, assertionCohort e pollControl em scripts, testes e workflows: saída consultiva e testes, sem consumidor de publicação. 13/13 unitários focados em base 9b6b293. Reanálise local dos logs de #413 (52417621442) e main (52429556964): mesmos 188 casos com posições coincidentes, 10 divergentes, 12 coincidentes apenas no controle de tentativas internas e 10 sem prova. Zero mudanças de classe entre PR e main. Nos dois runs, os marcadores de lacuna identificam 12 poll-attempt com controle e 10 skipped sem controle. A classificação não prova igualdade de valores nem justifica remover a suíte. Sem alteração em runtime, gates ou permissões.
+
 ### [ATALHO-WEB-A] - Pesquisa dos cinco navegadores
 
 - **Status:** concluído — **Chat:** Trofia-Principal.
@@ -4210,3 +4262,14 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **O que se planeja fazer:** acompanhar uma recuperação real e confirmar isolamento, evidência e duração. Não declarar B5 encerrado por simulação.
 - **Recursos/arquivos principais envolvidos:** auth-retry.cjs, app-check-fixture.js, authenticated-flows, ci-session-resume, ci-retry-local e controles offline.
 - **O que foi feito:** o reporter confere prazo dinâmico, assinatura, primeira página, erros e encerramento da fixture. Uma repetição por caso, até quatro por job. Chromium offline: 219 limpos + 2 recuperados (flaky), 0 inesperados. Erro 403 simulado, limpeza, asserção e segunda falha continuaram bloqueantes. 1.946 unitários verdes, 185 focados na primeira etapa. Prova separada em processos Playwright: 219 preservados, 2 repetidos, sem aprovação. Sem alteração do produto.
+
+### CI-OPT-E5-ISOLAMENTO - Aptidão e restauração das duas contas
+
+- **Status:** em andamento — **Chat:** Trofia-QA.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** impedir escrita do piloto sem prova de isolamento e restauração das duas contas.
+- **O que se planeja fazer:** investigar 52347965376, implementar bloqueio e verificação antes e depois do piloto, testar sinteticamente e propor distribuição entre PRs ao Principal. Sem ativação ou acesso real.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-auth-lanes.cjs, scripts/ci-auth-benchmark.cjs, testes unitários, CI_OPT_POLITICAS.md e histórico QA.
+- **O que foi feito:** diagnóstico, leitor local de provas assinadas e retorno serial em ci-focused.js com 71 testes sintéticos verdes. Piloto inativo, sem emissor nem prova real da restauração. Integração e gates pendentes. Ver [histórico QA](../historico/2026-12-29-trofia-qa.md).
+- **Complemento aprovado em 29/12/2026:** preparar leitor real de evidência independente com referência confiável, preservar execução serial primária quando faltar prova antes do início e recusar benchmark explícito. Em andamento, apenas testes sintéticos, sem alterar workflows.

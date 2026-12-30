@@ -5,6 +5,21 @@ const location={file:__filename,line:3,column:4};
 const item={location,expectedStatus:'passed',parent:{project:()=>({name:'mobile-chromium'})},
   titlePath:()=>['private']};
 const step=line=>({category:'expect',title:'private',location:{...location,line}});
+test('cohort detects swapped classifications despite equal totals and keeps poll separate',()=>{
+  const {cohort}=require('../../scripts/ci-assertion-parity.cjs');
+  const id=n=>String(n).padStart(64,'0');
+  const log=(values,prefix=marker)=>values.map((v,i)=>prefix+JSON.stringify([id(i),v===null?null:id(v)])).join('\n');
+  const control=(i,v)=>'\nCI_OPT_POLL_CONTROL '+JSON.stringify([id(i),id(v)]);
+  const vite=log([1,1,1,1,1,1]);
+  const legacy=log([1,2,null,null,null,1])+control(2,1)+control(3,2);
+  const pair=[legacy,vite];
+  assert.deepEqual(cohort(pair,pair,6),{matched:2,different:1,pollMatched:1,pollDifferent:1,
+    unverified:1,changed:0,retire:false});
+  const swapped=log([2,1,null,null,null,1])+control(2,2)+control(3,1);
+  assert.equal(cohort(pair,[swapped,vite],6).changed,4);
+  assert.throws(()=>cohort(pair,[legacy+control(2,1),vite],6));
+  assert.throws(()=>cohort(pair,pair.map(s=>s.replace(id(0),id(99))),6));
+});
 function row(steps,patch={}){
   return marker+JSON.stringify(sample(item,{steps,status:'passed',errors:[],retry:0,...patch},__dirname));
 }

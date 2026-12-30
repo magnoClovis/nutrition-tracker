@@ -5,14 +5,14 @@ const {readFileSync,statSync}=require('node:fs');
 const {execFileSync}=require('node:child_process');
 const {analyze}=require('./ci-smoke-report.cjs');
 const digest=value=>createHash('sha256').update(value).digest('hex');
-function discover(runtime) {
+function discover(runtime,minimum=false) {
   if (!['legacy','vite'].includes(runtime)) throw Error('runtime');
   const config=runtime==='vite'?'playwright.vite.config.js':'playwright.config.js';
   const env={...process.env};
   for(const key of Object.keys(env))
     if (/^PLAYWRIGHT_JSON|^NUTRITION_TEST_|APPCHECK|APP_CHECK/.test(key)) delete env[key];
   return JSON.parse(execFileSync(process.execPath,[require.resolve('@playwright/test/cli'),
-    'test','--config',config,'--list','--reporter=json'],
+    'test','--config',config,...(minimum?['--grep',require('./ci-legacy-minimum.cjs').pattern]:[]),'--list','--reporter=json'],
     {env,timeout:30000,maxBuffer:16000000,stdio:['ignore','pipe','pipe']}));
 }
 // Keep real run accounting separate from fixtures. No names or exception text.
@@ -81,9 +81,14 @@ if(require.main===module){
     if(statSync(path).size>32000000) throw Error('size');
     const report=JSON.parse(readFileSync(path,'utf8'));
     const git=ref=>execFileSync('git',['rev-parse','--verify',ref],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
-    const list=discover(runtime);
+    const minimum=runtime==='legacy'&&process.env.TROFIA_LEGACY_POLICY==='minimum';
+    const list=discover(runtime,minimum);
     const item=observe(runtime,report,process.env,readFileSync,git,list);
-    if(!item.missing){
+    if(minimum){
+      require('./ci-legacy-minimum.cjs').verify(report);
+      item.legacyPolicy='minimum';
+      item.reviewedSkips=[];
+    }else if(!item.missing){
       try { item.reviewedSkips=require('./ci-auth-parity.cjs').partition(runtime,report,runtime==='legacy'&&report.stats.unexpected>0); }
       catch { item.reviewedSkips=null; }
     }
