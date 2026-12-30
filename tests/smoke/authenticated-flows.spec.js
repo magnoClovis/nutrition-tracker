@@ -23,28 +23,20 @@ const {
 // A test timeout also exhausts its finally block. Playwright tears this
 // fixture down in the teardown budget, while the authenticated context lives.
 const test = base.extend({
-  mealFixture: async ({ page, context }, use) => {
-    let restore;
-    try {
-      await use(callback => { restore = callback; });
-    } finally {
-      if (restore) {
-        if (!page.isClosed()) await page.close();
-        const cleanup = await context.newPage();
-        try {
-          const { installCiAppCheckForTarget } = require('./app-check-fixture');
-          await installCiAppCheckForTarget(cleanup);
-          await interceptOptionalExternalApis(cleanup);
-          await openApp(cleanup);
-          await waitForSession(cleanup);
-          // Let hydration finish its delayed pantry save before restoring shared records.
-          await cleanup.waitForTimeout(1000);
-          await restore(cleanup);
-        } finally {
-          await cleanup.close();
-        }
+  mealFixture: async ({ page, context, browser, baseURL, storageState }, use) => {
+    await require('./meal-cleanup.cjs').isolateCleanup({
+      browser, context, baseURL, storageState, use,
+      email: require('./test-credentials').email,
+      closePage: async () => { if (!page.isClosed()) await page.close(); },
+      prepare: async cleanup => {
+        await require('./app-check-fixture').installCiAppCheckForTarget(cleanup);
+        await interceptOptionalExternalApis(cleanup);
+        await openApp(cleanup);
+        await waitForSession(cleanup);
+        // Let hydration finish its delayed pantry save before restoring shared records.
+        await cleanup.waitForTimeout(1000);
       }
-    }
+    });
   },
 });
 
@@ -179,7 +171,7 @@ test.describe('authenticated critical data flows', () => {
     const keys = ['pantry_v2', 'language', ...['main', 'diario', 'adicionar', 'despensa', 'semana', 'metricas']
       .map(type => `tutorialSeen_${type}`)];
     const snapshots = await Promise.all(keys.map(key => readStorage(page, key)));
-    register(async cleanup => {
+    await register(async cleanup => {
       await restoreFixtureActions([
         ...keys.map((key, index) => async () => {
           const before = snapshots[index];
@@ -313,7 +305,7 @@ test.describe('authenticated critical data flows', () => {
       const changedMarker = `${originalMarker}-changed`;
 
       let exporting = false;
-      mealFixture(async cleanup => {
+      await mealFixture(async cleanup => {
         await restoreStorage(cleanup, noteKey, previousNote);
         if (!require('node:util').isDeepStrictEqual(await readStorage(cleanup, noteKey), previousNote))
           throw Error('backup-note-restore-mismatch');
