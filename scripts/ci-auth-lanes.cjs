@@ -23,7 +23,16 @@ class EvidenceUnavailable extends Error {
 function guard(valid){
   if(!valid)throw Object.assign(Error('Missing account isolation'),{code:'ISOLATION'});
 }
+// Playwright encodes the entire IndexedDB row when an optional value is
+// undefined. Project only the identity, without modifying the saved session.
+function encodedField(node,name){
+  guard(Array.isArray(node?.o));
+  const entries=node.o.filter(entry=>entry?.k===name);
+  guard(entries.length===1);
+  return entries[0].v;
+}
 function identity(state,origin,email){
+  guard(typeof email==='string' && email.trim() && email===email.trim().toLowerCase());
   const legacy=origin==='http://127.0.0.1:8765';
   guard(legacy||origin==='http://127.0.0.1:8766');
   guard(state.origins.filter(entry=>entry.origin===origin).length===1);
@@ -51,7 +60,19 @@ function identity(state,origin,email){
     }
     for(const item of entry.localStorage)collect(item.name,item.value);
     for(const db of entry.indexedDB||[])for(const store of db.stores)
-      for(const row of store.records)collect(row.value?.fbase_key,row.value?.value);
+      for(const row of store.records){
+        if(!('valueEncoded' in row)){
+          collect(row.value?.fbase_key,row.value?.value);
+          continue;
+        }
+        guard(!('value' in row));
+        if(db.name!=='firebaseLocalStorageDb'||store.name!=='firebaseLocalStorage')continue;
+        const key=encodedField(row.valueEncoded,'fbase_key');
+        guard(typeof key==='string');
+        if(!key.startsWith('firebase:authUser:'))continue;
+        const user=encodedField(row.valueEncoded,'value');
+        collect(key,{uid:encodedField(user,'uid'),email:encodedField(user,'email')});
+      }
   }
   guard(new Set(users).size===1);
   return users[0];
@@ -104,7 +125,7 @@ async function parallel(specs,source,execute=launch,read=file=>JSON.parse(fs.rea
   guard((full||eligible(specs,source)) && source.FIREBASE_APPCHECK_DEBUG_TOKEN?.trim());
   const lanes=['vite','legacy'].map((runtime,i)=>{
     const env={...source,TROFIA_AUTH_LANE:i?'secondary':'primary'};
-    for(const key of Object.keys(env))if(/NUTRITION_TEST|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML/i.test(key))delete env[key];
+    for(const key of Object.keys(env))if(/NUTRITION_TEST|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML|^TROFIA_E5_/i.test(key))delete env[key];
     const prefix=i?'NUTRITION_TEST_SECONDARY_':'NUTRITION_TEST_';
     const email=source[prefix+'EMAIL']?.trim().toLowerCase();
     const password=source[prefix+'PASSWORD'];

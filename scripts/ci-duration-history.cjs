@@ -109,6 +109,9 @@ if(require.main===module){
         try{
           result.assertionCosts=require('./ci-assertion-parity.cjs').prioritize(left,review,...logs);
         }catch{result.assertionCosts=null;}
+        try{
+          result.minimumAudit=require('./ci-assertion-parity.cjs').auditMinimum(left,discover('legacy',true),...logs);
+        }catch{result.minimumAudit=null;}
         result.reviewByFile={};
         for(const row of review){
           const item=result.reviewByFile[row.file]??={cases:0,ms:0,indirect:row.indirect};
