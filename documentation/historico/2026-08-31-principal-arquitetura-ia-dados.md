@@ -52,19 +52,20 @@
 
 ### [ATALHO-WEB] - Guia de atalho no iPhone
 
-- **Status:** em andamento.
+- **Status:** publicado; validação física separada em ATALHO-WEB-I.
 - **Data de início:** 29/12/2026.
-- **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** em apuração até o merge.
+- **Data de conclusão:** 30/12/2026 (publicação Web).
+- **Tempo decorrido:** 14 h 47 min 30 s
+- **Minutos de CI:** 310 min 31 s (leve: 1 min 20 s; pesado: 309 min 11 s)
 - **Propósito:** facilitar o acesso pelo navegador sem instalar um app.
 - **O que se planeja fazer:** integrar R3 aprovada, validar os consumidores e registrar as provas conforme ATALHO-WEB.md.
 - **Recursos/arquivos principais envolvidos:** login, configurações, arranque e persistência Web local.
 - **O que foi feito:** recebidas matriz Nativo, critérios QA e aprovação das prévias UIUX R3. Integração local em ambos os carregadores, 80/80 unitários direcionados, build Vite e guia offline nos dois carregadores aprovados. Evidências e limitações em ATALHO-WEB.md.
-- **Alinhamento:** pendente.
+- **Alinhamento:** R3 aprovada. UIUX e QA forneceram componentes e critérios.
 - **PRs/commits relacionados:** #417, 28cd04c, 52586121939 (falha na limpeza da refeição), 52586122000 (verde), integração local f969ad2 com #418. Ver ATALHO-WEB.md para a prova isolada da proteção de limpeza.
 - **30/12/2026:** reuso autorizado da conta primária, legado 2/2 local. Em 17ac108, preflight 52666596627 e legado verdes; Vite 208/221 em 52666596698. Leitura de identidade codificada ajustada só na fixture, 20/20 unitários e recorte Vite autenticado 15/15 em 6,1 min, lease 52679993681 encerrado. Integral pendente.
 - **29/12/2026 — contraprova local:** após 522542c, reproduzida e corrigida ausência do link no painel compartilhado. 28/28 unitários, build Vite e guia offline aprovados. Sessão simulada; sem envio, prova física ou uso da conta.
+- **Publicação:** #417, 2b70e85 → a4002c8. Integrais 52681067174, 52694667891 e main 52708995372 aprovadas; Pages 52723393061. Métricas do PR desde 28cd04c até o merge, sem somar main ou Pages.
 
 ### [CI-OPT-SESSAO] - Sessão do Diário e integração do CSS da Despensa
 
