@@ -2,6 +2,10 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
+- **31/12 — validação após extensão C8:** 234/234, zero pulos (ci-*, github-workflows, meal-cleanup), preflight sem avisos e diff limpo. O filtro de escopo aceitou os 22 arquivos do lote local; isto não é a prova de execução remota.
+
+- **31/12 — C8 local.** Busca por `candidate`, `verifiedApp`, `source`, `structuralProof`, `comparePair` em scripts, testes e workflows; revistos consumidores, periodicidade e integração. Reprodução no Windows do merge d1d5295 sobre 9999819: run 52860259374, três tentativas, jobs 163641053395 e 163972930917, histórico no instante do plano, fingerprints de referência do Vite 163608316449 da mesma árvore, não do runner da main. Resultado `integration`, 5.041 s de navegador na prova original, não economia medida. Negativos para log ausente, ambiente diferente e horários alterados. Sem mudança no app Web/Android/iOS. Pendente execução remota e métricas.
+
 - **31/12 — integração da base:** UIUX confirmou recorte 3/3 e revisão 52860259374 verde na terceira tentativa. #421 integrado em d1d5295; árvores 014dd43 e d1d5295 iguais (86300c7). Janela com a main 52967993450. RV-40 local (317/317 unitários comunicados pela UIUX) ainda sem integração. Preservar repetição e persistência de 12:35 por título e validar inventário na base conjunta.
 
 - **31/12 — E8:** consulta remota do cron 52953709263, 19 s, recent/verify-jobs sem exceção e Pages ignorado. Não contabilizar como CI do pacote. Na revisão de #421 tentativa 2, job 163944616357, 219/221 limpos, zero repetições, dois mobile em splash-hide (GenericDialog ao recarregar idioma e jornada de Métricas na abertura). Diário não está entre as falhas. Janela devolvida à UIUX para diagnóstico dirigido.

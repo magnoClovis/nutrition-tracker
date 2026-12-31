@@ -2,6 +2,8 @@
 
 ### CI-OPT-FAST — 30/12/2026
 
+- **31/12 — extensão pós-merge local.** `ci-full-reuse.cjs` limita o novo escopo a caminhos conhecidos de FAST ou interface com add-screen e app-header-navigation; exige arquivos regulares adicionados/modificados, blobs preservados dos seis controles de workflow e evidência, transições exatas de observação/revisão se alteradas, gate integral e inventário completo (211 + 10 no legado, 221 Vite). Não autoriza legado mínimo nessa extensão nem substitui a revisão técnica. `ci-attempt-chain.cjs` verifica tentativas do mesmo run; não flexibiliza restauração nem autoriza nova tentativa.
+
 E8 — 31/12/2026 11:08:47 UTC: primeira consulta programada observada após #415, run 52953709263 concluído com sucesso, CI_OPT_PERIODIC action=recent, phase=verify-jobs, exception=false. Pages 52953756326 e advisory 52953756296 ignorados como esperado. Sem disparo manual, sem ensaio real de vencimento.
 
 31/12 — E5 offline: recusar exportação com origem adicional e estado Vite com chaves REST fb_uid, fb_email ou fb_refresh; testes sintéticos sem credenciais. A referência independente anterior ao incidente e o emissor continuam obrigatórios. Não foi habilitada conta secundária. B5: o leitor inicial de D2 fica disponível para gravar a restauração sem depender de outro bootstrap. Nova sessão obrigatória para confirmar; o erro diary-restoration-unconfirmed jamais autoriza repetição. Proteção em memória não é backup durável.

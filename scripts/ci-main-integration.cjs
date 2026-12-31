@@ -28,14 +28,16 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
     check(/^[\w-]+\/[\w.-]+$/.test(repo)&&[sha,before].every(s=>/^[a-f0-9]{40}$/.test(s)));
     const [tree,parent,head,...extra]=git('show','-s','--format=%T %P',sha).trim().split(' ');
     check(!extra.length&&parent===before&&/^[a-f0-9]{40}$/.test(head)&&git('rev-parse','HEAD').trim()===sha);
-    let allowsMinimum=true;
+    let allowsMinimum=true,extended=false;
     for(const ref of [sha,head]){
       const paths=git('diff','--no-renames','--name-only','-z',before,ref).split('\0');
       check(paths.pop()==='');
       const policy=evidenceScope(paths,before,ref,git);
       if(policy!=='minimum')allowsMinimum=false;
-      if(policy==='other')
-        check(require('./ci-app-scope.cjs').verifiedApp(paths,before,ref,git));
+      if(policy==='other'&&!require('./ci-app-scope.cjs').verifiedApp(paths,before,ref,git)){
+        check(!ready&&require('./ci-full-reuse.cjs').eligible(paths,before,ref,git));
+        extended=true;
+      }
     }
     check(git('merge-base','--all',before,head).trim()===before);
     phase='pull-request';
@@ -64,10 +66,12 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
       }
     }
     phase='pr-freshness';
-    check(run.run_attempt===1&&run.conclusion==='success'&&Date.parse(run.run_started_at)>=now-86400000&&
+    check(run.conclusion==='success'&&Date.parse(run.run_started_at)>=now-86400000&&
       Date.parse(run.run_started_at)<=Date.parse(run.updated_at)&&
       Date.parse(run.updated_at)<=now&&api('pulls/'+pr.number).merge_commit_sha===sha);
-    const pair=['legacy','vite'].map(runtime=>source(repo,run,runtime,api,log,'success',
+    phase='attempt-chain';
+    const chain=run.run_attempt===1?null:require('./ci-attempt-chain.cjs').retryChain(repo,run,api,log,now);
+    const pair=chain?.pair??['legacy','vite'].map(runtime=>source(repo,run,runtime,api,log,'success',
       step=>{phase='pr-'+runtime+'-'+step;}));
     phase='structure';
     const checkout=pair[0].checkout;
@@ -75,14 +79,19 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
       const c=api('commits/'+id);
       return [c.sha,c.commit.tree.sha,...c.parents.map(p=>p.sha)];
     },Boolean(ready));
-    check(proof.mode==='structural-match'&&!proof.carried&&proof.tree===tree&&proof.base===before&&proof.head===head);
+    check(proof.mode==='structural-match'&&proof.attempt===run.run_attempt&&proof.carried===(chain?.carried??0)&&
+      proof.tree===tree&&proof.base===before&&proof.head===head);
     phase='inventory';
     check(comparePair(pair,tree,checkout)&&pair.every(item=>item.missing===0&&item.globalErrors===0&&
       Number.isSafeInteger(item.expected)&&Number.isSafeInteger(item.clean)));
     phase='steps';
-    const jobs=api('actions/runs/'+run.id+'/attempts/1/jobs?per_page=100').jobs;
+    const jobs=chain?.jobs??api('actions/runs/'+run.id+'/attempts/1/jobs?per_page=100').jobs;
     const minimum=require('./ci-legacy-minimum.cjs');
     const compact=pair[0].legacyPolicy==='minimum';
+    if(extended){
+      phase='full-witness';
+      require('./ci-full-reuse.cjs').witness(pair,jobs,tree,checkout);
+    }
     check(!compact||allowsMinimum);
     check(compact===minimum.reduced({jobs}));
     let browserMs=0;
@@ -95,7 +104,7 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
       const job=jobs.find(j=>j.name===name);
       if(compact&&name.startsWith('Preflight'))steps.push(minimum.marker);
       if(compact&&name.startsWith('Vite'))steps.push('Require complete Vite inventory after legacy minimum');
-      check(job.run_id===run.id&&job.run_attempt===1&&job.head_sha===head&&job.conclusion==='success'&&
+      check(job.run_id===run.id&&job.run_attempt===(name.startsWith('Vite')?run.run_attempt:1)&&job.head_sha===head&&job.conclusion==='success'&&
         job.runner_name&&job.labels.includes('windows-2022')&&
         Date.parse(job.started_at)<=Date.parse(job.completed_at));
       for(const stepName of steps){

@@ -2,6 +2,10 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
+- **31/12 — C8 local:** reprodução do #421 com os registros das três tentativas selecionou integração curta, não economia observada. O run 52967993450 já iniciado não muda. Pendentes recorte D2, prova remota do pacote e conferência pós-merge.
+
+- **C8 ampliado (31/12, em andamento):** rastrear jobs preservados em reexecuções do mesmo run, validar origem, ambiente e inventário, permitir integração curta em mudanças técnicas com dupla integral e testemunhas independentes preservadas da base. Planejados testes de recusa, reprodução sanitizada do #421 e validação remota. Sem desligar Pages, alterar o gate inicial ou concorrer com RV-40.
+
 - **31/12 — atualização E8:** agendamento 52953709263 verde em 19 s, recent em verify-jobs sem exceção; dispensou a bateria redundante e não publicou Pages. Comprovado o ramo de validação recente, não a execução por prazo vencido.
 
 - **31/12 — candidato local:** 234/234 contratos, preflight sem avisos. D2 confere dois dias antes da escrita, usa o leitor inicial para restaurar e verifica em nova sessão. C8 cobre CSS com telas conhecidas; D4 inclui adaptador do Diário isolado; D5 confere metadados e sinais específicos; E5 recusa mistura de origens no ensaio sintético. Sem secundária, sem prova autenticada da alteração e sem fechamento remoto. E8 ainda sem run de 31/12 na consulta.
