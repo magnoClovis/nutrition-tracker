@@ -24,7 +24,7 @@ test.describe('embedded camera release hotfix CSS contract', () => {
                       <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M13.5 2.75 6.75 12h4.6l-.85 9.25L17.25 11h-4.6l.85-8.25Z"></path></svg>
                       <span>Flash off</span>
                     </button>
-                    <button data-camera-close="true">Fechar câmera</button>
+                    <button data-camera-close="true" aria-label="Voltar às opções">←</button>
                   </div>
                   <div data-camera-controls="true"><button data-camera-gallery="true">IMG</button>
                     <button data-camera-shutter="true" aria-label="Capturar foto"><span></span></button>

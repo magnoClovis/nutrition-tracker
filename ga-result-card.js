@@ -101,11 +101,18 @@
         fiber: uiText("Fibra", "Fiber", "Fibra"),
         salt: uiText("Sal", "Salt", "Sal")
       })[key] || key;
+      const gaps = new Map();
+      for (const reason of mealQuality?.provisionalReasons || []) {
+        const { scope, missingItemCount, totalItemCount, nutrient } = reason;
+        const key = JSON.stringify([scope, missingItemCount, totalItemCount]);
+        if (!gaps.has(key)) gaps.set(key, { ...reason, nutrients: new Set() });
+        gaps.get(key).nutrients.add(scoreNutrientLabel(nutrient));
+      }
       const provisionalReasonText = reason => {
         const scope = reason.scope === "consumed"
           ? uiText("registros anteriores do dia", "earlier entries today", "registros anteriores del día")
           : uiText("alimentos desta refeição", "foods in this meal", "alimentos de esta comida");
-        return `${scoreNutrientLabel(reason.nutrient)}: ${uiText("faltam dados em", "data is missing for", "faltan datos en")} ${Number(reason.missingItemCount) || 0} ${uiText("de", "of", "de")} ${Number(reason.totalItemCount) || 0} ${scope}.`;
+        return `${[...reason.nutrients].join(", ")}: ${uiText("faltam dados em", "data is missing for", "faltan datos en")} ${Number(reason.missingItemCount) || 0} ${uiText("de", "of", "de")} ${Number(reason.totalItemCount) || 0} ${scope}.`;
       };
       const eatenProtein = currentEntries.reduce((sum, entry) => sum + (Number(entry.protein) || 0), 0);
       const eatenKcal = currentEntries.reduce((sum, entry) => sum + (Number(entry.kcal) || 0), 0);
@@ -170,7 +177,7 @@
       React.createElement("div", { style: { color: "var(--dim)", marginTop: 3 } }, uiText("Confiança dos dados: ", "Data confidence: ", "Confianza de los datos: "), mealQualityConfidence, " · ", Math.round((Number(mealQuality.coverage) || 0) * 100), "%"),
       mealQuality.provisional && React.createElement("div", { "data-ga-score-provisional": "true", style: { color: "var(--btn-warn-text)", marginTop: 5 } },
         React.createElement("b", null, uiText("Nota provisória. ", "Provisional score. ", "Nota provisional. ")),
-        (mealQuality.provisionalReasons || []).map(provisionalReasonText).join(" ")
+        Array.from(gaps.values(), provisionalReasonText).join(" ")
       ),
       React.createElement("div", { style: { color: "var(--dim)", marginTop: 4 } }, uiText(
         "Faixas: 0–2,99 pouco alinhada · 3–3,99 parcialmente alinhada · 4–5 bem alinhada.",

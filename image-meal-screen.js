@@ -298,11 +298,14 @@
             disabled: !cameraReady || Boolean(state.cameraFlashChanging)
           }
         }),
-        action("×", closeCameraWithMotion, false, {
+        action(React.createElement("svg", {
+          viewBox: "0 0 24 24", width: 24, height: 24, fill: "none", stroke: "currentColor",
+          strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true
+        }, React.createElement("path", { d: "M20 12H4m7-7-7 7 7 7" })), closeCameraWithMotion, false, {
           allowWhileBusy: true,
           props: {
             "data-camera-close": "true",
-            "aria-label": text("Fechar câmera", "Close camera", "Cerrar cámara")
+            "aria-label": text("Voltar às opções", "Back to options", "Volver a las opciones")
           }
         }),
         React.createElement("span", { "aria-hidden": "true", "data-camera-frame-label": "true" },

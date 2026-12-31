@@ -1331,3 +1331,74 @@ A validação física ainda precisa conferir barras e teclado Android, permissã
 - **Recursos/arquivos principais envolvidos:** one-ui.css, pantry-screen.js, Chromium e capturas do Galaxy nos dois temas.
 - **O que foi feito:** A grade usa até três colunas com mínimo responsivo de 8,5 rem por cartão. Quebra de rótulo em 16 de 30 combinações antes e zero depois. Recorte Vite autenticado da Despensa aprovado em 13e36e9 (9/9 no conjunto). Integrado no #412 em bacbf19 em 29/12/2026. Preflights 52404045133 e 52481906197, integrais de draft 52404045122 e 52481906217 e revisão integral 52521090204 aprovados. Tempo decorrido: 16 h 35 min 24 s. Minutos de CI: 269 min 01 s (leve: 0 min 49 s, pesado: 268 min 12 s). Totais únicos do #412 para ambas as etapas. CI da main 52553762595 verde na segunda tentativa e Pages 52584794449 publicado. Falta a conferência física no Galaxy.
 - **Evidência local:** Chromium com painéis da Despensa em estrutura isolada, altura móvel reduzida para simular teclado, larguras 320/360/384/412/1366, PT/EN/ES e dois temas. O conjunto passou em 60/60 após correção. Unitários de Despensa, cabeçalho e layout desktop passaram em 72/72. Preflight sem avisos. Busca por fr-supp-form, pantry-category-grid, data-pantry-category-tile, pantry-supplement-unit e data-app-nav encontrou pantry-screen.test.js, i8-pantry-shell, pantry-choice-field e desktop-shell. Sem alteração de DOM ou seletores. Web e Android compartilham CSS. Os recortes isolado e unitário usaram a base 9f65bbc. Após sincronização e instalação isolada das dependências ausentes, build Vite de 852 módulos e recorte autenticado em 13e36e9 com i8-pantry-shell e pantry-choice-field em desktop e mobile, quatro casos por projeto e preparação em série (196,67 s). A prova de layout com teclado reduzido é simulada. Sem prova física nova ou validação iOS. A primeira execução na main perdeu o executor durante o legado. A segunda passou no mesmo SHA.
+
+### [RV-39.03] - Saídas da câmera
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Diferenciar voltar às opções e sair do reconhecimento sem modificar a captura.
+- **O que se planeja fazer:** Conferir o contrato de saídas da câmera no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** image-meal-screen.js, testes de câmera e fixture visual.
+- **O que foi feito:** O X encerra o reconhecimento e a seta retorna à etapa anterior. A busca por data-camera-close identificou os consumidores de foco, rótulo e toque. Atualizados os rótulos PT/EN/ES e a prova do ícone. Não houve disparo real.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.04] - Nota provisória
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Agrupar nutrientes com a mesma lacuna, origem e contagem.
+- **O que se planeja fazer:** Conferir o contrato de nota provisória no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** ga-result-card.js e testes de sugestão.
+- **O que foi feito:** No cartão de sugestões, agrupar apenas motivos com mesma origem, numerador e denominador. Os testes preservam o caso unitário e distinguem refeição de registros anteriores. Em Chromium, três nutrientes geraram uma justificativa.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.05] - Legibilidade
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar cortes nos exemplos de nome e ampliar a leitura da fórmula calórica.
+- **O que se planeja fazer:** Conferir o contrato de legibilidade no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** i18n.js, one-ui.css, body-metrics-charts.js.
+- **O que foi feito:** A linha expandida mostra o nome inteiro, a fórmula usa 15 px, e o gráfico identifica o último valor quando o ponto selecionado é outro. Verificados 75 kg selecionados e 74 kg no último ponto. Busca por foodNamePh identificou pantry-screen.js. Exemplos de 75/74/71 px em PT/EN/ES na medição isolada a 14 px, sem corte do nome da auditoria em uma linha flexível de 220 px.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.06] - Abertura Android
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Verificar o primeiro quadro e evitar exibir a marca antes da estabilização.
+- **O que se planeja fazer:** Conferir o contrato de abertura android no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** index.html, tests/fixtures/index.legacy.html e testes de entrada e abertura.
+- **O que foi feito:** Proteção Android antes da primeira pintura, hashes CSP recalculados. Uma versão intermediária atrasou a marca no desktop em um quadro e foi substituída. A base inicial tinha 72 scripts externos. Com o tutorial do iPhone, a simulação combinada conserva 75 externos e inclui a proteção Android entre os 77 scripts totais. Na simulação final de insets em ambos os carregadores, primeira marca Android aos 200–217 ms, desvio vertical absoluto abaixo de 0,001 px. Desktop no quadro inicial.
+- **30/12/2026 — revisão local após ad4995b.** A CI 52827693340 passou antes desta correção. Em simulação do código de ambas as entradas com o primeiro quadro atrasado 320 ms, o limite de 300 ms desde o início do carregamento liberava a marca antes da primeira medição estável (amostra visível em 16,7 ms com desvio de 9,6 px). O orçamento de 300 ms agora começa na primeira medição e pode terminar mais tarde em relação ao início da página. Mantidos 100 ms de estabilidade, mínimo de 900 ms e asserção de 70 ms. Simulação corrigida em 200 ms sem desvio. Hash CSP atualizado. Unitários 24/24, build Vite e recorte público de initial-loading.visual.spec.js:110 com um worker, 4/4 clássico e 4/4 Vite em Chromium móvel e desktop nos dois temas. Sem prova física ou CI do novo ajuste.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.07] - Seletores do Diário e peso
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Usar os controles locais de hora e data nos fluxos auditados, preservando teclado, limites e cancelamento.
+- **O que se planeja fazer:** Conferir o contrato de seletores do diário e peso no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, metrics-screen.js, temporal-field.js, controlador, entradas Web e legado, CSS e I4-B.
+- **O que foi feito:** Horários do menu, refeição, água e suplemento e calendário de pesagem usam o idioma do app. Busca por time, date, showPicker, createDiaryScreen e createMetricsScreen cobriu entradas, testes, fixtures e scripts. Migrados mocks, espelho JSX e o preenchimento do I4-B mantendo 12:35 e a asserção de persistência. Escape e Voltar simulado preservaram a janela pai, dia futuro desabilitado. Nenhum título de cenário mudou.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.08] - Peso atípico
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Avaliar uma confirmação contextual reversível sem bloquear pesos válidos.
+- **O que se planeja fazer:** Conferir o contrato de peso atípico no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js e testes de pesagem.
+- **O que foi feito:** Proteção de digitação experimental para diferença de um fator de dez ou mais frente ao último peso ou ao original em edição. A primeira ação pede revisão, a segunda aceita. Alterar o rascunho invalida a confirmação. Sem novo limite clínico ou mudança de persistência. Verificados 75 para 1 kg, revisão após editar e gravação normal de 74,5 kg em simulação.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+**Evidência compartilhada RV-39.03 a RV-39.08, 29/12/2026.** Na base 30d706e com alterações locais, preflight sem avisos e 475/475 testes unitários selecionados. Corrigidos os consumidores de rótulos da câmera e a contagem de scripts da fixture antes do resultado final. Chromium isolado com componentes reais e dados simulados em Pixel 5 e desktop 1366 px, temas claro e escuro, 64 capturas locais em rv39-local. Comparação visual com 6a-camera-idle, 04-log-supplement-dose, 05-add-sheet e 08-log-sheet-weight. Não comprova igualdade integral de telas, câmera física ou dados remotos. Web e Android compartilham os componentes. Sem alvo iOS específico neste recorte. Naquela etapa, sem uso da conta compartilhada ou CI.
+
+**Validação de RV-39.03 a RV-39.08 em 30/12/2026.** Pacote isolado sobre 2d8e834, sem C26-B. Preflight sem avisos, 300/300 unitários em oito arquivos e build Vite aprovado. No recorte autenticado de i4b-add-sheet.visual.spec.js:219, a preparação e as provas em desktop e celular passaram (3/3 em 130,345 s, sem saltos nem instabilidade). A nova sessão manteve o destino e o horário 12:35. Reserva 52774576205 encerrada. A contagem da fixture legada passou a 77 scripts, 75 externos, preservando o tutorial e a proteção inicial do Android. A prova de peso em aparelho e a CI integral continuam pendentes.

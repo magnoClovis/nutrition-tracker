@@ -171,7 +171,9 @@ contractTest('renders the embedded camera as an accessible HTML overlay in every
     assert.equal(announcement.props['aria-atomic'], 'true');
     assert.ok(overlay);
     assert.equal(viewport.props['data-embedded-camera'], 'true');
-    assert.equal(cancel.props['aria-label'], 'Fechar câmera');
+    assert.equal(cancel.props['aria-label'], 'Voltar às opções');
+    assert.equal(elements(cancel, 'svg').length, 1);
+    assert.ok(!textContent(cancel).includes('×'));
     assert.match(textContent(announcement), new RegExp(expectedStatus));
     if (!shutterDisabled) shutter.props.onClick();
     cancel.props.onClick();
@@ -305,9 +307,9 @@ contractTest('keeps camera actions semantic and exposes stable focus targets', I
 
 contractTest('localizes the central camera stage and its two distinct close actions', ImageMealScreen => {
   for (const [lang, stageLabel, cameraClose, recognitionClose] of [
-    ['pt', 'Câmera de refeição', 'Fechar câmera', 'Fechar reconhecimento'],
-    ['en', 'Meal camera', 'Close camera', 'Close recognition'],
-    ['es', 'Cámara de comida', 'Cerrar cámara', 'Cerrar reconocimiento'],
+    ['pt', 'Câmera de refeição', 'Voltar às opções', 'Fechar reconhecimento'],
+    ['en', 'Meal camera', 'Back to options', 'Close recognition'],
+    ['es', 'Cámara de comida', 'Volver a las opciones', 'Cerrar reconocimiento'],
   ]) {
     const view = ImageMealScreen(baseProps({ phase: 'camera-active' }, { lang }));
     const stage = elements(view, 'div').find(node => node.props['data-camera-stage-overlay'] === 'true');

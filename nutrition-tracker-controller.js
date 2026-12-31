@@ -5849,6 +5849,7 @@
       const headerTab = diaryBehindDescription ? "diario" : tab;
       const mobileDiary = isMobileView && headerTab === "diario";
       const diaryScreenProps = {
+        registerBackHandler, backHandlerPriority,
         weekStart,
         weekGestureRef,
         onBrowseWeek: setBrowsedWeek,
@@ -7213,6 +7214,7 @@
           notify(pickLang(lang,"Salvo nas notas de hoje","Saved to today's notes","Guardado en las notas de hoy"));
         }
       }), tab === "metricas" && /*#__PURE__*/React.createElement(MetricsScreen, {
+        registerBackHandler, backHandlerPriority,
         titleInHeader,
         lang,
         isMobileView,
