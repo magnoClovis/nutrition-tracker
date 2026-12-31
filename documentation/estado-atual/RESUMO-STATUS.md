@@ -2,6 +2,10 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
+- **31/12 — correção local do #425:** os 12 casos antes bloqueados passaram com a preparação (13/13 Vite), 236/236 unitários focados, preflight sem avisos. CI integral do novo SHA pendente.
+
+- **31/12 — #425 em andamento, Chat: Trofia-Principal.** Run 53031169998: 12 recusas de sessão Vite antes da execução dos fluxos. Reproduzir o contrato de fb_email do SDK, preservar o isolamento por origem e identidade, testar a preparação e a restauração, revalidar o pacote na CI e verificar a decisão de integração após merge. Sem alterar o app nem ativar a secundária.
+
 - **31/12 — após RV-40:** integração local de 5a257f3; inventários e simulação de C8 conferidos. Prioridade da janela autenticada para C26-B #329; FAST segue isolado, sem envio ou ativação nessa etapa.
 
 - **31/12 — C8 local:** reprodução do #421 com os registros das três tentativas selecionou integração curta, não economia observada. O run 52967993450 já iniciado não muda. Pendentes recorte D2, prova remota do pacote e conferência pós-merge.

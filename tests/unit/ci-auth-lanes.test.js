@@ -19,6 +19,16 @@ test('Vite identity reads encoded IndexedDB without mutation or ambiguous fallba
   state.origins.push({origin:'http://127.0.0.1:8765',localStorage:[]});
   assert.throws(read,{code:'ISOLATION'});
   state.origins.pop();
+  const hint={name:'fb_email',value:email.toUpperCase()};
+  state.origins[0].localStorage.push(hint);
+  assert.equal(read(),'a');
+  state.origins[0].localStorage.push(hint);
+  assert.throws(read,{code:'ISOLATION'});
+  state.origins[0].localStorage.pop();
+  records.pop();
+  assert.throws(read,{code:'ISOLATION'});
+  records.push(encoded);
+  state.origins[0].localStorage.pop();
   for(const name of ['fb_uid','fb_email','fb_refresh']){
     state.origins[0].localStorage.push({name,value:'stub'});
     assert.throws(read,{code:'ISOLATION'});

@@ -33,6 +33,22 @@ for (const port of [8765,8766]) {
     return {calls,isolated,options};
   }
   if (port === 8766) {
+    test('Vite preserves the SDK email hint but requires an independent Firebase session',async()=>{
+      const {calls,options,isolated}=fixture();
+      const current=state('first');
+      current.origins[0].localStorage.push({name:'fb_email',value:email});
+      options.context.storageState=isolated.storageState=async()=>structuredClone(current);
+      await isolateCleanup(options);
+      assert.deepEqual(calls,['write','close original','prepare','restore','closed']);
+    });
+    test('Vite rejects a conflicting email hint before touching shared data',async()=>{
+      const {calls,options}=fixture();
+      const current=state('first');
+      current.origins[0].localStorage.push({name:'fb_email',value:'other@example.invalid'});
+      options.context.storageState=async()=>current;
+      await assert.rejects(isolateCleanup(options),/meal-cleanup-session-unverified/);
+      assert.deepEqual(calls,[]);
+    });
     function encoded(uid, duplicate = false) {
       const result = state(uid);
       const db = result.origins[0].indexedDB[0];

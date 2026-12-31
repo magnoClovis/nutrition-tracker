@@ -2,6 +2,10 @@
 
 ### CI-OPT-FAST — 30/12/2026
 
+- 31/12 — Validação da regra de identidade: 31/31 sintéticos de isolamento e limpeza, incluindo dica ausente, compatível, conflitante ou duplicada e ausência do registro de sessão. O recorte autenticado Vite passou 13/13 em série; não constitui prova de isolamento simultâneo de contas.
+
+31/12 — Identidade no executor e no isolamento de refeições: o SDK modular mantém fb_email para verificação. No Vite esse campo é opcional, único se presente e precisa coincidir com a conta configurada sem distinção de caixa; nunca identifica a sessão por si só. Exigir registro de autenticação Firebase válido. Recusar origem adicional, UID ou refresh REST no Vite, dica divergente ou duplicada e conta trocada. O legado exige a tupla completa. A secundária continua inativa.
+
 - 31/12 — simulação do #424 com o seletor candidato: integração curta admitida, sem alterar a execução iniciada na main. O #329 tem prioridade de validação; sua elegibilidade por `verifiedApp` não antecipa a decisão de reuso nem substitui a prova física.
 
 - **31/12 — extensão pós-merge local.** `ci-full-reuse.cjs` limita o novo escopo a caminhos conhecidos de FAST ou interface com add-screen e app-header-navigation; exige arquivos regulares adicionados/modificados, blobs preservados dos seis controles de workflow e evidência, transições exatas de observação/revisão se alteradas, gate integral e inventário completo (211 + 10 no legado, 221 Vite). Não autoriza legado mínimo nessa extensão nem substitui a revisão técnica. `ci-attempt-chain.cjs` verifica tentativas do mesmo run; não flexibiliza restauração nem autoriza nova tentativa.

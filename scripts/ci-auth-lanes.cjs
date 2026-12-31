@@ -47,7 +47,14 @@ function identity(state,origin,email){
     users.push(user.uid);
   }
   for(const entry of state.origins){
-    if(!legacy)guard(!entry.localStorage.some(item=>['fb_uid','fb_email','fb_refresh'].includes(item.name)));
+    if(!legacy){
+      // firebase-auth-sdk clears the REST credentials but retains fb_email
+      // for verification UI. It can disqualify a session, never establish it.
+      guard(!entry.localStorage.some(item=>['fb_uid','fb_refresh'].includes(item.name)));
+      const hints=entry.localStorage.filter(item=>item.name==='fb_email');
+      if(hints.length)guard(hints.length===1&&typeof hints[0].value==='string'&&
+        hints[0].value.toLowerCase()===email);
+    }
     // The legacy REST adapter persists a tuple, not a Firebase SDK record.
     function field(name){
       const rows=entry.localStorage.filter(item=>item.name===name);

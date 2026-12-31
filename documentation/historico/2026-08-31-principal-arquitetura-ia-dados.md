@@ -2,6 +2,10 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
+- **31/12 — contraprova do #425:** lease 53043478152 encerrado. Vite em Chromium com um worker, preparação e os seis fluxos de authenticated-flows.spec.js (:280, :348, :390, :434, :584 e :715) em desktop e mobile: 13/13 em 5,6 min reportados, sem pulos nem instabilidade, saída 0. Não foram repetidos localmente os outros cenários. 236/236 unitários focados e preflight sem avisos. Sem mudança do app; a identidade compartilhada exige nova CI integral do candidato.
+
+- **31/12 — #425, 770e393.** D2 local Vite 2/2 e clássico 2/2, restauração verificada nos dois. Preflight 53031169980 verde (26 s). CI 53031169998 falhou em 1 h 19 min 45 s: legado aprovado, Vite 209/221. Nos 12 casos, mesma pilha na validação inicial de isolateCleanup, antes de use e do registro da restauração; B5 bloqueou as 12 repetições. Não é uma falha comprovada de restauração. Busca por identity, mealFixture, fb_email, fb_uid e fb_refresh no SDK, executor, fixtures e testes confirmou que o SDK modular grava fb_email mesmo sem credenciais REST. Reprodução sintética: dois erros antes, 31/31 após ajuste (identidade codificada e fixture com IndexedDB). Sem acesso ao estado privado do runner, não atribuir a ele outros detalhes. Revalidar os seis fluxos em ambos os projetos, sem mudar o app ou a política de retry.
+
 - **31/12 — conciliação com 5a257f3.** Reproduzida a decisão do #424, base d1d5295, revisão 52986053752, registros de referência do job 164107528466 da main, histórico limitado ao momento do plano (16:36:16 UTC). Resultado local `integration`, 4.951 s de navegador na revisão, não ganho medido. Conferidos também os 22 caminhos do FAST. Cinco specs alterados pela UIUX, descoberta local validou inventário completo e reduzido. Nenhuma reserva autenticada usada por esta prova.
 
 - **31/12 — validação após extensão C8:** 234/234, zero pulos (ci-*, github-workflows, meal-cleanup), preflight sem avisos e diff limpo. O filtro de escopo aceitou os 22 arquivos do lote local; isto não é a prova de execução remota.
