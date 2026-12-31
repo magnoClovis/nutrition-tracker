@@ -2,6 +2,8 @@
 
 ### CI-OPT-FAST — 30/12/2026
 
+E8 — 31/12/2026 11:08:47 UTC: primeira consulta programada observada após #415, run 52953709263 concluído com sucesso, CI_OPT_PERIODIC action=recent, phase=verify-jobs, exception=false. Pages 52953756326 e advisory 52953756296 ignorados como esperado. Sem disparo manual, sem ensaio real de vencimento.
+
 31/12 — E5 offline: recusar exportação com origem adicional e estado Vite com chaves REST fb_uid, fb_email ou fb_refresh; testes sintéticos sem credenciais. A referência independente anterior ao incidente e o emissor continuam obrigatórios. Não foi habilitada conta secundária. B5: o leitor inicial de D2 fica disponível para gravar a restauração sem depender de outro bootstrap. Nova sessão obrigatória para confirmar; o erro diary-restoration-unconfirmed jamais autoriza repetição. Proteção em memória não é backup durável.
 
 C8: presentationScope aceita como dual o lote visual pareado com caminhos conhecidos e modo 100644 M. O consumidor ci-legacy-minimum exige minimum, portanto não compacta esse lote. Reuso continua condicionado a inventários, entradas, ambiente, jobs, base, árvore e cadência. Sem alteração em permissões ou ativação da conta secundária.

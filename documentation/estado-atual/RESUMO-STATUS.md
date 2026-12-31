@@ -2,6 +2,8 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
+- **31/12 — atualização E8:** agendamento 52953709263 verde em 19 s, recent em verify-jobs sem exceção; dispensou a bateria redundante e não publicou Pages. Comprovado o ramo de validação recente, não a execução por prazo vencido.
+
 - **31/12 — candidato local:** 234/234 contratos, preflight sem avisos. D2 confere dois dias antes da escrita, usa o leitor inicial para restaurar e verifica em nova sessão. C8 cobre CSS com telas conhecidas; D4 inclui adaptador do Diário isolado; D5 confere metadados e sinais específicos; E5 recusa mistura de origens no ensaio sintético. Sem secundária, sem prova autenticada da alteração e sem fechamento remoto. E8 ainda sem run de 31/12 na consulta.
 
 - **Plano ampliado em 31/12:** em andamento B5 (preservar os dois dias, preparar a restauração antes de escrever e confirmar em contexto independente), C8 (reuso em lotes de apresentação), D4/D5 (mínimo e auditoria de diferenças), E5 (isolamento offline, sem secundária). E8 aguarda evidência agendada. Integração e prova remota ainda não iniciadas.

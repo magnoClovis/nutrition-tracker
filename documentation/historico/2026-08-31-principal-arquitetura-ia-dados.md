@@ -2,6 +2,10 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
+- **31/12 — integração da base:** UIUX confirmou recorte 3/3 e revisão 52860259374 verde na terceira tentativa. #421 integrado em d1d5295; árvores 014dd43 e d1d5295 iguais (86300c7). Janela com a main 52967993450. RV-40 local (317/317 unitários comunicados pela UIUX) ainda sem integração. Preservar repetição e persistência de 12:35 por título e validar inventário na base conjunta.
+
+- **31/12 — E8:** consulta remota do cron 52953709263, 19 s, recent/verify-jobs sem exceção e Pages ignorado. Não contabilizar como CI do pacote. Na revisão de #421 tentativa 2, job 163944616357, 219/221 limpos, zero repetições, dois mobile em splash-hide (GenericDialog ao recarregar idioma e jornada de Métricas na abertura). Diário não está entre as falhas. Janela devolvida à UIUX para diagnóstico dirigido.
+
 - **31/12 — complemento consolidado sobre 014dd43:** buscas por replaceAndConfirmInNewContext, currentFilledLog, readDailyStateCompatible, desktop-diary, legacyDish, requireModular, evidenceScope, identity e consumidores de ci-legacy-minimum. D2 não interpreta falha de leitura ou registro controlado como vazio. Confere dias em dois contextos antes de alterar, restaura pelo primeiro e verifica em outro. Não sobrevive a encerramento do processo. O local do caso mudou de :243 para :220; selecionar por título e conferir --list. Risco análogo em I4-B encaminhado à UIUX, sem editar seu lote. Contraprovas sintéticas de falha de leitura, divergência, escrita parcial, abertura, cenário, fechamento, restauração e verificação. Sem retries extras. E5 isolado em simulação. 234/234 (ci-*, github-workflows e meal-cleanup), zero pulos, preflight sem avisos. Infraestrutura de teste, sem alteração de produto Web/Android/iOS. Pendente recorte autenticado e integral remota após #421.
 - **31/12 — coordenação:** UIUX confirmou geração única da AAB após integração e validação conjunta de #421, RV-40 ainda em definição pelo usuário e #329. Confirmar versionCode na Play e SHA, depois prova interna no Galaxy antes de mesclar C26-B. Nenhum build, instalação ou envio por este registro.
 
