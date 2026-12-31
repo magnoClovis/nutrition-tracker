@@ -481,10 +481,10 @@ contractTest("renders the five shared creation paths and delegates the selected 
     "image", "manual", "barcode", "describe", "entry"
   ]);
   assert.match(textContent(dialog), /Take a photo/);
-  assert.match(textContent(dialog), /Describe/);
-  assert.match(textContent(dialog), /Search/);
+  assert.match(textContent(dialog), /Describe meal/);
+  assert.match(textContent(dialog), /Search pantry/);
   assert.match(textContent(dialog), /Manual entry/);
-  assert.match(textContent(dialog), /Barcode/);
+  assert.match(textContent(dialog), /Scan barcode/);
   for (const option of options) assert.ok(findNodes(option, node => node.type === "svg").length);
   let firstFocused = 0;
   let lastFocused = 0;

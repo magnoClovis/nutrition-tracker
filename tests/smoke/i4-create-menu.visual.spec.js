@@ -61,7 +61,7 @@ test.describe('I4-A Diary creation menu', () => {
       const menu = await openCreateMenu(page);
       const mobile = page.viewportSize().width < 1024;
       await expect(menu).toHaveAttribute('data-diary-create-menu', mobile ? 'sheet' : 'popover');
-      const labels = ['Tirar uma foto', 'Buscar', 'Código', 'Descrever', 'Entrada manual'];
+      const labels = ['Tirar uma foto', 'Buscar na despensa', 'Ler código de barras', 'Descrever refeição', 'Entrada manual'];
       const options = menu.locator('[data-create-menu-option]');
       await expect(options).toHaveCount(labels.length);
       for (const [i, label] of labels.entries()) {
@@ -113,9 +113,9 @@ test.describe('I4-A Diary creation menu', () => {
     await interceptOptionalExternalApis(page);
     const errors = await openAuthenticatedDiary(page);
     const languages = [
-      ['pt', 'Registrar alimento', 'Buscar'],
-      ['en', 'Log food', 'Search'],
-      ['es', 'Registrar alimento', 'Buscar'],
+      ['pt', 'Registrar alimento', 'Buscar na despensa'],
+      ['en', 'Log food', 'Search pantry'],
+      ['es', 'Registrar alimento', 'Buscar en la despensa'],
     ];
 
     for (const [language, mobileTitle, manualLabel] of languages) {

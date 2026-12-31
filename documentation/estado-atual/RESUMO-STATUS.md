@@ -4359,3 +4359,47 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 **Evidência compartilhada RV-39.03 a RV-39.08, 29/12/2026.** Na base 30d706e com alterações locais, preflight sem avisos e 475/475 testes unitários selecionados. Corrigidos os consumidores de rótulos da câmera e a contagem de scripts da fixture antes do resultado final. Chromium isolado com componentes reais e dados simulados em Pixel 5 e desktop 1366 px, temas claro e escuro, 64 capturas locais em rv39-local. Comparação visual com 6a-camera-idle, 04-log-supplement-dose, 05-add-sheet e 08-log-sheet-weight. Não comprova igualdade integral de telas, câmera física ou dados remotos. Web e Android compartilham os componentes. Sem alvo iOS específico neste recorte. Naquela etapa, sem uso da conta compartilhada ou CI.
 
 **Validação de RV-39.03 a RV-39.08 em 30/12/2026.** Pacote isolado sobre 2d8e834, sem C26-B. Preflight sem avisos, 300/300 unitários em oito arquivos e build Vite aprovado. No recorte autenticado de i4b-add-sheet.visual.spec.js:219, a preparação e as provas em desktop e celular passaram (3/3 em 130,345 s, sem saltos nem instabilidade). A nova sessão manteve o destino e o horário 12:35. Reserva 52774576205 encerrada. A contagem da fixture legada passou a 77 scripts, 75 externos, preservando o tutorial e a proteção inicial do Android. A prova de peso em aparelho e a CI integral continuam pendentes.
+
+### [RV-40.01] - Menu do Diário
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Garantir ícones legíveis e uma saída identificável.
+- **O que se planeja fazer:** Aplicar o esboço aprovado, SVGs próprios, idioma, chave de tema e grupos.
+- **Recursos/arquivos principais envolvidos:** app-header-navigation.js, one-ui.css, nutrition-tracker-controller.js.
+- **O que foi feito:** Aplicados os dez ícones SVG do esboço, subtítulo do idioma e chave acessível. Corrigidos separadores e visibilidade da saída em 320 × 640. Componente real em app-header-navigation.js.
+
+### [RV-40.02] - Origem dos alimentos
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Explicitar a origem de cada busca.
+- **O que se planeja fazer:** Identificar busca na despensa, leitura de código de barras, descrição de refeição e filtros Minha despensa, Refeições salvas e Base online.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, add-screen.js, meal-result-sheet.js.
+- **O que foi feito:** Atualizados os três atalhos em diary-screen.js, filtros, busca contextual e identificação da origem no painel de porção. Consulta externa continua explícita. A tradução é local aos componentes.
+
+### [RV-40.03] - Quantidade antes de incluir
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar adições acidentais e incrementos de dez unidades.
+- **O que se planeja fazer:** Abrir pelo +, tornar o nome informativo, confirmar, editar ou retirar a seleção e variar unidades de uma em uma.
+- **Recursos/arquivos principais envolvidos:** add-screen.js, meal-result-sheet.js, nutrition-tracker-controller.js, testes I4-B.
+- **O que foi feito:** O nome é informativo. O botão abre a porção, confirma ou edita por ID, permite retirar e preserva a busca. Unidades variam em 1, g e ml em 10. Ajustados NumericField e fluxo autenticado. I4-B preserva 12:35 e usa o contexto original para restaurar, com verificação independente e bloqueio em erro de leitura.
+
+### [RV-40.04] - Refeição pelo horário
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar o café da manhã como padrão fixo.
+- **O que se planeja fazer:** Sugerir pelo horário local ou escolhido até escolha manual. Preservar edição, origem e rascunho. Sem horários personalizáveis.
+- **Recursos/arquivos principais envolvidos:** nutrition-tracker-controller.js, add-screen.js.
+- **O que foi feito:** Definidos os inícios locais 05h00, 11h30, 16h00, 19h00 e 22h30 para café, almoço, café da tarde, jantar e ceia. Antes das 05h00 vale ceia. Escolha manual prevalece inclusive na descrição e na revisão.
+
+**Validação local RV-40 em 31/12/2026.** Trabalho separado sobre 014dd43 (#421), main 9999819. Busca em testes, auxiliares e scripts por tray-name, tray-toggle, placeholder, openStagedMeal, data-create-menu-option, onMealChange e menu-settings. Consumidores atualizados em i4-create-menu, numeric-field, authenticated-flows, manual-meal-result e i4b-add-sheet, sem alterar títulos, limites ou legacyDish. 317 testes unitários selecionados aprovados. Chromium com componentes reais e dados simulados em 320, 390 e 1366 px, claro e escuro, menu PT, busca e registro PT/EN/ES. Após ajuste da altura, seis conferências do menu. Sincronização com a main d1d5295, de árvore idêntica à 014dd43. Build Vite e preparação do mínimo legado com verificação dos digests aprovados. Recorte Vite autenticado no Chromium desktop e móvel com 22/23 em 571,491 s. I4-B passou nos quatro casos, incluindo repetição e persistência de Almoço às 12:35 em nova sessão nas duas larguras. A leitura inicial falha de forma explícita se indisponível. A sessão de restauração fica pronta antes de escrever e a conferência independente confirmou a reposição dos dados iniciais.
+
+O único erro foi a ambiguidade de Cancelar no teclado móvel e no fechamento da porção em numeric-field.visual.spec.js. O teste agora busca a ação dentro do teclado e confirma que ele fechou. Nova preparação e cenário PT/EN/ES nas duas larguras aprovados, 3/3 em 93,062 s, sem pulos nem instabilidade. Reservas encerradas e portas livres. Web e Android compartilham a interface, sem alteração nativa iOS. Pendentes CI integral, integração e conferência física do candidato conjunto com C26-B.

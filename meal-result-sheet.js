@@ -82,6 +82,7 @@
       onConfirm,
       confirmLabel,
       onAddFood,
+      onRemoveSelection,
       onReview,
       onRetry,
       onDiscard
@@ -99,6 +100,7 @@
       const totals = calculateTotals({ ...(estimate || {}), items });
       const grams = totalEstimatedGrams(estimate);
       const savedFoodResult = estimate?.resultSource === "saved-food";
+      const onlineFood = savedFoodResult && String(items[0]?.sourceFoodId).startsWith("off:");
       const quantityProps = {
         quantityPad: true,
         quantityTitle: text("Digite a quantidade", "Enter quantity", "Introduce la cantidad"),
@@ -110,7 +112,8 @@
         ? estimate.overallConfidence
         : "low";
       const confidenceLabel = savedFoodResult
-        ? text("Alimento verificado", "Verified food", "Alimento verificado")
+        ? onlineFood ? text("Base online", "Online database", "Base en línea")
+          : text("Alimento verificado", "Verified food", "Alimento verificado")
         : ({
         high: text("Confiança alta", "High confidence", "Confianza alta"),
         medium: text("Confiança média", "Medium confidence", "Confianza media"),
@@ -195,7 +198,8 @@
 
       function stepTotal(direction) {
         if (!grams) return;
-        changeTotal(Math.max(1, Math.round((grams + direction * 10) * 10) / 10));
+        const step = savedFoodResult && !/^(g|ml)$/i.test(portionUnit) ? 1 : 10;
+        changeTotal(Math.max(1, Math.round((grams + direction * step) * 10) / 10));
       }
 
       function toggleSnap(event) {
@@ -251,6 +255,12 @@
           event.preventDefault();
           setSnap("compact");
           handleRef.current?.focus?.({ preventScroll: true });
+          return;
+        }
+        if (event.key === "Escape" && savedFoodResult && onDiscard && !disabled) {
+          event.preventDefault();
+          event.stopPropagation();
+          onDiscard();
           return;
         }
         if (event.key !== "Tab" || !overlayRef.current) return;
@@ -333,7 +343,7 @@
           React.createElement("div", { "data-meal-result-confidence-row": "true" },
             React.createElement("span", { "data-meal-result-confidence-badge": "true" }, confidenceLabel),
             React.createElement("span", null, savedFoodResult
-              ? text("Alimentos salvos", "Saved foods", "Alimentos guardados")
+              ? onlineFood ? "Open Food Facts" : text("Minha despensa", "My pantry", "Mi despensa")
               : text("Estimativa por foto", "Photo estimate", "Estimación por foto"))))),
       React.createElement("div", { "data-meal-result-scroll": "true" },
         grams !== null ? React.createElement("div", { "data-meal-result-portion": "true" },
@@ -412,8 +422,9 @@
               }),
               React.createElement("span", { "data-meal-result-item-kcal": "true" }, finite(item.kcal) === null ? "—" : `${Math.round(item.kcal)} kcal`),
               React.createElement("button", {
-                type: "button", disabled, onClick: () => savedFoodResult && onDiscard ? onDiscard() : removeItem(item.id),
-                "aria-label": text(`Remover ${item.name || "ingrediente"}`, `Remove ${item.name || "ingredient"}`, `Eliminar ${item.name || "ingrediente"}`)
+                type: "button", disabled, onClick: () => savedFoodResult && onDiscard ? (onRemoveSelection || onDiscard)() : removeItem(item.id),
+                "aria-label": savedFoodResult && !onRemoveSelection ? text("Cancelar", "Cancel", "Cancelar")
+                  : text(`Remover ${item.name || "ingrediente"}`, `Remove ${item.name || "ingredient"}`, `Eliminar ${item.name || "ingrediente"}`)
               }, "×")))
           : React.createElement("p", { "data-meal-result-empty": "true" }, text(
               "Nenhum ingrediente foi detectado. Adicione um ingrediente para registrar.",
@@ -421,7 +432,8 @@
               "No se detectaron ingredientes. Agrega un ingrediente antes de registrar."
             ))),
         savedFoodResult || estimate?.assumptions?.length ? React.createElement("p", { "data-meal-result-assumption": "true" },
-          savedFoodResult ? text("Valores dos alimentos salvos, ajustados à porção acima.",
+          onlineFood ? text("Valores da base online ajustados à porção.", "Online values adjusted to the portion.", "Valores en línea ajustados a la porción.")
+          : savedFoodResult ? text("Valores dos alimentos salvos, ajustados à porção acima.",
             "Values from your saved foods, scaled to the portion above.",
             "Valores de tus alimentos guardados, ajustados a la porción indicada.")
             : estimate.assumptions.join(" ")) : null,
@@ -432,6 +444,9 @@
             "Revisa los datos marcados antes de registrar."
           )) : null,
         React.createElement("div", { "data-meal-result-secondary-actions": "true" },
+          onRemoveSelection && React.createElement("button", {
+            type: "button", disabled, "data-remove-selection": true, onClick: onRemoveSelection
+          }, text("Remover da refeição", "Remove from meal", "Quitar de la comida")),
           typeof onReview === "function" ? React.createElement("button", { type: "button", disabled: disabled || !!draft, onClick: onReview }, text("Avaliar refeição", "Evaluate meal", "Evaluar comida")) : null,
           typeof onRetry === "function" ? React.createElement("button", { type: "button", disabled, onClick: onRetry }, text("Analisar novamente", "Analyze again", "Analizar de nuevo")) : null,
           typeof onDiscard === "function" ? React.createElement("button", { type: "button", disabled, onClick: onDiscard }, savedFoodResult
