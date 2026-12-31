@@ -177,9 +177,9 @@
             h("span", null, t("Tirar uma foto", "Take a photo", "Tomar una foto"),
               h("small", null, t("Estima alimentos e porções", "Estimates foods and portions", "Estima alimentos y porciones")))),
           h("div", { className: "log-methods" },
-            h("button", route("manual"), icon("M20 20l-4.2-4.2", { cx:11, cy:11, r:6.5 }), t("Buscar", "Search", "Buscar")),
-            h("button", { ...route("barcode"), "aria-label": t("Código de barras", "Barcode", "Código de barras") }, icon("M4 6v12M7.5 6v12M11 6v12M14 6v12M17.5 6v12M20 6v12"), t("Código", "Barcode", "Código")),
-            h("button", route("describe"), icon("M4 20h4L19 9l-4-4L4 16z"), t("Descrever", "Describe", "Describir"))),
+            h("button", route("manual"), icon("M20 20l-4.2-4.2", { cx:11, cy:11, r:6.5 }), t("Buscar na despensa", "Search pantry", "Buscar en la despensa")),
+            h("button", route("barcode"), icon("M4 6v12M7.5 6v12M11 6v12M14 6v12M17.5 6v12M20 6v12"), t("Ler código de barras", "Scan barcode", "Leer código de barras")),
+            h("button", route("describe"), icon("M4 20h4L19 9l-4-4L4 16z"), t("Descrever refeição", "Describe meal", "Describir comida"))),
           h("div", { className: "log-recent-heading" }, t("Repetir recentes", "Repeat recent", "Repetir recientes"),
             recentMeals.length > 0 && h("small", null, t("Um toque registra de novo", "One tap logs it again", "Un toque vuelve a registrar"))),
           h("div", { className: "log-recent" }, recentMeals.length ? recentMeals.map(recentCard)
