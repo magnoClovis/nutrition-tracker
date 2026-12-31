@@ -22,8 +22,22 @@ function retries(report){
   const recovered=repeated.filter(r=>r.status==='flaky'&&r.retries===1&&
     ['failed','timedOut'].includes(r.outcomes[0])&&r.outcomes[1]==='passed');
   const clean=rows.filter(r=>r.clean);
+  // Playwright reports a retry even when the permit guard stops it before
+  // the scenario. Count only explicit denials; do not infer execution by time.
+  let blockedAttempts=0;
+  function countBlocked(suite){
+    for(const spec of suite.specs)for(const test of spec.tests){
+      for(const result of test.results.slice(1)){
+        if(result.status==='failed'&&[result.error,...(result.errors||[])].some(error=>
+          /^(?:Error: )?ci-retry-not-authorized: missing or consumed permit; inspect original failure(?:$|\r?\n)/.test(error?.message)))
+          blockedAttempts++;
+      }
+    }
+    for(const child of suite.suites||[])countBlocked(child);
+  }
+  report.suites.forEach(countBlocked);
   return {total:rows.length,cleanOnce:clean.length,repeatedCases:repeated.length,
-    extraAttempts:repeated.reduce((n,r)=>n+r.retries,0),recovered:recovered.length,
+    extraAttempts:repeated.reduce((n,r)=>n+r.retries,0),blockedAttempts,recovered:recovered.length,
     unresolvedRepeats:repeated.length-recovered.length,globalErrors};
 }
 function coverage(runtime,list,report) {

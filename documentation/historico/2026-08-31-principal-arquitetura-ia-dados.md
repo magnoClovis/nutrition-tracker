@@ -2,6 +2,8 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
+- **31/12 — B5:** #421 revisão 52860259374, job 163659734052: 220 limpos, falha no finally do Diário desktop ao abrir escritor (309 → 76 → 38). Nova tentativa bloqueada em 1 ms; mobile posterior não comprova restauração. UIUX confirmou falta de snapshot recuperável no artefato. Conta suspensa. Busca por repeatedCases, unresolvedRepeats, extraAttempts e ci-retry-not-authorized: ci-session-controls conserva semântica, ci-backup-retry cobre recusa duplicada no JSON, tentativa inicial e erro alheio. Adição apenas diagnóstica em ci-smoke-observation, sem dados da conta, gates ou efeito no produto. 228/228 contratos locais e preflight sem avisos; sem CI remota do pacote.
+
 - **Status:** em andamento — **Chat:** Trofia-Principal.
 - **Data de início:** 30/12/2026.
 - **Data de conclusão:** não concluído.

@@ -2,6 +2,8 @@
 
 ### CI-OPT-FAST — recortes em validação local, 30/12/2026
 
+31/12, B5 local: CI_OPT_RETRY_COUNTS mantém repeatedCases e extraAttempts do Playwright, inclusive tentativas interrompidas no controle. blockedAttempts identifica o subconjunto explicitamente negado por ci-retry-not-authorized. A ausência dessa mensagem não prova execução. Não altera permissões, recuperação ou aprovação.
+
 Lote visual com as quatro entradas pareadas (index.html, tests/fixtures/index.legacy.html, app.js, src/App.jsx) e somente arquivos modificados da lista de apresentação: primeira matriz dupla completa. Em ready e main, permitir conferir o comprovante dessa mesma integral; nunca aceitar mínimo nesse lote. Falta de evidência, divergência ou prazo vencido volta à integral. Não muda execuções em andamento.
 
 Em draft, título ou cor de tema literais passam pelos mesmos fluxos de abertura e orquestração simulada sem conta. Alteração apenas em one-ui.css (opcionais: contratos unitários das três telas e registros de estado/histórico, somente arquivos modificados na base integrada) usa cinco specs públicas: abertura, cadastro progressivo, câmera e duas folhas de refeição. Exigir descoberta e IDs completos em cada ambiente. Mistura com código, arquivo removido, modificação de modo ou histórico incerto volta à integral. Não usar a amostra para aprovar merge.

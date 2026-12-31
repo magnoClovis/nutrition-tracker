@@ -2,6 +2,8 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
+- **Complemento B5 (31/12, em andamento):** contador de recusas explícitas adicionado localmente, 228/228 contratos offline e preflight verdes, sem mudança dos gates. Primária bloqueada: não há prova de restauração no Diário desktop de #421 (52860259374); sem autorização nova de reutilização.
+
 - **Complemento planejado (30/12):** reconhecer lotes visuais com entradas pareadas na revisão e na main, somente com prova integral dupla da mesma árvore e sem reduzir o primeiro gate. Validar regressões e exclusões localmente e depois no remoto.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
