@@ -35,7 +35,9 @@ function identity(state,origin,email){
   guard(typeof email==='string' && email.trim() && email===email.trim().toLowerCase());
   const legacy=origin==='http://127.0.0.1:8765';
   guard(legacy||origin==='http://127.0.0.1:8766');
-  guard(state.origins.filter(entry=>entry.origin===origin).length===1);
+  // An auth export belongs to one lane. Do not ignore a second origin:
+  // Playwright would restore its storage too, including a sibling session.
+  guard(Array.isArray(state?.origins)&&state.origins.length===1&&state.origins[0]?.origin===origin);
   const users=[];
   function collect(key,value){
     if(!String(key).startsWith('firebase:authUser:'))return;
@@ -45,7 +47,7 @@ function identity(state,origin,email){
     users.push(user.uid);
   }
   for(const entry of state.origins){
-    if(entry.origin!==origin)continue;
+    if(!legacy)guard(!entry.localStorage.some(item=>['fb_uid','fb_email','fb_refresh'].includes(item.name)));
     // The legacy REST adapter persists a tuple, not a Firebase SDK record.
     function field(name){
       const rows=entry.localStorage.filter(item=>item.name===name);

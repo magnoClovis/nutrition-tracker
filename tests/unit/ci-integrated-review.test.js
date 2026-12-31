@@ -169,7 +169,7 @@ test('ready and merge require fresh integral evidence on the same base, head and
   for(const files of [['tests/unit/metrics-screen.test.js'],['one-ui.css','tests/unit/diary-screen.test.js'],
       ['src/components/pantry-screen.js'],['src/components/metrics-screen.js']])
     assert.equal(check({files},minimum).mode,'integration');
-  for(const screen of ['metrics-screen.js','pantry-screen.js']){
+  for(const screen of ['metrics-screen.js','pantry-screen.js','diary-screen.js']){
     const files=['one-ui.css',screen,'tests/unit/'+screen.replace('.js','.test.js')];
     assert.equal(check({files},minimum).mode,'full');
     assert.equal(check({files}).mode,'integration');
@@ -226,7 +226,11 @@ test('ready and merge require fresh integral evidence on the same base, head and
     assert.equal(check({files:[...app.files,path]}).mode,'full');
   assert.equal(check({color:'#abcdef'}).mode,'integration');
   assert.equal(check({color:'red'}).mode,'full');
-  for(const extra of ['index.html','src/native-barcode-scanner.css','scripts/ci-impact.cjs','diary-screen.js'])
+  const mixed={files:['one-ui.css','pantry-screen.js','diary-screen.js','metrics-screen.js']};
+  assert.equal(check(mixed,minimum).mode,'full');
+  assert.equal(check(mixed,receipt).mode,'integration');
+  assert.equal(check({...mixed,...ready},open).mode,'verified');
+  for(const extra of ['index.html','src/native-barcode-scanner.css','scripts/ci-impact.cjs','unknown-screen.js'])
     assert.equal(check({files:['one-ui.css',extra]}).mode,'full');
   assert.equal(check({files:['one-ui.css'],...ready},open).mode,'verified');
   const pantryStyle={files:['one-ui.css','tests/unit/pantry-screen.test.js'],docs:[

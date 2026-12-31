@@ -138,15 +138,21 @@ function presentationScope(paths,before,ref,git){
     modifiedOnly(paths,before,ref,git))return 'dual';
   // These adapters are imported only by the Vite entry points. Never infer
   // that their top-level UMD implementations are Vite-only too.
-  if(code.every(p=>tests.test(p)||/^src\/components\/(?:metrics|pantry)-screen\.js$/.test(p)))
+  if(code.includes('src/components/diary-screen.js')&&code.some(p=>!tests.test(p)&&p!=='src/components/diary-screen.js'))
+    return 'other';
+  if(code.every(p=>tests.test(p)||/^src\/components\/(?:metrics|pantry|diary)-screen\.js$/.test(p)))
     return modifiedOnly(paths,before,ref,git)?'minimum':'other';
-  const screens=code.filter(p=>p==='metrics-screen.js'||p==='pantry-screen.js');
+  // Mixed styles and screen logic retain both runtimes. Permit reuse only
+  // after verifying the full pair, never for unknown shared inputs.
+  const screenBundle=/^(?:metrics|pantry|diary)-screen\.js$/;
+  if(code.includes('one-ui.css')&&code.some(p=>screenBundle.test(p))&&
+    code.every(p=>p==='one-ui.css'||tests.test(p)||screenBundle.test(p))&&
+    modifiedOnly(paths,before,ref,git))return 'dual';
   // Unit contracts alone do not ship. A stylesheet plus production code
   // still needs both full runtimes; only reuse that exact pair afterwards.
-  if(!code.every(p=>p==='one-ui.css'||tests.test(p)||screens.includes(p)))return 'other';
-  if(screens.length&&!code.includes('one-ui.css'))return 'other';
+  if(!code.every(p=>p==='one-ui.css'||tests.test(p)))return 'other';
   if(!modifiedOnly(paths,before,ref,git))return 'other';
-  return screens.length?'dual':'minimum';
+  return 'minimum';
 }
 function styleOnly(paths,before,ref,git){
   return paths.includes('one-ui.css')&&presentationScope(paths,before,ref,git)==='minimum';

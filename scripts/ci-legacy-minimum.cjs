@@ -98,20 +98,35 @@ function checkTransport(full,minimum,read=file=>fs.readFileSync('tests/smoke/'+f
     });
   }
 }
+function compareDiscovery(legacy,vite,read=file=>fs.readFileSync('tests/smoke/'+file,'utf8')){
+  const {audit}=require('./ci-legacy-review.cjs');
+  const result=audit(legacy,vite,read);
+  if(result.changed||result.legacyOnly||result.viteOnly||!result.common)
+    throw Error('Runtime discovery drift');
+  const reviewed=new Set(['authenticated-flows.spec.js','backup-preview-diagnostic.spec.js',
+    'choice-field.visual.spec.js','i4b-add-sheet.visual.spec.js','profile-choice-field.visual.spec.js',
+    'temporal-field-date.visual.spec.js','temporal-field.visual.spec.js']);
+  const specific=result.review.filter(row=>row.hints.some(h=>h.kind==='runtime'));
+  if(specific.some(row=>!reviewed.has(row.file)))throw Error('Unreviewed runtime branch');
+  return {common:result.common,runtimeFiles:specific.length,equivalenceProven:false};
+}
 function prepare(discover=require('./ci-smoke-observation.cjs').discover){
   const full=discover('legacy');
   verify(full,true,true,'legacy');
-  verify(discover('vite'),true,true);
+  const vite=discover('vite');
+  verify(vite,true,true);
+  const audit=compareDiscovery(full,vite);
   const minimum=discover('legacy',true);
   verify(minimum,true);
   checkTransport(full,minimum);
+  return audit;
 }
 function run(){
   execFileSync(process.execPath,[require.resolve('@playwright/test/cli'),'test','--config','playwright.config.js','--grep',pattern],{stdio:'inherit'});
   verify(JSON.parse(fs.readFileSync('test-results/playwright-results.json','utf8')));
 }
 // Discovery reads pattern from this module even when prepare runs as the CLI.
-module.exports={scope,pattern,verify,digest,fullDigest,reduced,marker,prepare,checkRecoveries,checkTransport};
+module.exports={scope,pattern,verify,digest,fullDigest,reduced,marker,prepare,checkRecoveries,checkTransport,compareDiscovery};
 if(require.main===module){
   if(process.argv[2]==='plan'){
     let mode='full';
@@ -120,7 +135,7 @@ if(require.main===module){
     fs.appendFileSync(process.env.GITHUB_OUTPUT,'legacy='+mode+'\n');
   }else if(process.argv[2]==='prepare'){
     let mode='full';
-    try{prepare();mode='minimum';}catch{console.log('Inventory not confirmed; running both full suites.');}
+    try{console.log('CI_OPT_DISCOVERY '+JSON.stringify(prepare()));mode='minimum';}catch{console.log('Inventory not confirmed; running both full suites.');}
     fs.appendFileSync(process.env.GITHUB_OUTPUT,'legacy='+mode+'\n');
   }else if(process.argv[2]==='verify-vite'){
     verify(JSON.parse(fs.readFileSync('test-results/vite-playwright-results.json','utf8')),false,true);

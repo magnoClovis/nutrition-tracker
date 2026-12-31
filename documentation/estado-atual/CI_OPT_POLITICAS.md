@@ -2,6 +2,8 @@
 
 ### CI-OPT-FAST — 30/12/2026
 
+31/12 — E5 offline: recusar exportação com origem adicional e estado Vite com chaves REST fb_uid, fb_email ou fb_refresh; testes sintéticos sem credenciais. A referência independente anterior ao incidente e o emissor continuam obrigatórios. Não foi habilitada conta secundária. B5: o leitor inicial de D2 fica disponível para gravar a restauração sem depender de outro bootstrap. Nova sessão obrigatória para confirmar; o erro diary-restoration-unconfirmed jamais autoriza repetição. Proteção em memória não é backup durável.
+
 C8: presentationScope aceita como dual o lote visual pareado com caminhos conhecidos e modo 100644 M. O consumidor ci-legacy-minimum exige minimum, portanto não compacta esse lote. Reuso continua condicionado a inventários, entradas, ambiente, jobs, base, árvore e cadência. Sem alteração em permissões ou ativação da conta secundária.
 
 Candidato local: dois workers públicos no total. Quatro descartados após falhas no primeiro quadro móvel em ambos os ambientes. Para CSS e título, consultar CI_INCREMENTAL. Para o Diário e seus ramos distintos de transporte, consultar CI_OPT_LEGADO. Não confundir testes públicos simultâneos com E5 autenticado; a conta secundária permanece inativa.

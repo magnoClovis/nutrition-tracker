@@ -109,7 +109,7 @@ test('ordinary PR and exact integration can use minimum; shared contracts stay f
 test('screen contracts alone and with CSS use minimum, never mixed runtime changes',()=>{
   const tests=['metrics','diary','pantry'].map(s=>'tests/unit/'+s+'-screen.test.js');
   for(const files of [tests,...tests.map(f=>[f]),['one-ui.css',...tests],
-      ['src/components/metrics-screen.js'],['src/components/pantry-screen.js',tests[2]]]){
+      ['src/components/metrics-screen.js'],['src/components/diary-screen.js',tests[1]],['src/components/pantry-screen.js',tests[2]]]){
     assert.equal(scope(env,event,git(files)),'minimum');
     for(const extra of ['app.js','tests/unit/app-entry.test.js','tests/smoke/test-helpers.js','src/App.jsx'])
       assert.equal(scope(env,event,git(files,[extra])),'full');
@@ -128,6 +128,17 @@ test('a new legacyDish branch cannot be left outside the reviewed pair',()=>{
   checkTransport(both,both,read);
   assert.throws(()=>checkTransport(both,list(['desktop-chromium']),read),/Uncovered/);
   assert.throws(()=>checkTransport(both,both,()=> 'legacyDish'),/Uncovered/);
+});
+test('same IDs cannot hide changed metadata or new runtime branches',()=>{
+  const {compareDiscovery}=require('../../scripts/ci-legacy-minimum.cjs');
+  const file='example.spec.js';
+  const list={errors:[],suites:[{title:file,specs:[{file,id:'id',title:'name',line:1,column:1,
+    tests:[{projectId:'desktop-chromium',timeout:100,status:'skipped',annotations:[],results:[]}]}]}]};
+  assert.deepEqual(compareDiscovery(list,list,()=> 'test()'),{common:1,runtimeFiles:0,equivalenceProven:false});
+  assert.throws(()=>compareDiscovery(list,list,()=> 'usesModularRuntime'),/Unreviewed/);
+  const changed=structuredClone(list);
+  changed.suites[0].specs[0].tests[0].timeout++;
+  assert.throws(()=>compareDiscovery(list,changed,()=> 'test()'),/drift/);
 });
 test('minimum does not refresh the audit deadline',()=>{
   const {decide}=require('../../scripts/ci-periodic.cjs');

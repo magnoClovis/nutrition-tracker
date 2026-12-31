@@ -2,6 +2,8 @@
 
 ### CI-OPT-FAST — recortes em validação local, 30/12/2026
 
+31/12: no candidato, CSS + telas de Diário, Métricas ou Despensa na raiz em combinação conhecida exigem dupla completa; somente após a prova integral são elegíveis para reuso. Para o D2, além do leitor inicial, a abertura inicial do escritor da preparação pode consumir a política de bootstrap transitório antes de qualquer escrita. Verificador, cenário visual e restauração não recebem essa permissão. Falha de restauração ou verificação final bloqueia a conta até análise. Não presumir que o conteúdo anterior era vazio.
+
 31/12, B5 local: CI_OPT_RETRY_COUNTS mantém repeatedCases e extraAttempts do Playwright, inclusive tentativas interrompidas no controle. blockedAttempts identifica o subconjunto explicitamente negado por ci-retry-not-authorized. A ausência dessa mensagem não prova execução. Não altera permissões, recuperação ou aprovação.
 
 Lote visual com as quatro entradas pareadas (index.html, tests/fixtures/index.legacy.html, app.js, src/App.jsx) e somente arquivos modificados da lista de apresentação: primeira matriz dupla completa. Em ready e main, permitir conferir o comprovante dessa mesma integral; nunca aceitar mínimo nesse lote. Falta de evidência, divergência ou prazo vencido volta à integral. Não muda execuções em andamento.

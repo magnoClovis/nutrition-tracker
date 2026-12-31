@@ -2,7 +2,12 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
-- **Complemento B5 (31/12, em andamento):** contador de recusas explícitas adicionado localmente, 228/228 contratos offline e preflight verdes, sem mudança dos gates. Primária bloqueada: não há prova de restauração no Diário desktop de #421 (52860259374); sem autorização nova de reutilização.
+- **31/12 — candidato local:** 234/234 contratos, preflight sem avisos. D2 confere dois dias antes da escrita, usa o leitor inicial para restaurar e verifica em nova sessão. C8 cobre CSS com telas conhecidas; D4 inclui adaptador do Diário isolado; D5 confere metadados e sinais específicos; E5 recusa mistura de origens no ensaio sintético. Sem secundária, sem prova autenticada da alteração e sem fechamento remoto. E8 ainda sem run de 31/12 na consulta.
+
+- **Plano ampliado em 31/12:** em andamento B5 (preservar os dois dias, preparar a restauração antes de escrever e confirmar em contexto independente), C8 (reuso em lotes de apresentação), D4/D5 (mínimo e auditoria de diferenças), E5 (isolamento offline, sem secundária). E8 aguarda evidência agendada. Integração e prova remota ainda não iniciadas.
+- **Coordenação Android (31/12):** solicitada à UIUX a confirmação do escopo final de interação e usabilidade. Planejados integração verde dessas alterações, sincronização de #329, um único candidato AAB com os dois conjuntos e prova física da C26-B antes do merge de notificações. Sem build nesta etapa.
+
+- **Complemento B5 (31/12, em andamento):** contador de recusas explícitas adicionado localmente, 228/228 contratos offline e preflight verdes, sem mudança dos gates. Após o bloqueio no Diário desktop de #421 (52860259374), o usuário autorizou reutilizar a primária sem garantia de recuperação dos dois dias. Janela devolvida à UIUX para prova isolada; restauração histórica não comprovada.
 
 - **Complemento planejado (30/12):** reconhecer lotes visuais com entradas pareadas na revisão e na main, somente com prova integral dupla da mesma árvore e sem reduzir o primeiro gate. Validar regressões e exclusões localmente e depois no remoto.
 

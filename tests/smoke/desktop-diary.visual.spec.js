@@ -25,18 +25,19 @@ test.describe('D2 desktop Diary composition', () => {
   const FILLED_DAY_OFFSET = -14;
   const EMPTY_DAY_OFFSET = -15;
 
-  async function openIsolatedApp(browser, baseURL, firstReader = false) {
+  async function openIsolatedApp(browser, baseURL, beforeWrite = false) {
     const context = await browser.newContext({
       baseURL,
       storageState: AUTH_STATE_PATH,
     });
-    await installCiAppCheckForContext(context);
-    const page = await context.newPage();
-    await interceptOptionalExternalApis(page);
-    if (firstReader) require('./auth-retry.cjs').track(page, test.info(), AUTH_STATE_PATH, AUTH_STATE_PATH);
     try {
+      await installCiAppCheckForContext(context);
+      const page = await context.newPage();
+      await interceptOptionalExternalApis(page);
+      if (beforeWrite) require('./auth-retry.cjs').track(page, test.info(), AUTH_STATE_PATH, AUTH_STATE_PATH);
       const errors = await openApp(page);
       await dismissTutorialIfVisible(page);
+      await expect(page.locator('[data-app-main]')).toBeVisible();
       return { context, errors, page };
     } catch (error) {
       await context.close();
@@ -48,10 +49,11 @@ test.describe('D2 desktop Diary composition', () => {
     return page.evaluate(async civilDate => {
       if (typeof window.storage.readDailyStateCompatible === 'function') {
         const state = await window.storage.readDailyStateCompatible(civilDate);
-        return state?.log || {};
+        if (!state?.log) throw Error('Missing daily snapshot');
+        return state.log;
       }
-      const result = await window.storage.get(`log_v2_${civilDate}`).catch(() => null);
-      return JSON.parse(result?.value || '{}');
+      const result = await window.storage.get(`log_v2_${civilDate}`);
+      return result === null ? {} : JSON.parse(result.value);
     }, date);
   }
 
@@ -65,36 +67,11 @@ test.describe('D2 desktop Diary composition', () => {
     }, [date, log]);
   }
 
-  async function readLocalCivilDate(page, dayOffset = 0) {
-    return page.evaluate(offset => {
+  async function readLocalCivilDates(page) {
+    return page.evaluate(offsets => {
       const today = window.DateUtils.localToday();
-      return window.DateUtils.addCivilDays(today, offset);
-    }, dayOffset);
-  }
-
-  async function replaceAndConfirmInNewContext(browser, baseURL, replacements) {
-    const writer = await openIsolatedApp(browser, baseURL);
-    let firstError = null;
-    for (const replacement of replacements) {
-      try {
-        await replaceDailyLog(writer.page, replacement.date, replacement.log);
-      } catch (error) {
-        firstError ||= error;
-      }
-    }
-    await expectNoCriticalErrors(writer.errors);
-    await writer.context.close();
-    if (firstError) throw firstError;
-
-    const verifier = await openIsolatedApp(browser, baseURL);
-    try {
-      for (const replacement of replacements) {
-        expect(await readDailyLog(verifier.page, replacement.date)).toEqual(replacement.log);
-      }
-      await expectNoCriticalErrors(verifier.errors);
-    } finally {
-      await verifier.context.close();
-    }
+      return offsets.map(offset => window.DateUtils.addCivilDays(today, offset));
+    }, [FILLED_DAY_OFFSET, EMPTY_DAY_OFFSET]);
   }
 
   async function setTheme(page, theme) {
@@ -244,8 +221,10 @@ test.describe('D2 desktop Diary composition', () => {
     test.setTimeout(420000);
     const baseURL = testInfo.project.use.baseURL;
     const snapshotReader = await openIsolatedApp(browser, baseURL, true);
-    const filledDate = await readLocalCivilDate(snapshotReader.page, FILLED_DAY_OFFSET);
-    const emptyDate = await readLocalCivilDate(snapshotReader.page, EMPTY_DAY_OFFSET);
+    const [filledDate, emptyDate] = await readLocalCivilDates(snapshotReader.page).catch(async error => {
+      await snapshotReader.context.close();
+      throw error;
+    });
     const controlledFilledLog = {
       Breakfast: [{
         id: 'd2-controlled-filled-entry',
@@ -261,29 +240,14 @@ test.describe('D2 desktop Diary composition', () => {
         salt: 0.7,
       }],
     };
-    const currentFilledLog = await readDailyLog(snapshotReader.page, filledDate);
-    const snapshots = [
-      {
-        date: filledDate,
-        log: JSON.stringify(currentFilledLog) === JSON.stringify(controlledFilledLog)
-          ? {}
-          : currentFilledLog,
-      },
-      { date: emptyDate, log: await readDailyLog(snapshotReader.page, emptyDate) },
-    ];
-    await expectNoCriticalErrors(snapshotReader.errors);
-    await snapshotReader.context.close();
-
-    let fixturePrepared = false;
-    let visualContext = null;
-    try {
-      fixturePrepared = true;
-      await replaceAndConfirmInNewContext(browser, baseURL, [
+    await require('./diary-fixture.cjs').withDiaryFixture({
+      snapshotReader, open: beforeWrite => openIsolatedApp(browser, baseURL, beforeWrite),
+      read: readDailyLog, write: replaceDailyLog, check: expectNoCriticalErrors,
+      fixture: [
         { date: filledDate, log: controlledFilledLog },
         { date: emptyDate, log: {} },
-      ]);
-
-      visualContext = await openIsolatedApp(browser, baseURL);
+      ],
+    }, async visualContext => {
       const { page, errors } = visualContext;
       await setAppLanguage(page, 'pt');
 
@@ -303,12 +267,7 @@ test.describe('D2 desktop Diary composition', () => {
       }
 
       await expectNoCriticalErrors(errors);
-    } finally {
-      await visualContext?.context.close();
-      if (fixturePrepared) {
-        await replaceAndConfirmInNewContext(browser, baseURL, snapshots);
-      }
-    }
+    });
   });
 
   test('keeps the three mobile targets and one training switch', async ({ page }) => {
