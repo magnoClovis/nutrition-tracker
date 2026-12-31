@@ -2,6 +2,8 @@
 
 ### CI-OPT-FAST — recortes em validação local, 30/12/2026
 
+- 31/12 — #424 como contraprova: a main 53000776328 registrou `CI_OPT_INTEGRATION_FALLBACK scope`. Na simulação local do FAST, os 19 caminhos de d1d5295 a 5a257f3 passam pelo escopo estendido. Não basta reconhecer caminhos: o par integral e os controles de origem, ambiente e periodicidade continuam obrigatórios.
+
 - **31/12 — candidato C8.** No mesmo run de PR com 2 a 5 tentativas em 24 h, só admitir a sequência de falhas de Vite/CSP e gate seguida de sucesso completo, com os demais jobs preservados. Consultar os logs originais do legado e do último Vite, não os IDs copiados. Conferir horários herdados, árvore, pais, ambiente, entradas, inventário e periodicidade. Sem prova, manter integral. Não combinar recortes ou runs. A integração curta mantém verificações de integração e o contrato de Pages.
 
 31/12: no candidato, CSS + telas de Diário, Métricas ou Despensa na raiz em combinação conhecida exigem dupla completa; somente após a prova integral são elegíveis para reuso. Para o D2, além do leitor inicial, a abertura inicial do escritor da preparação pode consumir a política de bootstrap transitório antes de qualquer escrita. Verificador, cenário visual e restauração não recebem essa permissão. Falha de restauração ou verificação final bloqueia a conta até análise. Não presumir que o conteúdo anterior era vazio.

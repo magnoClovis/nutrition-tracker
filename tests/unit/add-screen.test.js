@@ -135,7 +135,6 @@ function baseProps(overrides = {}) {
     mealTimeValue: "",
     openMealTimeControl: noOp,
     setSelectedMealTime: noOp,
-    setMealRegistrationDestination: noOp,
     mealRegistrationSaving: false,
     mealTemplates: [],
     addTemplateSearch: "",
@@ -158,7 +157,7 @@ function baseProps(overrides = {}) {
     cancelTemplateEdit: noOp,
     saveTemplateEdit: noOp,
     describeMeal: "Almoço",
-    setDescribeMeal: noOp,
+    setMealRegistrationDestination: noOp,
     mealDescription: "",
     setMealDescription: noOp,
     describeLoading: false,
@@ -218,7 +217,7 @@ contractTest("uses the reusable ChoiceField for controlled meal selection", AddS
   const describeView = AddScreen(baseProps({
     describeMode: true,
     describeResult: { dishName: "Rice", items: [] },
-    setDescribeMeal: value => { describedMeal = value; }
+    setMealRegistrationDestination: value => { describedMeal = value; }
   }));
   const describeChoice = findNodes(
     describeView,
@@ -235,10 +234,10 @@ contractTest("uses the reusable ChoiceField for controlled meal selection", AddS
   describeChoice.props.onChange("Café da manhã");
   assert.equal(describedMeal, "Café da manhã");
 
-  let stagedUpdater = null;
+  let stagedDestination = null;
   const manualView = AddScreen(baseProps({
     batchMode: true,
-    setStaged: updater => { stagedUpdater = updater; }
+    setMealRegistrationDestination: meal => { stagedDestination = meal; }
   }));
   const manualChoice = findNodes(
     manualView,
@@ -246,10 +245,7 @@ contractTest("uses the reusable ChoiceField for controlled meal selection", AddS
   )[0];
 
   manualChoice.props.onChange("Almoço");
-  assert.deepEqual(stagedUpdater({ meal: "Café da manhã", items: [] }), {
-    meal: "Almoço",
-    items: []
-  });
+  assert.equal(stagedDestination, "Almoço");
 });
 
 contractTest("renders staged meal assembly and invokes its controlled callbacks", AddScreen => {
@@ -667,4 +663,31 @@ contractTest("staged portions edit by entry identity through the shared quantity
   const batch = AddScreen(baseProps({mobileSearch:true,addEntry:{review:true},staged:duplicate}));
   assert.equal(findNodes(batch, node => node.props?.quantityPad).length,2);
   assert.equal(findNodes(batch, node => node.props?.["data-add-orchestration-header"]).length,1);
+});
+
+contractTest("opens the tray portion at the selected amount and cancels without changing the meal", AddScreen => {
+  const staged = baseProps().staged;
+  const item = {...staged.items[0], qty:2, unit:"un"};
+  const food = {id:item.foodId, unit:"un", name:"Egg", kcal100:80, protein100:6};
+  let estimate, removed;
+  let entry = {foodSearch:"egg", filter:"all"};
+  const render = () => AddScreen(baseProps({
+    mobileSearch:true, manualMealResult:estimate, addEntry:entry,
+    staged:{...staged,items:[item]}, setManualMealResult:next => {estimate = next;},
+    setAddEntry:fn => {entry = fn(entry);}, removeFromStaged:index => {removed = index;}
+  }));
+  render().props.openPortion(food,item);
+  assert.equal(estimate.items[0].estimatedGrams,2);
+  assert.equal(entry.editingItemId,item.id);
+  const edit = render().props.renderPortion();
+  assert.equal(edit.props.confirmLabel,"Update quantity");
+  edit.props.onDiscard();
+  assert.equal(estimate,null);
+  assert.equal(removed,undefined);
+  assert.equal(entry.foodSearch,"egg");
+  assert.equal(entry.filter,"all");
+  render().props.openPortion(food,item);
+  render().props.renderPortion().props.onRemoveSelection();
+  assert.equal(removed,0);
+  assert.equal(estimate,null);
 });

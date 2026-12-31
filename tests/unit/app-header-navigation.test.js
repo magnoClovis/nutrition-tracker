@@ -47,7 +47,7 @@ function baseProps(overrides = {}) {
     onToggleMenu: noOp,
     onCloseMenu: noOp,
     onToggleLanguageMenu: noOp,
-    languageFlag: "🇬🇧",
+    darkMode: false,
     languageLabel: "Language",
     languageOptions: [
       { code: "pt", flag: "🇧🇷", label: "Português", isCurrent: false },
@@ -133,6 +133,7 @@ contractTest("keeps both ephemeral menu states controlled and delegates resolved
   const events = [];
   const view = AppHeaderNavigation(baseProps({
     menuOpen: true,
+    darkMode: true,
     languageMenuOpen: true,
     onToggleMenu: () => events.push("menu"),
     onCloseMenu: () => events.push("close"),
@@ -141,12 +142,16 @@ contractTest("keeps both ephemeral menu states controlled and delegates resolved
     onToggleDarkMode: () => events.push("theme"),
     menuActions: [{
       key: "backup",
-      icon: "B",
+
       label: "Backup",
       onClick: () => events.push("backup")
     }]
   }));
 
+  const menu = findNodes(view, n => n.props?.["data-account-menu"])[0];
+  assert.equal(findNodes(menu, n => n.props?.role === "switch")[0].props["aria-checked"], true);
+  assert.equal(findNodes(menu, n => n.props?.["data-account-action"] === "backup")[0].props.children[0].type, "svg");
+  assert.doesNotMatch(textContent(menu), /🇬🇧|🇧🇷|🇪🇸/u);
   assert.equal(view.props.children[0].props.style.zIndex, 900);
   findNodes(view, node => node.props && node.props["data-tutorial"] === "menu-settings")[0].props.onClick();
   findNodes(view, node => node.type === "div" && node.props.style && node.props.style.zIndex === 99)[0].props.onClick();

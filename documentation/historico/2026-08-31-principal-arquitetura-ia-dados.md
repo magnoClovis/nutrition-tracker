@@ -2,6 +2,8 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
+- **31/12 — conciliação com 5a257f3.** Reproduzida a decisão do #424, base d1d5295, revisão 52986053752, registros de referência do job 164107528466 da main, histórico limitado ao momento do plano (16:36:16 UTC). Resultado local `integration`, 4.951 s de navegador na revisão, não ganho medido. Conferidos também os 22 caminhos do FAST. Cinco specs alterados pela UIUX, descoberta local validou inventário completo e reduzido. Nenhuma reserva autenticada usada por esta prova.
+
 - **31/12 — validação após extensão C8:** 234/234, zero pulos (ci-*, github-workflows, meal-cleanup), preflight sem avisos e diff limpo. O filtro de escopo aceitou os 22 arquivos do lote local; isto não é a prova de execução remota.
 
 - **31/12 — C8 local.** Busca por `candidate`, `verifiedApp`, `source`, `structuralProof`, `comparePair` em scripts, testes e workflows; revistos consumidores, periodicidade e integração. Reprodução no Windows do merge d1d5295 sobre 9999819: run 52860259374, três tentativas, jobs 163641053395 e 163972930917, histórico no instante do plano, fingerprints de referência do Vite 163608316449 da mesma árvore, não do runner da main. Resultado `integration`, 5.041 s de navegador na prova original, não economia medida. Negativos para log ausente, ambiente diferente e horários alterados. Sem mudança no app Web/Android/iOS. Pendente execução remota e métricas.

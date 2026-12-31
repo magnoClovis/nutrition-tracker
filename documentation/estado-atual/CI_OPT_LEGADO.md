@@ -2,6 +2,8 @@
 
 ### CI-OPT-FAST — candidato de 30/12/2026
 
+- 31/12 — após #424: `prepare()` com os novos fluxos de quantidade e horário validou 221 IDs comuns, sete arquivos com sinais específicos e seleção clássica de 27, incluindo as proteções de transporte. Descoberta por listagem, sem autenticação; não prova equivalência de execução.
+
 31/12 — D4/D5: adaptador isolado src/components/diary-screen.js elegível com unitários delimitados; misturas com outros adaptadores não recebem esse mínimo. A descoberta real confirmou 221 IDs por ambiente, metadados comuns, sete arquivos com sinais específicos e seleção clássica de 27. Divergência ou arquivo novo com sinal direto não revisado mantém a dupla completa. Não identifica toda dependência indireta.
 
 Contraprova histórica, não gate do FAST: no draft verde 52844669641 de #421 (014dd43), jobs 163588083347 e 163608316449, auditMinimum sobre amostras e controle de poll, posições originais do desktop-diary recuperadas por título único no Git. 200 sequências coincidentes, 10 divergentes todas incluídas no mínimo, 10 sem par correspondentes às exceções modulares revisadas, zero fora e zero não confirmadas. Não prova equivalência semântica nem autoriza desligar toda a bateria clássica. A revisão posterior falhou na restauração, não incluída nesta comparação.

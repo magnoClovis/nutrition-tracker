@@ -210,13 +210,10 @@ test.describe('authenticated critical data flows', () => {
 
   async function addPantryFoodToStagedMeal(page, foodName, quantity) {
     const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
-    const foodSearch = stagedMeal.locator([
-      'input[placeholder*="Pesquisar alimento"]:visible',
-      'input[placeholder*="Search food"]:visible',
-      'input[placeholder*="Buscar alimento"]:visible'
-    ].join(', '));
-    await foodSearch.fill(foodName);
-    await stagedMeal.getByText(foodName, { exact: true }).last().click();
+    const tray = stagedMeal.locator('[data-search-tray]');
+    await tray.getByRole('searchbox').fill(foodName);
+    const row = tray.locator('.tray-row').filter({has: page.getByText(foodName, {exact:true})}).last();
+    await row.locator('.tray-toggle').click();
     const resultSheet = page.locator('[data-meal-result-overlay="true"][data-meal-result-source="saved-food"]');
     await expect(resultSheet).toBeVisible();
     await resultSheet.locator('#meal-result-total-grams-trigger').click();
@@ -234,7 +231,7 @@ test.describe('authenticated critical data flows', () => {
     await expect(stagedMeal.locator('[data-tray-review]')).toBeVisible();
   }
 
-  async function openStagedMeal(page, route = 'manual') {
+  async function openStagedMeal(page, route = 'manual', destination) {
     await dismissTutorialIfVisible(page);
     await expect(page.locator('[data-tutorial-overlay="true"]:visible')).toHaveCount(0);
     const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
@@ -244,6 +241,10 @@ test.describe('authenticated critical data flows', () => {
     await addButton.evaluate(button => button.click());
     const createMenu = page.locator('[data-diary-create-menu]:visible');
     await expect(createMenu).toBeVisible();
+    if (destination) {
+      await createMenu.locator('#log-destination-trigger').click();
+      await page.getByRole('option', {name: destination, exact: true}).click();
+    }
     await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
   }
@@ -454,7 +455,7 @@ test.describe('authenticated critical data flows', () => {
       localStorage.setItem('appThemePreference', value);
     }, editTheme);
     await prepareMeal(page, mealFixture, today, fixture, 'pt');
-    await openStagedMeal(page);
+    await openStagedMeal(page, 'manual', 'Café da manhã');
     await addPantryFoodToStagedMeal(page, fixture.name, 100);
     const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
     await stagedMeal.getByRole('button', { name: /Avaliar refeição/i }).click();
