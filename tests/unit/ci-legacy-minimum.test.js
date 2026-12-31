@@ -106,6 +106,19 @@ test('ordinary PR and exact integration can use minimum; shared contracts stay f
     assert.equal(scope(env,event,git([file])),'full');
   assert.throws(()=>verify({errors:[],suites:[]}));
 });
+test('screen contracts alone and with CSS use minimum, never mixed runtime changes',()=>{
+  const tests=['metrics','diary','pantry'].map(s=>'tests/unit/'+s+'-screen.test.js');
+  for(const files of [tests,...tests.map(f=>[f]),['one-ui.css',...tests],
+      ['src/components/metrics-screen.js'],['src/components/pantry-screen.js',tests[2]]]){
+    assert.equal(scope(env,event,git(files)),'minimum');
+    for(const extra of ['app.js','tests/unit/app-entry.test.js','tests/smoke/test-helpers.js','src/App.jsx'])
+      assert.equal(scope(env,event,git(files,[extra])),'full');
+  }
+  for(const other of ['src/components/diary-screen.js','src/leaf/read-legacy-namespace.js','pantry-screen.js'])
+    assert.equal(scope(env,event,git(['src/components/pantry-screen.js',other])),'full');
+  for(const file of ['metrics-screen.js','pantry-screen.js','diary-screen.js'])
+    assert.equal(scope(env,event,git(['one-ui.css',file])),'full');
+});
 test('minimum does not refresh the audit deadline',()=>{
   const {decide}=require('../../scripts/ci-periodic.cjs');
   const now=Date.now(),repo='owner/repo',repository={full_name:repo};

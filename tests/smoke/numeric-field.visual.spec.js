@@ -73,10 +73,18 @@ test.describe('authenticated NumericField visual contract', () => {
       await expect(tray.locator('.tray-row')).toHaveCount(2);
       await expect(tray.locator('.tray-row').first()).toHaveCSS('height', '78px');
       await expect(tray.locator('.tray-name').first()).toHaveCSS('text-align', 'left');
+      const portion = page.locator('[data-meal-result-source="saved-food"]');
+      await tray.locator('.tray-name').first().click();
+      await expect(portion).toHaveCount(0);
+      await expect(review).toBeDisabled();
       await tray.locator('.tray-toggle').first().click();
+      await expect(portion).toBeVisible();
+      await expect(review).toBeDisabled();
+      await portion.locator('[data-meal-result-confirm]').click();
       await search.fill('FRANGO');
       await expect(tray.locator('.tray-row')).toHaveCount(1);
       await tray.locator('.tray-toggle').click();
+      await portion.locator('[data-meal-result-confirm]').click();
       await expect(tray.locator('.tray-foot')).toContainText('393 kcal · 40 g');
       await search.press('Enter');
       await review.click();
@@ -89,7 +97,18 @@ test.describe('authenticated NumericField visual contract', () => {
       await search.fill('');
       await expect(tray.locator('[data-picked=true]')).toHaveCount(2);
       await tray.locator('.tray-toggle').first().click();
+      const amount = portion.locator('#meal-result-total-grams-trigger');
+      await expect(amount).toContainText('150');
+      await portion.locator('[data-meal-result-portion] button').last().click();
+      await expect(amount).toContainText('160');
+      await portion.locator('[data-meal-result-confirm]').click();
+      await expect(tray.locator('[data-picked=true]')).toHaveCount(2);
+      await expect(tray.locator('.tray-foot')).toContainText('406 kcal');
+      await tray.locator('.tray-toggle').first().click();
+      await expect(amount).toContainText('160');
+      await portion.locator('[data-remove-selection]').click();
       await tray.locator('.tray-toggle').last().click();
+      await portion.locator('[data-remove-selection]').click();
       await expect(review).toBeDisabled();
       await tray.locator('[data-add-close]').click();
       await page.locator('[data-create-menu-close]').click();
@@ -106,13 +125,10 @@ test.describe('authenticated NumericField visual contract', () => {
     await createMenu.locator('[data-create-menu-option="manual"]').click();
     const addScreen = page.locator('[data-app-main="adicionar"]:visible');
     await expect(addScreen).toBeVisible();
-    const foodSearch = addScreen.locator([
-      'input[placeholder*="Pesquisar alimento"]:visible',
-      'input[placeholder*="Search food"]:visible',
-      'input[placeholder*="Buscar alimento"]:visible',
-    ].join(', '));
-    await foodSearch.fill(food.name);
-    await addScreen.getByText(food.name, { exact: true }).last().click();
+    const tray = addScreen.locator('[data-search-tray]');
+    await tray.getByRole('searchbox').fill(food.name);
+    const row = tray.locator('.tray-row').filter({has: page.getByText(food.name, {exact:true})}).last();
+    await row.locator('.tray-toggle').click();
     const resultSheet = page.locator('[data-meal-result-overlay="true"][data-meal-result-source="saved-food"]');
     await expect(resultSheet).toBeVisible();
     const trigger = resultSheet.locator('#meal-result-total-grams-trigger');
@@ -257,7 +273,9 @@ test.describe('authenticated NumericField visual contract', () => {
       await openQuantityField(page);
       await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: decimalLabel, exact: true })).toBeVisible();
-      await page.getByRole('button', { name: /Cancelar|Cancel/ }).click();
+      const keypad = page.locator('[data-numeric-field-sheet="true"]');
+      await keypad.getByRole('button', { name: language === 'en' ? 'Cancel' : 'Cancelar', exact: true }).click();
+      await expect(keypad).toHaveCount(0);
       await page.getByRole('button', { name: /Voltar à busca|Back to search|Volver a la búsqueda/i }).click();
       await page.locator('[data-add-close]').click();
       await page.locator('[data-create-menu-close]').click();

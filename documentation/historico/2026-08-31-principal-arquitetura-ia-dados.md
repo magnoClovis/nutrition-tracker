@@ -1,5 +1,21 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [CI-OPT-1230] - Redução do legado, reuso e isolamento autenticado
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 30/12/2026.
+- **Data de conclusão:** 30/12/2026.
+- **Pós-merge:** 30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.
+- **Tempo decorrido:** 2 h 14 min 39 s
+- **Minutos de CI:** 91 min 34 s (leve: 0 min 27 s; pesado: 91 min 07 s)
+- **Propósito:** reduzir revalidações sem perder a prova de integração.
+- **O que se planeja fazer:** ampliar D4/C8, auditar D5 e preparar E5 em lote único, sem ocupar a conta da UIUX.
+- **Recursos/arquivos principais envolvidos:** ci-main-integration, ci-integrated-review, ci-duration-history, ci-assertion-parity, ci-auth-lanes, ci-focused, meal-cleanup e testes de contrato.
+- **O que foi feito:** busca por evidenceScope, verifiedApp, styleOnly, identity, valueEncoded, legacyPolicy, prioritize e imports dos adaptadores em scripts, entradas, fixtures, testes e workflows. Recorte node --test de ci-*.test.js, github-workflows e meal-cleanup: 225/225, sem pulos. Cobertos desvios de base/ambiente, falha transitória, inventários diferentes, identidades conflitantes e proteção dos filhos. Sem alteração em app Web, Android, iOS ou workflows.
+- **Evidência:** auditoria local do inventário e logs de 52741085420 (mesmas specs, delta de 1486913 a 2d8e834 só documental), sem execução autenticada. Simulação de ready para #329 em memória, sem mudar draft, assumindo checkout, entradas iguais às anteriores e cadência recente: primeira consulta recusada na fase pull-request, causa não isolada; segunda aceitou 52757919490 (4.838 s prévios de Playwright, não economia). O PR de infraestrutura exige matriz completa.
+- **Alinhamento:** parcial; ganhos remotos e restauração independente não comprovados. Contagem CI-OPT preservada.
+- **PRs/commits relacionados:** #422 sobre 2d8e834 após #415 e #420. Primeiro commit 927591a às 15:56:14 UTC, merge 3e55858 às 18:10:53 UTC de 30/12/2026, árvore 378f5a5 idêntica. Preflight 52792836298 e CI 52792836194 verdes na primeira tentativa: independentes, legado 211 aprovados e 10 pulos, Vite 221/221, CSP e integral; zero repetições internas. Main 52810104030 e preflight 52810104077 não entram nas métricas do PR.
+
 ### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
 
 - **30/12/2026 — #415:** integrado em 1486913, árvore b557411 idêntica ao candidato e58f183. Preflight 52724899319 e integral 52724899359 verdes: legado 211 aprovados e 10 pulos, Vite 221/221 e CSP; sem repetição interna. Functions e unitários/Worker simultâneos por 82 s, sem prova de economia líquida. Métricas do pacote único desde d38cf78 (quatro execuções pesadas e três leves, não somar entre subfatias). O PR de infraestrutura não exerceu a matriz mínima nem a segunda conta.
@@ -1799,6 +1815,8 @@ O merge local `194367e` integrou a `main` após I4-A (#332); `npm test` foi repe
 - **PRs/commits relacionados:** planejamento aprovado em 25/09/2026; PR #354, commit `4cfa5f4`, merge `a2e52c9`; preflight `41639904052` (35 s), CI `41639904064` (1 h 44 min 21 s), preflight main `41667348649` (28 s) e CI main `41667348548` (tentativa 2 verde). — **Chat:** Trofia-Principal.
 
 ### [C26-B-MSG] - Variação dos lembretes locais
+
+31/12/2026 — Reconciliação #329 (02e74a8) com #421 e #424 (5a257f3). Busca por localReminderRuntime, buildLocalReminderPlan, mealChosen e complete hook protocol em src, controlador, testes, fixtures, scripts e workflows. Só o teste do controlador conflitou: 167 estados, 46 efeitos e 37 refs (35 incluindo RV-40 + 2 dos lembretes). Preservadas as asserções de persistência e seleção manual, nenhum smoke ou workflow alterado. Recorte de nove arquivos (lembretes, controlador, painel, entrada, legado mínimo, adição, cabeçalho, Diário e resultado de refeição): 320/320 sem pulos. Build Vite aprovado (863 módulos, 17 arquivos; aviso de tamanho de chunk). Não é prova física nem CI integrada.
 
 30/12/2026 — #329: integração local de #417 e #415 em 0d52ac7. Recorte 161/161 (lembretes, controlador, painel, entrada e descoberta do legado mínimo), preflight sem avisos e diff limpo. Sincronização posterior com 2d8e834 (#420) exclusivamente documental. Mantidas categorias originais e prova física pendente. Validar o novo SHA no GitHub antes de coordenar com UIUX um único candidato de teste via Play; sem build Android nesta etapa.
 

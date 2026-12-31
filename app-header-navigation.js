@@ -34,36 +34,24 @@
 
     const h = React.createElement;
 
-    function separator(key) {
-      return h("div", {
-        key,
-        style: { height: "1px", background: "var(--border3)", margin: "2px 6px" }
-      });
-    }
+    const menuIcons = {
+      "language": "M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M2.5 12h19M12 2.5C6.5 6 6.5 18 12 21.5 17.5 18 17.5 6 12 2.5",
+      "theme": "M19.9 14.6A8.8 8.8 0 0 1 9.4 4.1a8.85 8.85 0 1 0 10.5 10.5ZM16.8 2.5q.4 3.8 3.8 4.1-3.4.4-3.8 4.1-.4-3.7-3.8-4.1 3.4-.3 3.8-4.1Z",
+      "diary-tutorial": "M5 3.5h11Q20 3.5 20 7v10q0 3.5-4 3.5H6Q4 20.5 4 18V5Q4 3.5 5 3.5ZM8 4v16M12 9l4 3-4 3Z",
+      "trofia-ai": "M10 3C10.8 8.8 12.2 11 18 12 12.2 13 10.8 15.2 10 21 9.2 15.2 7.8 13 2 12 7.8 11 9.2 8.8 10 3ZM15.5 7C15.5 3.5 18 2.3 21.5 2.3 21.5 5.7 19 7.5 15.5 7Z",
+      "settings": "M3 5.5h3m5 0h10M3 12h10m5 0h3M3 18.5h4m5 0h9M11 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M12 18.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
+      "backup": "M4 10A8.4 8.4 0 1 1 5 17M3.3 5.5l.2 5 4.9-.5M12 7.5V12l3.2 2.1",
+      "privacy": "M12 2.4Q16 5 20 5.5V11Q20 17.6 12 21.6 4 17.6 4 11V5.5Q8 5 12 2.4ZM8.6 11.6l2.4 2.5 4.6-5",
+      "tutorial": "M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M9 9.5c0-4.4 6.4-4.2 6.4-.5 0 2.8-3.4 2.3-3.4 5M12 17v.2",
+      "feedback": "M7 3.5h10q4 0 4 4v6q0 4-4 4h-6l-5.8 3.6.6-4Q3 16.4 3 13.5v-6q0-4 4-4ZM7.5 9h9m-9 4h5",
+      "logout": "M11 3H6Q3 3 3 6V18Q3 21 6 21H11M10 12H22M17 7l5 5-5 5"
+    };
 
-    function renderMenuAction(action, index) {
-      return h(React.Fragment, { key: action.key || index },
-        separator(`separator-${action.key || index}`),
-        h("button", {
-          onClick: action.onClick,
-          style: {
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            width: "100%",
-            background: "none",
-            border: "none",
-            color: action.tone === "danger" ? "#c87e7e" : "var(--text2)",
-            padding: "10px 12px",
-            borderRadius: 6,
-            fontSize: 14,
-            cursor: "pointer",
-            textAlign: "left",
-            fontFamily: "inherit"
-          }
-        }, h("span", { style: { fontSize: 16 } }, action.icon),
-        h("span", null, action.label))
-      );
+    function renderMenuAction(action) {
+      return h("button", {
+        type: "button", key: action.key, "data-account-action": action.key,
+        onClick: action.onClick
+      }, icon(menuIcons[action.key], 22), h("span", null, action.label));
     }
 
     // The mobile title and desktop library summary share the same source counts.
@@ -356,7 +344,7 @@
         onToggleMenu,
         onCloseMenu,
         onToggleLanguageMenu,
-        languageFlag,
+        darkMode,
         profileInitials,
         languageLabel,
         languageOptions,
@@ -446,7 +434,7 @@
       }, date && !date.isToday && h("button", {
         type: "button", "data-diary-today": "true", onClick: date.goToday
       }, date.todayLabel), props.helpNode, h("button", {
-        onClick: onToggleMenu,
+        onClick: onToggleMenu, "aria-expanded": menuOpen,
         "data-tutorial": "menu-settings",
         "data-diary-profile": activeTab === "diario" ? "true" : undefined,
         "aria-label": props.settingsLabel || "Abrir configurações",
@@ -460,106 +448,24 @@
           cursor: "pointer",
           lineHeight: 1
         }
-      }, activeTab === "diario" && profileInitials ? profileInitials : "\u2699"), menuOpen && h(React.Fragment, null,
+      }, activeTab === "diario" && profileInitials ? profileInitials : icon(menuIcons.settings, 18)), menuOpen && h(React.Fragment, null,
         h("div", {
           onClick: onCloseMenu,
           style: { position: "fixed", inset: 0, zIndex: 99 }
         }),
-        h("div", {
-          style: {
-            position: "absolute",
-            top: "calc(100% + 8px)",
-            right: 0,
-            zIndex: 100,
-            background: "var(--surface)",
-            border: "1px solid var(--border)",
-            borderRadius: 10,
-            padding: "6px",
-            minWidth: 200,
-            boxShadow: "0 8px 24px rgba(0,0,0,0.5)"
-          }
-        }, h("div", {
-          style: { padding: "4px 6px", borderRadius: 8 }
-        }, h("button", {
-          onClick: onToggleLanguageMenu,
-          style: {
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            width: "100%",
-            background: "none",
-            border: "none",
-            color: "var(--text2)",
-            padding: "10px 12px",
-            borderRadius: 6,
-            fontSize: 14,
-            cursor: "pointer",
-            textAlign: "left",
-            fontFamily: "inherit"
-          }
-        }, h("span", {
-          style: { fontSize: 16, width: 22, textAlign: "center" }
-        }, languageFlag), h("span", {
-          style: { flex: 1 }
-        }, languageLabel), h("span", {
-          style: {
-            fontSize: 12,
-            color: "var(--muted)",
-            transform: languageMenuOpen ? "rotate(180deg)" : "rotate(0deg)",
-            transition: "transform 160ms ease"
-          }
-        }, "\u25BE")), h("div", {
-          style: {
-            overflow: "hidden",
-            maxHeight: languageMenuOpen ? 180 : 0,
-            opacity: languageMenuOpen ? 1 : 0,
-            transform: languageMenuOpen ? "translateY(0)" : "translateY(-4px)",
-            transition: "max-height 180ms ease, opacity 160ms ease, transform 160ms ease",
-            border: languageMenuOpen ? "1px solid var(--border2)" : "1px solid transparent",
-            borderRadius: 8,
-            background: "var(--bg)",
-            marginTop: 4
-          }
-        }, languageOptions.map(option => h("button", {
-          key: option.code,
-          onClick: () => onSelectLanguage(option.code),
-          style: {
-            width: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-            background: option.isCurrent ? "var(--btn-ok)" : "transparent",
-            border: "none",
-            borderTop: "1px solid var(--border2)",
-            color: option.isCurrent ? "var(--btn-ok-text)" : "var(--text2)",
-            padding: "10px 12px",
-            cursor: "pointer",
-            fontFamily: "inherit",
-            fontSize: 13,
-            textAlign: "left"
-          }
-        }, h("span", null, option.flag + " " + option.label),
-        option.isCurrent ? h("span", null, "\u2713") : null)))),
-        separator("dark-mode-separator"),
+        h("div", { "data-account-menu": true },
         h("button", {
-          onClick: onToggleDarkMode,
-          style: {
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            width: "100%",
-            background: "none",
-            border: "none",
-            color: "var(--text2)",
-            padding: "10px 12px",
-            borderRadius: 6,
-            fontSize: 14,
-            cursor: "pointer",
-            textAlign: "left",
-            fontFamily: "inherit"
-          }
-        }, h("span", { style: { fontSize: 16 } }, ""), h("span", null, darkModeLabel)),
+          type: "button", onClick: onToggleLanguageMenu, "aria-expanded": languageMenuOpen
+        }, icon(menuIcons.language, 22), languageLabel,
+          h("small", null, languageOptions.find(option => option.isCurrent)?.label,
+            icon(languageMenuOpen ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6", 16))),
+        languageMenuOpen && languageOptions.map(option => h("button", {
+          type: "button", key: option.code, "data-language": option.code,
+          "aria-pressed": option.isCurrent, onClick: () => onSelectLanguage(option.code)
+        }, option.label, option.isCurrent && icon("M5 12l5 5 9-10", 18))),
+        h("button", {
+          type: "button", onClick: onToggleDarkMode, role: "switch", "aria-checked": !!darkMode
+        }, icon(menuIcons.theme, 22), darkModeLabel, h("span", { "aria-hidden": true })),
         menuActions.map(renderMenuAction)
         )
       ))), isMobileView && props.weekNode,

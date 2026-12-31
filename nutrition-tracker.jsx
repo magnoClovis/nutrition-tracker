@@ -455,6 +455,7 @@ const {
   MetricsScreen
 } = window.MetricsScreenModule.createMetricsScreen({
   React,
+  DateField,
   pickLang,
   formatDateDMY,
   BodyMetricChart,
@@ -470,6 +471,7 @@ const {
   DiaryScreen
 } = window.DiaryScreenModule.createDiaryScreen({
   React,
+  TemporalField,
   pickLang,
   sortLocaleForLang,
   localeForLang,

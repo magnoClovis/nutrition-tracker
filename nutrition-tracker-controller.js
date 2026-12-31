@@ -315,7 +315,6 @@
     const {
       LANGUAGE_OPTIONS,
       normalizeLanguage,
-      getLanguageOption,
       pickLang,
       createTextGetter,
       localeForLang,
@@ -744,6 +743,14 @@
       const match = /^(\d{2}):(\d{2})$/.exec(String(value || ""));
       return !!match && Number(match[1]) < 24 && Number(match[2]) < 60;
     }
+    function suggestedMeal(value, now = new Date()) {
+      const time = isValidMealRegistrationTime(value) ? value : formatMealRegistrationTime(now);
+      if (time < "05:00" || time >= "22:30") return "Ceia";
+      if (time < "11:30") return "Café da manhã";
+      if (time < "16:00") return "Almoço";
+      if (time < "19:00") return "Café da tarde";
+      return "Jantar";
+    }
     function resolveMealRegistrationTime(control, now = new Date()) {
       if (control?.open && isValidMealRegistrationTime(control.value)) {
         return control.value;
@@ -1125,7 +1132,8 @@
       const [log, setLog] = useState({});
       const [tab, setTab] = useState("diario");
       const [createMenuOpen, setCreateMenuOpen] = useState(false);
-      const [createMeal, setCreateMeal] = useState(MEALS[0]);
+      const [createMeal, setCreateMeal] = useState(() => suggestedMeal());
+      const mealChosen = useRef(false);
       const menuDateRef = useRef(null);
       const [createTime, setCreateTime] = useState("");
       const [addingFood, setAddingFood] = useState(false);
@@ -1213,16 +1221,31 @@
         }
       }
       function openCreateMenu() {
-        if (menuDateRef.current !== viewDate) {
-          setCreateMeal(staged.items.length ? staged.meal : MEALS[0]);
+        const fresh = menuDateRef.current !== viewDate;
+        if (fresh) {
+          mealChosen.current = false;
           setCreateTime("");
           menuDateRef.current = viewDate;
         }
+        if (staged.items.length) {
+          mealChosen.current = true;
+          setCreateMeal(staged.meal);
+        } else if (!mealChosen.current) {
+          setCreateMeal(suggestedMeal(fresh ? "" : createTime));
+        }
         setCreateMenuOpen(true);
+      }
+      function chooseCreateMeal(meal) {
+        mealChosen.current = true;
+        setCreateMeal(meal);
+      }
+      function chooseCreateTime(time) {
+        setCreateTime(time);
+        if (!mealChosen.current) setCreateMeal(suggestedMeal(time));
       }
       function selectCreateMode(mode) {
         setCreateMenuOpen(false);
-        openAddForMeal(createMeal);
+        openAddForMeal(createMeal, mealChosen.current);
         if (createTime) setSelectedMealTime(createTime);
         if (mode === "barcode" || mode === "entry") {
           setAddingFood(true);
@@ -2327,6 +2350,9 @@
         });
       }
       function setSelectedMealTime(value) {
+        if (!mealChosen.current && isValidMealRegistrationTime(value)) {
+          applyMealDestination(suggestedMeal(value));
+        }
         setMealTimeControl(current => ({
           ...current,
           open: true,
@@ -2822,6 +2848,7 @@
         }
         setAddEntry(current => ({ ...current, review: true }));
         setDescribeMode(false);
+        mealChosen.current = true;
         setStaged({
           meal: addEntry.meal || "Outro",
           items
@@ -3719,9 +3746,10 @@
           ? uiText("Refeição atualizada.", "Meal updated.", "Comida actualizada.")
           : uiText("Refeição atualizada e movida.", "Meal updated and moved.", "Comida actualizada y movida."));
       }
-      function openAddForMeal(meal) {
+      function openAddForMeal(meal, explicit = true) {
+        mealChosen.current = explicit;
         setAddEntry(a => ({
-          ...a, review:false, searchFood:null, filter:null,
+          ...a, review:false, searchFood:null, editingItemId:null, filter:null,
           meal,
           foodId: "",
           foodSearch: "",
@@ -3739,6 +3767,10 @@
         openTab("adicionar");
       }
       function setMealRegistrationDestination(meal) {
+        mealChosen.current = true;
+        applyMealDestination(meal);
+      }
+      function applyMealDestination(meal) {
         setAddEntry(current => ({...current, meal}));
         setStaged(current => ({...current, meal}));
         setDescribeMeal(meal);
@@ -3791,15 +3823,19 @@
       }
       function stageManualMealResult(estimate, destination) {
         const resolved = resolveManualResultEntry(estimate);
-        if (!resolved) return;
+        if (!resolved || mealRegistrationSavingRef.current) return;
         setBatchMode(true);
-        setStaged(current => ({
-          ...current,
-          meal: destination || current.meal,
-          items: [...current.items, resolved.entry]
-        }));
+        if (mobileSearch && addEntry.editingItemId != null) {
+          saveEditStaged(addEntry.editingItemId, resolved.entry.qty);
+        } else {
+          setStaged(current => ({
+            ...current,
+            meal: destination || current.meal,
+            items: [...current.items, resolved.entry]
+          }));
+        }
         setManualMealResult(null);
-        setAddEntry(current => ({ ...current, foodId: "", searchFood:null, foodSearch: current.foodSearch, qty: "" }));
+        setAddEntry(current => ({ ...current, foodId: "", searchFood:null, editingItemId:null, foodSearch: current.foodSearch, qty: "" }));
       }
       function reviewManualMealResult(estimate, meal) {
         const resolved = resolveManualResultEntry(estimate);
@@ -3836,7 +3872,10 @@
         }));
       }
       async function commitStaged() {
-        if (!pantry.length) {
+        // Online search results carry their own snapshot even with an empty pantry.
+        if (!pantry.length && !staged.items.every(item =>
+          item.foodSnapshot && String(item.foodId).startsWith("off:")
+        )) {
           notify(uiText(
             "Cadastre alimentos na despensa primeiro, ou use Descrever prato.",
             "Add foods to the pantry first, or use Describe dish.",
@@ -4040,6 +4079,7 @@
           ...e,
           id: window.DailyEntryModel.createIdempotentEntryId()
         }));
+        mealChosen.current = true;
         setStaged({
           meal: recentMeal.meal,
           items
@@ -5706,7 +5746,8 @@
           case "cancelImageMealCamera": void imageMealFlowRef.current?.cancelEmbeddedCamera(); break;
           case "returnToToday": changeViewDate(TODAY); break;
           case "leaveAddScreen": {
-            if (mobileSearch || descriptionOpen) backToCreateMenu();
+            if (mobileSearch && manualMealResult) setManualMealResult(null);
+            else if (mobileSearch || descriptionOpen) backToCreateMenu();
             else closeMealRegistration();
             break;
           }
@@ -5750,7 +5791,7 @@
             isMobileView,
             mealValue: staged.meal,
             mealOptions: MEALS.map(meal => ({ value: meal, label: mealLabel(meal) })),
-            onMealChange: value => setStaged(current => ({ ...current, meal: value })),
+            onMealChange: setMealRegistrationDestination,
             onClose: imageMealFromMenu.current ? backToCreateMenu : closeImageMealMode,
             onRequestReauthentication: requestReauthenticationAfterSessionExpired,
             onCapture: async () => {
@@ -5797,20 +5838,11 @@
           setCreateMenuOpen(true);
         }
       }
-      function toggleFood(food, qty) {
-        if (mealRegistrationSavingRef.current) return;
-        const entry = buildEntry(food, qty);
-        setStaged(current => {
-          const index = current.items.findIndex(item => item.foodId === food.id);
-          const items = index < 0 ? [...current.items, entry] : current.items.filter((_, i) => i !== index);
-          return { ...current, items };
-        });
-      }
       const addScreenProps = {
         cameraPickerVisible: imageMealState?.phase === "empty" || imageMealState?.phase === "error" && !imageMealState.photo &&
           ["permission-denied", "camera-unavailable"].includes(imageMealState.error),
         registerBackHandler, backHandlerPriority,
-        mobileSearch, toggleFood, searchDatabase:searchTrayDatabase, onBackToMenu:backToCreateMenu,
+        mobileSearch, searchDatabase:searchTrayDatabase, onBackToMenu:backToCreateMenu,
         lang,
         isMobileView,
         text,
@@ -5863,7 +5895,6 @@
         cancelTemplateEdit,
         saveTemplateEdit,
         describeMeal,
-        setDescribeMeal,
         mealDescription,
         setMealDescription,
         describeLoading,
@@ -5884,7 +5915,6 @@
         ALL_FIELDS,
         addToLog,
         addToStaged,
-        setStaged,
         saveEditStaged,
         removeFromStaged,
         stagedTot,
@@ -5898,6 +5928,7 @@
       const headerTab = diaryBehindDescription ? "diario" : tab;
       const mobileDiary = isMobileView && headerTab === "diario";
       const diaryScreenProps = {
+        registerBackHandler, backHandlerPriority,
         weekStart,
         weekGestureRef,
         onBrowseWeek: setBrowsedWeek,
@@ -6031,7 +6062,7 @@
         createMenuOpen,
         hasNavigationAdd: isMobileView,
         onOpenCreateMenu: openCreateMenu,
-        createMeal, createTime, onCreateMeal: setCreateMeal, onCreateTime: setCreateTime,
+        createMeal, createTime, onCreateMeal: chooseCreateMeal, onCreateTime: chooseCreateTime,
         recentMeals, mealRegistrationSaving,
         onRepeatFromMenu: item => repeatRecentMeal(item, { meal: createMeal, time: createTime }),
         onCloseCreateMenu: closeCreateMenu,
@@ -6119,7 +6150,7 @@
           setHeaderLanguageMenuOpen(false);
         },
         onToggleLanguageMenu: () => setHeaderLanguageMenuOpen(open => !open),
-        languageFlag: getLanguageOption(lang).flag,
+        darkMode,
         profileInitials: userName.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase(),
         languageLabel: uiText("Idioma", "Language", "Idioma"),
         languageOptions: LANGUAGE_OPTIONS.map(option => ({
@@ -6130,9 +6161,7 @@
           toggleLang(code);
           setHeaderLanguageMenuOpen(false);
         },
-        darkModeLabel: darkMode
-          ? uiText("Modo claro", "Light mode", "Modo claro")
-          : uiText("Modo escuro", "Dark mode", "Modo oscuro"),
+        darkModeLabel: uiText("Modo escuro", "Dark mode", "Modo oscuro"),
         onToggleDarkMode: () => {
           if (onDarkModeChange) {
             onDarkModeChange();
@@ -6148,12 +6177,10 @@
         menuActions: onOpenSettings ? [
           ...(mobileDiary && onStartTutorial ? [{
             key: "diary-tutorial",
-            icon: "ⓘ",
             label: uiText("Ver tutorial do Diário", "Show diary tutorial", "Ver tutorial del diario"),
             onClick: () => { setMenuOpen(false); reopenTabTutorial(); }
           }] : []), {
             key: "trofia-ai",
-            icon: "✦",
             label: "Trofia IA",
             onClick: () => {
               setAIStatusModal(readAIStatus(sessionStorage));
@@ -6161,29 +6188,24 @@
             }
           }, {
             key: "settings",
-            icon: "⚙",
             label: uiText("Configurações", "Settings", "Configuración"),
             onClick: () => { onOpenSettings(); setMenuOpen(false); }
           }, ...(onOpenBackup ? [{
             key: "backup",
-            icon: "💾",
             label: uiText("Backup e restaurar", "Backup & restore", "Copia y restauración"),
             onClick: () => { onOpenBackup(); setMenuOpen(false); }
           }] : []), ...(onOpenPrivacy ? [{
             key: "privacy",
-            icon: "🔒",
             label: uiText("Privacidade e segurança", "Privacy & security", "Privacidad y seguridad"),
             onClick: () => { onOpenPrivacy(); setMenuOpen(false); }
           }] : []),
           ...(onStartTutorial ? [{
             key: "tutorial",
-            icon: "🎓",
             label: uiText("Ajuda rápida", "Quick help", "Ayuda rápida"),
             onClick: () => { onStartTutorial(); setMenuOpen(false); }
           }] : []),
           {
             key: "feedback",
-            icon: "💬",
             label: uiText("Enviar feedback", "Send feedback", "Enviar comentarios"),
             onClick: async () => {
               const shouldOpenFeedback = await dialog.confirm({
@@ -6209,7 +6231,6 @@
           },
           ...(onLogout ? [{
             key: "logout",
-            icon: "⏻",
             label: uiText("Sair da conta", "Sign out", "Cerrar sesión"),
             tone: "danger",
             onClick: () => { onLogout(); setMenuOpen(false); }
@@ -7262,6 +7283,7 @@
           notify(pickLang(lang,"Salvo nas notas de hoje","Saved to today's notes","Guardado en las notas de hoy"));
         }
       }), tab === "metricas" && /*#__PURE__*/React.createElement(MetricsScreen, {
+        registerBackHandler, backHandlerPriority,
         titleInHeader,
         lang,
         isMobileView,
@@ -7415,6 +7437,7 @@
       readAIStatus,
       writeAIStatus,
       formatMealRegistrationTime,
+      suggestedMeal,
       resolveMealRegistrationTime,
       buildMealOccurrenceDateTime,
       applyMealRegistrationTime,

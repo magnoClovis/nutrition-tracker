@@ -74,7 +74,9 @@
       const pin = n=>{setHover(null);select(points[n].date);};
       const tip = shortDate(points[index].date)+" · "+format(values[index]);
       return h("article",card,
-        h("div",{className:"mj-row"},name,h("span",null,h("b",null,format(values[last]))," · ",
+        h("div",{className:"mj-row"},name,h("span",null,
+          index !== last && t("Último: ", "Latest: ", "Último: "),
+          h("b",null,format(values[last]))," · ",
           delta<0?"−":delta>0?"+":"±",format(Math.abs(delta)),t(" em "," in "," en "),period)),
         h("div",{className:"mj-plot",role:"slider",tabIndex:0,"aria-label":label,"aria-valuemin":0,"aria-valuemax":last,
           "aria-valuenow":index,"aria-valuetext":tip,

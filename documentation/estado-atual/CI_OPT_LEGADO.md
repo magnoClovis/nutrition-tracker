@@ -1,5 +1,12 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+### CI-OPT-1230 — integrado em 30/12/2026
+
+30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.
+
+- Novos recortes: apenas contratos tests/unit/{pantry,metrics,diary}-screen.test.js, agrupáveis com one-ui.css ou com os adaptadores Vite src/components/{pantry,metrics}-screen.js. Somente modificações regulares; registros de estado e histórico admitidos. Não estender aos módulos compartilhados por semelhança de nome. Mínimo 17, Vite 221 e CSP; dúvidas voltam à dupla.
+- Auditoria minimumAudit em --paired-jobs cruza IDs da descoberta e dos logs, posição, projeto e contratos de pulos. Sem dados suficientes, null. Na análise local dos logs da main 52741085420, 200 coincidências com controle de espera, 10 divergências retidas no mínimo (ChoiceField, perfil e data), 10 sem prova coincidem com exceções Vite em authenticated-flows e backup-preview-diagnostic. outside=0, unconfirmed=0. Não demonstra equivalência funcional nem desliga o legado; manter dupla para mudanças transversais e transportes distintos.
+
 ## 30/12/2026 — Pré-seleção real no #415
 
 O comando prepare carregava o seletor por uma referência circular antes da exportação de pattern. A chamada direta ao módulo passava, mas o executável caía em integral. Exportação antecipada e regressão por processo real com saída temporária isolada: descoberta completa em ambos os ambientes e mínimo com logout. Se o inventário divergir, permanece o retorno seguro à integral. Não equivale a prova de execução remota ou economia.

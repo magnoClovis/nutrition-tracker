@@ -1,5 +1,13 @@
 # CI incremental do Trofia
 
+### CI-OPT-1230 — integrado em 30/12/2026
+
+30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.
+
+Na primeira tentativa, considerar o mínimo apenas nos escopos revisados em CI_OPT_LEGADO. Para CSS one-ui.css combinado com implementação de Métricas ou Despensa na raiz e opcionais contratos unitários das três telas, exigir a dupla completa inicial. Só reaproveitar em ready ou main sob a mesma prova de árvore, base, jobs, ambiente, dependências, vigência e cadência. Não há exceção para infraestrutura ou para #421.
+
+Diagnóstico C8 separa associação, histórico, ordem e validade. Uma única releitura de metadados GET por processo para timeout ou HTTP 5xx, sem repetir testes. Falha persistente, dados malformados, acesso negado ou evidência negativa mantêm a matriz. O advisory mínimo compara PR e main separadamente em cada ambiente (16 e 220 sem setup), informa ausência de amostra com null e não autoriza publicação.
+
 ### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
 
 - **30/12/2026 — #415:** integrado em 1486913, árvore b557411 idêntica ao candidato e58f183. Preflight 52724899319 e integral 52724899359 verdes: legado 211 aprovados e 10 pulos, Vite 221/221 e CSP; sem repetição interna. Functions e unitários/Worker simultâneos por 82 s, sem prova de economia líquida. Métricas do pacote único desde d38cf78 (quatro execuções pesadas e três leves, não somar entre subfatias). O PR de infraestrutura não exerceu a matriz mínima nem a segunda conta.

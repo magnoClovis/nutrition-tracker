@@ -20,6 +20,33 @@ function sampleEstimate() {
 }
 
 for (const [format, load] of implementations) {
+  test(`${format}: steps saved units by one and mass or volume by ten`, async () => {
+    const {createMealResultSheet} = await load();
+    const noop = () => null;
+    const React = {
+      createElement: (type, props, ...children) => ({type, props, children}),
+      useRef: () => ({current:null}), useState: initial => [initial,noop], useEffect: noop
+    };
+    const {MealResultSheet} = createMealResultSheet({
+      React, pickLang: (_, pt) => pt, ChoiceField: noop, NumericField: noop, createEmptyItem: noop,
+      calculateTotals: () => ({}), rescaleMealEstimateItem: (item, key, value) => ({...item,[key]:value})
+    });
+    for (const [portionUnit, initial, expected] of [["un",2,[1,3]], ["g",100,[90,110]], ["ml",100,[90,110]]]) {
+      const changes = [];
+      const view = MealResultSheet({
+        estimate:{resultSource:"saved-food",portionUnit,items:[{id:"one",estimatedGrams:initial}]},
+        onChange: estimate => changes.push(estimate.items[0].estimatedGrams)
+      });
+      function visit(node) {
+        if (Array.isArray(node)) return node.forEach(visit);
+        if (/^(Aumentar|Diminuir) porção$/.test(node?.props?.["aria-label"])) node.props.onClick();
+        node?.children?.forEach(visit);
+      }
+      visit(view);
+      assert.deepEqual(changes,expected);
+    }
+  });
+
   test(`${format}: totals the available estimated grams`, async () => {
     const { totalEstimatedGrams } = await load();
     assert.equal(totalEstimatedGrams(sampleEstimate()), 380);

@@ -12,6 +12,7 @@ function BodyMetricChart() { return null; }
 function WeightTrendChart() { return null; }
 function BmrTrendChart() { return null; }
 function BodyFatTrendChart() { return null; }
+function DateField() { return null; }
 function ChoiceField() { return null; }
 function NumericField() { return null; }
 
@@ -206,6 +207,7 @@ function contractTest(name, callback) {
         WeightTrendChart,
         BmrTrendChart,
         BodyFatTrendChart,
+        DateField,
         ChoiceField,
         NumericKeypad: NumericField
       });
@@ -389,7 +391,7 @@ contractTest("RV-34 shares one keypad, keeps signed adjustments and separates da
     useState: initial => [typeof initial === "string" ? draft : initial, () => {}]};
   const { MetricsScreen } = createMetricsScreen({
     React:hooks, pickLang, formatDateDMY, BodyMetricChart, WeightTrendChart, BmrTrendChart,
-    BodyFatTrendChart, ChoiceField, NumericKeypad: NumericField
+    BodyFatTrendChart, DateField, ChoiceField, NumericKeypad: NumericField
   });
   const results = [];
   function sheet(field, input, goalType="loss", manualAdjustment="") {
@@ -423,6 +425,42 @@ contractTest("RV-34 shares one keypad, keeps signed adjustments and separates da
   assert.deepEqual(results.map(r=>r.manualAdjustment),["-400","400","0"]);
 });
 
+contractTest("reviews a possible decimal slip once per draft without rejecting valid weights", (_, createMetricsScreen) => {
+  const values = [];
+  let cursor = 0;
+  const hooks = {...React, useEffect() {}, useRef: () => ({current:null}),
+    useState(initial) {
+      const i = cursor++;
+      if (i >= values.length) values.push(initial);
+      return [values[i], next => { values[i] = typeof next === "function" ? next(values[i]) : next; }];
+    }};
+  const {MetricsScreen} = createMetricsScreen({
+    React:hooks, pickLang, formatDateDMY, BodyMetricChart, WeightTrendChart, BmrTrendChart,
+    BodyFatTrendChart, DateField, ChoiceField, NumericKeypad: NumericField
+  });
+  const saved = [];
+  const sheet = findNodes(MetricsScreen(baseProps({
+    normalizedWeightEntries:[{date:"2026-07-21",weight:75}], weighInField:"weight",
+    saveWeight: draft => saved.push(draft.weight)
+  })), n=>n.type?.name==="WeighInSheet")[0];
+  values.length = 0;
+  function render() { cursor=0; return sheet.type(sheet.props); }
+  const enter = value => findNodes(render(), n=>n.type===NumericField)[0].props.onDraftChange(value);
+  const submit = () => findNodes(render(), n=>n.props?.className==="mw-save")[0].props.onClick();
+  enter("1");
+  submit();
+  assert.deepEqual(saved,[]);
+  assert.match(textContent(render()),/Confirm 1 kg/);
+  enter("2");
+  submit();
+  assert.deepEqual(saved,[]);
+  submit();
+  assert.deepEqual(saved,["2"]);
+  enter("74.5");
+  submit();
+  assert.deepEqual(saved,["2","74.5"]);
+});
+
 contractTest("editing only enables saving for a valid change, including the date", (_, createMetricsScreen) => {
   const entry = {date:"2026-07-22",weight:70,waistCm:80};
   let draft;
@@ -430,7 +468,7 @@ contractTest("editing only enables saving for a valid change, including the date
     useState: initial => [typeof initial === "object" ? {...initial,...draft} : initial, () => {}]};
   const {MetricsScreen} = createMetricsScreen({
     React:hooks, pickLang, formatDateDMY, BodyMetricChart, WeightTrendChart, BmrTrendChart,
-    BodyFatTrendChart, ChoiceField, NumericField, NumericKeypad: NumericField
+    BodyFatTrendChart, DateField, ChoiceField, NumericField, NumericKeypad: NumericField
   });
   const sheet = findNodes(MetricsScreen(baseProps({
     normalizedWeightEntries:[entry], editingWeightId:entry.date
@@ -439,6 +477,10 @@ contractTest("editing only enables saving for a valid change, including the date
     draft=changes;
     return findNodes(sheet.type(sheet.props), n=>n.props?.className==="mw-save")[0].props.disabled;
   }
+  const picker = findNodes(sheet.type(sheet.props), n=>n.type===DateField)[0];
+  assert.equal(picker.props.value,entry.date);
+  assert.equal(picker.props.max,sheet.props.today);
+  assert.equal(picker.props.nested,true);
   assert.equal(disabled({}),true);
   assert.equal(disabled({weight:"70.00"}),true);
   assert.equal(disabled({weight:"70."}),true);

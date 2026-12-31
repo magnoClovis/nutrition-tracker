@@ -65,6 +65,49 @@ function fixture(){
     {total_count:1,workflow_runs:[data['actions/runs/1']]};
   return {data,logs,read:()=>review(repo,2,p=>data[p],id=>when+' CI_OPT_OBSERVATION '+JSON.stringify(logs[id]))};
 }
+test('minimum advisory compares each runtime with its own prior inventory',()=>{
+  const {logs,data}=fixture();
+  const {digest:small,fullDigest}=require('../../scripts/ci-legacy-minimum.cjs');
+  for(const [key,row] of Object.entries(logs)){
+    const legacy=row.runtime==='legacy';
+    const size=legacy?17:221;
+    Object.assign(row,{expected:size,observed:size,clean:size,pending:0,reviewedSkips:[],allClean:true,
+      inventoryDigest:legacy?small:fullDigest,observedIds:legacy?small:fullDigest});
+    if(legacy)row.legacyPolicy='minimum';
+  }
+  function read(drift,missing){
+    return review('org/repo',2,p=>data[p],id=>{
+      const row=logs[id];
+      const entries=Array.from({length:row.expected-1},(_,i)=>
+        'CI_OPT_ASSERTIONS '+JSON.stringify([digest(i),digest(i===0&&id===drift?'changed':i)]));
+      if(id===missing)entries.pop();
+      return '2026-12-26T14:00:00Z CI_OPT_OBSERVATION '+JSON.stringify(row)+'\n'+entries.join('\n');
+    });
+  }
+  const clean=read();
+  assert.equal(clean.integrationAssertions.legacy.matched,16);
+  assert.equal(clean.integrationAssertions.vite.matched,220);
+  for(const id of [21,22]){
+    assert.equal(read(id).mode,'divergent');
+    assert.equal(read(null,id).integrationAssertions,null);
+  }
+});
+test('only transient metadata failures may repeat a read, never malformed evidence',()=>{
+  const {metadata}=require('../../scripts/ci-main-integration.cjs');
+  for(const error of [{code:'ETIMEDOUT'},{stderr:'service (HTTP 502)'}]){
+    let calls=0;
+    const notices=[];
+    assert.equal(metadata(()=>{if(!calls++)throw error;return 'false';},s=>notices.push(s)),false);
+    assert.equal(calls,2);
+    assert.equal(notices.length,1);
+    assert.throws(()=>metadata(()=>{throw error;},()=>{}));
+  }
+  for(const error of [null,{stderr:'denied (HTTP 403)'},{stderr:'limit (HTTP 429)'}]){
+    let calls=0;
+    assert.throws(()=>metadata(()=>{calls++;if(error)throw error;return '{';},()=>{}));
+    assert.equal(calls,1);
+  }
+});
 test('ready and merge require fresh integral evidence on the same base, head and tree',()=>{
   const {candidate}=require('../../scripts/ci-main-integration.cjs');
   const [sha,head,before,tree]=['a','b','c','e'].map(x=>x.repeat(40));
@@ -119,6 +162,18 @@ test('ready and merge require fresh integral evidence on the same base, head and
   };
   assert.equal(check({},minimum).mode,'integration');
   assert.equal(check({files:['diary-screen.js']},minimum).mode,'full');
+  for(const files of [['tests/unit/metrics-screen.test.js'],['one-ui.css','tests/unit/diary-screen.test.js'],
+      ['src/components/pantry-screen.js'],['src/components/metrics-screen.js']])
+    assert.equal(check({files},minimum).mode,'integration');
+  for(const screen of ['metrics-screen.js','pantry-screen.js']){
+    const files=['one-ui.css',screen,'tests/unit/'+screen.replace('.js','.test.js')];
+    assert.equal(check({files},minimum).mode,'full');
+    assert.equal(check({files}).mode,'integration');
+    assert.equal(check({files,operation:'A'}).mode,'full');
+    assert.equal(check({files,extraHead:true}).mode,'full');
+    assert.equal(check({files,recent:()=>false}).mode,'full');
+    assert.equal(check({files:[...files,'src/App.jsx']}).mode,'full');
+  }
   assert.equal(check({},f=>{minimum(f);Object.assign(f.logs[11],{expected:15,observed:15,clean:15});}).mode,'full');
   assert.equal(check({},f=>minimum(f).steps.pop()).mode,'full');
   assert.equal(check({},f=>{minimum(f);f.logs[12].expected=15;}).mode,'full');
@@ -161,6 +216,7 @@ test('ready and merge require fresh integral evidence on the same base, head and
     'documentation/historico/2026-08-31-ui-campos-customizados.md']};
   assert.equal(check(pantryStyle).mode,'integration');
   assert.equal(check({...pantryStyle,...ready},open).mode,'verified');
+  assert.equal(check({files:['one-ui.css','metrics-screen.js'],...ready},open).mode,'verified');
   for(const operation of ['A','D','T'])
     assert.equal(check({...pantryStyle,operation}).mode,'full');
   for(const extra of ['tests/unit/other.test.js','tests/smoke/test-helpers.js','package-lock.json'])

@@ -39,6 +39,19 @@ test('duration triage joins exact reporter and case identities without waiving a
   const result=run(data);
   assert.deepEqual(result.groups.map(g=>[g.bucket,g.caseMs]),[['unverified',4],['different',3],['indirect',2],['direct',1]]);
   assert.equal(result.retire,false);
+  const {auditMinimum}=require('../../scripts/ci-assertion-parity.cjs');
+  const subset=structuredClone(list);
+  const selected=subset.suites[0].suites[0].specs;
+  const locations=new Map([[file+':4',{title:specs[3].title,reason:'vite-only'}]]);
+  const audit=()=>auditMinimum(list,subset,log(true),log(false),locations);
+  assert.deepEqual(audit(),{matched:2,different:1,unverified:1,retire:false,
+    retained:1,reviewed:1,outside:0,unconfirmed:1});
+  selected.splice(2,1);
+  assert.equal(audit().outside,1);
+  locations.get(file+':4').title='changed';
+  assert.equal(audit().outside,2);
+  selected[0].id='changed';
+  assert.throws(audit);
   assert.throws(()=>run([...data,data[0]]));
   assert.throws(()=>run([{...data[0],file:'other.spec.js'}]));
   assert.throws(()=>prioritize(list,data,log(true),''));

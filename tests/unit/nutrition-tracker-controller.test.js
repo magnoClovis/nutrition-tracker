@@ -45,7 +45,7 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
 
   assert.equal((source.match(/\buseState\s*\(/g) || []).length, 167); // RV-33 keeps the nutrient draft in the sheet.
   assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 46); // C26-B: hydration and notification destination.
-  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 36); // RV-35.01 deletion plus two reminder refs.
+  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 37); // RV-40 explicit meal choice plus both C26-B reminder refs.
 });
 
 contractTest("updates only the selected nutrient against the latest preferences", createControllerModule => {
@@ -110,7 +110,7 @@ contractTest("routes every I4 creation path through the existing Add contracts",
 
   assert.ok(start >= 0);
   assert.match(block, /setCreateMenuOpen\(false\)/);
-  assert.match(block, /openAddForMeal\(createMeal\)/);
+  assert.match(block, /openAddForMeal\(createMeal, mealChosen\.current\)/);
   assert.match(block, /selectAddMode\(mode\)/);
   assert.match(block, /function closeCreateMenu\(\)/);
   assert.match(block, /querySelector\('\[data-tutorial="open-log-sheet"\]'\)/);
@@ -486,6 +486,60 @@ contractTest("keeps contextual help in reserved flow and injects it into the Add
   assert.doesNotMatch(source.slice(normalRowStart, normalRowEnd), /position:\s*"absolute"/);
 });
 
+contractTest("suggests the meal at local time boundaries without suggesting workouts", factory => {
+  const { suggestedMeal } = createController(factory);
+  for (const [time, expected] of [
+    ["00:00", "Ceia"], ["04:59", "Ceia"], ["05:00", "Café da manhã"], ["11:29", "Café da manhã"],
+    ["11:30", "Almoço"], ["15:59", "Almoço"], ["16:00", "Café da tarde"], ["18:59", "Café da tarde"],
+    ["19:00", "Jantar"], ["22:29", "Jantar"], ["22:30", "Ceia"], ["23:59", "Ceia"]
+  ]) assert.equal(suggestedMeal(time), expected);
+  assert.equal(suggestedMeal("", new Date(2026, 11, 31, 11, 53)), "Almoço");
+});
+
+contractTest("honors an explicit meal even after the clock changes and preserves a staged destination", factory => {
+  const { NutritionTracker, suggestedMeal } = createController(factory);
+  const source = NutritionTracker.toString();
+  const functions = source.slice(source.indexOf("function openCreateMenu"), source.indexOf("function selectCreateMode"));
+  const events = [];
+  const staged = { items: [], meal: "Pré-treino" };
+  const handlers = new Function("staged", "setCreateMeal", "suggestedMeal", `
+    const viewDate = "2026-12-31", menuDateRef = {current: viewDate}, mealChosen = {current:false};
+    const setCreateTime = () => {}, setCreateMenuOpen = () => {}, createTime = "11:53";
+    ${functions}
+    return { openCreateMenu, chooseCreateTime, chooseCreateMeal };
+  `)(staged, meal => events.push(meal), suggestedMeal);
+  handlers.openCreateMenu();
+  handlers.chooseCreateTime("20:00");
+  handlers.chooseCreateMeal("Outro");
+  handlers.chooseCreateTime("06:30");
+  handlers.openCreateMenu();
+  assert.deepEqual(events, ["Almoço", "Jantar", "Outro"]);
+  staged.items.push({id:"one"});
+  handlers.openCreateMenu();
+  handlers.chooseCreateTime("18:00");
+  assert.equal(events.at(-1), "Pré-treino");
+});
+
+contractTest("updates all destinations until a manual choice and keeps staged items", factory => {
+  const { NutritionTracker, suggestedMeal } = createController(factory);
+  const source = NutritionTracker.toString();
+  const part = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
+  const actions = new Function("suggestedMeal", `
+    const mealChosen = {current:false}, isValidMealRegistrationTime = () => true;
+    let staged = {items:[{id:1}]}, add = {}, description;
+    const setMealTimeControl = () => {}, setAddEntry = fn => add = fn(add),
+      setStaged = fn => staged = fn(staged), setDescribeMeal = value => description = value;
+    ${part("function setSelectedMealTime", "function resetMealTimeControl")}
+    ${part("function setMealRegistrationDestination", "async function addToLog")}
+    return {setSelectedMealTime, setMealRegistrationDestination, state:()=>[staged, add.meal, description]};
+  `)(suggestedMeal);
+  actions.setSelectedMealTime("12:35");
+  assert.deepEqual(actions.state(), [{meal:"Almoço", items:[{id:1}]}, "Almoço", "Almoço"]);
+  actions.setMealRegistrationDestination("Pós-treino");
+  actions.setSelectedMealTime("22:30");
+  assert.deepEqual(actions.state(), [{meal:"Pós-treino", items:[{id:1}]}, "Pós-treino", "Pós-treino"]);
+});
+
 contractTest("resolves one validated registration time and applies it immutably to every meal item", createNutritionTrackerController => {
   const {
     formatMealRegistrationTime,
@@ -806,8 +860,25 @@ contractTest("delegates the image meal category to the shared result sheet", cre
   assert.ok(start >= 0);
   assert.match(screenBlock, /mealValue: staged\.meal/);
   assert.match(screenBlock, /mealOptions: MEALS\.map/);
-  assert.match(screenBlock, /onMealChange: value => setStaged/);
+  assert.match(screenBlock, /onMealChange: setMealRegistrationDestination/);
+  assert.match(source, /function setMealRegistrationDestination[\s\S]*?mealChosen.current = true;[\s\S]*?applyMealDestination\(meal\);[\s\S]*?setStaged\(current => \(\{.*meal/);
   assert.doesNotMatch(screenBlock, /React\.createElement\("select"/);
+});
+
+contractTest("changes the staged entry by identity without appending a duplicate", factory => {
+  const { NutritionTracker } = createController(factory);
+  const source = NutritionTracker.toString();
+  const body = source.slice(source.indexOf("function stageManualMealResult"), source.indexOf("function reviewManualMealResult"));
+  const edited = [];
+  const stage = new Function("saveEditStaged", `
+    const mealRegistrationSavingRef = {current:false}, mobileSearch = true, addEntry = {editingItemId:"second"};
+    const resolveManualResultEntry = qty => ({entry:{qty}}), setBatchMode = () => {},
+      setStaged = () => {throw Error("unexpected append")}, setManualMealResult = () => {}, setAddEntry = () => {};
+    ${body}
+    return stageManualMealResult;
+  `)((id, qty) => edited.push([id, qty]));
+  stage(2);
+  assert.deepEqual(edited, [["second", 2]]);
 });
 
 contractTest("routes the saved-food result through existing persistence and review contracts", createNutritionTrackerController => {

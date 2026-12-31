@@ -1,5 +1,17 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-1230] - Redução do legado, reuso e isolamento autenticado
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 30/12/2026.
+- **Data de conclusão:** 30/12/2026.
+- **Pós-merge:** 30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.
+- **Alinhamento:** pacote integrado; impacto operacional ainda não medido. Permanecem 47/53, sem fechar itens por simulação.
+- **Propósito:** evitar validações redundantes sem perder cobertura.
+- **O que se planeja fazer:** D4/D5: identificar mais alterações elegíveis ao legado mínimo mantendo Vite integral; C8: permitir reuso verificável de árvores equivalentes em mais recortes; E5: preparar isolamento e evidências para paralelismo sem acessar a secundária. Depois testar controles negativos, revisar consumidores e medir em CI coordenada.
+- **Recursos/arquivos principais envolvidos:** scripts de seleção, integração e sessões; testes de contrato, documentação CI-OPT.
+- **O que foi feito:** #422 integrado em 3e55858, 225/225 locais, preflight 52792836298 e CI integral 52792836194 verdes. Auditoria de 52741085420 encontrou as dez divergências no mínimo e as dez lacunas nos pulos revisados. Reuso ampliado sob prova e identidade de sessão unificada. Sem ativação da secundária, retirada integral ou economia confirmada.
+
 ### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
 
 - **30/12/2026 — #415:** integrado em 1486913, árvore b557411 idêntica ao candidato e58f183. Preflight 52724899319 e integral 52724899359 verdes: legado 211 aprovados e 10 pulos, Vite 221/221 e CSP; sem repetição interna. Functions e unitários/Worker simultâneos por 82 s, sem prova de economia líquida. Métricas do pacote único desde d38cf78 (quatro execuções pesadas e três leves, não somar entre subfatias). O PR de infraestrutura não exerceu a matriz mínima nem a segunda conta.
@@ -1291,6 +1303,10 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **O que foi feito:** o PR #354 (`4cfa5f4`, merge `a2e52c9`) entregou marcador de safe area, transição mais curta e card com dimensão controlada; áudio de ~0,36 s/ganho 0,14; e Haptics Android com fallback web silencioso, preservando fila, textos e regras de metas. Preflight do PR passou em 35 s e CI em 1 h 44 min 21 s; a main confirmou preflight em 28 s e CI verde na segunda tentativa, após uma falha transitória no backup mobile sem relação demonstrada com a fatia. Falta somente a prova física no próximo AAB conjunto. Detalhes em [`C26_A_TOAST_INTERNO_AUDITORIA.md`](C26_A_TOAST_INTERNO_AUDITORIA.md).
 
 ### [C26-B-MSG] - Variação dos lembretes locais
+
+31/12/2026 — Resultado local: único conflito no contrato de hooks conciliado sem alterar o produto. 320/320 focados sem pulos e build Vite verificado. Aguardando a janela do #424 para validar o novo SHA do #329.
+
+31/12/2026 — #329 em andamento, Chat: Trofia-Principal. Prioridade antes de FAST: conciliar o candidato 02e74a8 com 5a257f3 (#421 e #424), conferir os consumidores e validar a árvore conjunta. Não iniciados: CI do novo SHA e geração pela UIUX de uma única AAB após aprovação técnica. Prova física via Play antes do merge definitivo. Sem novas categorias.
 
 30/12/2026 — #329: integração local de #417 e #415 em 0d52ac7. Recorte 161/161 (lembretes, controlador, painel, entrada e descoberta do legado mínimo), preflight sem avisos e diff limpo. Sincronização posterior com 2d8e834 (#420) exclusivamente documental. Mantidas categorias originais e prova física pendente. Validar o novo SHA no GitHub antes de coordenar com UIUX um único candidato de teste via Play; sem build Android nesta etapa.
 
@@ -4309,3 +4325,118 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **Recursos/arquivos principais envolvidos:** scripts/ci-auth-lanes.cjs, scripts/ci-auth-benchmark.cjs, testes unitários, CI_OPT_POLITICAS.md e histórico QA.
 - **O que foi feito:** diagnóstico, leitor local de provas assinadas e retorno serial em ci-focused.js com 71 testes sintéticos verdes. Piloto inativo, sem emissor nem prova real da restauração. Integração e gates pendentes. Ver [histórico QA](../historico/2026-12-29-trofia-qa.md).
 - **Complemento aprovado em 29/12/2026:** preparar leitor real de evidência independente com referência confiável, preservar execução serial primária quando faltar prova antes do início e recusar benchmark explícito. Em andamento, apenas testes sintéticos, sem alterar workflows.
+
+### [RV-39.03] - Saídas da câmera
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Diferenciar voltar às opções e sair do reconhecimento sem modificar a captura.
+- **O que se planeja fazer:** Conferir o contrato de saídas da câmera no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** image-meal-screen.js, testes de câmera e fixture visual.
+- **O que foi feito:** O X encerra o reconhecimento e a seta retorna à etapa anterior. A busca por data-camera-close identificou os consumidores de foco, rótulo e toque. Atualizados os rótulos PT/EN/ES e a prova do ícone. Não houve disparo real.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.04] - Nota provisória
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Agrupar nutrientes com a mesma lacuna, origem e contagem.
+- **O que se planeja fazer:** Conferir o contrato de nota provisória no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** ga-result-card.js e testes de sugestão.
+- **O que foi feito:** No cartão de sugestões, agrupar apenas motivos com mesma origem, numerador e denominador. Os testes preservam o caso unitário e distinguem refeição de registros anteriores. Em Chromium, três nutrientes geraram uma justificativa.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.05] - Legibilidade
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar cortes nos exemplos de nome e ampliar a leitura da fórmula calórica.
+- **O que se planeja fazer:** Conferir o contrato de legibilidade no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** i18n.js, one-ui.css, body-metrics-charts.js.
+- **O que foi feito:** A linha expandida mostra o nome inteiro, a fórmula usa 15 px, e o gráfico identifica o último valor quando o ponto selecionado é outro. Verificados 75 kg selecionados e 74 kg no último ponto. Busca por foodNamePh identificou pantry-screen.js. Exemplos de 75/74/71 px em PT/EN/ES na medição isolada a 14 px, sem corte do nome da auditoria em uma linha flexível de 220 px.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.06] - Abertura Android
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Verificar o primeiro quadro e evitar exibir a marca antes da estabilização.
+- **O que se planeja fazer:** Conferir o contrato de abertura android no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** index.html, tests/fixtures/index.legacy.html e testes de entrada e abertura.
+- **O que foi feito:** Proteção Android antes da primeira pintura, hashes CSP recalculados. Uma versão intermediária atrasou a marca no desktop em um quadro e foi substituída. A base inicial tinha 72 scripts externos. Com o tutorial do iPhone, a simulação combinada conserva 75 externos e inclui a proteção Android entre os 77 scripts totais. Na simulação final de insets em ambos os carregadores, primeira marca Android aos 200–217 ms, desvio vertical absoluto abaixo de 0,001 px. Desktop no quadro inicial.
+- **30/12/2026 — revisão local após ad4995b.** A CI 52827693340 passou antes desta correção. Em simulação do código de ambas as entradas com o primeiro quadro atrasado 320 ms, o limite de 300 ms desde o início do carregamento liberava a marca antes da primeira medição estável (amostra visível em 16,7 ms com desvio de 9,6 px). O orçamento de 300 ms agora começa na primeira medição e pode terminar mais tarde em relação ao início da página. Mantidos 100 ms de estabilidade, mínimo de 900 ms e asserção de 70 ms. Simulação corrigida em 200 ms sem desvio. Hash CSP atualizado. Unitários 24/24, build Vite e recorte público de initial-loading.visual.spec.js:110 com um worker, 4/4 clássico e 4/4 Vite em Chromium móvel e desktop nos dois temas. Sem prova física ou CI do novo ajuste.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.07] - Seletores do Diário e peso
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Usar os controles locais de hora e data nos fluxos auditados, preservando teclado, limites e cancelamento.
+- **O que se planeja fazer:** Conferir o contrato de seletores do diário e peso no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, metrics-screen.js, temporal-field.js, controlador, entradas Web e legado, CSS e I4-B.
+- **O que foi feito:** Horários do menu, refeição, água e suplemento e calendário de pesagem usam o idioma do app. Busca por time, date, showPicker, createDiaryScreen e createMetricsScreen cobriu entradas, testes, fixtures e scripts. Migrados mocks, espelho JSX e o preenchimento do I4-B mantendo 12:35 e a asserção de persistência. Escape e Voltar simulado preservaram a janela pai, dia futuro desabilitado. Nenhum título de cenário mudou.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.08] - Peso atípico
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Avaliar uma confirmação contextual reversível sem bloquear pesos válidos.
+- **O que se planeja fazer:** Conferir o contrato de peso atípico no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js e testes de pesagem.
+- **O que foi feito:** Proteção de digitação experimental para diferença de um fator de dez ou mais frente ao último peso ou ao original em edição. A primeira ação pede revisão, a segunda aceita. Alterar o rascunho invalida a confirmação. Sem novo limite clínico ou mudança de persistência. Verificados 75 para 1 kg, revisão após editar e gravação normal de 74,5 kg em simulação.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+**Evidência compartilhada RV-39.03 a RV-39.08, 29/12/2026.** Na base 30d706e com alterações locais, preflight sem avisos e 475/475 testes unitários selecionados. Corrigidos os consumidores de rótulos da câmera e a contagem de scripts da fixture antes do resultado final. Chromium isolado com componentes reais e dados simulados em Pixel 5 e desktop 1366 px, temas claro e escuro, 64 capturas locais em rv39-local. Comparação visual com 6a-camera-idle, 04-log-supplement-dose, 05-add-sheet e 08-log-sheet-weight. Não comprova igualdade integral de telas, câmera física ou dados remotos. Web e Android compartilham os componentes. Sem alvo iOS específico neste recorte. Naquela etapa, sem uso da conta compartilhada ou CI.
+
+**Validação de RV-39.03 a RV-39.08 em 30/12/2026.** Pacote isolado sobre 2d8e834, sem C26-B. Preflight sem avisos, 300/300 unitários em oito arquivos e build Vite aprovado. No recorte autenticado de i4b-add-sheet.visual.spec.js:219, a preparação e as provas em desktop e celular passaram (3/3 em 130,345 s, sem saltos nem instabilidade). A nova sessão manteve o destino e o horário 12:35. Reserva 52774576205 encerrada. A contagem da fixture legada passou a 77 scripts, 75 externos, preservando o tutorial e a proteção inicial do Android. A prova de peso em aparelho e a CI integral continuam pendentes.
+
+### [RV-40.01] - Menu do Diário
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Garantir ícones legíveis e uma saída identificável.
+- **O que se planeja fazer:** Aplicar o esboço aprovado, SVGs próprios, idioma, chave de tema e grupos.
+- **Recursos/arquivos principais envolvidos:** app-header-navigation.js, one-ui.css, nutrition-tracker-controller.js.
+- **O que foi feito:** Aplicados os dez ícones SVG do esboço, subtítulo do idioma e chave acessível. Corrigidos separadores e visibilidade da saída em 320 × 640. Componente real em app-header-navigation.js.
+
+### [RV-40.02] - Origem dos alimentos
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Explicitar a origem de cada busca.
+- **O que se planeja fazer:** Identificar busca na despensa, leitura de código de barras, descrição de refeição e filtros Minha despensa, Refeições salvas e Base online.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, add-screen.js, meal-result-sheet.js.
+- **O que foi feito:** Atualizados os três atalhos em diary-screen.js, filtros, busca contextual e identificação da origem no painel de porção. Consulta externa continua explícita. A tradução é local aos componentes.
+
+### [RV-40.03] - Quantidade antes de incluir
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar adições acidentais e incrementos de dez unidades.
+- **O que se planeja fazer:** Abrir pelo +, tornar o nome informativo, confirmar, editar ou retirar a seleção e variar unidades de uma em uma.
+- **Recursos/arquivos principais envolvidos:** add-screen.js, meal-result-sheet.js, nutrition-tracker-controller.js, testes I4-B.
+- **O que foi feito:** O nome é informativo. O botão abre a porção, confirma ou edita por ID, permite retirar e preserva a busca. Unidades variam em 1, g e ml em 10. Ajustados NumericField e fluxo autenticado. I4-B preserva 12:35 e usa o contexto original para restaurar, com verificação independente e bloqueio em erro de leitura.
+
+### [RV-40.04] - Refeição pelo horário
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar o café da manhã como padrão fixo.
+- **O que se planeja fazer:** Sugerir pelo horário local ou escolhido até escolha manual. Preservar edição, origem e rascunho. Sem horários personalizáveis.
+- **Recursos/arquivos principais envolvidos:** nutrition-tracker-controller.js, add-screen.js.
+- **O que foi feito:** Definidos os inícios locais 05h00, 11h30, 16h00, 19h00 e 22h30 para café, almoço, café da tarde, jantar e ceia. Antes das 05h00 vale ceia. Escolha manual prevalece inclusive na descrição e na revisão.
+
+**Validação local RV-40 em 31/12/2026.** Trabalho separado sobre 014dd43 (#421), main 9999819. Busca em testes, auxiliares e scripts por tray-name, tray-toggle, placeholder, openStagedMeal, data-create-menu-option, onMealChange e menu-settings. Consumidores atualizados em i4-create-menu, numeric-field, authenticated-flows, manual-meal-result e i4b-add-sheet, sem alterar títulos, limites ou legacyDish. 317 testes unitários selecionados aprovados. Chromium com componentes reais e dados simulados em 320, 390 e 1366 px, claro e escuro, menu PT, busca e registro PT/EN/ES. Após ajuste da altura, seis conferências do menu. Sincronização com a main d1d5295, de árvore idêntica à 014dd43. Build Vite e preparação do mínimo legado com verificação dos digests aprovados. Recorte Vite autenticado no Chromium desktop e móvel com 22/23 em 571,491 s. I4-B passou nos quatro casos, incluindo repetição e persistência de Almoço às 12:35 em nova sessão nas duas larguras. A leitura inicial falha de forma explícita se indisponível. A sessão de restauração fica pronta antes de escrever e a conferência independente confirmou a reposição dos dados iniciais.
+
+O único erro foi a ambiguidade de Cancelar no teclado móvel e no fechamento da porção em numeric-field.visual.spec.js. O teste agora busca a ação dentro do teclado e confirma que ele fechou. Nova preparação e cenário PT/EN/ES nas duas larguras aprovados, 3/3 em 93,062 s, sem pulos nem instabilidade. Reservas encerradas e portas livres. Web e Android compartilham a interface, sem alteração nativa iOS. Pendentes CI integral, integração e conferência física do candidato conjunto com C26-B.

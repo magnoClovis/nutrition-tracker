@@ -42,6 +42,7 @@
    */
   function createMetricsScreen({
     React,
+    DateField,
     pickLang,
     formatDateDMY,
     BodyMetricChart,
@@ -55,8 +56,8 @@
       || typeof pickLang !== "function" || typeof formatDateDMY !== "function"
       || typeof BodyMetricChart !== "function" || typeof WeightTrendChart !== "function"
       || typeof BmrTrendChart !== "function" || typeof BodyFatTrendChart !== "function"
-      || typeof ChoiceField !== "function" || typeof NumericKeypad !== "function") {
-      throw new TypeError("MetricsScreen requires React, ChoiceField, NumericKeypad, i18n/date helpers, and body-metrics chart components");
+      || typeof DateField !== "function" || typeof ChoiceField !== "function" || typeof NumericKeypad !== "function") {
+      throw new TypeError("MetricsScreen requires React, DateField, ChoiceField, NumericKeypad, i18n/date helpers, and body-metrics chart components");
     }
     const inp = {
       width: "100%",
@@ -249,11 +250,17 @@
           h("button",{type:"button",className:"mw-save",disabled:!valid && (!!draft || !automatic || item.custom),onClick:submit},t("Salvar","Save","Guardar"))));
     }
 
-    function WeighInSheet({fields, initial, today, activeKey, t, dateLabel, last, entries, close, save, editing, remove}) {
+    function WeighInSheet({registerBackHandler, backHandlerPriority, fields, locale, initial, today, activeKey, t, dateLabel, last, entries, close, save, editing, remove}) {
       const h = React.createElement;
       const panel = React.useRef(null);
       const touch = React.useRef(null);
       const [draft, setDraft] = React.useState(initial);
+      const [reviewed, setReviewed] = React.useState(null);
+      const previous = Number(editing ? initial.weight : last?.weight);
+      const weight = Number(draft.weight);
+      // A possible misplaced decimal. Keep the existing range and allow explicit confirmation.
+      const checkScale = previous > 0 && weight > 0 && (weight >= previous * 10 || weight * 10 <= previous);
+      const reviewing = checkScale && reviewed === draft;
       const [deletion, setDeletion] = React.useState("idle");
       const deleting = deletion === "saving";
       const deleteEntry = async () => {
@@ -303,10 +310,16 @@
         onTouchEnd:e=>{if(!deleting && touch.current!==null && e.changedTouches[0].clientY-touch.current>80)close();touch.current=null;}},
         h("button",{type:"button",className:"mw-handle",disabled:deleting,onClick:close,"aria-label":t("Cancelar","Cancel","Cancelar")}),
         h("header",null,h("h2",{id:"mw-title"},label),
-          h("label",{className:"mw-date"},draft.date===today?t("Hoje","Today","Hoy"):draft.date?dateLabel(draft.date):"—"," ▾",
-            h("input",{type:"date",max:today,value:draft.date,"aria-label":t("Data","Date","Fecha"),
-              onClick:e=>{if(e.target.showPicker && e.isTrusted)e.target.showPicker();},
-              onChange:e=>setDraft({...draft,date:e.target.value})}))),
+          h(DateField,{registerBackHandler,backHandlerPriority,className:"mw-date",nested:true,locale,max:today,value:draft.date,disabled:deleting,
+            label:t("Data","Date","Fecha"), triggerText:draft.date===today?t("Hoje","Today","Hoy"):dateLabel(draft.date),
+            strings:{
+              previousMonth:t("Mês anterior","Previous month","Mes anterior"),nextMonth:t("Próximo mês","Next month","Mes siguiente"),
+              editMonthYear:t("Escolher mês e ano","Choose month and year","Elegir mes y año"),
+              previousYear:t("Ano anterior","Previous year","Año anterior"),nextYear:t("Próximo ano","Next year","Año siguiente"),
+              editYear:t("Digitar ano","Type year","Escribir año"),showDays:t("Mostrar dias","Show days","Mostrar días"),
+              cancel:t("Cancelar","Cancel","Cancelar"),confirm:t("Confirmar","Confirm","Confirmar"),close:t("Voltar","Back","Volver"),
+              backspace:t("Apagar dígito","Delete digit","Borrar dígito"),invalidYear:t("Ano inválido","Invalid year","Año no válido")
+            },onChange:date=>setDraft(old=>({...old,date}))})),
         (existing || invalidDate) && h("p",{className:"mw-note",role:"status"},invalidDate?t("Confira a data","Check date","Revisa la fecha"):
           editing ? t("Já existe uma pesagem nessa data.","This date already has a weigh-in.","Ya hay un pesaje en esta fecha.") : t("Substitui o registro de ","Replaces the entry from ","Sustituye el registro del ")+dateLabel(draft.date)),
         h("div",{className:"mw-fields"},fields.map(field=>h("button",{
@@ -324,9 +337,14 @@
           onCancel:close,onConfirm:()=>panel.current.querySelector(".mw-save").focus(),
           onDraftChange:value=>setDraft(old=>({...old,[selected]:value}))}),
         editing && entries.length===1 && h("p",{className:"mw-note"},t("Mantenha ao menos uma pesagem","Keep at least one weigh-in","Conserva al menos un pesaje")),
+        reviewing && h("p",{className:"mw-note",role:"alert"},
+          t("Confira o peso","Check weight","Revisa el peso"),": ",display(previous)," kg → ",display(draft.weight)," kg"),
         h("footer",null,
           editing && h("button",{type:"button",className:"mw-delete",disabled:deleting||entries.length<=1,onClick:deleteEntry},deleting?t("Excluindo…","Deleting…","Eliminando…"):t("Excluir","Delete","Eliminar")),
-          h("button",{type:"button",disabled:deleting||!ready,className:"mw-save",onClick:()=>{if(ready)save(draft);}},
+          h("button",{type:"button",disabled:deleting||!ready,className:"mw-save",onClick:()=>{if(!ready)return;
+            if(checkScale && !reviewing) setReviewed(draft);
+            else save(draft);}},
+          reviewing ? t("Confirmar ","Confirm ","Confirmar ")+display(draft.weight)+" kg" :
           editing ? t("Salvar alterações","Save changes","Guardar cambios") : t("Salvar pesagem","Save weigh-in","Guardar pesaje"))));
     }
 
@@ -364,6 +382,7 @@
      * @returns {Object} React element for the Metrics screen.
      */
     function MetricsScreen({
+      registerBackHandler, backHandlerPriority,
       titleInHeader,
       lang,
       isMobileView,
@@ -543,7 +562,7 @@
         ];
         const initial={date:original?.date || TODAY};
         for (const {key} of fields) initial[key]=String(original?.[key] ?? "");
-        return h(WeighInSheet,{fields,t,entries,initial,activeKey:weighInField || "weight",
+        return h(WeighInSheet,{registerBackHandler,backHandlerPriority,fields,locale,t,entries,initial,activeKey:weighInField || "weight",
           today:TODAY,last:latestEntry,dateLabel:date=>date.slice(0,4)===TODAY.slice(0,4)?shortDate(date):formatDateDMY(date),
           editing:editingWeightId, remove:deleteWeight,
           close:()=>original?setEditingWeightId(null):setWeighInField(null),

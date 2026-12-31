@@ -281,6 +281,18 @@
       }, confirmLabel));
     }
 
+    // A native top-layer dialog escapes ancestor transforms and isolates the
+    // picker's Escape and swipe gestures from the parent sheet.
+    function nestedDialogProps(nested, ref, titleId, close) {
+      if (!nested) return {};
+      const isolate = event => event.stopPropagation();
+      return {
+        ref, "aria-labelledby": titleId,
+        onCancel: event => { event.preventDefault(); isolate(event); close(); },
+        onKeyDown: isolate, onTouchStart: isolate, onTouchEnd: isolate
+      };
+    }
+
     function TemporalField({
       id,
       label,
@@ -305,6 +317,7 @@
       invalidMinuteLabel = "Enter a value from 0 to 59.",
       closeLabel = cancelLabel,
       disabled = false,
+      registerBackHandler, backHandlerPriority, nested = false,
       minuteStep = 5,
       nowProvider = () => new Date(),
       className,
@@ -319,10 +332,13 @@
       const [draft, setDraft] = React.useState(() => parseTime(value));
       const [keypadPart, setKeypadPart] = React.useState(null);
       const triggerRef = React.useRef(null);
+      const overlay = React.useRef(null);
       const dialogRef = React.useRef(null);
 
       React.useEffect(() => {
         if (!open || typeof document === "undefined") return undefined;
+        const modal = nested && overlay.current;
+        if (modal) modal.showModal();
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         const frame = typeof requestAnimationFrame === "function"
@@ -330,9 +346,23 @@
           : null;
         return () => {
           if (frame != null && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+          if (modal) modal.close();
           document.body.style.overflow = previousOverflow;
         };
-      }, [open]);
+      }, [open, nested]);
+
+      React.useEffect(() => {
+        if (!open || !nested || typeof registerBackHandler !== "function") return undefined;
+        return registerBackHandler({
+          id: baseId + "-picker",
+          priority: (Number(backHandlerPriority) || 0) + 1,
+          handler: () => {
+            if (keypadPart) setKeypadPart(null);
+            else closeField();
+            return true;
+          }
+        });
+      }, [open, nested, keypadPart, baseId, registerBackHandler, backHandlerPriority]);
 
       function openField() {
         if (disabled) return;
@@ -440,7 +470,8 @@
       React.createElement("path", { d: "M12 7.5V12l3.1 1.85" })))), helperText ? React.createElement("p", {
         id: helperId,
         "data-temporal-field-helper": "true"
-      }, helperText) : null, open ? React.createElement("div", {
+      }, helperText) : null, open ? React.createElement(nested ? "dialog" : "div", {
+        ...nestedDialogProps(nested, overlay, titleId, closeField),
         "data-temporal-field-overlay": "true",
         onMouseDown: event => {
           if (event.target === event.currentTarget) closeField();
@@ -611,7 +642,7 @@
     function DateField({
       id, label, value, onChange, min = "1900-01-01", max, locale = "en-US",
       placeholder = "--/--/----", helperText, initialViewYear, disabled = false,
-      strings = {}, className, style
+      strings = {}, className, style, nested = false, triggerText, registerBackHandler, backHandlerPriority
     }) {
       const copy = {
         title: label, previousMonth: "Previous month", nextMonth: "Next month",
@@ -632,19 +663,36 @@
       const [view, setView] = React.useState(() => parseIsoDate(value) || maxParts);
       const [panel, setPanel] = React.useState("calendar");
       const triggerRef = React.useRef(null);
+      const overlay = React.useRef(null);
       const dialogRef = React.useRef(null);
 
       React.useEffect(() => {
         if (!open || typeof document === "undefined") return undefined;
+        const modal = nested && overlay.current;
+        if (modal) modal.showModal();
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         const frame = typeof requestAnimationFrame === "function"
           ? requestAnimationFrame(() => dialogRef.current?.focus()) : null;
         return () => {
           if (frame != null && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+          if (modal) modal.close();
           document.body.style.overflow = previousOverflow;
         };
-      }, [open]);
+      }, [open, nested]);
+
+      React.useEffect(() => {
+        if (!open || !nested || typeof registerBackHandler !== "function") return undefined;
+        return registerBackHandler({
+          id: baseId + "-picker",
+          priority: (Number(backHandlerPriority) || 0) + 1,
+          handler: () => {
+            if (panel === "calendar") closeField();
+            else setPanel(panel === "keypad" ? "jump" : "calendar");
+            return true;
+          }
+        });
+      }, [open, nested, panel, baseId, registerBackHandler, backHandlerPriority]);
 
       function openField() {
         if (disabled) return;
@@ -716,7 +764,7 @@
         React.createElement("button", {
           ref: triggerRef, id: triggerId, type: "button", disabled, "aria-haspopup": "dialog",
           "aria-expanded": open, "aria-describedby": helperId, "data-temporal-field-trigger": "true", onClick: openField
-        }, React.createElement("span", null, displayValue), React.createElement("span", {
+        }, React.createElement("span", null, triggerText || displayValue), React.createElement("span", {
           "data-temporal-field-calendar-icon": "true", "aria-hidden": "true"
         }, React.createElement("svg", {
           viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor",
@@ -724,7 +772,8 @@
         }, React.createElement("rect", { x: 4, y: 5.5, width: 16, height: 14, rx: 3 }),
         React.createElement("path", { d: "M8 3.75v3.5m8-3.5v3.5M4 9.5h16" })))),
         helperText ? React.createElement("p", { id: helperId, "data-temporal-field-helper": "true" }, helperText) : null,
-        open ? React.createElement("div", {
+        open ? React.createElement(nested ? "dialog" : "div", {
+          ...nestedDialogProps(nested, overlay, titleId, closeField),
           "data-temporal-field-overlay": "true", onMouseDown: event => { if (event.target === event.currentTarget) closeField(); }
         }, React.createElement("section", {
           ref: dialogRef, role: "dialog", tabIndex: -1, "aria-modal": "true", "aria-labelledby": titleId,

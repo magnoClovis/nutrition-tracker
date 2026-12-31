@@ -324,7 +324,7 @@
         // Add tab
         addTabTitle: "Adicionar alimento",
         foodName: "Nome do alimento",
-        foodNamePh: "ex: Banana, Frango grelhado...",
+        foodNamePh: "Ex.: banana",
         unitLabel: "Unidade",
         autofillBtn: "Preencher automaticamente",
         autofilling: "Preenchendo...",
@@ -596,7 +596,7 @@
         // Add tab
         addTabTitle: "Add food",
         foodName: "Food name",
-        foodNamePh: "e.g. Banana, Grilled chicken...",
+        foodNamePh: "e.g. banana",
         unitLabel: "Unit",
         autofillBtn: "Auto-fill",
         autofilling: "Filling...",
@@ -834,7 +834,7 @@
       analyzingPatterns: "Analizando 30 días...",
       addTabTitle: "Agregar alimento",
       foodName: "Nombre del alimento",
-      foodNamePh: "ej.: Banana, pollo a la plancha...",
+      foodNamePh: "Ej.: plátano",
       autofillBtn: "Rellenar automáticamente",
       autofilling: "Rellenando...",
       macros: "Macronutrientes",

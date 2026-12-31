@@ -142,10 +142,11 @@ test('keeps the native scanner overlay viewport-bound and theme-aware', () => {
 test('keeps one production ESM entry and a separate frozen legacy loader', () => {
   assert.equal((productionHtmlSource.match(/<script\b/g) || []).length, 3);
   assert.equal((productionHtmlSource.match(/<script\b[^>]*\bsrc=/g) || []).length, 1);
-  assert.equal((legacyHtmlSource.match(/<script\b/g) || []).length, 76);
+  assert.equal((legacyHtmlSource.match(/<script\b/g) || []).length, 77);
   assert.equal((legacyHtmlSource.match(/<script\b[^>]*\bsrc=/g) || []).length, 75);
   assert.match(legacyHtmlSource, /src="shortcut-eligibility\.js"[\s\S]+src="shortcut-guide\.js"[\s\S]+src="shortcut-host\.js"[\s\S]+src="app\.js/);
   assert.match(mainSource, /shortcut-eligibility\.js[\s\S]+shortcut-guide\.js[\s\S]+shortcut-host\.js/);
+  assert.match(legacyHtmlSource, /<script>if \(\/Android\/i\.test\(navigator\.userAgent\)\) document\.documentElement\.classList\.add\('android-brand-pending'\);<\/script>\s*<script src="theme-policy\.js">/);
   assert.match(legacyHtmlSource, /src="theme-policy\.js"/);
   assert.match(legacyHtmlSource, /src="vendor\/react\.production\.min\.js"/);
   assert.match(legacyHtmlSource, /src="daily-entry-model\.js\?v=/);
