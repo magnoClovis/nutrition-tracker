@@ -1,6 +1,8 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
-### CI-OPT-FAST2 — candidato de 01/01/2027
+### CI-OPT-FAST2 — integrado em 01/01/2027 (#430)
+
+O run 53193092038 do #430 validou a matriz completa (211 + 10 pulos previstos no legado, 221/221 no Vite), não o mínimo de 27. O run 53205090348 da main reutilizou essa prova sem novo Playwright autenticado. Não é uma segunda observação da cobertura nem prova de equivalência para retirar o legado. A extensão do recorte é restrita a adaptadores isolados.
 
 Somente um adaptador existente de src/components por vez: app-header-navigation, ga-result-card, saved-meal-card, week-screen, generic-dialog, meal-result-sheet, manual-meal-result ou selection-controls. Admite o unitário homônimo e Markdown direto em estado-atual/historico. Exige modificação 100644, não criação, nos dois diffs de revisão. As implementações compartilhadas da raiz não entram por esse critério.
 

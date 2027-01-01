@@ -1,6 +1,10 @@
 # CI incremental do Trofia
 
-### CI-OPT-FAST2 — candidato de 01/01/2027
+### CI-OPT-FAST2 — integrado em 01/01/2027 (#430)
+
+Revisão 53193092038, primeira tentativa: matriz completa, checkout 4b000499, árvore 89bdbb0c idêntica à main 10c77383. Preflight 53193091996 e gate integral verdes.
+
+Na main, o plano 164760813699 reconheceu a fonte 53193092038. CI 53205090348 verde em 2 min 59 s: plano e integração 164761036415, com preflight, 2.055/2.055 unitários, build Vite e CSP no navegador. Nenhuma nova matriz de Playwright. Preflight documental 53205090470 e Pages 53205427144 verdes, incluindo verificação do site. Sem equivalência de árvore ou sem prova válida, continua valendo a integral.
 
 Em draft, um adaptador Vite delimitado em CI_OPT_LEGADO seleciona app.smoke e seus consumidores (3 ou 4 specs ao todo). Exigir base ancestral única, arquivos existentes, diff acumulado regular e sem troca de modo. Não aprova merge.
 

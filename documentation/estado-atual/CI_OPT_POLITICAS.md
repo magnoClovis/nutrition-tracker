@@ -1,10 +1,14 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
-### CI-OPT-FAST2 — candidato de 01/01/2027
+### CI-OPT-FAST2 — integrado em 01/01/2027 (#430)
+
+No #430, 53193092038 passou em 1 h 31 min 53 s, sem repetição interna em nenhum dos ambientes. A aprovação de RV-36 não demonstra recuperação B5, causa do erro no #429 ou redução líquida de tempo.
+
+C8 observado em 10c77383: CI 53205090348 em integration (179 s) sem repetir a matriz da revisão. O campo priorBrowserMs=5299000 refere-se às etapas de navegador da fonte, não a economia medida. O advisory 53205427156 terminou verde sem durações de legado ou Vite na main; main-legacy-job-check impediu a comparação e a publicação de coorte, como esperado sem segunda matriz. Não confundir o resultado consultivo com o gate da revisão ou com E8.
 
 C8: a ampliação para ready exige os dois inventários completos na mesma integral, legado 211 + 10 pulos previstos e Vite 221, digest integral, origem dos jobs, checkout, base, árvore, ambiente, entradas, cadência, gate e validade de 24 h. Recibo de ready não substitui a fonte no merge. Sem prova a matriz permanece completa.
 
-B5: no #429, run 53172948244, tentativa 1, RV-36 desktop não comprovou as duas entradas após recarregar. Os outros 220 passaram no Vite. A recusa no-transient-proof não determina a causa. Tentativa 2 do job Vite/CSP verde em 45 min 49 s, não repetição de um único teste. No candidato, agrupar leituras de Diário e chaves da mesma sessão, sem paralelizar as restaurações; a espera de hidratação já usada pela Despensa vale para o modelo da mesma página antes do reload. Conservar releitura de ambas as escritas e distinguir a asserção anterior da posterior ao reload. Nenhum novo retry de asserção.
+B5: no #429, run 53172948244, tentativa 1, RV-36 desktop não comprovou as duas entradas após recarregar. Os outros 220 passaram no Vite. A recusa no-transient-proof não determina a causa. Tentativa 2 do job Vite/CSP verde em 45 min 49 s, não repetição de um único teste. O #430 agrupa leituras de Diário e chaves da mesma sessão, sem paralelizar as restaurações; a espera de hidratação já usada pela Despensa vale para o modelo da mesma página antes do reload. Preserva a releitura de ambas as escritas e distingue a asserção anterior da posterior ao reload. Nenhum novo retry de asserção.
 
 E8: rotina 53130604751 de 01/01/2027 verde, action=recent, phase=verify-jobs, exception=false. Não exercita o caminho por prazo vencido. E5: sem uso da conta secundária ou prova de isolamento simultâneo.
 

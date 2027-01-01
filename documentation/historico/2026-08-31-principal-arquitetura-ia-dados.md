@@ -16,18 +16,21 @@
 
 ### [CI-OPT-FAST2] - Reuso da integral, seleção de componentes e preparação de refeições
 
-- **Status:** em andamento — Chat: Trofia-Principal.
+- **Status:** concluído — Chat: Trofia-Principal.
 - **Data de início:** 01/01/2027.
-- **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge.
-- **Minutos de CI:** 0 min; não iniciado.
+- **Data de conclusão:** 01/01/2027.
+- **Tempo decorrido:** 1 h 40 min 43 s
+- **Minutos de CI:** 92 min 19 s (leve: 26 s; pesado: 91 min 53 s).
 - **Propósito:** evitar uma segunda matriz quando a primeira comprovar a mesma árvore e reduzir a preparação do cenário RV-36 sem mascarar falhas funcionais.
 - **O que se planeja fazer:** delimitar recortes de draft e legado para adaptadores exclusivos do Vite, ampliar o reuso de integrais em revisão e pós-merge, reduzir esperas redundantes do RV-36, testar recusas e medir em CI. Manter a segunda conta inativa.
 - **Recursos/arquivos principais envolvidos:** ci-incremental, ci-main-integration, ci-full-reuse, ci-legacy-minimum, authenticated-flows e testes unitários.
 - **O que foi feito:** busca por plan, select, draftRuntime, evidenceScope, eligible, witness, modifiedOnly, prepareMeal, beforeReload, replaceStorage, readDailyLog e RV-36 em scripts, testes, fixtures e workflow. Conferidos imports Vite, legado, fila e consumidores de inventário. Asserções antes/depois da recarga mantidas e identificadas separadamente. Leituras independentes em conjunto; nenhuma escrita adicional. Alteração de CI e testes, sem mudanças no produto Web, Android ou iOS.
 - **Prova local:** 4f38783c confirmado no remoto. Três testes novos falharam antes da mudança de escopo (43 controles verdes). Depois, 139/139 e 133/133 em conjuntos distintos de ci-*, github-workflows, meal-cleanup e authenticated-suite-coordinator; sem pulos. Inclui descoberta 221/221 e mínimo 27, inventário, contratos e recusas. Diffs reais d1d5295→5a257f3 e 4f38783c→6ced01f9 elegíveis no filtro, não prova dos jobs. E8 53130604751 em recent.
 - **Recorte RV-36:** após a tentativa 2 verde do #429, dependências locais do lock, build e verificador Vite aprovados, coordenador com um worker na primária. Linha 371 desktop/mobile com preparação 3/3 em 98,027 s, sem pulos, falhas ou instabilidade, lease 53192735199 encerrado. Não atribuir causa ao erro anterior nem inferir economia de tempo dessa amostra. Sem uso da conta secundária.
-- **PRs/commits relacionados:** candidato FAST2 sobre 4f38783c. CI remota, registro de tempos e pós-merge pendentes.
+- **PRs/commits relacionados:** #430, 07d7799b (01/01/2027 20:10:56 UTC) sobre 4f38783c, merge 10c77383 (21:51:39 UTC). Checkout 4b000499 e árvore 89bdbb0c iguais em conteúdo ao merge.
+- **Revisão:** preflight 53193091996 em 26 s, integral 53193092038 em 1 h 31 min 53 s, tentativa 1. Functions e unitários/Worker aprovados. Legado 164723440391 em 35 min 52 s (211 aprovados, 10 pulos previstos), Vite/CSP 164737166882 em 54 min 03 s (221/221, script injetado bloqueado). Nenhum caso repetido ou erro global. Gate 164757673826 verde. Jobs parciais e de integração da main não aplicáveis. Métricas do PR não incluem lease, execução local, main ou Pages.
+- **Pós-merge:** 10c77383, CI 53205090348 (21:51:42–21:54:41 UTC, 2 min 59 s). Plano 164760813699: CI_OPT_REUSE mode=integration, PR 430, fonte 53193092038, priorBrowserMs=5299000. Integração 164761036415 em 2 min 15 s: preflight sem avisos, 2.055/2.055 unitários sem pulos, build Vite e CSP no Chromium verdes. Jobs integrais e de draft dispensados pelo plano, sem segunda matriz autenticada. Preflight 53205090470 em 27 s. Pages 53205427144 em 1 min 38 s, publicação e verificação 164762179221 aprovadas. Advisory 53205427156 em 39 s, sem comparação nem publicação por ausência de nova matriz na main (main-legacy-job-check).
+- **Alinhamento:** escopo FAST2 entregue; C8 observado no pós-merge. Não houve transição de draft neste PR nem uso do mínimo de legado D4/D5, falha que exigisse recuperação B5, ativação da secundária E5 ou vencimento real E8. Tempo de navegador da fonte não mede economia líquida.
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 

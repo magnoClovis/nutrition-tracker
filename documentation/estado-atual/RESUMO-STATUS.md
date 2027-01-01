@@ -103,13 +103,14 @@
 
 ### [CI-OPT-FAST2] - Reuso da integral, seleção de componentes e preparação de refeições
 
-- **Status:** em andamento — Chat: Trofia-Principal.
+- **Status:** concluído — Chat: Trofia-Principal.
 - **Data de início:** 01/01/2027.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 01/01/2027.
 - **Propósito:** evitar uma segunda matriz quando a primeira comprovar a mesma árvore e reduzir a preparação do cenário RV-36 sem mascarar falhas funcionais.
 - **O que se planeja fazer:** delimitar recortes de draft e legado para adaptadores exclusivos do Vite, ampliar o reuso de integrais em revisão e pós-merge, reduzir esperas redundantes do RV-36, testar recusas e medir em CI. Manter a segunda conta inativa.
 - **Recursos/arquivos principais envolvidos:** ci-incremental, ci-main-integration, ci-full-reuse, ci-legacy-minimum, authenticated-flows e testes unitários.
-- **O que foi feito:** em 01/01/2027, oito adaptadores Vite com seleção delimitada, prova de integral estendida a dois grupos de revisão e preparação do RV-36 com uma espera de hidratação a menos. 272/272 testes locais e Vite autenticado 3/3 com preparação; sem prova remota desta mudança. Não elimina toda repetição por job nem aposenta todo o legado. E5 sem secundária; E8 observada em recent.
+- **O que foi feito:** #430 integrado em 10c77383. Oito adaptadores Vite com seleção delimitada, prova de integral estendida a dois grupos de revisão e preparação do RV-36 com uma espera de hidratação a menos. 272/272 testes locais, Vite autenticado 3/3 com preparação e integral 53193092038 verde na primeira tentativa. Não aposenta todo o legado. E5 sem secundária; E8 observada em recent.
+- **Alinhamento:** escopo FAST2 entregue. A main 53205090348 reutilizou a integral em 2 min 59 s sem outra matriz; preflight 53205090470 e Pages 53205427144 verdes. Não encerra os pilotos mais amplos.
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
