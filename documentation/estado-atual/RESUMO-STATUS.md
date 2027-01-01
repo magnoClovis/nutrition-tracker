@@ -2,6 +2,10 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
+- **01/01/2027 — #425 local:** proteção implementada em meal-cleanup e nos seis fluxos. 267/267 verificações focadas e 6/6 ensaios Chromium sintéticos sem rede. Ainda não testada com Firebase real. Sem envio ou retomada da conta; falta liberação específica.
+
+- **01/01/2027 — #425 em andamento, Chat: Trofia-Principal.** Run 53044533500: 220/221 Vite. Falha de abertura após escritas e nova falha antes de restaurar. Conta bloqueada, sem prova de recuperação histórica. Plano: preparar e verificar o contexto de recuperação antes das escritas, conferir as cópias, restaurar sem depender de nova abertura e verificar em sessão independente. Validar sinteticamente, depois recorte autenticado só após liberação, CI, integração e conferência pós-merge.
+
 - **31/12 — correção local do #425:** os 12 casos antes bloqueados passaram com a preparação (13/13 Vite), 236/236 unitários focados, preflight sem avisos. CI integral do novo SHA pendente.
 
 - **31/12 — #425 em andamento, Chat: Trofia-Principal.** Run 53031169998: 12 recusas de sessão Vite antes da execução dos fluxos. Reproduzir o contrato de fb_email do SDK, preservar o isolamento por origem e identidade, testar a preparação e a restauração, revalidar o pacote na CI e verificar a decisão de integração após merge. Sem alterar o app nem ativar a secundária.

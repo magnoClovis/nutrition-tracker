@@ -2,6 +2,8 @@
 
 ### CI-OPT-FAST — 30/12/2026
 
+- 01/01/2027 — Candidato local após 53044533500. Antes da primeira escrita explícita da fixture, abrir o escritor em outro contexto com a sessão de preparação, checar as identidades e comparar as cópias nos dois contextos. Sem correspondência, abortar. Na saída, tentar fechar a página do cenário e restaurar pelo escritor já aberto, ainda que o fechamento falhe. Verificar de forma independente em novo contexto antes da anotação de recuperação do backup. Erros de identidade ou verificação impedem reuso. Não há recuperação garantida se o processo morrer, se a sessão expirar ou se a escrita remota falhar. Prova da conta anterior permanece indisponível.
+
 - 31/12 — Validação da regra de identidade: 31/31 sintéticos de isolamento e limpeza, incluindo dica ausente, compatível, conflitante ou duplicada e ausência do registro de sessão. O recorte autenticado Vite passou 13/13 em série; não constitui prova de isolamento simultâneo de contas.
 
 31/12 — Identidade no executor e no isolamento de refeições: o SDK modular mantém fb_email para verificação. No Vite esse campo é opcional, único se presente e precisa coincidir com a conta configurada sem distinção de caixa; nunca identifica a sessão por si só. Exigir registro de autenticação Firebase válido. Recusar origem adicional, UID ou refresh REST no Vite, dica divergente ou duplicada e conta trocada. O legado exige a tupla completa. A secundária continua inativa.

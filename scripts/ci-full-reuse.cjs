@@ -2,14 +2,22 @@
 // Post-merge only. Changes to workflows, provenance validators, dependencies,
 // permissions and unknown inputs are excluded by construction.
 const allowed=/^(?:documentation\/(?:estado-atual|historico)\/[\w.-]+\.md|tests\/unit\/[\w.-]+\.test\.js|tests\/smoke\/[\w.-]+\.spec\.js|src\/(?:components|leaf|composite)\/[\w-]+\.jsx?|(?:add-screen|app-header-navigation|diary-screen|meal-result-sheet|nutrition-tracker-controller|pantry-screen|metrics-screen|temporal-field|numeric-field|i18n)\.js|one-ui\.css|scripts\/ci-(?:(?:auth-lanes|legacy-minimum|main-integration|attempt-chain|full-reuse)\.cjs|(?:focused|incremental)\.js)|tests\/smoke\/diary-fixture\.cjs)$/;
-// Accounting-only and compact-size-only changes. No other changes to the
-// reporting or comparison code qualify.
+// Only these exact reporting/size and recovery fixture transitions qualify.
+// In particular this does not allow arbitrary smoke helpers or retry changes.
+const recoveryFile='tests/smoke/meal-cleanup.cjs';
+const recoveryGuide='tests/smoke/README.md';
 const reviewed=new Map([
+  [recoveryFile,['7ae6f3cf6f8644279902bc0b789e9a43a2a6832f','80b606b193e4fc3755332b2e022f6bac5c9d9082']],
+  [recoveryGuide,['776394ddcb4957def3a8fe0cc0d4842dce87d0d9','661b677eada04f04c48a154295d5cf9608e4e562']],
   ['scripts/ci-smoke-observation.cjs',['9dbcd23ccb61cf11ff455e7e869bffc79567cac5','55e968e379d6d649b9a77fa526be7f19cb6ab5ce']],
   ['scripts/ci-integrated-review.cjs',['d391414de67ca964fbe9d2baf63f2effe7989f29','9548972d5ae624e64087bff3c1ed2fd8b2fe6846']]
 ]);
 function eligible(paths,before,ref,git){
   const infra=paths.some(p=>p.startsWith('scripts/ci-'));
+  if(paths.includes(recoveryFile)||paths.includes(recoveryGuide)){
+    if(!infra||![recoveryFile,recoveryGuide,'tests/unit/meal-cleanup.test.js',
+      'tests/smoke/authenticated-flows.spec.js'].every(p=>paths.includes(p)))return false;
+  }
   if(infra){
     if(!paths.includes('tests/unit/ci-integrated-review.test.js'))return false;
   }else if(!paths.includes('add-screen.js')||!paths.includes('app-header-navigation.js'))return false;

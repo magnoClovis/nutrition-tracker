@@ -41,8 +41,12 @@ Each comma-separated path uses one-based action indices, not counts. For example
 
 In authenticated-flows, await mealFixture registration before the first fixture write.
 The cleanup context uses the existing setup state, not the scenario's mutable
-storage. It opens its page only after the scenario page closes. Identity or
-restoration errors block reuse; never infer recovery from a subsequent green case.
+storage. Before mutation it opens a recovery writer, verifies its identity
+and checks the scenario snapshots. On teardown it closes the scenario page,
+restores through the already-open writer, then checks the result in a fresh
+context. Only successful verification permits the backup timeout annotation.
+Identity or restoration errors block reuse; never infer recovery from a
+subsequent green case. This is not a durable backup against worker loss.
 
 ## One-time setup
 

@@ -151,6 +151,12 @@ test('ready and merge require fresh integral evidence on the same base, head and
       name:'Require both complete jobs on this revision',status:'completed',conclusion:'success'});
   }
   assert.equal(check(infra,fullEvidence).mode,'integration');
+  for(const path of ['tests/smoke/meal-cleanup.cjs','tests/smoke/README.md']){
+    assert.equal(check({files:[...infra.files,path]},fullEvidence).mode,'full');
+  }
+  const recoveryFiles=[...infra.files,'tests/smoke/meal-cleanup.cjs','tests/smoke/README.md',
+    'tests/unit/meal-cleanup.test.js','tests/smoke/authenticated-flows.spec.js'];
+  assert.equal(check({files:recoveryFiles},fullEvidence).mode,'full'); // wrong blobs
   assert.equal(check({...infra,proofDrift:true},fullEvidence).mode,'full');
   assert.equal(check({files:infra.files.slice(0,2)},fullEvidence).mode,'full');
   assert.equal(check({files:['add-screen.js','app-header-navigation.js','one-ui.css']},fullEvidence).mode,'integration');

@@ -2,6 +2,8 @@
 
 ### CI-OPT-FAST — recortes em validação local, 30/12/2026
 
+- 01/01/2027 — Escopo do candidato pós-merge: a alteração de meal-cleanup.cjs e do README de smoke só pode entrar na extensão C8 com as transições exatas dos dois arquivos, teste unitário de limpeza, spec consumidora e controles de infraestrutura. Mudança não reconhecida volta à integral. Não reduz o gate do novo SHA nem autoriza repetir um fluxo com restauração incerta.
+
 - 31/12 — #424 como contraprova: a main 53000776328 registrou `CI_OPT_INTEGRATION_FALLBACK scope`. Na simulação local do FAST, os 19 caminhos de d1d5295 a 5a257f3 passam pelo escopo estendido. Não basta reconhecer caminhos: o par integral e os controles de origem, ambiente e periodicidade continuam obrigatórios.
 
 - **31/12 — candidato C8.** No mesmo run de PR com 2 a 5 tentativas em 24 h, só admitir a sequência de falhas de Vite/CSP e gate seguida de sucesso completo, com os demais jobs preservados. Consultar os logs originais do legado e do último Vite, não os IDs copiados. Conferir horários herdados, árvore, pais, ambiente, entradas, inventário e periodicidade. Sem prova, manter integral. Não combinar recortes ou runs. A integração curta mantém verificações de integração e o contrato de Pages.
