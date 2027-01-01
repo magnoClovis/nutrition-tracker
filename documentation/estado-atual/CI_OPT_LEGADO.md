@@ -1,5 +1,15 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+### CI-OPT-FAST — candidato de 30/12/2026
+
+- 31/12 — após #424: `prepare()` com os novos fluxos de quantidade e horário validou 221 IDs comuns, sete arquivos com sinais específicos e seleção clássica de 27, incluindo as proteções de transporte. Descoberta por listagem, sem autenticação; não prova equivalência de execução.
+
+31/12 — D4/D5: adaptador isolado src/components/diary-screen.js elegível com unitários delimitados; misturas com outros adaptadores não recebem esse mínimo. A descoberta real confirmou 221 IDs por ambiente, metadados comuns, sete arquivos com sinais específicos e seleção clássica de 27. Divergência ou arquivo novo com sinal direto não revisado mantém a dupla completa. Não identifica toda dependência indireta.
+
+Contraprova histórica, não gate do FAST: no draft verde 52844669641 de #421 (014dd43), jobs 163588083347 e 163608316449, auditMinimum sobre amostras e controle de poll, posições originais do desktop-diary recuperadas por título único no Git. 200 sequências coincidentes, 10 divergentes todas incluídas no mínimo, 10 sem par correspondentes às exceções modulares revisadas, zero fora e zero não confirmadas. Não prova equivalência semântica nem autoriza desligar toda a bateria clássica. A revisão posterior falhou na restauração, não incluída nesta comparação.
+
+Para admitir Diário isolado no grupo reduzido, proteger explicitamente as chamadas legacyDish: ChoiceField, I4-B e TemporalField, dois cenários de cada em dois projetos. Um cenário já estava presente: 17 + 10 = 27 entradas, incluindo setup. O preparo verifica os dois inventários de 221, o digest reduzido e a presença dos pares nas chamadas diretas antes de executar; ausência de prova volta à dupla. Não é análise transitiva de JavaScript. O reuso exige o novo digest e tamanho, nunca o recibo de 17. O advisory compara 26 casos contra 26 e 220 contra 220, sem setup. Mudanças na infraestrutura, helpers e contratos incertos e execuções periódicas integrais preservam a dupla completa.
+
 ### CI-OPT-1230 — integrado em 30/12/2026
 
 30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.

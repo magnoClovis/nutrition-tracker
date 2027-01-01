@@ -15,7 +15,19 @@ test('real smoke accounting separates clean cases, unresolved retries and skips'
     {status,expectedStatus:'passed',projectId:'desktop-chromium',
       results:attempts.map((status,retry)=>({status,retry,duration:1}))}]}));
   assert.deepEqual(retries({errors:[],suites:[{specs}]}),{total:6,cleanOnce:1,repeatedCases:3,
-    extraAttempts:4,recovered:1,unresolvedRepeats:2,globalErrors:0});
+    extraAttempts:4,blockedAttempts:0,recovered:1,unresolvedRepeats:2,globalErrors:0});
+});
+test('B5 counts a denied permit once without treating it as recovery or emitting error details',()=>{
+  const {retries}=require('../../scripts/ci-smoke-observation.cjs');
+  const error={message:'Error: ci-retry-not-authorized: missing or consumed permit; inspect original failure\nprivate'};
+  const failed={status:'failed',duration:1,error,errors:[error]};
+  const specs=[{id:'one',tests:[{projectId:'desktop',status:'unexpected',expectedStatus:'passed',
+    results:[failed,{...failed,retry:1}]}]}];
+  const count=()=>retries({errors:[],suites:[{specs:[],suites:[{specs}]}]});
+  assert.deepEqual(count(),{total:1,cleanOnce:0,repeatedCases:1,extraAttempts:1,blockedAttempts:1,
+    recovered:0,unresolvedRepeats:1,globalErrors:0});
+  error.message='unrelated failure';
+  assert.equal(count().blockedAttempts,0);
 });
 test('isolated initial session deadline requires teardown proof and a full clean retry',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'trofia-session-'));

@@ -1,5 +1,41 @@
 # Resumo de status do Trofia
 
+### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
+
+- **01/01/2027 — #425 local:** proteção implementada em meal-cleanup e nos seis fluxos. 267/267 verificações focadas e 6/6 ensaios Chromium sintéticos sem rede. Ainda não testada com Firebase real. Sem envio ou retomada da conta; falta liberação específica.
+
+- **01/01/2027 — #425 em andamento, Chat: Trofia-Principal.** Run 53044533500: 220/221 Vite. Falha de abertura após escritas e nova falha antes de restaurar. Conta bloqueada, sem prova de recuperação histórica. Plano: preparar e verificar o contexto de recuperação antes das escritas, conferir as cópias, restaurar sem depender de nova abertura e verificar em sessão independente. Validar sinteticamente, depois recorte autenticado só após liberação, CI, integração e conferência pós-merge.
+
+- **31/12 — correção local do #425:** os 12 casos antes bloqueados passaram com a preparação (13/13 Vite), 236/236 unitários focados, preflight sem avisos. CI integral do novo SHA pendente.
+
+- **31/12 — #425 em andamento, Chat: Trofia-Principal.** Run 53031169998: 12 recusas de sessão Vite antes da execução dos fluxos. Reproduzir o contrato de fb_email do SDK, preservar o isolamento por origem e identidade, testar a preparação e a restauração, revalidar o pacote na CI e verificar a decisão de integração após merge. Sem alterar o app nem ativar a secundária.
+
+- **31/12 — após RV-40:** integração local de 5a257f3; inventários e simulação de C8 conferidos. Prioridade da janela autenticada para C26-B #329; FAST segue isolado, sem envio ou ativação nessa etapa.
+
+- **31/12 — C8 local:** reprodução do #421 com os registros das três tentativas selecionou integração curta, não economia observada. O run 52967993450 já iniciado não muda. Pendentes recorte D2, prova remota do pacote e conferência pós-merge.
+
+- **C8 ampliado (31/12, em andamento):** rastrear jobs preservados em reexecuções do mesmo run, validar origem, ambiente e inventário, permitir integração curta em mudanças técnicas com dupla integral e testemunhas independentes preservadas da base. Planejados testes de recusa, reprodução sanitizada do #421 e validação remota. Sem desligar Pages, alterar o gate inicial ou concorrer com RV-40.
+
+- **31/12 — atualização E8:** agendamento 52953709263 verde em 19 s, recent em verify-jobs sem exceção; dispensou a bateria redundante e não publicou Pages. Comprovado o ramo de validação recente, não a execução por prazo vencido.
+
+- **31/12 — candidato local:** 234/234 contratos, preflight sem avisos. D2 confere dois dias antes da escrita, usa o leitor inicial para restaurar e verifica em nova sessão. C8 cobre CSS com telas conhecidas; D4 inclui adaptador do Diário isolado; D5 confere metadados e sinais específicos; E5 recusa mistura de origens no ensaio sintético. Sem secundária, sem prova autenticada da alteração e sem fechamento remoto. E8 ainda sem run de 31/12 na consulta.
+
+- **Plano ampliado em 31/12:** em andamento B5 (preservar os dois dias, preparar a restauração antes de escrever e confirmar em contexto independente), C8 (reuso em lotes de apresentação), D4/D5 (mínimo e auditoria de diferenças), E5 (isolamento offline, sem secundária). E8 aguarda evidência agendada. Integração e prova remota ainda não iniciadas.
+- **Coordenação Android (31/12):** solicitada à UIUX a confirmação do escopo final de interação e usabilidade. Planejados integração verde dessas alterações, sincronização de #329, um único candidato AAB com os dois conjuntos e prova física da C26-B antes do merge de notificações. Sem build nesta etapa.
+
+- **Complemento B5 (31/12, em andamento):** contador de recusas explícitas adicionado localmente, 228/228 contratos offline e preflight verdes, sem mudança dos gates. Após o bloqueio no Diário desktop de #421 (52860259374), o usuário autorizou reutilizar a primária sem garantia de recuperação dos dois dias. Janela devolvida à UIUX para prova isolada; restauração histórica não comprovada.
+
+- **Complemento planejado (30/12):** reconhecer lotes visuais com entradas pareadas na revisão e na main, somente com prova integral dupla da mesma árvore e sem reduzir o primeiro gate. Validar regressões e exclusões localmente e depois no remoto.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 30/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir espera sem sacrificar os fluxos específicos do carregador clássico.
+- **O que se planeja fazer:** restringir o draft de CSS a recorte público, paralelizar trabalhos sem conta, proteger os ramos de IA no mínimo, ampliar a seleção delimitada e validar inventário, contratos e retornos à integral antes de integração.
+- **Recursos/arquivos principais envolvidos:** ci-incremental, ci-focused, ci-legacy-minimum, ci-main-integration, testes de CI e documentação operacional.
+- **O que foi feito:** seleção pública sem conta para drafts de título/cor e CSS delimitados, dois workers totais, mínimo com 27 entradas para incluir os seis cenários de transporte nas duas telas. 227/227 contratos e build local verdes. Piloto de quatro workers rejeitado. Sem promoção remota.
+- **Contraprova:** após 115/116 na base, #421 corrigido em 014dd43 com os oito arquivos técnicos FAST passou 2/2 na abertura móvel clássica e 116/116 no recorte público simultâneo. Ainda falta integração na main e validação remota do pacote.
+
 ### [CI-OPT-1230] - Redução do legado, reuso e isolamento autenticado
 
 - **Status:** concluído — **Chat:** Trofia-Principal.

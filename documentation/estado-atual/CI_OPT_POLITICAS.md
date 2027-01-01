@@ -1,5 +1,27 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### CI-OPT-FAST — 30/12/2026
+
+- 01/01/2027 — Candidato local após 53044533500. Antes da primeira escrita explícita da fixture, abrir o escritor em outro contexto com a sessão de preparação, checar as identidades e comparar as cópias nos dois contextos. Sem correspondência, abortar. Na saída, tentar fechar a página do cenário e restaurar pelo escritor já aberto, ainda que o fechamento falhe. Verificar de forma independente em novo contexto antes da anotação de recuperação do backup. Erros de identidade ou verificação impedem reuso. Não há recuperação garantida se o processo morrer, se a sessão expirar ou se a escrita remota falhar. Prova da conta anterior permanece indisponível.
+
+- 31/12 — Validação da regra de identidade: 31/31 sintéticos de isolamento e limpeza, incluindo dica ausente, compatível, conflitante ou duplicada e ausência do registro de sessão. O recorte autenticado Vite passou 13/13 em série; não constitui prova de isolamento simultâneo de contas.
+
+31/12 — Identidade no executor e no isolamento de refeições: o SDK modular mantém fb_email para verificação. No Vite esse campo é opcional, único se presente e precisa coincidir com a conta configurada sem distinção de caixa; nunca identifica a sessão por si só. Exigir registro de autenticação Firebase válido. Recusar origem adicional, UID ou refresh REST no Vite, dica divergente ou duplicada e conta trocada. O legado exige a tupla completa. A secundária continua inativa.
+
+- 31/12 — simulação do #424 com o seletor candidato: integração curta admitida, sem alterar a execução iniciada na main. O #329 tem prioridade de validação; sua elegibilidade por `verifiedApp` não antecipa a decisão de reuso nem substitui a prova física.
+
+- **31/12 — extensão pós-merge local.** `ci-full-reuse.cjs` limita o novo escopo a caminhos conhecidos de FAST ou interface com add-screen e app-header-navigation; exige arquivos regulares adicionados/modificados, blobs preservados dos seis controles de workflow e evidência, transições exatas de observação/revisão se alteradas, gate integral e inventário completo (211 + 10 no legado, 221 Vite). Não autoriza legado mínimo nessa extensão nem substitui a revisão técnica. `ci-attempt-chain.cjs` verifica tentativas do mesmo run; não flexibiliza restauração nem autoriza nova tentativa.
+
+E8 — 31/12/2026 11:08:47 UTC: primeira consulta programada observada após #415, run 52953709263 concluído com sucesso, CI_OPT_PERIODIC action=recent, phase=verify-jobs, exception=false. Pages 52953756326 e advisory 52953756296 ignorados como esperado. Sem disparo manual, sem ensaio real de vencimento.
+
+31/12 — E5 offline: recusar exportação com origem adicional e estado Vite com chaves REST fb_uid, fb_email ou fb_refresh; testes sintéticos sem credenciais. A referência independente anterior ao incidente e o emissor continuam obrigatórios. Não foi habilitada conta secundária. B5: o leitor inicial de D2 fica disponível para gravar a restauração sem depender de outro bootstrap. Nova sessão obrigatória para confirmar; o erro diary-restoration-unconfirmed jamais autoriza repetição. Proteção em memória não é backup durável.
+
+C8: presentationScope aceita como dual o lote visual pareado com caminhos conhecidos e modo 100644 M. O consumidor ci-legacy-minimum exige minimum, portanto não compacta esse lote. Reuso continua condicionado a inventários, entradas, ambiente, jobs, base, árvore e cadência. Sem alteração em permissões ou ativação da conta secundária.
+
+Candidato local: dois workers públicos no total. Quatro descartados após falhas no primeiro quadro móvel em ambos os ambientes. Para CSS e título, consultar CI_INCREMENTAL. Para o Diário e seus ramos distintos de transporte, consultar CI_OPT_LEGADO. Não confundir testes públicos simultâneos com E5 autenticado; a conta secundária permanece inativa.
+
+Com dois workers o conjunto CSS também detectou a primeira pintura antecipada no clássico (57/58; Vite 58/58). Não atribuir a falha exclusivamente à concorrência. Com a correção de estabilização do #421 em 014dd43 e FAST, o conjunto público passou 116/116 sem pulos ou repetições instáveis. Evidência local, sem promoção da conta secundária ou conclusão da CI remota.
+
 ### CI-OPT-1230 — integrado em 30/12/2026
 
 30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.

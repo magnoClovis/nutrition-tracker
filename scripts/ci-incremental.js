@@ -21,7 +21,7 @@ map('tests/smoke/meal-suggestion-pantry.js', 'choice-field.visual selection-cont
 map('tests/smoke/ci-preparation.cjs','app.smoke backup-preview-diagnostic desktop-diary.visual desktop-shell.visual temporal-field.visual');
 
 const specPattern = /^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/;
-const isPublic = file => /^tests\/smoke\/(initial-loading|registration-progressive|embedded-camera-hotfix|manual-meal-result|meal-result-sheet)\.visual\.spec\.js(:\d+)?$/.test(file);
+const isPublic = file => /^tests\/smoke\/(app-orchestration|(initial-loading|registration-progressive|embedded-camera-hotfix|manual-meal-result|meal-result-sheet)\.visual)\.spec\.js(:\d+)?$/.test(file);
 const full = reason => ({mode: 'full', reason, specs: []});
 function reminderOnly(files){
   const modules=/^src\/composite\/local-reminder-(copy|model|rotation)\.js$/;
@@ -31,6 +31,14 @@ function reminderOnly(files){
 function select(files, draft) {
   if (!draft) return full('main ou revisão final');
   if (!files.length) return full('diff vazio');
+  // Presentation feedback only. Never let a stylesheet hide a mixed change.
+  if(files.includes('one-ui.css')){
+    if(!files.every(f=>f==='one-ui.css'||/^tests\/unit\/(diary|metrics|pantry)-screen\.test\.js$/.test(f)||
+      /^documentation\/(estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(f)))return full('CSS compartilhado com código');
+    const specs=['embedded-camera-hotfix','initial-loading','manual-meal-result','meal-result-sheet','registration-progressive']
+      .map(n=>'tests/smoke/'+n+'.visual.spec.js');
+    return {mode:'public',reason:'CSS: amostra pública, sem aprovação de merge',specs,runtime:'both'};
+  }
   if(reminderOnly(files))return {mode:'focused',reason:'módulo local de lembretes',runtime:'vite',
     specs:['tests/smoke/app.smoke.spec.js','tests/smoke/generic-dialog.visual.spec.js']};
   const specs = new Set();
@@ -90,6 +98,11 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
       return full('HTML estrutural');
     }
     const result = select(files, true);
+    if(files.includes('one-ui.css')&&result.mode==='public'){
+      const {styleOnly}=require('./ci-main-integration.cjs');
+      if(git('merge-base','--all',base,head).trim()!==base||!styleOnly(files,base,head,git))
+        return full('contrato de CSS não confirmado');
+    }
     if(result.specs.length>8){
       const impact=require('./ci-impact.cjs');
       const observed=impact.fromGit(base,head,git);
