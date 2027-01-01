@@ -14,6 +14,21 @@
 - **Alinhamento:** entregue o escopo exclusivamente documental. Conferidos 55 links locais, cópia do roadmap e dez etapas nas quatro listas. Nenhuma implementação iniciada.
 - **PRs/commits relacionados:** #427 sobre 70e1a124, de 09536c0a (16:48:29 UTC) ao merge 64b70f8a (16:49:30 UTC), árvore 21170c82 preservada em 01/01/2027. Preflight 53168454944 verde na primeira tentativa. Fora do total do PR, preflight da main 53168561910 verde em 26 s. Sem bateria integral. #329 (21c86ea) consultado como referência de C26-B fora da main.
 
+### [CI-OPT-FAST2] - Reuso da integral, seleção de componentes e preparação de refeições
+
+- **Status:** em andamento — Chat: Trofia-Principal.
+- **Data de início:** 01/01/2027.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar uma segunda matriz quando a primeira comprovar a mesma árvore e reduzir a preparação do cenário RV-36 sem mascarar falhas funcionais.
+- **O que se planeja fazer:** delimitar recortes de draft e legado para adaptadores exclusivos do Vite, ampliar o reuso de integrais em revisão e pós-merge, reduzir esperas redundantes do RV-36, testar recusas e medir em CI. Manter a segunda conta inativa.
+- **Recursos/arquivos principais envolvidos:** ci-incremental, ci-main-integration, ci-full-reuse, ci-legacy-minimum, authenticated-flows e testes unitários.
+- **O que foi feito:** busca por plan, select, draftRuntime, evidenceScope, eligible, witness, modifiedOnly, prepareMeal, beforeReload, replaceStorage, readDailyLog e RV-36 em scripts, testes, fixtures e workflow. Conferidos imports Vite, legado, fila e consumidores de inventário. Asserções antes/depois da recarga mantidas e identificadas separadamente. Leituras independentes em conjunto; nenhuma escrita adicional. Alteração de CI e testes, sem mudanças no produto Web, Android ou iOS.
+- **Prova local:** 4f38783c confirmado no remoto. Três testes novos falharam antes da mudança de escopo (43 controles verdes). Depois, 139/139 e 133/133 em conjuntos distintos de ci-*, github-workflows, meal-cleanup e authenticated-suite-coordinator; sem pulos. Inclui descoberta 221/221 e mínimo 27, inventário, contratos e recusas. Diffs reais d1d5295→5a257f3 e 4f38783c→6ced01f9 elegíveis no filtro, não prova dos jobs. E8 53130604751 em recent.
+- **Recorte RV-36:** após a tentativa 2 verde do #429, dependências locais do lock, build e verificador Vite aprovados, coordenador com um worker na primária. Linha 371 desktop/mobile com preparação 3/3 em 98,027 s, sem pulos, falhas ou instabilidade, lease 53192735199 encerrado. Não atribuir causa ao erro anterior nem inferir economia de tempo dessa amostra. Sem uso da conta secundária.
+- **PRs/commits relacionados:** candidato FAST2 sobre 4f38783c. CI remota, registro de tempos e pós-merge pendentes.
+
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
 - **01/01/2027 — fechamento técnico do #425:** autorização permanente para a primária descartável. Com 2778b85, recortes em série sem pulos nem instabilidade nas linhas 290, 365, 409, 453, 603 e 734: Vite móvel :603 com preparação 2/2 (1,3 min), restantes com preparação 12/12 (5,5 min), clássico 13/13 (5,8 min). Leases 53147108618, 53147484135 e 53148297341 encerrados. Verificação do estado encontrado, não recuperação histórica.

@@ -119,6 +119,17 @@ test('screen contracts alone and with CSS use minimum, never mixed runtime chang
   for(const file of ['metrics-screen.js','pantry-screen.js','diary-screen.js'])
     assert.equal(scope(env,event,git(['one-ui.css',file])),'full');
 });
+test('only an isolated reviewed Vite adapter with its own tests can use the minimum',()=>{
+  for(const name of ['app-header-navigation','ga-result-card','saved-meal-card','week-screen',
+    'generic-dialog','meal-result-sheet','manual-meal-result','selection-controls']){
+    const adapter='src/components/'+name+'.js';
+    const files=[adapter,'tests/unit/'+name+'.test.js','documentation/estado-atual/RESUMO-STATUS.md'];
+    assert.equal(scope(env,event,git(files)),'minimum');
+    for(const extra of [name+'.js','tests/unit/app-entry.test.js','one-ui.css','src/App.jsx',
+      'tests/smoke/app.smoke.spec.js','src/components/login-screen.js'])
+      assert.equal(scope(env,event,git(files,[extra])),'full');
+  }
+});
 test('a new legacyDish branch cannot be left outside the reviewed pair',()=>{
   const {checkTransport}=require('../../scripts/ci-legacy-minimum.cjs');
   const list=projects=>({errors:[],suites:[{specs:[{file:'example.spec.js',id:'case',line:2,

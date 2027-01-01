@@ -250,6 +250,25 @@ test('ready and merge require fresh integral evidence on the same base, head and
   assert.equal(check({recent:()=>false},minimum).mode,'full');
   const ready={ready:7,currentRun:3};
   const open=f=>Object.assign(f.data['pulls/7'],{state:'open',draft:false,merged:false});
+  const auth={files:['app.js','nutrition-tracker.jsx','src/App.jsx','login-screen.js',
+    'verify-email-screen.js','tests/smoke/app.smoke.spec.js','tests/unit/app-entry.test.js',
+    'tests/unit/login-screen.test.js','tests/unit/verify-email-screen.test.js']};
+  const rv={files:['add-screen.js','app-header-navigation.js','one-ui.css']};
+  const approved=f=>{open(f);fullEvidence(f);};
+  for(const scope of [auth,rv]){
+    assert.equal(check({...scope,...ready},approved).mode,'verified');
+    assert.equal(check(scope,fullEvidence).mode,'integration');
+    assert.equal(check({...scope,...ready},open).mode,'full');
+    assert.equal(check({...scope,...ready},f=>{approved(f);minimum(f);}).mode,'full');
+    for(const delta of [{proofDrift:true},{recent:()=>false},{log:()=>''},{extraHead:true}])
+      assert.equal(check({...scope,...ready,...delta},approved).mode,'full');
+    for(const path of ['scripts/ci-job-proof.cjs','tests/smoke/test-helpers.js','package.json','firestore.rules'])
+      assert.equal(check({...ready,files:[...scope.files,path]},approved).mode,'full');
+  }
+  for(const path of auth.files)
+    assert.equal(check({files:auth.files.filter(p=>p!==path)},fullEvidence).mode,'full');
+  assert.equal(check({...auth,operation:'A'},fullEvidence).mode,'full');
+  assert.equal(check({...infra,...ready},approved).mode,'full');
   assert.equal(check(ready,open).mode,'verified');
   assert.equal(check(ready).mode,'full');
   assert.equal(check(ready,f=>{open(f);f.data['pulls/7'].draft=true;}).mode,'full');
@@ -267,6 +286,7 @@ test('ready and merge require fresh integral evidence on the same base, head and
     return jobs;
   };
   assert.equal(check({},receipt).run,1);
+  assert.equal(check(auth,f=>{fullEvidence(f);receipt(f);}).mode,'integration');
   const shell=['index.html','tests/fixtures/index.legacy.html','app.js','src/App.jsx'];
   const visual={files:[...shell,'one-ui.css','diary-screen.js','tests/smoke/i4b-add-sheet.visual.spec.js',
     'tests/smoke/embedded-camera-hotfix.visual.spec.js','tests/unit/app-entry.test.js'],

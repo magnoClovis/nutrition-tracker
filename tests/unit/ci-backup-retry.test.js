@@ -149,6 +149,30 @@ const scenario = {parent:{project:()=>project},id:'backup',expectedStatus:'passe
 const result = {status:'timedOut',retry:0,errors:[{message:'Test timeout of 90000ms exceeded.'}],
   annotations:[{type:'backup-export-timeout-restored'}]};
 
+test('RV-36 checks both writes with one hydration barrier and never retries a failed persistence assertion',async()=>{
+  const file=fs.readFileSync(path.join(__dirname,'../smoke/authenticated-flows.spec.js'),'utf8');
+  const body=file.slice(file.indexOf('async function replaceStorage('),file.indexOf('async function restoreStorage('));
+  const events=[];
+  const page={waitForTimeout:async ms=>events.push(ms)};
+  const {replaceStorage,writeAndVerifyStorage}=Function('writeStorage','readStorage','expect',
+    body+'; return {replaceStorage,writeAndVerifyStorage}')(
+    async (_,key)=>events.push('write:'+key),
+    async (_,key)=>{events.push('read:'+key);return {exists:true,value:key};},
+    {poll:read=>({toBe:async expected=>assert.equal(await read(),expected)})});
+  await replaceStorage(page,'pantry_v2','pantry_v2');
+  await writeAndVerifyStorage(page,'mealTemplates','mealTemplates');
+  assert.deepEqual(events,[1000,'write:pantry_v2','read:pantry_v2','write:mealTemplates','read:mealTemplates']);
+  await assert.rejects(writeAndVerifyStorage(page,'mealTemplates','mismatch'),assert.AssertionError);
+  const item={...scenario,title:'RV-36 saves and reopens a mixed legacy template on a past day',timeout:30000};
+  for(const phase of ['before','after']){
+    const message='RV-36: verify both diary entries '+phase+' reload';
+    assert.ok(file.includes(message));
+    const attempt={status:'timedOut',retry:0,errors:[{message:'Test timeout of 30000ms exceeded.'},{message}],
+      annotations:[{type:'ci-authenticated-scope'}]};
+    assert.equal(retry.decision(item,attempt,env),'no-transient-proof');
+    assert.equal(retry.authorize(item,attempt,env),false);
+  }
+});
 test('backup replay requires scoped CI, exact timeout and confirmed restoration',()=>{
   for (const change of [{GITHUB_JOB:'quick'},{GITHUB_ACTIONS:''},{GITHUB_RUN_ATTEMPT:'2'},
     {TROFIA_AUTH_RETRY:''},{GITHUB_SHA:''},{GITHUB_RUN_ID:''}])
