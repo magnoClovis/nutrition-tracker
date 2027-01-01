@@ -1,6 +1,8 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
-### CI-OPT-FAST — candidato de 30/12/2026
+### CI-OPT-FAST — integrado em 01/01/2027 (#425)
+
+A revisão 53149098320 manteve a dupla integral (211 + 10 pulos no clássico, 221 no Vite). A main 53160348196 reutilizou a integral inteira, não o mínimo de 27. O legado continua obrigatório fora dos recortes elegíveis.
 
 - 31/12 — após #424: `prepare()` com os novos fluxos de quantidade e horário validou 221 IDs comuns, sete arquivos com sinais específicos e seleção clássica de 27, incluindo as proteções de transporte. Descoberta por listagem, sem autenticação; não prova equivalência de execução.
 
