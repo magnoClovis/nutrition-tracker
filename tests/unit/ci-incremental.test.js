@@ -102,6 +102,28 @@ test('draft distinguishes unit, public and authenticated scopes, including wrapp
   }
 });
 
+test('bounded Vite-only adapters use their own consumer set only for a synchronized draft',()=>{
+  for(const name of ['app-header-navigation','ga-result-card','saved-meal-card','week-screen',
+    'generic-dialog','meal-result-sheet','manual-meal-result','selection-controls']){
+    const adapter='src/components/'+name+'.js';
+    const files=[adapter,'tests/unit/'+name+'.test.js','documentation/estado-atual/RESUMO-STATUS.md'];
+    const {base,head}=event.pull_request;
+    const read=(op='M',ancestor=base.sha,mode='100644')=>(cmd,...args)=>{
+      if(cmd==='merge-base')return ancestor;
+      return files.map(path=>(args.includes('--raw')?':100644 '+mode+' '+base.sha+' '+head.sha+' '+op+'\0':'')+path+'\0').join('');
+    };
+    const result=plan(event,read());
+    assert.equal(result.mode,'focused');
+    assert.equal(result.runtime,'vite');
+    assert.ok(result.specs.includes(smoke));
+    assert.ok(result.specs.length>=2&&result.specs.every(file=>fs.existsSync(file)));
+    for(const git of [read('A'),read('M',head.sha),read('M',base.sha,'120000')])
+      assert.equal(plan(event,git).mode,'full');
+    assert.equal(select(files,false).mode,'full');
+    assert.equal(select([...files,name+'.js'],true).mode,'full');
+    assert.equal(select([...files,'src/components/other.js'],true).mode,'full');
+  }
+});
 test('required profile includes both runtime-dependent profile paths',()=>{
   for(const file of ['login-screen.js','required-profile-modal.js']){
     const result=select([file],true);

@@ -1,5 +1,5 @@
 'use strict';
-// Post-merge only. Changes to workflows, provenance validators, dependencies,
+// Infrastructure is post-merge only. Workflows, provenance validators, dependencies,
 // permissions and unknown inputs are excluded by construction.
 const allowed=/^(?:documentation\/(?:estado-atual|historico)\/[\w.-]+\.md|tests\/unit\/[\w.-]+\.test\.js|tests\/smoke\/[\w.-]+\.spec\.js|src\/(?:components|leaf|composite)\/[\w-]+\.jsx?|(?:add-screen|app-header-navigation|diary-screen|meal-result-sheet|nutrition-tracker-controller|pantry-screen|metrics-screen|temporal-field|numeric-field|i18n)\.js|one-ui\.css|scripts\/ci-(?:(?:auth-lanes|legacy-minimum|main-integration|attempt-chain|full-reuse)\.cjs|(?:focused|incremental)\.js)|tests\/smoke\/diary-fixture\.cjs)$/;
 // Only these exact reporting/size and recovery fixture transitions qualify.
@@ -12,15 +12,20 @@ const reviewed=new Map([
   ['scripts/ci-smoke-observation.cjs',['9dbcd23ccb61cf11ff455e7e869bffc79567cac5','55e968e379d6d649b9a77fa526be7f19cb6ab5ce']],
   ['scripts/ci-integrated-review.cjs',['d391414de67ca964fbe9d2baf63f2effe7989f29','9548972d5ae624e64087bff3c1ed2fd8b2fe6846']]
 ]);
-function eligible(paths,before,ref,git){
+const verification=['app.js','nutrition-tracker.jsx','src/App.jsx','login-screen.js',
+  'verify-email-screen.js','tests/smoke/app.smoke.spec.js','tests/unit/app-entry.test.js',
+  'tests/unit/login-screen.test.js','tests/unit/verify-email-screen.test.js'];
+function eligible(paths,before,ref,git,ready=false){
   const infra=paths.some(p=>p.startsWith('scripts/ci-'));
+  if(ready&&infra)return false;
+  const auth=!infra&&verification.every(p=>paths.includes(p));
   if(paths.includes(recoveryFile)||paths.includes(recoveryGuide)){
     if(!infra||![recoveryFile,recoveryGuide,'tests/unit/meal-cleanup.test.js',
       'tests/smoke/authenticated-flows.spec.js'].every(p=>paths.includes(p)))return false;
   }
   if(infra){
     if(!paths.includes('tests/unit/ci-integrated-review.test.js'))return false;
-  }else if(!paths.includes('add-screen.js')||!paths.includes('app-header-navigation.js'))return false;
+  }else if(!auth&&(!paths.includes('add-screen.js')||!paths.includes('app-header-navigation.js')))return false;
   const raw=git('diff','--no-ext-diff','--no-renames','--raw','--no-abbrev','-z',before,ref).split('\0');
   if(raw.pop()!==''||raw.length!==2*paths.length)return false;
   const pending=new Set(paths);
@@ -28,7 +33,9 @@ function eligible(paths,before,ref,git){
     const file=raw[i+1];
     const m=/^:(100644|000000) 100644 ([a-f0-9]{40}) ([a-f0-9]{40}) ([MA])$/.exec(raw[i]);
     if(!pending.delete(file)||!m||(m[1]==='000000')!==(m[4]==='A'))return false;
-    if(reviewed.has(file)){
+    if(auth){
+      if(m[4]!=='M'||!(verification.includes(file)||/^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(file)))return false;
+    }else if(reviewed.has(file)){
       if(!reviewed.get(file).every((hash,index)=>hash===m[index+2]))return false;
     }else if(!allowed.test(file))return false;
   }

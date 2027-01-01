@@ -35,7 +35,7 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
       const policy=evidenceScope(paths,before,ref,git);
       if(policy!=='minimum')allowsMinimum=false;
       if(policy==='other'&&!require('./ci-app-scope.cjs').verifiedApp(paths,before,ref,git)){
-        check(!ready&&require('./ci-full-reuse.cjs').eligible(paths,before,ref,git));
+        check(require('./ci-full-reuse.cjs').eligible(paths,before,ref,git,Boolean(ready)));
         extended=true;
       }
     }
@@ -130,7 +130,29 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
   }catch{diagnose(phase);return {mode:'full'};}
 }
 // Closed presentation contracts. Shared code still needs the dual matrix.
+// Vite entry adapters only, never their shared implementations. Keep the
+// draft selection and the final legacy policy on the same closed inventory.
+const adapters=new Map([
+  ['app-header-navigation',['desktop-shell.visual','i4-create-menu.visual']],
+  ['ga-result-card',['authenticated-flows','i4b-add-sheet.visual']],
+  ['saved-meal-card',['authenticated-flows','i8-pantry-shell.visual']],
+  ['week-screen',['authenticated-flows','desktop-diary.visual']],
+  ['generic-dialog',['generic-dialog.visual','authenticated-flows']],
+  ['meal-result-sheet',['meal-result-sheet.visual','i4b-add-sheet.visual','authenticated-flows']],
+  ['manual-meal-result',['manual-meal-result.visual','i4b-add-sheet.visual','authenticated-flows']],
+  ['selection-controls',['selection-controls.visual','i8-pantry-shell.visual']]
+]);
+function viteAdapter(paths){
+  const code=paths.filter(p=>!/^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p));
+  for(const [name,specs] of adapters){
+    const adapter='src/components/'+name+'.js';
+    if(code.includes(adapter)&&code.every(p=>p===adapter||p==='tests/unit/'+name+'.test.js'))
+      return ['app.smoke',...specs].map(s=>'tests/smoke/'+s+'.spec.js').sort();
+  }
+  return null;
+}
 function presentationScope(paths,before,ref,git){
+  if(viteAdapter(paths))return modifiedOnly(paths,before,ref,git)?'minimum':'other';
   const code=paths.filter(p=>!/^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p));
   if(!code.length)return 'other';
   const tests=/^tests\/unit\/(?:pantry|metrics|diary)-screen\.test\.js$/;
@@ -233,4 +255,4 @@ if(require.main===module){
   if(result.run)console.log('CI_OPT_REUSE '+JSON.stringify(result));
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'mode='+result.mode+'\n');
 }
-module.exports={candidate,styleOnly,reusableScope,evidenceScope,metadata};
+module.exports={candidate,styleOnly,reusableScope,evidenceScope,metadata,viteAdapter,modifiedOnly};

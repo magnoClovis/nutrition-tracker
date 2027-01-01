@@ -97,6 +97,13 @@ function plan(event, git = (...args) => execFileSync('git', args, {encoding: 'ut
           impact.specs.every(file=>fs.existsSync(file))) return select(impact.specs,true);
       return full('HTML estrutural');
     }
+    const {viteAdapter,modifiedOnly}=require('./ci-main-integration.cjs');
+    const specs=viteAdapter(files);
+    if(specs){
+      if(git('merge-base','--all',base,head).trim()!==base||!modifiedOnly(files,base,head,git)||
+          !specs.every(file=>fs.existsSync(file)))return full('adaptador Vite não confirmado');
+      return {mode:'focused',reason:'adaptador exclusivo do Vite',specs,runtime:'vite'};
+    }
     const result = select(files, true);
     if(files.includes('one-ui.css')&&result.mode==='public'){
       const {styleOnly}=require('./ci-main-integration.cjs');

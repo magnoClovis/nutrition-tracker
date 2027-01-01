@@ -1,5 +1,11 @@
 # CI-OPT-D — O que a bateria legada ainda protege
 
+### CI-OPT-FAST2 — candidato de 01/01/2027
+
+Somente um adaptador existente de src/components por vez: app-header-navigation, ga-result-card, saved-meal-card, week-screen, generic-dialog, meal-result-sheet, manual-meal-result ou selection-controls. Admite o unitário homônimo e Markdown direto em estado-atual/historico. Exige modificação 100644, não criação, nos dois diffs de revisão. As implementações compartilhadas da raiz não entram por esse critério.
+
+Na revisão elegível, 27 entradas legadas em vez de 221, com Vite 221 e CSP obrigatórios. As proteções de descoberta e transporte, testes de logout, falhas de restauração e retorno ao par completo continuam. A lista é de caminhos, não uma afirmação de equivalência entre os ambientes. A retirada total do legado não está autorizada por esta análise.
+
 ### CI-OPT-FAST — integrado em 01/01/2027 (#425)
 
 A revisão 53149098320 manteve a dupla integral (211 + 10 pulos no clássico, 221 no Vite). A main 53160348196 reutilizou a integral inteira, não o mínimo de 27. O legado continua obrigatório fora dos recortes elegíveis.

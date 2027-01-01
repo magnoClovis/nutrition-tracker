@@ -101,6 +101,16 @@
 - **O que se planeja fazer:** Avaliar Health Connect no celular, inclusive dados disponibilizados pelo Samsung Health. Começar por leitura autorizada e mapear origem, revogação e deduplicação.
 - **Recursos/arquivos principais envolvidos:** C18, Health Connect, fontes Samsung e N08.
 
+### [CI-OPT-FAST2] - Reuso da integral, seleção de componentes e preparação de refeições
+
+- **Status:** em andamento — Chat: Trofia-Principal.
+- **Data de início:** 01/01/2027.
+- **Data de conclusão:** não concluído.
+- **Propósito:** evitar uma segunda matriz quando a primeira comprovar a mesma árvore e reduzir a preparação do cenário RV-36 sem mascarar falhas funcionais.
+- **O que se planeja fazer:** delimitar recortes de draft e legado para adaptadores exclusivos do Vite, ampliar o reuso de integrais em revisão e pós-merge, reduzir esperas redundantes do RV-36, testar recusas e medir em CI. Manter a segunda conta inativa.
+- **Recursos/arquivos principais envolvidos:** ci-incremental, ci-main-integration, ci-full-reuse, ci-legacy-minimum, authenticated-flows e testes unitários.
+- **O que foi feito:** em 01/01/2027, oito adaptadores Vite com seleção delimitada, prova de integral estendida a dois grupos de revisão e preparação do RV-36 com uma espera de hidratação a menos. 272/272 testes locais e Vite autenticado 3/3 com preparação; sem prova remota desta mudança. Não elimina toda repetição por job nem aposenta todo o legado. E5 sem secundária; E8 observada em recent.
+
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
 - **Resultado #425 (01/01/2027) — Chat: Trofia-Principal.** Após recusas de identidade em 770e393 e falha de restauração em 88510b7, a proteção dos seis fluxos em 2778b85 prepara um escritor antes das mutações e confirma o estado em outra sessão. Autorizado o reuso da conta primária descartável. Sem prova de recuperação histórica. Recortes autenticados verdes: 12 cenários por ambiente, além das preparações.

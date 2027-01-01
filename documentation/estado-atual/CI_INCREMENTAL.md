@@ -1,5 +1,11 @@
 # CI incremental do Trofia
 
+### CI-OPT-FAST2 — candidato de 01/01/2027
+
+Em draft, um adaptador Vite delimitado em CI_OPT_LEGADO seleciona app.smoke e seus consumidores (3 ou 4 specs ao todo). Exigir base ancestral única, arquivos existentes, diff acumulado regular e sem troca de modo. Não aprova merge.
+
+O lote de interface com add-screen e app-header-navigation da lista de ci-full-reuse e o conjunto fechado de verificação de e-mail passam a admitir conferência da integral ao sair do draft. O segundo exige modificações nos nove caminhos: app.js, nutrition-tracker.jsx, src/App.jsx, login-screen.js, verify-email-screen.js, tests/smoke/app.smoke.spec.js e unitários app-entry, login-screen e verify-email-screen. Aceitam-se também registros Markdown de estado e histórico. A infraestrutura da extensão continua exclusiva do pós-merge. Não altera execuções em andamento nem modifica o #429.
+
 ### CI-OPT-FAST — integrado em 01/01/2027 (#425)
 
 C8 observado: main 53160348196, modo integration (183 s), fonte 53149098320, mesma árvore 8fa560b. Sem repetir legado e Vite; Pages 53160705871 publicado. Escopo reconhecido sozinho não dispensa checks.
@@ -202,8 +208,8 @@ Piloto local consultivo de 25/12/2026 (B4/B5/J2): na raiz de uma worktree limpa 
 
 1. Trabalhar em draft isolado. Se houver erro, registrar SHA, job, projeto, caso e diagnóstico sanitizado. Reproduzir primeiro o caso afetado; não aumentar tempos, suprimir asserções nem repetir até passar.
 2. Corrigir e verificar o caso e os vizinhos. Executar preflight, unitários e diff. O push normal do draft seleciona o recorte remoto. Consultar o resumo do job plan. Não interpretar um job dispensado como cobertura.
-3. Antes de tirar do draft, obter a autorização necessária e combinar a fila. O evento ready_for_review executa a matriz completa. Novos commits fora do draft também. Conferir base, SHA, diff e os jobs completos “Preflight, unit and legacy Playwright”, “Vite Playwright and CSP” e “Trofia - integral”. Exigir sucesso efetivo, não skipped. Sem aprovação integral vigente não mesclar.
-4. Após merge de código, CI completa da main permanece obrigatória. Registrar evidência e tempos conforme PADRAO-DOCUMENTACAO, sem novo commit no PR técnico apenas para copiar resultados. Documentação pura mantém o fluxo leve.
+3. Antes de tirar do draft, obter a autorização necessária e combinar a fila. Em ready_for_review, exigir matriz completa ou decisão verified com prova integral anterior vigente. Conferir na fonte a base, o SHA, a árvore e o sucesso efetivo de “Preflight, unit and legacy Playwright”, “Vite Playwright and CSP” e “Trofia - integral”. Um job dispensado não é prova. Novo SHA fora de draft exige a matriz aplicável.
+4. Após merge de código, conferir a CI obrigatória da main: integration com revalidação da fonte e job próprio, ou matriz completa quando a prova não for aceita. Registrar evidência e tempos conforme PADRAO-DOCUMENTACAO, sem novo commit no PR técnico apenas para copiar resultados. Documentação pura mantém o fluxo leve.
 
 ## Reproduzir um único caso
 

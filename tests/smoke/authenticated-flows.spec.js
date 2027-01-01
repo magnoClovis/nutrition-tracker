@@ -124,6 +124,10 @@ test.describe('authenticated critical data flows', () => {
     // Let the app's hydration save finish before replacing shared Firestore data.
     // Otherwise that delayed save can restore the previous value after this write.
     await page.waitForTimeout(1000);
+    await writeAndVerifyStorage(page, key, value);
+  }
+
+  async function writeAndVerifyStorage(page, key, value) {
     await writeStorage(page, key, value);
     await expect.poll(async () => {
       const current = await readStorage(page, key);
@@ -178,10 +182,10 @@ test.describe('authenticated critical data flows', () => {
 
   async function prepareMeal(page, register, date, food, language, beforeReload) {
     await require('./auth-retry.cjs').initialSession(page,waitForSession);
-    const previousLog = await readDailyLog(page, date);
     const keys = ['pantry_v2', 'language', ...['main', 'diario', 'adicionar', 'despensa', 'semana', 'metricas']
       .map(type => `tutorialSeen_${type}`)];
-    const snapshots = await Promise.all(keys.map(key => readStorage(page, key)));
+    const snapshot = source => Promise.all([readDailyLog(source, date), ...keys.map(key => readStorage(source, key))]);
+    const [previousLog, ...snapshots] = await snapshot(page);
     await register(async cleanup => {
       await restoreFixtureActions([
         ...keys.map((key, index) => async () => {
@@ -193,9 +197,9 @@ test.describe('authenticated critical data flows', () => {
       ]);
     }, async cleanup => {
       const { isDeepStrictEqual } = require('node:util');
-      const restored = await Promise.all(keys.map(key => readStorage(cleanup, key)));
+      const [restoredLog, ...restored] = await snapshot(cleanup);
       const failed = keys.filter((key, index) => !isDeepStrictEqual(restored[index], snapshots[index]));
-      if (!isDeepStrictEqual(await readDailyLog(cleanup, date), previousLog)) failed.push('diary');
+      if (!isDeepStrictEqual(restoredLog, previousLog)) failed.push('diary');
       if (failed.length) throw new Error('authenticated-meal-restore-mismatch:' + failed.join(','));
     });
     if (language) {
@@ -206,7 +210,9 @@ test.describe('authenticated critical data flows', () => {
     await replaceDailyLog(page, date, {});
     await replaceStorage(page, 'pantry_v2', JSON.stringify([food]));
     await Promise.all(keys.slice(2).map(key => writeStorage(page, key, 'true')));
-    if (beforeReload) await beforeReload();
+    // Same hydration as pantry_v2: verify the template independently without
+    // waiting for a second hydration that only starts after the next reload.
+    if (beforeReload) await beforeReload(writeAndVerifyStorage);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
     await dismissTutorialIfVisible(page);
@@ -380,7 +386,7 @@ test.describe('authenticated critical data flows', () => {
       await confirm(cleanup);
       if (!require('node:util').isDeepStrictEqual(await readStorage(cleanup,key), before))
         throw new Error('authenticated-meal-restore-mismatch:mealTemplates');
-    }), date, food, 'pt', () => replaceStorage(page,key,JSON.stringify([{id:marker,name:marker,items:[
+    }), date, food, 'pt', save => save(page,key,JSON.stringify([{id:marker,name:marker,items:[
       {qty:100, foodSnapshot:food},
       {qty:1, unit:'un', name:marker+' B', kcal:80, protein:7, foodSnapshot:null}
     ]}])));
@@ -399,10 +405,10 @@ test.describe('authenticated critical data flows', () => {
         [' A',' B'].every(suffix=>entries.some(e=>e.name===marker+suffix)) &&
         entries.reduce((sum,e)=>sum+e.kcal,0)===280;
     };
-    await expect.poll(check).toBe(true);
+    await expect.poll(check, {message:'RV-36: verify both diary entries before reload'}).toBe(true);
     await page.reload({waitUntil:'domcontentloaded'});
     await waitForSession(page);
-    await expect.poll(check).toBe(true);
+    await expect.poll(check, {message:'RV-36: verify both diary entries after reload'}).toBe(true);
     await expectNoCriticalErrors(errors);
   });
 

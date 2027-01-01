@@ -1,5 +1,13 @@
 # CI-OPT — políticas em avaliação, 21/12/2026
 
+### CI-OPT-FAST2 — candidato de 01/01/2027
+
+C8: a ampliação para ready exige os dois inventários completos na mesma integral, legado 211 + 10 pulos previstos e Vite 221, digest integral, origem dos jobs, checkout, base, árvore, ambiente, entradas, cadência, gate e validade de 24 h. Recibo de ready não substitui a fonte no merge. Sem prova a matriz permanece completa.
+
+B5: no #429, run 53172948244, tentativa 1, RV-36 desktop não comprovou as duas entradas após recarregar. Os outros 220 passaram no Vite. A recusa no-transient-proof não determina a causa. Tentativa 2 do job Vite/CSP verde em 45 min 49 s, não repetição de um único teste. No candidato, agrupar leituras de Diário e chaves da mesma sessão, sem paralelizar as restaurações; a espera de hidratação já usada pela Despensa vale para o modelo da mesma página antes do reload. Conservar releitura de ambas as escritas e distinguir a asserção anterior da posterior ao reload. Nenhum novo retry de asserção.
+
+E8: rotina 53130604751 de 01/01/2027 verde, action=recent, phase=verify-jobs, exception=false. Não exercita o caminho por prazo vencido. E5: sem uso da conta secundária ou prova de isolamento simultâneo.
+
 ### CI-OPT-FAST — integrado em 01/01/2027 (#425)
 
 Reuso observado no merge 0891e5a: a main 53160348196 validou em 183 s a integração baseada na integral 53149098320. Os dois workers públicos não autorizam duas sessões autenticadas simultâneas.
