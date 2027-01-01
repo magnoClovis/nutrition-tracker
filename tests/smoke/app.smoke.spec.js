@@ -140,12 +140,16 @@ test.describe('public boot and login screen', () => {
     await page.evaluate(() => {
       window.fbSignIn = async (email) => localStorage.setItem('fb_email', email);
       window.fbCheckEmailVerified = async () => false;
+      window.verificationRequests = 0;
+      window.fbSendVerificationEmail = async () => { window.verificationRequests++; };
     });
     await page.locator('input[type="email"]').fill('pending@example.com');
     await page.locator('input[type="password"]').fill('secret123');
     await page.getByRole('button', { name: /Entrar|Sign in/i }).last().click();
 
     await expect(page.getByText(/Verifique seu email|Verify your email/i).first()).toBeVisible();
+    await expect(page.getByRole('status')).toContainText(/Pedido de envio aceito|Request accepted/i);
+    expect(await page.evaluate(() => window.verificationRequests)).toBe(1);
     await expect(page.locator('input[type="email"]')).toHaveCount(0);
     await expectNoCriticalErrors(errors);
   });
@@ -163,7 +167,8 @@ test.describe('public boot and login screen', () => {
     await fillProgressiveRegistration(page, {email:'new@example.com',name:'New User',birthDate:'1990-01-01'});
     await page.getByRole('button', { name: /Criar conta|Create account/i }).last().click();
 
-    await expect(page.getByText(/EMAIL_DELIVERY_FAILED/)).toBeVisible();
+    await expect(page.getByRole('status')).toContainText(/Não foi possível confirmar o envio|Could not confirm the request/i);
+    await expect(page.getByText(/EMAIL_DELIVERY_FAILED|Pedido de envio aceito|Request accepted/)).toHaveCount(0);
     await expect(page.getByText(/Enviamos um link|We sent a verification link/i)).toHaveCount(0);
     await expectNoCriticalErrors(errors);
   });

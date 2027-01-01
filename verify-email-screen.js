@@ -9,9 +9,7 @@
  * A truthy `lang` prop takes precedence over the persisted `appLang` value.
  * Portuguese, English, and Spanish use independent copy; unknown languages
  * fall back to Portuguese. Polling remains fixed at 5000 ms, with the `active`
- * guard and interval cleanup order preserved. The currently unused `checking`
- * state is retained as known cleanup debt so this extraction does not alter
- * unrelated behavior.
+ * guard and interval cleanup order preserved. Only explicit actions send mail.
  *
  * @module VerifyEmailScreen
  */
@@ -65,13 +63,13 @@
      * @param {function(): void} props.onBack Returns to the login screen.
      * @returns {Object} React element tree for the verification screen.
      */
-    function VerifyEmailScreen({ email, name, lang, onVerified, onBack }) {
+    function VerifyEmailScreen({ email, name, lang, initialResult = '', onVerified, onBack }) {
       const requestedLang = String(lang || localStorage.getItem('appLang') || 'pt')
         .trim().toLowerCase().split('-')[0];
       const currentLang = ['pt', 'en', 'es'].includes(requestedLang) ? requestedLang : 'pt';
       const localize = (pt, en, es) => currentLang === 'en' ? en : currentLang === 'es' ? es : pt;
-      const [status, setStatus] = React.useState(''); // '', 'resent', 'error'
-      const [checking, setChecking] = React.useState(false);
+      const [status, setStatus] = React.useState(initialResult);
+      const sending = React.useRef(false);
       const isNew = !!name; // name only passed on new registrations
 
       // Poll every 5s to check if email was verified
@@ -90,12 +88,17 @@
       }, []);
 
       async function resend() {
-        setStatus('');
+        if (sending.current) return;
+        sending.current = true;
+        setStatus('sending');
         try {
           await fbSendVerificationEmail();
-          setStatus('resent');
-        } catch(e) {
-          setStatus('error');
+          setStatus('accepted');
+        } catch (error) {
+          setStatus(/too-many-requests|TOO_MANY_ATTEMPTS_TRY_LATER/.test(error?.code || error?.message)
+            ? 'limited' : 'error');
+        } finally {
+          sending.current = false;
         }
       }
 
@@ -138,21 +141,13 @@
           )
           ),
 
-          // Subtitle
           React.createElement('p', {
             style:{margin:'0 0 24px', fontSize:13, color:'var(--text2,#aaa)', lineHeight:1.6}
-          }, localize(
-            'Env\xe1mos um link de verifica\xe7\xe3o para ',
-            'We sent a verification link to ',
-            'Enviamos un enlace de verificaci\xF3n a '
-          )
-          ,
-            React.createElement('strong', {style:{color:'var(--accent,#7ec87e)'}}, email),
-            localize(
-              '. Clique no link para ativar sua conta. Se n\xe3o encontrar o email, verifique a pasta de spam ou lixo eletr\xf4nico. Esta p\xe1gina atualiza automaticamente.',
-              '. Click the link to activate your account. If you don\'t see it, check your spam or junk folder. This page updates automatically.',
-              '. Haz clic en el enlace para activar tu cuenta. Si no encuentras el correo, revisa la carpeta de spam o correo no deseado. Esta p\xE1gina se actualiza autom\xE1ticamente.'
-            )
+          }, localize('E-mail pendente: ', 'Pending email: ', 'Correo pendiente: '),
+            React.createElement('strong', {style:{overflowWrap:'anywhere'}}, email),
+            localize('. Abra o link de verificação para continuar. Esta tela se atualiza automaticamente.',
+              '. Open the verification link to continue. This screen updates automatically.',
+              '. Abre el enlace de verificación para continuar. Esta pantalla se actualiza automáticamente.')
           ),
 
           // Spinner / waiting indicator
@@ -173,17 +168,24 @@
             localize('Aguardando verifica\xe7\xe3o...', 'Waiting for verification...', 'Esperando la verificaci\xF3n...')
           ),
 
-          // Status message
-          status === 'resent' && React.createElement('p', {
-            style:{color:'var(--accent,#7ec87e)', fontSize:12, marginBottom:12}
-          }, localize('\u2713 Email reenviado!', '\u2713 Email resent!', '\u2713 \xA1Correo reenviado!')),
-          status === 'error' && React.createElement('p', {
-            style:{color:'#c87e7e', fontSize:12, marginBottom:12}
-          }, localize('Erro ao reenviar. Tente novamente.', 'Error resending. Please try again.', 'Error al reenviar. Int\xE9ntalo de nuevo.')),
+          React.createElement('p', {
+            role:'status', 'aria-live':'polite',
+            style:{color:'var(--text1,#fff)', fontSize:13, marginBottom:12}
+          }, status === 'accepted'
+            ? localize('Pedido de envio aceito. A entrega pode levar alguns minutos.', 'Request accepted. Delivery may take a few minutes.', 'Solicitud aceptada. La entrega puede tardar unos minutos.')
+            : status === 'sending'
+              ? localize('Solicitando envio…', 'Requesting email…', 'Solicitando envío…')
+              : status === 'limited'
+                ? localize('Muitas tentativas. Aguarde antes de solicitar outro link.', 'Too many attempts. Wait before requesting another link.', 'Demasiados intentos. Espera antes de solicitar otro enlace.')
+                : status === 'error'
+                  ? localize('Não foi possível confirmar o envio. Tente novamente.', 'Could not confirm the request. Please try again.', 'No se pudo confirmar el envío. Inténtalo de nuevo.')
+                  : localize('Se precisar, solicite um novo link abaixo.', 'Request a new link below if needed.', 'Si lo necesitas, solicita un nuevo enlace abajo.')
+          ),
 
           // Resend button
           React.createElement('button', {
             onClick: resend,
+            disabled: status === 'sending',
             style:{
               width:'100%', padding:'12px', borderRadius:10, marginBottom:12,
               background:'var(--accent,#7ec87e)', border:'none',

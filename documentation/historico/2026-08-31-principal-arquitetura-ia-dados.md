@@ -1,5 +1,23 @@
 # Histórico da frente principal — arquitetura de IA e dados
 
+### [AUTH-EMAIL-1221] - Verificação após login e cadastro
+
+01/01/2027 — Chat: Trofia-Principal. Reconciliação de f25c1d2d com 4f38783c: preservadas as duas origens no resumo e histórico. Passaram 142 verificações focadas e 26 de contrato de armazenamento, build Vite (16 arquivos) e preflight sem avisos. Recorte público com Firebase simulado: 4/4 clássico e 4/4 Vite. Ainda sem prova de entrega, integração remota ou distribuição. Busca por onPendingVerification, fbSendVerificationEmail, EMAIL_DELIVERY_FAILED e textos de envio em hosts, adaptadores REST/SDK, fixtures, mocks e testes. Conferidos app.js, nutrition-tracker.jsx, src/App.jsx, telas de login/verificação, contagem de hooks e preservação do tutorial. Playwright app.smoke.spec.js:137/157, desktop e mobile, um worker por ambiente em paralelo, sem credenciais, 25,5 s e 25,4 s respectivamente. Pedido único no login pendente e recusa após cadastro sem alegar entrega. Classificação local R5: integral exigida. Não houve correio real; validar link, retomada e distribuição separadamente.
+
+29/12/2026 — Reconciliação local de bddc71c sobre 30d706e. Preservados os dois históricos nos conflitos de inserção; sem conflito de código. Conferidos envio explícito, restauração neutra, erro do provedor, reenvio sem cadastro e bloqueio de acesso em login-screen, verify-email-screen, app.js, src/App.jsx, adaptadores REST/SDK e consumidores de teste. Passaram 88/88 unitários de login, verificação, entrada, perfil e recuperação; preflight sem avisos. O aceite do pedido não comprova chegada à caixa postal. Revalidar os fluxos simulados nos dois carregadores após a integração com #415; pendentes CI, prova de recebimento/link em caixa controlada e distribuição Web/Android. Nenhuma mensagem real enviada.
+
+- **Status:** em andamento.
+- **Data de início:** 21/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** pendente de merge.
+- **Minutos de CI:** 0 min; não iniciado.
+- **Propósito:** evitar que a pessoa espere por um pedido não realizado ou repita a gravação do perfil para pedir novo link.
+- **O que se planeja fazer:** corrigir o fluxo de verificação, preservar o bloqueio de acesso, validar com Firebase simulado e separar aceite de entrega.
+- **Recursos/arquivos principais envolvidos:** login-screen.js, verify-email-screen.js, app.js, nutrition-tracker.jsx, src/App.jsx, contratos unitários e app.smoke.spec.js.
+- **O que foi feito:** busca por onPendingVerification, fbSendVerificationEmail e textos de sucesso nos dois hosts, adaptadores, mocks e testes. O login antes só abria a tela. Agora aguarda o serviço e transmite resultado sanitizado. O cadastro separa recusa de envio de falha de perfil. Revisados mocks, contrato de hooks e asserções de bloqueio e envio. A worktree nova exigiu dependência local do Worker e postinstall Android; atualizado teste para o novo estado e duas restaurações neutras. 1.685/1.685 unitários (46 de login/verificação), 4/4 Playwright legado e 4/4 Vite (desktop e mobile, Firebase simulado), build Vite com 16 arquivos permitidos e preflight sem avisos.
+- **Alinhamento:** validação local; entrega real, CI e distribuição não demonstradas. Sem alteração em Firebase ou faturamento.
+- **PRs/commits relacionados:** base cd97e61, recuperação de perfil #366. PR próprio pendente da fila.
+
 ### [W00] - Planejamento do Trofia para Wear OS
 
 - **Status:** concluído — **Chat:** Trofia-Principal.

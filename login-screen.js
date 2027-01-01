@@ -8,11 +8,9 @@
  * and browser environment services. The configured component accepts only
  * `onLogin`, `onPendingVerification`, and the optional theme callback.
  *
- * AUTHENTICATION-ROBUSTNESS BACKLOG DELIBERATELY PRESERVED: submit actions have no synchronous
- * double-click guard; registration writes have no transaction or rollback;
+ * Registration writes have no transaction or rollback;
  * pending verification returns without resetting loading; and the local login
- * language can later be replaced by App.afterAuthenticated. Partial profile
- * write failures remain swallowed. Registration and birth-date bounds use the
+ * language can later be replaced by App.afterAuthenticated. Registration and birth-date bounds use the
  * shared local civil-date helper.
  * Any regression in this module can block entry to the entire product.
  *
@@ -116,7 +114,7 @@
      *
      * @param {Object} props Login-screen callbacks.
      * @param {function(boolean): void} props.onLogin Continues after a verified login.
-     * @param {function(string,string=): void} props.onPendingVerification Opens verification for login or registration.
+     * @param {function(string,string=,string=): void} props.onPendingVerification Opens verification with the request result.
      * @returns {Object} React element tree for login, registration, and password recovery.
      */
     function LoginScreen({onLogin, onPendingVerification, onThemePreferenceChange}) {
@@ -129,6 +127,7 @@
       const [error, setError] = React.useState('');
       const [resetMessage, setResetMessage] = React.useState('');
       const [loading, setLoading] = React.useState(false);
+      const submitting = React.useRef(false);
       const [resetLoading, setResetLoading] = React.useState(false);
       const [keepSignedIn, setKeepSignedIn] = React.useState(false);
       const [registrationCheckpoint, setRegistrationCheckpoint] = React.useState(null);
@@ -340,8 +339,20 @@
         return true;
       }
 
+      async function openVerification(address, name) {
+        let result = 'accepted';
+        try {
+          await fbSendVerificationEmail();
+        } catch (error) {
+          result = /too-many-requests|TOO_MANY_ATTEMPTS_TRY_LATER/.test(error?.code || error?.message)
+            ? 'limited' : 'error';
+        }
+        onPendingVerification(address, name, result);
+      }
+
       async function handleSubmit(e) {
         e.preventDefault();
+        if (submitting.current) return;
         setError('');
         setResetMessage('');
         if (mode === 'register' && registrationStep === -1) {
@@ -354,6 +365,7 @@
           advanceRegistration();
           return;
         }
+        submitting.current = true;
         setLoading(true);
         let registrationStage = null;
         try {
@@ -361,7 +373,7 @@
             sessionStorage.removeItem(NEW_ACCOUNT_SESSION_KEY);
             await fbSignIn(email, password, {remember: isNativePlatform() || keepSignedIn});
             const verified = await fbCheckEmailVerified();
-            if (!verified) { onPendingVerification(email); return; }
+            if (!verified) { await openVerification(email.trim()); return; }
             onLogin(false);
           } else {
             const validationError = [0,1,2,3,4,5].map(validateRegistrationStep).find(Boolean);
@@ -415,15 +427,15 @@
             await fbSet('goalKg', checkpoint.goalKg);
             await fbSet('goalWeeks', checkpoint.goalWeeks);
             await fbSet('language', checkpoint.language);
-            registrationStage = 'verification';
-            await fbSendVerificationEmail();
             setRegistrationCheckpoint(null);
-            onPendingVerification(checkpoint.email, checkpoint.name);
+            await openVerification(checkpoint.email, checkpoint.name);
           }
         } catch(err) {
           setError(registrationStage === 'attestation'
             ? pickLang(normalizedLoginLang, 'Não foi possível validar o aplicativo. Verifique a conexão e tente novamente.', 'Could not verify the app. Check your connection and try again.', 'No se pudo validar la aplicación. Comprueba la conexión e inténtalo de nuevo.')
             : registrationStage === 'profile' ? S.errOnboardingSave : friendlyError(err.message));
+        } finally {
+          submitting.current = false;
         }
         setLoading(false);
       }
