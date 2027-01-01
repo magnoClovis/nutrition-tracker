@@ -10,6 +10,7 @@ Os arquivos em `estado-atual/` e `historico/` oferecem fontes classificadas, um 
 - [`historico/`](historico/) contém cronologias de uma frente ou chat específico, sustentadas por commits e pull requests.
 - [`snapshots/`](snapshots/) contém as versões completas dos documentos finais, agrupadas pela data de geração no formato `AAAA-MM-DD`.
 - [`PADRAO-DOCUMENTACAO.md`](PADRAO-DOCUMENTACAO.md) define a Definition of Done documental obrigatória para todas as frentes.
+- [Wear OS](estado-atual/WEAR_OS_ROADMAP.md) é o roteiro próprio do relógio para Principal, Nativo, UIUX, QA, Segurança e Docs. Os cinco guias WEAR_OS são fontes originais de `estado-atual/`, sem cópias na raiz. Consulte o [painel](estado-atual/WEAR_OS_STATUS.md) para distinguir plano de execução.
 - [`estado-atual/ORG_PLANO_REORGANIZACAO_REPOSITORIO.md`](estado-atual/ORG_PLANO_REORGANIZACAO_REPOSITORIO.md) detalha a sequência ORG aprovada, os destinos propostos e os gates de preservação; ainda não há migração estrutural autorizada por esse plano.
 
 Cada subpasta de destino possui um README de responsabilidade. Quando uma fatia ORG mover um documento, o mesmo PR deverá registrar no README do destino sua finalidade, origem, leitores e relação com eventuais cópias controladas. Os documentos já existentes serão inventariados na ORG-0, sem atribuição retrospectiva presumida nesta preparação.
