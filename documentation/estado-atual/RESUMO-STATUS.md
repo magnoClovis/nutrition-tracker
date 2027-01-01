@@ -2,13 +2,10 @@
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
-- **01/01/2027 — #425 local:** proteção implementada em meal-cleanup e nos seis fluxos. 267/267 verificações focadas e 6/6 ensaios Chromium sintéticos sem rede. Ainda não testada com Firebase real. Sem envio ou retomada da conta; falta liberação específica.
+- **Resultado #425 (01/01/2027) — Chat: Trofia-Principal.** Após recusas de identidade em 770e393 e falha de restauração em 88510b7, a proteção dos seis fluxos em 2778b85 prepara um escritor antes das mutações e confirma o estado em outra sessão. Autorizado o reuso da conta primária descartável. Sem prova de recuperação histórica. Recortes autenticados verdes: 12 cenários por ambiente, além das preparações.
+- **Integração:** CI 53149098320 integral aprovada, merge 0891e5a. A main 53160348196 reutilizou a prova do PR em 3 min 03 s sem repetir as duas baterias. Pages 53160705871 verde. Tempo decorrido: 41 h 08 min 37 s. Minutos de CI do PR: 255 min 12 s (leve: 1 min 24 s; pesado: 253 min 48 s).
 
-- **01/01/2027 — #425 em andamento, Chat: Trofia-Principal.** Run 53044533500: 220/221 Vite. Falha de abertura após escritas e nova falha antes de restaurar. Conta bloqueada, sem prova de recuperação histórica. Plano: preparar e verificar o contexto de recuperação antes das escritas, conferir as cópias, restaurar sem depender de nova abertura e verificar em sessão independente. Validar sinteticamente, depois recorte autenticado só após liberação, CI, integração e conferência pós-merge.
-
-- **31/12 — correção local do #425:** os 12 casos antes bloqueados passaram com a preparação (13/13 Vite), 236/236 unitários focados, preflight sem avisos. CI integral do novo SHA pendente.
-
-- **31/12 — #425 em andamento, Chat: Trofia-Principal.** Run 53031169998: 12 recusas de sessão Vite antes da execução dos fluxos. Reproduzir o contrato de fb_email do SDK, preservar o isolamento por origem e identidade, testar a preparação e a restauração, revalidar o pacote na CI e verificar a decisão de integração após merge. Sem alterar o app nem ativar a secundária.
+**Etapas anteriores (situação em cada data):**
 
 - **31/12 — após RV-40:** integração local de 5a257f3; inventários e simulação de C8 conferidos. Prioridade da janela autenticada para C26-B #329; FAST segue isolado, sem envio ou ativação nessa etapa.
 
@@ -27,14 +24,15 @@
 
 - **Complemento planejado (30/12):** reconhecer lotes visuais com entradas pareadas na revisão e na main, somente com prova integral dupla da mesma árvore e sem reduzir o primeiro gate. Validar regressões e exclusões localmente e depois no remoto.
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 30/12/2026.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 01/01/2027.
 - **Propósito:** reduzir espera sem sacrificar os fluxos específicos do carregador clássico.
 - **O que se planeja fazer:** restringir o draft de CSS a recorte público, paralelizar trabalhos sem conta, proteger os ramos de IA no mínimo, ampliar a seleção delimitada e validar inventário, contratos e retornos à integral antes de integração.
 - **Recursos/arquivos principais envolvidos:** ci-incremental, ci-focused, ci-legacy-minimum, ci-main-integration, testes de CI e documentação operacional.
-- **O que foi feito:** seleção pública sem conta para drafts de título/cor e CSS delimitados, dois workers totais, mínimo com 27 entradas para incluir os seis cenários de transporte nas duas telas. 227/227 contratos e build local verdes. Piloto de quatro workers rejeitado. Sem promoção remota.
-- **Contraprova:** após 115/116 na base, #421 corrigido em 014dd43 com os oito arquivos técnicos FAST passou 2/2 na abertura móvel clássica e 116/116 no recorte público simultâneo. Ainda falta integração na main e validação remota do pacote.
+- **O que foi feito:** seleção pública sem conta para drafts de título/cor e CSS delimitados, dois workers totais, mínimo com 27 entradas para incluir os seis cenários de transporte nas duas telas. 227/227 contratos e build local verdes. Piloto de quatro workers rejeitado.
+- **Contraprova:** após 115/116 na base, #421 corrigido em 014dd43 com os oito arquivos técnicos FAST passou 2/2 na abertura móvel clássica e 116/116 no recorte público simultâneo.
+- **Alinhamento:** positivo para este lote. A integração curta foi observada; a secundária segue inativa e o mínimo clássico não substitui a matriz completa em mudanças de infraestrutura.
 
 ### [CI-OPT-1230] - Redução do legado, reuso e isolamento autenticado
 

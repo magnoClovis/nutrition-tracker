@@ -1,8 +1,10 @@
 # CI incremental do Trofia
 
-### CI-OPT-FAST — recortes em validação local, 30/12/2026
+### CI-OPT-FAST — integrado em 01/01/2027 (#425)
 
-- 01/01/2027 — Escopo do candidato pós-merge: a alteração de meal-cleanup.cjs e do README de smoke só pode entrar na extensão C8 com as transições exatas dos dois arquivos, teste unitário de limpeza, spec consumidora e controles de infraestrutura. Mudança não reconhecida volta à integral. Não reduz o gate do novo SHA nem autoriza repetir um fluxo com restauração incerta.
+C8 observado: main 53160348196, modo integration (183 s), fonte 53149098320, mesma árvore 8fa560b. Sem repetir legado e Vite; Pages 53160705871 publicado. Escopo reconhecido sozinho não dispensa checks.
+
+- 01/01/2027 — Escopo integrado pós-merge: a alteração de meal-cleanup.cjs e do README de smoke só pode entrar na extensão C8 com as transições exatas dos dois arquivos, teste unitário de limpeza, spec consumidora e controles de infraestrutura. Mudança não reconhecida volta à integral. Não reduz o gate do novo SHA nem autoriza repetir um fluxo com restauração incerta.
 
 - 31/12 — #424 como contraprova: a main 53000776328 registrou `CI_OPT_INTEGRATION_FALLBACK scope`. Na simulação local do FAST, os 19 caminhos de d1d5295 a 5a257f3 passam pelo escopo estendido. Não basta reconhecer caminhos: o par integral e os controles de origem, ambiente e periodicidade continuam obrigatórios.
 
