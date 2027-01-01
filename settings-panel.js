@@ -53,7 +53,6 @@
 
     const LANGUAGE_OPTIONS = languageOptions;
     const fbSignOut = signOut;
-    const window = { open: openUrl };
 
     /**
      * Renders settings and delegates application actions through explicit callbacks.
@@ -146,7 +145,7 @@
         onClose();
       }
       function openFeedbackForm() {
-        window.open(feedbackFormUrl, '_blank', 'noopener,noreferrer');
+        openUrl(feedbackFormUrl, '_blank', 'noopener,noreferrer');
         setShowFeedbackConfirm(false);
         onClose();
       }
@@ -267,6 +266,7 @@
               sectionTitle(S.intelligence),
               infoRow(S.aiReady, S.aiReadyHint, '\u2726'),
               sectionTitle(S.feedbackSupport),
+              typeof window !== 'undefined' && window.TrofiaShortcutHost?.access(React, normalizedLang),
               rowBtn(S.feedbackLabel, ()=>setShowFeedbackConfirm(true), false, S.feedbackHint, '\ud83d\udcac'),
               sectionTitle(S.account),
               rowBtn(S.logout, doLogout, true, null, '\u23fb')

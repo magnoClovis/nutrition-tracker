@@ -153,7 +153,7 @@
     function SearchTray({ model, renderSaved, renderPortion, openPortion }) {
       const h = React.createElement;
       const { lang, sortedAllPantry, staged, stagedTot, mealLabel, mealTemplates, onBackToMenu,
-        toggleFood, searchDatabase, setAddEntry, addEntry, mealRegistrationSaving } = model;
+        searchDatabase, setAddEntry, addEntry, mealRegistrationSaving } = model;
       const t = (pt, en, es) => pickLang(lang, pt, en, es);
       const filter = addEntry.filter || (model.addTemplatesOpen ? "saved" : "all");
       const [remote, setRemote] = React.useState({ rows: [] });
@@ -179,7 +179,9 @@
       const saved = mealTemplates.filter(matches);
       const rows = database ? (term.length >= 2 && remote.term === term ? remote.rows : []) : sortedAllPantry.filter(matches);
       const count = staged.items.length;
-      const placeholder = t("Pesquisar alimentos", "Search foods", "Buscar alimentos");
+      const placeholder = database ? t("Buscar na base online", "Search online database", "Buscar en la base en línea")
+        : filter === "saved" ? t("Buscar refeições salvas", "Search saved meals", "Buscar comidas guardadas")
+        : t("Buscar na despensa", "Search pantry", "Buscar en la despensa");
       const icon = (path, size = 20, circle = false) => h("svg", {
         width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
         strokeWidth: size === 18 ? 1.9 : 2.2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true
@@ -194,14 +196,14 @@
         const kind = food.kind || (food.kcal100 != null && food.kcal100 < 50 ? "veg"
           : food.fat100 > Math.max(food.protein100 || 0, food.carbs100 || 0) ? "fat"
           : food.protein100 > (food.carbs100 || 0) ? "prot" : "carb");
-        const label = item ? t("Remover", "Remove", "Quitar") : t("Adicionar", "Add", "Agregar");
+        const label = item ? t("Editar quantidade de", "Edit quantity of", "Editar cantidad de") : t("Adicionar", "Add", "Agregar");
         return h("div", {key:food.id, className:"tray-row", "data-picked":!!item},
           h("i", {"data-kind":kind, "aria-hidden":true}),
-          h("button", {type:"button", className:"tray-name", onClick:()=>openPortion(food)},
+          h("div", {className:"tray-name"},
             h("strong", null, food.name),
             h("small", null, qty, " ", food.unit, " · ", h("b", null, amount("kcal100"), " kcal"), " · ", amount("protein100"), " g prot")),
           h("button", {type:"button", className:"tray-toggle", "aria-label":label + " " + food.name,
-            "aria-pressed":!!item, disabled:mealRegistrationSaving, onClick:()=>toggleFood(food, qty)},
+            "aria-haspopup":"dialog", disabled:mealRegistrationSaving, onClick:()=>openPortion(item?.foodSnapshot?.id ? item.foodSnapshot : food, item)},
             icon(item ? "M5 12.5l4.5 4.5L19 7" : "M12 5v14M5 12h14")));
       }
       const empty = database && term.length < 2 ? t("Digite ao menos 2 caracteres para consultar Open Food Facts.", "Type at least 2 characters to search Open Food Facts.", "Escribe al menos 2 caracteres para buscar en Open Food Facts.")
@@ -209,8 +211,12 @@
         : database && remote.pending ? t("Buscando…", "Searching…", "Buscando…")
         : database && remote.status === 429 ? t("Limite de buscas atingido. Aguarde um minuto.","Search limit reached. Wait a minute.","Límite de búsquedas alcanzado. Espera un minuto.")
         : database && remote.error ? t("Base indisponível.", "Database unavailable.", "Base no disponible.")
-        : t("Nenhum alimento encontrado. Tente Descrever ou Código.", "No foods found. Try Describe or Barcode.", "Sin resultados. Prueba Describir o Código.");
-      const filters = [["all",t("Todos","All","Todos")],["saved",t("Salvas","Saved","Guardadas")],["database",t("Base de dados","Database","Base de datos")]];
+        : t("Nenhum alimento encontrado. Tente descrever a refeição ou ler o código de barras.", "No foods found. Try describing your meal or scanning a barcode.", "Sin resultados. Prueba a describir la comida o leer el código de barras.");
+      const filters = [
+        ["all", t("Minha despensa", "My pantry", "Mi despensa")],
+        ["saved", t("Refeições salvas", "Saved meals", "Comidas guardadas")],
+        ["database", t("Base online", "Online database", "Base en línea")]
+      ];
       return h("section", { "data-search-tray":true, "aria-label":placeholder,
         ref:tray },
         h("div",{className:"tray-head"},
@@ -303,7 +309,6 @@
         cancelTemplateEdit,
         saveTemplateEdit,
         describeMeal,
-        setDescribeMeal,
         mealDescription,
         setMealDescription,
         describeLoading,
@@ -324,7 +329,6 @@
         ALL_FIELDS,
         addToLog,
         addToStaged,
-        setStaged,
         saveEditStaged,
         removeFromStaged,
         stagedTot,
@@ -335,13 +339,13 @@
       } = props;
       const uiText = (pt, en, es) => pickLang(lang, pt, en, es);
 
-      function openManualMealResult(food) {
-        const quantity = defaultManualQuantity(food);
+      function openManualMealResult(food, selected) {
+        const quantity = selected?.qty ?? defaultManualQuantity(food);
         setAddEntry(current => ({
           ...current,
           foodId: food.id,
           foodSearch: props.mobileSearch ? current.foodSearch : food.name,
-          ...(props.mobileSearch ? {searchFood:food} : {}),
+          ...(props.mobileSearch ? {searchFood:food, editingItemId:selected?.id} : {}),
           qty: String(quantity)
         }));
         setManualMealResult(createManualMealEstimate(food, quantity));
@@ -508,6 +512,8 @@
 
       function renderPortion() {
         if (!manualMealResult) return null;
+        const editing = props.mobileSearch && addEntry.editingItemId != null
+          ? staged.items.findIndex(item => item.id === addEntry.editingItemId) : -1;
         return /*#__PURE__*/React.createElement(MealResultSheet, {
     estimate: manualMealResult,
     registerBackHandler: props.registerBackHandler,
@@ -518,19 +524,26 @@
     errors: [],
     mealValue: batchMode ? staged.meal : addEntry.meal,
     mealOptions: MEALS.map(meal => ({ value: meal, label: mealLabel(meal) })),
-    onMealChange: value => batchMode
-      ? setStaged(current => ({ ...current, meal: value }))
-      : setAddEntry(current => ({ ...current, meal: value })),
+    onMealChange: setMealRegistrationDestination,
     onChange: setManualMealResult,
-    onAddFood: () => stageManualMealResult(manualMealResult, batchMode ? staged.meal : addEntry.meal),
+    onRemoveSelection: editing < 0 ? undefined : () => {
+      removeFromStaged(editing);
+      setManualMealResult(null);
+    },
+    onAddFood: props.mobileSearch ? undefined : () => stageManualMealResult(manualMealResult, batchMode ? staged.meal : addEntry.meal),
     onConfirm: () => batchMode
       ? stageManualMealResult(manualMealResult)
       : confirmManualMealResult(manualMealResult, addEntry.meal),
-    confirmLabel: batchMode
+    confirmLabel: editing >= 0 ? uiText("Atualizar quantidade", "Update quantity", "Actualizar cantidad") : batchMode
       ? uiText("Adicionar à refeição", "Add to meal", "Agregar a la comida")
       : uiText("Registrar refeição", "Log meal", "Registrar comida"),
-    onReview: () => reviewManualMealResult(manualMealResult, batchMode ? staged.meal : addEntry.meal),
-    onDiscard: () => setManualMealResult(null)
+    onReview: editing >= 0 ? undefined : () => reviewManualMealResult(manualMealResult, batchMode ? staged.meal : addEntry.meal),
+    onDiscard: () => {
+      setManualMealResult(null);
+      if (props.mobileSearch) setAddEntry(current => ({
+        ...current, foodId:"", searchFood:null, editingItemId:null, qty:""
+      }));
+    }
   });
       }
 
@@ -856,7 +869,7 @@
   }, renderMealChoice({
     id: "describe-meal-choice",
     value: describeMeal,
-    onChange: setDescribeMeal
+    onChange: setMealRegistrationDestination
   })), /*#__PURE__*/React.createElement("button", {
     type: "button", disabled: mealRegistrationSaving, onClick: () => setDescribeResult(null)
   }, uiText("Editar descrição", "Edit description", "Editar descripción")), describeResult && /*#__PURE__*/React.createElement("div", {
@@ -910,13 +923,7 @@
   }, renderMealChoice({
     id: "manual-meal-choice",
     value: batchMode ? staged.meal : addEntry.meal,
-    onChange: value => batchMode ? setStaged(s => ({
-      ...s,
-      meal: value
-    })) : setAddEntry(a => ({
-      ...a,
-      meal: value
-    }))
+    onChange: setMealRegistrationDestination
   })), /*#__PURE__*/React.createElement("div", {
     style: {
       marginBottom: 8

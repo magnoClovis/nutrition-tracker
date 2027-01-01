@@ -712,6 +712,7 @@ const {
   MetricsScreen,
 } = MetricsScreenModule.createMetricsScreen({
   React,
+  DateField,
   pickLang,
   formatDateDMY,
   BodyMetricChart,
@@ -727,6 +728,7 @@ const {
   DiaryScreen,
 } = DiaryScreenModule.createDiaryScreen({
   React,
+  TemporalField,
   pickLang,
   sortLocaleForLang,
   localeForLang,
@@ -1241,7 +1243,10 @@ export function App() {
     }
   }, [checking, profileChecking, authed, pendingEmail, requiredProfile, profileLoadError, lang]);
 
+  const shortcut = window.TrofiaShortcutHost?.useFirstVisit(React, lang,
+    checking || profileChecking, Boolean(pendingEmail || requiredProfile || profileLoadError));
   if (checking || profileChecking) return null;
+  if (shortcut) return shortcut;
   if (pendingEmail) {
     return (
       <VerifyEmailScreen

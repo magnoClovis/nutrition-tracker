@@ -58,6 +58,7 @@ const workerOutcome = process.env.WORKER_OUTCOME || 'skipped';
 const functionsOutcome = process.env.FUNCTIONS_OUTCOME || 'skipped';
 const smokeOutcome = process.env.SMOKE_OUTCOME || 'skipped';
 
+const part=process.env.SUMMARY_PART;
 const summary = [
   '# Trofia CI',
   '',
@@ -70,11 +71,16 @@ const summary = [
   `| Playwright | ${statusIcon(smokeOutcome)} ${smokeOutcome} | ${playwright.passed} | ${playwright.failed} | ${playwright.skipped} | ${playwright.total} |`,
   '',
   playwright.flaky ? '> Instáveis (aprovados somente após repetição): '+playwright.flaky : '',
-  playwright.skipped > 0
+  !playwright.total ? '> Sem resultados de cenários Playwright neste job.' : playwright.skipped > 0
     ? '> Testes autenticados podem aparecer como ignorados quando os repository secrets não estão disponíveis, como ocorre por padrão em pull requests vindos de forks.'
     : '> Os testes Playwright foram executados sem casos ignorados.',
   ''
-].join('\n');
+].filter((line,index)=>{
+  if (!part || index<4) return true;
+  if (line.startsWith('| Functions/')) return part==='emulators';
+  if (/^\| (Preflight|Unitários|Worker) /.test(line)) return part==='checks';
+  return part==='browser';
+}).join('\n');
 
 if (!process.env.GITHUB_STEP_SUMMARY) {
   console.log(summary);

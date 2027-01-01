@@ -177,14 +177,14 @@ test('only an isolated document title selects orchestration and splash in draft'
     if(cmd==='show')return args[0]===head.sha+':index.html'?html:before;
     return args.includes('--raw')?':100644 100644 '+base.sha+' '+head.sha+' M\0index.html\0':paths;
   });
-  assert.equal(inspect(after).mode,'focused');
+  assert.equal(inspect(after).mode,'public');
   const color=before.replace(/(name="theme-color" content=")#[0-9a-f]{6}/i,'$1#abcdef');
   assert.notEqual(color,before);
-  assert.equal(inspect(color).mode,'focused');
+  assert.equal(inspect(color).mode,'public');
   assert.equal(inspect(color.replace('#abcdef','#123456" media="print')).mode,'full');
   assert.equal(inspect(color.replace('#abcdef','red')).mode,'full');
   assert.equal(inspect(color.replace('initial-scale=1','initial-scale=2')).mode,'full');
-  assert.equal(inspect(after,'index.html\0documentation/estado-atual/RESUMO-STATUS.md\0').mode,'focused');
+  assert.equal(inspect(after,'index.html\0documentation/estado-atual/RESUMO-STATUS.md\0').mode,'public');
   const {titleScope}=require('../../scripts/ci-impact.cjs');
   for (const other of ['documentation/PADRAO-DOCUMENTACAO.md','documentation/historico/../foo.md',
     'tests/unit/ci-impact.test.js','index.html','documentation/estado-atual/x.js']) {
@@ -211,9 +211,18 @@ test('only mapped draft checks without runtime branches may defer legacy to the 
   runDraft(['tests/smoke/desktop-shell.visual.spec.js'],s=>calls.push(s),'vite');
   assert.deepEqual(calls,['vite']);
 });
+test('metrics visual review expires when a spec changes, not for CRLF',()=>{
+  const {legacySubset}=require('../../scripts/ci-incremental');
+  const specs=['i10-metrics-journey','metrics-choice-field'].map(n=>'tests/smoke/'+n+'.visual.spec.js');
+  const read=file=>require('node:fs').readFileSync(file,'utf8').replaceAll('\r\n','\n');
+  assert.deepEqual(legacySubset(specs,file=>read(file).replaceAll('\n','\r\n')),[]);
+  assert.deepEqual(legacySubset(specs,file=>read(file)+'// changed'),specs);
+  assert.deepEqual(legacySubset(specs,file=>read(file)+(file===specs[0]?'legacyDish':'')),[specs[0]]);
+  assert.deepEqual(legacySubset([...specs,'unknown']),['unknown']);
+});
 test('bounded screen drafts only drop reviewed duplicates and keep Vite complete',()=>{
   const {draftRuntime,legacySubset}=require('../../scripts/ci-incremental');
-  for(const [path,count] of [['metrics-screen.js',3],['pantry-screen.js',2],['diary-screen.js',6]]){
+  for(const [path,count] of [['metrics-screen.js',1],['pantry-screen.js',2],['diary-screen.js',6]]){
     const current=select([path],true);
     const impact=require('../../scripts/ci-impact.cjs').classify([{path,status:'M'}]);
     assert.equal(draftRuntime(event,current,()=>impact),'mixed');
@@ -277,7 +286,8 @@ test('isolated camera geometry and meal sheets use only public projects in draft
 test('public pair isolates output, drops credentials, waits for both and propagates failures',async()=>{
   const {publicPair}=require('../../scripts/ci-focused');
   const started=[];
-  const env={NUTRITION_TEST_EMAIL:'dummy',TROFIA_CI_APP_CHECK_TOKEN:'dummy',PLAYWRIGHT_JSON_OUTPUT_FILE:'x'};
+  const env={NUTRITION_TEST_EMAIL:'dummy',TROFIA_CI_APP_CHECK_TOKEN:'dummy',PLAYWRIGHT_JSON_OUTPUT_FILE:'x',
+    TROFIA_E5_REFERENCE_SHA256:'stub',NUTRITION_TEST_SECONDARY_PASSWORD:'stub'};
   await publicPair([splash],async(args,clean)=>{
     assert.deepEqual(clean,{TROFIA_PUBLIC_SMOKE:'1'});
     assert.ok(args.includes('--workers=1') && args.includes('--no-deps'));
@@ -291,6 +301,30 @@ test('public pair isolates output, drops credentials, waits for both and propaga
   for(const code of [1,null])await assert.rejects(publicPair([splash],a=>a.at(-1).endsWith('vite')?code:0));
 });
 
+test('only modified CSS with reviewed contracts gets a public draft on the integrated base',async()=>{
+  const files=['one-ui.css','tests/unit/pantry-screen.test.js','documentation/estado-atual/RESUMO-STATUS.md'];
+  const git=(...args)=>{
+    if(args[0]==='merge-base')return event.pull_request.base.sha;
+    return files.map(f=>(args.includes('--raw')?':100644 100644 '+event.before+' '+event.pull_request.head.sha+' M\0':'')+f+'\0').join('');
+  };
+  const result=plan(event,git);
+  assert.equal(result.mode,'public');
+  assert.equal(result.runtime,'both');
+  assert.equal(result.specs.length,5);
+  assert.ok(result.specs.every(isPublic));
+  assert.equal(plan(event,(...a)=>git(...a).replace(' M\0',' D\0')).mode,'full');
+  assert.equal(plan(event,(...a)=>a[0]==='merge-base'?event.before:git(...a)).mode,'full');
+  assert.equal(select(files,false).mode,'full');
+  for(const path of ['app.js','pantry-screen.js','tests/unit/app-entry.test.js','tests/smoke/test-helpers.js'])
+    assert.equal(select([...files,path],true).mode,'full');
+  const calls=[];
+  await require('../../scripts/ci-focused').publicPair(result.specs,args=>{
+    assert.ok(args.includes('--workers=1')&&args.includes('--no-deps'));
+    calls.push(args[1]);
+    return 0;
+  },{TROFIA_PUBLIC_WORKERS:'2'});
+  assert.equal(new Set(calls).size,2);
+});
 test('only cumulative R2 public CSS drafts can omit redundant legacy fixtures',async()=>{
   const {draftRuntime,publicCssOnly}=require('../../scripts/ci-incremental');
   const {publicPair}=require('../../scripts/ci-focused');
@@ -306,6 +340,10 @@ test('only cumulative R2 public CSS drafts can omit redundant legacy fixtures',a
     assert.equal(publicCssOnly(files,()=> 'innerHTML '+extra),false);
   const calls=[];
   assert.equal(await publicPair(files,args=>{calls.push(args[1]);return 0;},{TROFIA_DRAFT_RUNTIME:'vite'}),1);
+  assert.equal(await publicPair(files,args=>{
+    assert.ok(args.includes('--workers=2')&&args.includes('--no-deps'));
+    return 0;
+  },{TROFIA_DRAFT_RUNTIME:'vite',TROFIA_PUBLIC_WORKERS:'2'}),1);
   assert.deepEqual(calls,['--config=playwright.vite.config.js']);
   assert.equal(await publicPair([...files,splash],()=>0,{TROFIA_DRAFT_RUNTIME:'vite'}),2);
   await assert.rejects(publicPair(files,()=>1,{TROFIA_DRAFT_RUNTIME:'vite'}));

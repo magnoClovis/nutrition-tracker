@@ -12,6 +12,10 @@ Frente transversal, sem renumerar as 39 posições. A [organização em nove fre
 
 Android e Web mantêm prioridade. Nativo pode estudar a portabilidade para iOS em paralelo; a implementação da C12 continua no grupo B após C15. Segurança e Monetização atuam sob demanda, sem antecipar alterações externas ou cobrança.
 
+## Wear OS — planejamento complementar de 01/01/2027
+
+O [roteiro do relógio](documentation/estado-atual/WEAR_OS_ROADMAP.md) organiza W01–W10 em uma sequência própria, sem alterar as 39 posições nem condicionar o lançamento Android/Web. Primeiro fluxo: registrar água offline e desfazer. Ações em lembretes dependem de C26-B e integrações de saúde de C18; C12 e C27 não são pré-requisitos para hidratação. Apenas a documentação foi autorizada. Ver [estado por etapa](documentation/estado-atual/WEAR_OS_STATUS.md).
+
 ## Gate concluído — G01
 
 > **G01 — Backup restaurado sobrescrito silenciosamente por autosave pendente no mobile**

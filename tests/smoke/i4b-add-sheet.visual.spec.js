@@ -59,17 +59,24 @@ test.describe('I4-B Add sheet orchestration', () => {
 
   async function readDailyLog(page, date) {
     return page.evaluate(async civilDate => {
+      if (!window.fbIsLoggedIn?.()) throw new Error('Diary snapshot requires a session');
+      let log;
       if (typeof window.storage.readDailyStateCompatible === 'function') {
         const state = await window.storage.readDailyStateCompatible(civilDate);
-        return state?.log || {};
+        log = state?.log;
+      } else {
+        const result = await window.storage.get(`log_v2_${civilDate}`);
+        log = result == null ? {} : JSON.parse(result.value);
       }
-      const result = await window.storage.get(`log_v2_${civilDate}`).catch(() => null);
-      return JSON.parse(result?.value || '{}');
+      if (!window.fbIsLoggedIn?.() || !log || typeof log !== 'object' || Array.isArray(log) ||
+          !Object.values(log).every(Array.isArray)) throw new Error('Diary snapshot unavailable');
+      return log;
     }, date);
   }
 
   async function replaceDailyLog(page, date, log) {
     await page.evaluate(async ([civilDate, value]) => {
+      if (!window.fbIsLoggedIn?.()) throw new Error('Diary write requires a session');
       if (typeof window.storage.replaceDailyAggregate === 'function') {
         await window.storage.replaceDailyAggregate('meal', civilDate, JSON.stringify(value));
         return;
@@ -78,21 +85,22 @@ test.describe('I4-B Add sheet orchestration', () => {
     }, [date, log]);
   }
 
-  async function replaceAndConfirmInNewContext(browser, baseURL, replacements) {
-    const writer = await openIsolatedApp(browser, baseURL);
-    try {
-      for (const replacement of replacements) {
+  async function replaceAndConfirmInNewContext(browser, baseURL, writer, replacements) {
+    // Keep the original authenticated context alive until both dates are restored.
+    const failures = [];
+    for (const replacement of replacements) {
+      try {
         await replaceDailyLog(writer.page, replacement.date, replacement.log);
+      } catch {
+        failures.push(replacement.date);
       }
-      await expectNoCriticalErrors(writer.errors);
-    } finally {
-      await writer.context.close();
     }
-
+    if (failures.length) throw new Error('Diary write failed for ' + failures.length + ' date(s)');
     const verifier = await openIsolatedApp(browser, baseURL);
     try {
       for (const replacement of replacements) {
-        expect(await readDailyLog(verifier.page, replacement.date)).toEqual(replacement.log);
+        const actual = await readDailyLog(verifier.page, replacement.date);
+        expect(require('node:util').isDeepStrictEqual(actual, replacement.log), 'Exact diary snapshot').toBe(true);
       }
       await expectNoCriticalErrors(verifier.errors);
     } finally {
@@ -223,33 +231,37 @@ test.describe('I4-B Add sheet orchestration', () => {
 
   async function exerciseRecentMeal(browser, baseURL, verifyPersistence, mobile = false) {
     const snapshotReader = await openIsolatedApp(browser, baseURL, undefined, true);
+    try {
+      await runWithWriter(snapshotReader, browser, baseURL, verifyPersistence, mobile);
+    } finally {
+      await snapshotReader.context.close();
+    }
+  }
+
+  async function runWithWriter(snapshotReader, browser, baseURL, verifyPersistence, mobile) {
     const dates = await snapshotReader.page.evaluate(() => {
       const today = window.DateUtils.localToday();
       return Array.from({length: 14}, (_, i) => window.DateUtils.addCivilDays(today, -i - 1));
     });
     let sourceDate, targetDate, previousSource, previousTarget;
-    try {
-      if (verifyPersistence) {
-        const empty = [];
-        for (const date of dates) {
-          const log = await readDailyLog(snapshotReader.page, date);
-          if (!Object.values(log).flat().length) empty.push([date, log]);
-          if (empty.length === 2) break;
-        }
-        expect(empty.length, 'Two unused dates required for the persistence fixture').toBe(2);
-        [[sourceDate, previousSource], [targetDate, previousTarget]] = empty;
-      } else {
-        sourceDate = dates[10];
-        targetDate = dates[11];
-        [previousSource, previousTarget] = await Promise.all([
-          readDailyLog(snapshotReader.page, sourceDate),
-          readDailyLog(snapshotReader.page, targetDate),
-        ]);
+    if (verifyPersistence) {
+      const empty = [];
+      for (const date of dates) {
+        const log = await readDailyLog(snapshotReader.page, date);
+        if (!Object.values(log).flat().length) empty.push([date, log]);
+        if (empty.length === 2) break;
       }
-      await expectNoCriticalErrors(snapshotReader.errors);
-    } finally {
-      await snapshotReader.context.close();
+      expect(empty.length, 'Two unused dates required for the persistence fixture').toBe(2);
+      [[sourceDate, previousSource], [targetDate, previousTarget]] = empty;
+    } else {
+      sourceDate = dates[10];
+      targetDate = dates[11];
+      [previousSource, previousTarget] = await Promise.all([
+        readDailyLog(snapshotReader.page, sourceDate),
+        readDailyLog(snapshotReader.page, targetDate),
+      ]);
     }
+    await expectNoCriticalErrors(snapshotReader.errors);
     const marker = `Repetição I4-B ${Date.now()}`;
     const entry = {
       id: `i4b-source-${Date.now()}`,
@@ -272,6 +284,7 @@ test.describe('I4-B Add sheet orchestration', () => {
       await replaceAndConfirmInNewContext(
         browser,
         baseURL,
+        snapshotReader,
         [
           {date: sourceDate, log: {'Café da manhã': [entry]}},
           {date: targetDate, log: {}},
@@ -288,7 +301,16 @@ test.describe('I4-B Add sheet orchestration', () => {
       const menu = page.locator('[data-diary-create-menu]');
       await menu.locator('#log-destination-trigger').click();
       await menu.getByRole('option', {name: 'Almoço', exact: true}).click();
-      await menu.locator('input[type="time"]').fill('12:35');
+      const timeTrigger = menu.locator('#log-time-trigger');
+      await timeTrigger.click();
+      for (const [part, digits] of [['hour', '12'], ['minute', '35']]) {
+        await menu.locator('[data-temporal-field-segment="' + part + '"] [data-temporal-field-value]').click();
+        const keypad = menu.locator('[data-numeric-keypad]');
+        for (const name of digits) await keypad.getByRole('button', { name, exact: true }).click();
+        await keypad.locator('[data-numeric-keypad-confirm]').click();
+      }
+      await menu.locator('[data-temporal-field-confirm]').click();
+      await expect(timeTrigger).toContainText('12:35');
       await menu.locator('.log-recent button').filter({hasText: marker}).click();
       await expect(menu).toBeHidden();
       await expect.poll(async () => {
@@ -334,10 +356,11 @@ test.describe('I4-B Add sheet orchestration', () => {
         await visualContext?.context.close();
       } finally {
         if (fixturePrepared) {
-          await replaceAndConfirmInNewContext(browser, baseURL, [
+          await replaceAndConfirmInNewContext(browser, baseURL, snapshotReader, [
             {date: sourceDate, log: previousSource},
             {date: targetDate, log: previousTarget},
           ]);
+          await expectNoCriticalErrors(snapshotReader.errors);
         }
       }
     }

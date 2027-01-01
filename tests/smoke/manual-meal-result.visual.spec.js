@@ -17,7 +17,7 @@ function fixture(theme) {
             <header data-meal-result-header="true">
                 <div data-meal-result-thumbnail="true">✓</div>
                 <div><h2>Arroz branco, cozido</h2>
-                  <div data-meal-result-confidence-row="true"><span data-meal-result-confidence-badge="true">Alimento verificado</span><span>Alimentos salvos</span></div>
+                  <div data-meal-result-confidence-row="true"><span data-meal-result-confidence-badge="true">Alimento verificado</span><span>Minha despensa</span></div>
                 </div>
               </header>
             <div data-meal-result-scroll="true">

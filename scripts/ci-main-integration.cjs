@@ -6,6 +6,7 @@ const {comparePair}=require('./ci-integrated-review.cjs');
 const {structuralProof}=require('./ci-merge-evidence.cjs');
 const {activity,decide}=require('./ci-periodic.cjs');
 const {fromGit,titleScope,boundedScreen}=require('./ci-impact.cjs');
+const independent=require('./ci-independent-jobs.cjs');
 function reusableScope(paths,impact){
   if(titleScope(paths))return impact.risk==='R1';
   const code=paths.filter(p=>p!=='README.md'&&!/^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p));
@@ -14,6 +15,12 @@ function reusableScope(paths,impact){
   if(impact.risk==='R2')return code.every(p=>/^tests\/smoke\/[a-z0-9.-]+\.spec\.js$/.test(p)&&impact.specs.includes(p));
   return boundedScreen(impact)&&code.includes(impact.screen);
 }
+function evidenceScope(paths,before,ref,git){
+  const impact=fromGit(before,ref,git);
+  // The minimum now retains I4-B, ChoiceField and TemporalField transports.
+  if(reusableScope(paths,impact))return ['R1','R3'].includes(impact.risk)?'minimum':'dual';
+  return presentationScope(paths,before,ref,git);
+}
 const check=value=>{if(!value)throw Error('Full matrix required');};
 function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentRun,diagnose=()=>{}}){
   let phase='scope';
@@ -21,19 +28,27 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
     check(/^[\w-]+\/[\w.-]+$/.test(repo)&&[sha,before].every(s=>/^[a-f0-9]{40}$/.test(s)));
     const [tree,parent,head,...extra]=git('show','-s','--format=%T %P',sha).trim().split(' ');
     check(!extra.length&&parent===before&&/^[a-f0-9]{40}$/.test(head)&&git('rev-parse','HEAD').trim()===sha);
+    let allowsMinimum=true,extended=false;
     for(const ref of [sha,head]){
       const paths=git('diff','--no-renames','--name-only','-z',before,ref).split('\0');
       check(paths.pop()==='');
-      if(!reusableScope(paths,fromGit(before,ref,git))&&!styleOnly(paths,before,ref,git))
-        check(require('./ci-app-scope.cjs').verifiedApp(paths,before,ref,git));
+      const policy=evidenceScope(paths,before,ref,git);
+      if(policy!=='minimum')allowsMinimum=false;
+      if(policy==='other'&&!require('./ci-app-scope.cjs').verifiedApp(paths,before,ref,git)){
+        check(!ready&&require('./ci-full-reuse.cjs').eligible(paths,before,ref,git));
+        extended=true;
+      }
     }
     check(git('merge-base','--all',before,head).trim()===before);
     phase='pull-request';
     const prs=ready?[api('pulls/'+ready)]:api('commits/'+sha+'/pulls');
     check(prs.length===1&&prs[0].merge_commit_sha===sha&&prs[0].head.sha===head&&prs[0].base.sha===before);
+    phase='pr-history';
     const pr=prs[0],history=api('actions/workflows/ci.yml/runs?event=pull_request&per_page=100&head_sha='+head);
     check(history.total_count===history.workflow_runs.length);
     const runs=history.workflow_runs.filter(r=>r.head_sha===head&&r.head_branch===pr.head.ref&&r.id!==currentRun).sort((a,b)=>b.id-a.id);
+    phase='pr-order';
+    check(runs.length>0);
     if(ready)check(Number.isSafeInteger(currentRun)&&runs[0].id<currentRun);
     let run=runs[0];
     // At merge, unwrap only our successful ready receipt; always recheck
@@ -50,10 +65,13 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
         run=runs[1];
       }
     }
-    check(run.run_attempt===1&&run.conclusion==='success'&&Date.parse(run.run_started_at)>=now-86400000&&
+    phase='pr-freshness';
+    check(run.conclusion==='success'&&Date.parse(run.run_started_at)>=now-86400000&&
       Date.parse(run.run_started_at)<=Date.parse(run.updated_at)&&
       Date.parse(run.updated_at)<=now&&api('pulls/'+pr.number).merge_commit_sha===sha);
-    const pair=['legacy','vite'].map(runtime=>source(repo,run,runtime,api,log,'success',
+    phase='attempt-chain';
+    const chain=run.run_attempt===1?null:require('./ci-attempt-chain.cjs').retryChain(repo,run,api,log,now);
+    const pair=chain?.pair??['legacy','vite'].map(runtime=>source(repo,run,runtime,api,log,'success',
       step=>{phase='pr-'+runtime+'-'+step;}));
     phase='structure';
     const checkout=pair[0].checkout;
@@ -61,20 +79,33 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
       const c=api('commits/'+id);
       return [c.sha,c.commit.tree.sha,...c.parents.map(p=>p.sha)];
     },Boolean(ready));
-    check(proof.mode==='structural-match'&&!proof.carried&&proof.tree===tree&&proof.base===before&&proof.head===head);
+    check(proof.mode==='structural-match'&&proof.attempt===run.run_attempt&&proof.carried===(chain?.carried??0)&&
+      proof.tree===tree&&proof.base===before&&proof.head===head);
     phase='inventory';
     check(comparePair(pair,tree,checkout)&&pair.every(item=>item.missing===0&&item.globalErrors===0&&
       Number.isSafeInteger(item.expected)&&Number.isSafeInteger(item.clean)));
     phase='steps';
-    const jobs=api('actions/runs/'+run.id+'/attempts/1/jobs?per_page=100').jobs;
+    const jobs=chain?.jobs??api('actions/runs/'+run.id+'/attempts/1/jobs?per_page=100').jobs;
+    const minimum=require('./ci-legacy-minimum.cjs');
+    const compact=pair[0].legacyPolicy==='minimum';
+    if(extended){
+      phase='full-witness';
+      require('./ci-full-reuse.cjs').witness(pair,jobs,tree,checkout);
+    }
+    check(!compact||allowsMinimum);
+    check(compact===minimum.reduced({jobs}));
     let browserMs=0;
     for(const [name,steps] of [
-      ['Preflight, unit and legacy Playwright',['Run preflight','Run unit tests','Run Worker tests',
-        'Run Functions emulator tests','Run legacy Playwright smoke tests','Fail job when a verification failed']],
+      [independent.checks,['Run preflight','Run unit tests','Run Worker tests','Require independent checks']],
+      [independent.emulators,['Run Functions emulator tests']],
+      ['Preflight, unit and legacy Playwright',['Run legacy Playwright smoke tests','Fail job when a verification failed']],
       ['Vite Playwright and CSP',['Run Vite Playwright smoke tests and CSP']]
     ]){
       const job=jobs.find(j=>j.name===name);
-      check(job.runner_name&&job.labels.includes('windows-2022')&&
+      if(compact&&name.startsWith('Preflight'))steps.push(minimum.marker);
+      if(compact&&name.startsWith('Vite'))steps.push('Require complete Vite inventory after legacy minimum');
+      check(job.run_id===run.id&&job.run_attempt===(name.startsWith('Vite')?run.run_attempt:1)&&job.head_sha===head&&job.conclusion==='success'&&
+        job.runner_name&&job.labels.includes('windows-2022')&&
         Date.parse(job.started_at)<=Date.parse(job.completed_at));
       for(const stepName of steps){
         const matches=job.steps.filter(s=>s.name===stepName);
@@ -98,13 +129,44 @@ function candidate({repo,sha,before,now,api,log,git,inputs,recent,ready,currentR
     return {mode:ready?'verified':'integration',pr:pr.number,run:run.id,priorBrowserMs:browserMs};
   }catch{diagnose(phase);return {mode:'full'};}
 }
-// A stylesheet still needs full PR coverage. Only allow the existing shared
-// stylesheet, never scripts, generated assets, renames or changes to the harness.
+// Closed presentation contracts. Shared code still needs the dual matrix.
+function presentationScope(paths,before,ref,git){
+  const code=paths.filter(p=>!/^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p));
+  if(!code.length)return 'other';
+  const tests=/^tests\/unit\/(?:pantry|metrics|diary)-screen\.test\.js$/;
+  // Paired shell edits require BOTH full browsers before any reuse.
+  // This path cannot select a compact run or change the initial draft.
+  const shell=['index.html','tests/fixtures/index.legacy.html','app.js','src/App.jsx'];
+  const visual=new Set([...shell,'one-ui.css','i18n.js','nutrition-tracker-controller.js',
+    'nutrition-tracker.jsx','temporal-field.js','body-metrics-charts.js','ga-result-card.js',
+    'image-meal-screen.js','metrics-screen.js','diary-screen.js','pantry-screen.js',
+    'tests/smoke/embedded-camera-hotfix.visual.spec.js','tests/smoke/i4b-add-sheet.visual.spec.js',
+    'tests/unit/initial-loading.test.js','tests/unit/app-entry.test.js',
+    'tests/unit/ga-result-card.test.js','tests/unit/image-meal-screen.test.js']);
+  if(shell.every(p=>code.includes(p))&&code.every(p=>visual.has(p)||tests.test(p))&&
+    modifiedOnly(paths,before,ref,git))return 'dual';
+  // These adapters are imported only by the Vite entry points. Never infer
+  // that their top-level UMD implementations are Vite-only too.
+  if(code.includes('src/components/diary-screen.js')&&code.some(p=>!tests.test(p)&&p!=='src/components/diary-screen.js'))
+    return 'other';
+  if(code.every(p=>tests.test(p)||/^src\/components\/(?:metrics|pantry|diary)-screen\.js$/.test(p)))
+    return modifiedOnly(paths,before,ref,git)?'minimum':'other';
+  // Mixed styles and screen logic retain both runtimes. Permit reuse only
+  // after verifying the full pair, never for unknown shared inputs.
+  const screenBundle=/^(?:metrics|pantry|diary)-screen\.js$/;
+  if(code.includes('one-ui.css')&&code.some(p=>screenBundle.test(p))&&
+    code.every(p=>p==='one-ui.css'||tests.test(p)||screenBundle.test(p))&&
+    modifiedOnly(paths,before,ref,git))return 'dual';
+  // Unit contracts alone do not ship. A stylesheet plus production code
+  // still needs both full runtimes; only reuse that exact pair afterwards.
+  if(!code.every(p=>p==='one-ui.css'||tests.test(p)))return 'other';
+  if(!modifiedOnly(paths,before,ref,git))return 'other';
+  return 'minimum';
+}
 function styleOnly(paths,before,ref,git){
-  // The pantry CSS contract is exercised by this exact unit file in the
-  // prior full run. Never generalize to test helpers or arbitrary tests.
-  if(!paths.includes('one-ui.css')||!paths.every(p=>p==='one-ui.css'||p==='tests/unit/pantry-screen.test.js'||
-    /^documentation\/(?:estado-atual|historico)\/[\w-][\w.-]*\.md$/.test(p)))return false;
+  return paths.includes('one-ui.css')&&presentationScope(paths,before,ref,git)==='minimum';
+}
+function modifiedOnly(paths,before,ref,git){
   const raw=git('diff','--no-ext-diff','--no-renames','--raw','--no-abbrev','-z',before,ref).split('\0');
   if(raw.pop()!==''||raw.length!==2*paths.length)return false;
   const pending=new Set(paths);
@@ -112,6 +174,19 @@ function styleOnly(paths,before,ref,git){
     if(!pending.delete(raw[i+1])||!/^:100644 100644 [a-f0-9]{40} [a-f0-9]{40} M$/.test(raw[i]))return false;
   }
   return !pending.size;
+}
+// One transport retry for a failed metadata GET only. Never retry a negative
+// verdict, malformed JSON, forbidden response or a test.
+function metadata(read,notify){
+  let raw;
+  try{raw=read();}
+  catch(error){
+    const reason=require('./ci-job-proof.cjs').logFailure(error);
+    if(!['http-5xx','timeout'].includes(reason))throw error;
+    notify(reason);
+    raw=read();
+  }
+  return JSON.parse(raw);
 }
 function inspect(env){
   const fs=require('node:fs'),repo=env.GITHUB_REPOSITORY,sha=env.GITHUB_SHA;
@@ -126,8 +201,13 @@ function inspect(env){
     stdio:['ignore','pipe','pipe']});
   const git=(...args)=>exec('git',...args);
   const cache=new Map();
+  let retried=false;
   const api=path=>{
-    if(!cache.has(path))cache.set(path,JSON.parse(exec('gh','api','repos/'+repo+'/'+path)));
+    if(!cache.has(path))cache.set(path,metadata(()=>exec('gh','api','repos/'+repo+'/'+path),reason=>{
+      check(!retried);
+      retried=true;
+      console.log('CI_OPT_METADATA_RETRY '+reason);
+    }));
     return cache.get(path);
   };
   const inputs=require('./ci-smoke-observation.cjs').fingerprint(env,fs.readFileSync,
@@ -153,4 +233,4 @@ if(require.main===module){
   if(result.run)console.log('CI_OPT_REUSE '+JSON.stringify(result));
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'mode='+result.mode+'\n');
 }
-module.exports={candidate};
+module.exports={candidate,styleOnly,reusableScope,evidenceScope,metadata};

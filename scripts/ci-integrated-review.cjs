@@ -12,7 +12,13 @@ function comparePair(pair,tree,checkout){
       item.expected>0&&item.observed===item.expected&&item.observedIds===item.inventoryDigest&&
       identical.slice(1).every(key=>typeof item[key]==='string'&&/^[a-f0-9]{64}$/.test(item[key])));
   }
-  check(a.runtime==='legacy'&&b.runtime==='vite'&&b.allClean&&a.inventoryDigest===b.inventoryDigest&&
+  if(a.legacyPolicy==='minimum'){
+    const {digest,fullDigest}=require('./ci-legacy-minimum.cjs');
+    return a.runtime==='legacy'&&b.runtime==='vite'&&a.inventoryDigest===digest&&b.inventoryDigest===fullDigest&&
+      a.expected===27&&b.expected===221&&[a,b].every(x=>x.allClean===true&&x.pending===0&&
+        x.clean===x.expected&&Array.isArray(x.reviewedSkips)&&!x.reviewedSkips.length);
+  }
+  check(!a.legacyPolicy&&a.runtime==='legacy'&&b.runtime==='vite'&&b.allClean&&a.inventoryDigest===b.inventoryDigest&&
     a.expected===b.expected&&b.clean===b.expected&&a.pending===10&&b.pending===0);
   const skips=a.reviewedSkips;
   return Array.isArray(skips)&&skips.length===10&&a.clean+10===a.expected&&
@@ -71,8 +77,29 @@ function review(repo,id,api,log,diagnose=()=>{}){
     if(!first||!second||JSON.stringify(pair[0].reviewedSkips)!==JSON.stringify(actual[0].reviewedSkips))
       differences.push('exceptions');
     const review={...result,mode:differences.length?'divergent':'matched',pr:pr.number,run:run.id,differences};
+    if(pair[0].legacyPolicy==='minimum'||actual[0].legacyPolicy==='minimum'){
+      review.legacy='minimum';
+      if(pair[0].legacyPolicy!==actual[0].legacyPolicy){
+        differences.push('legacy-policy');
+        review.mode='divergent';
+      }else if(first&&second){
+        // Compare like with like, never the 26 classical scenarios against
+        // the 220 Vite ones. Setup is not sampled by the assertion reporter.
+        try{
+          const {compare}=require('./ci-assertion-parity.cjs');
+          const legacy=compare(prSamples[0],samples[0],pair[0].expected-1);
+          const vite=compare(prSamples[1],samples[1],pair[1].expected-1);
+          review.integrationAssertions={legacy,vite};
+          if(legacy.different||vite.different){
+            differences.push('assertion-drift');
+            review.mode='divergent';
+          }
+        }catch{review.integrationAssertions=null;}
+      }
+      return review;
+    }
     try{
-      const {compare}=require('./ci-assertion-parity.cjs');
+      const {compare,cohort}=require('./ci-assertion-parity.cjs');
       const count=actual[0].expected-1;
       if(second)review.assertions=compare(...samples,count);
       if(second){
@@ -84,6 +111,8 @@ function review(repo,id,api,log,diagnose=()=>{}){
         const legacy=compare(prSamples[0],samples[0],count);
         const vite=compare(prSamples[1],samples[1],count);
         review.integrationAssertions={legacy,vite};
+        try{review.assertionCohort=cohort(prSamples,samples,count);}
+        catch{review.assertionCohort=null;}
         if(legacy.different||vite.different){
           differences.push('assertion-drift');
           review.mode='divergent';

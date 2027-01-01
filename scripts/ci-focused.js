@@ -27,8 +27,7 @@ function run(suite, specs, project) {
   const args = argumentsFor(suite, specs, project,Number(process.env.TROFIA_PUBLIC_WORKERS || 2));
   const publicOnly = specs.every(require('./ci-incremental').isPublic);
   const env = {...process.env};
-  delete env.NUTRITION_TEST_SECONDARY_EMAIL;
-  delete env.NUTRITION_TEST_SECONDARY_PASSWORD;
+  for(const key of Object.keys(env))if(/^(TROFIA_E5_|NUTRITION_TEST_SECONDARY_)/i.test(key))delete env[key];
   if (publicOnly) {
     env.TROFIA_PUBLIC_SMOKE = '1';
     for (const key of ['NUTRITION_TEST_EMAIL', 'NUTRITION_TEST_PASSWORD', 'FIREBASE_APPCHECK_DEBUG_TOKEN', 'TROFIA_CI_APP_CHECK_TOKEN']) delete env[key];
@@ -40,8 +39,8 @@ function run(suite, specs, project) {
 
 // Only reviewed public specs. The runtimes serve distinct ports;
 // override the default shared output and reporters before starting either.
-function verifyPublic(runtime,specs,report,list){
-  if(report.config.metadata.trofiaRuntime!==runtime || report.config.workers!==1)
+function verifyPublic(runtime,specs,report,list,workers=1){
+  if(![1,2].includes(workers)||report.config.metadata.trofiaRuntime!==runtime || report.config.workers!==workers)
     throw Error('Wrong public environment');
   const {rows,globalErrors}=require('./ci-smoke-report.cjs').analyze(report);
   if(globalErrors||rows.some(row=>!row.clean))throw Error('Public results incomplete');
@@ -71,10 +70,12 @@ async function publicPair(specs, launch, source=process.env) {
     typeof s==='string' && require('./ci-incremental').isPublic(s))) throw Error('Public specs required');
   const env = {...source,TROFIA_PUBLIC_SMOKE:'1'};
   for (const k of Object.keys(env))
-    if (/NUTRITION_TEST|APPCHECK|APP_CHECK|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML/i.test(k)) delete env[k];
+    if (/NUTRITION_TEST|APPCHECK|APP_CHECK|PLAYWRIGHT_JSON|PLAYWRIGHT_HTML|^TROFIA_E5_/i.test(k)) delete env[k];
   const single=source.TROFIA_DRAFT_RUNTIME==='vite' && require('./ci-incremental').publicCssOnly(specs);
+  // Two workers total: one per runtime, or both on isolated Vite fixtures.
+  const workers=single&&source.TROFIA_PUBLIC_WORKERS==='2'&&specs.length>1?2:1;
   const commands=(single?['vite']:['legacy','vite']).map(runtime=>[
-    ...argumentsFor(runtime,specs,undefined,1),'--reporter=list','--output=test-results/public-'+runtime
+    ...argumentsFor(runtime,specs,undefined,workers),'--reporter=list','--output=test-results/public-'+runtime
   ]);
   const results=await Promise.allSettled(commands.map(async args=>launch(args,env)));
   if (results.some(r=>r.status!=='fulfilled'||r.value!==0)) throw Error('Public matrix failed');
@@ -116,7 +117,8 @@ if (require.main === module) {
             return resolve(code);
           }
           try{
-            inventories.push(verifyPublic(runtime,specs,JSON.parse(fs.readFileSync(file,'utf8')),list));
+            inventories.push(verifyPublic(runtime,specs,JSON.parse(fs.readFileSync(file,'utf8')),list,
+              args.includes('--workers=2')?2:1));
             resolve(code);
           }catch(error){reject(error);}
         });
@@ -124,13 +126,13 @@ if (require.main === module) {
         require('node:assert/strict').equal(inventories.length,count);
         if(count===2)require('node:assert/strict').deepEqual(inventories[0],inventories[1]);
       }).catch(()=>{console.error('Public matrix failed');process.exitCode=1;});
-    } else if(require('./ci-auth-lanes.cjs').eligible(specs,process.env)){
-      require('./ci-auth-lanes.cjs').parallel(specs,process.env)
-        .then(summary=>console.log('CI_OPT_LANES '+JSON.stringify(summary))).catch(error=>{
+    } else {
+      require('./ci-auth-lanes.cjs').focused(specs,process.env,runDraft)
+        .then(summary=>summary&&console.log('CI_OPT_LANES '+JSON.stringify(summary))).catch(error=>{
         console.error('Authenticated matrix failed:',error.code==='ISOLATION'?'isolation':'execution');
         process.exitCode=1;
       });
-    } else runDraft(specs,run,process.env.TROFIA_DRAFT_RUNTIME);
+    }
   } else {
     const [suite, spec, project] = process.argv.slice(2);
     run(suite, [spec], project);

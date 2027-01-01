@@ -7,12 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="theme-color" content="#124434"/>
+  <script>if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android-brand-pending');</script>
   <script src="theme-policy.js"></script>
   <title>Trofia</title>
   <link rel="manifest" href="manifest.json"/>
   <link rel="icon" type="image/png" sizes="32x32" href="trofia-favicon-32.png"/>
   <link rel="apple-touch-icon" sizes="180x180" href="trofia-apple-touch-icon.png"/>
   <link rel="stylesheet" href="one-ui.css?v=16"/>
+  <link rel="stylesheet" href="shortcut-guide.css"/>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     html,body{height:100%;background:#f2f1ed;color:#252220;font-family:system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
@@ -63,6 +65,7 @@
       background:#102b28 linear-gradient(168deg,#103c35,#102b28,#101e1c);
       color:#fff9de;--leaf:#abd975;--dot:#d99a3b;
     }
+    .android-brand-pending .initial-loading-mark{visibility:hidden;animation-play-state:paused}
     .initial-loading-mark{width:min(100vw,520px,200vh);animation:brandBreath 1.36s ease-in-out infinite}
     .initial-loading-mark svg{display:block;width:100%;height:auto;fill:currentColor}
     .brand-leaf{fill:var(--leaf)}
@@ -209,26 +212,25 @@
   // Android can dispatch successive window inset changes on a cold start.
   // Paint the gradient immediately, then reveal the mark at its settled centre.
   (function settleAndroidBrand(){
-    if (!/Android/i.test(navigator.userAgent)) return;
+    if (!document.documentElement.classList.contains('android-brand-pending')) return;
     var layer = document.getElementById('loading');
     var mark = layer.querySelector('.initial-loading-mark');
-    mark.style.visibility = 'hidden';
-    mark.style.animationPlayState = 'paused';
-    var previous = '', stableSince = 0;
+    var previous = '', stableSince = 0, firstFrame;
     function frame(now){
       if (!mark.isConnected) return;
+      // A late first paint must not consume the geometry budget before any sample.
+      if (firstFrame === undefined) firstFrame = now;
       var rect = layer.getBoundingClientRect();
       var geometry = [rect.top, rect.left, rect.width, rect.height].join(',');
       if (geometry !== previous) {
         previous = geometry;
         stableSince = now;
       }
-      if (now - stableSince < 100 && now - window.initialLoadingStartedAt < 300) {
+      if (now - stableSince < 100 && now - firstFrame < 300) {
         requestAnimationFrame(frame);
         return;
       }
-      mark.style.removeProperty('visibility');
-      mark.style.removeProperty('animation-play-state');
+      document.documentElement.classList.remove('android-brand-pending');
     }
     requestAnimationFrame(frame);
   })();
@@ -390,6 +392,9 @@
   <script src="nutrition-feedback-ai.js?v=0.8.1-beta-20260718"></script>
   <script src="eating-patterns-ai.js?v=0.8.1-beta-20260718"></script>
   <script src="profile-validation.js?v=0.8.1-beta-20260716"></script>
+  <script src="shortcut-eligibility.js"></script>
+  <script src="shortcut-guide.js"></script>
+  <script src="shortcut-host.js"></script>
   <script src="login-screen.js?v=0.8.1-beta-20260716"></script>
   <script src="privacy-panel.js?v=0.8.1-beta-20260716"></script>
   <script src="required-profile-modal.js?v=0.8.1-beta-20260716"></script>

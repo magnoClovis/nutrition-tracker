@@ -13,6 +13,7 @@ Alguns arquivos são cópias controladas de originais da raiz; seu cabeçalho id
 | Alimentos e cadastro | [Biblioteca](I8-ALIMENTOS-DESPENSA.md), [duplicatas](DEDUP_DESPENSA.md) e [sessão](C14_E_AUTH_SESSION_ONBOARDING.md) |
 | Diário e Métricas | [Notas](NUTRITION_SCORE.md) e [jornada de Métricas](I10-METRICAS.md) |
 | Distribuição e planejamento | [Versões](VERSIONING.md), [roadmap](ROADMAP.md) e [pendências](PENDENCIAS.md) |
+| Wear OS (planejamento) | [Ordem de implementação](WEAR_OS_ROADMAP.md), [arquitetura](WEAR_OS_ARQUITETURA.md), [funcionalidades](WEAR_OS_FUNCIONALIDADES.md), [validação](WEAR_OS_VALIDACAO.md) e [status](WEAR_OS_STATUS.md) |
 
 ## Inventário dos arquivos migrados
 

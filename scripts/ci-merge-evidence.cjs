@@ -49,6 +49,8 @@ function assess(target, lookup, read=githubCommit) {
 
 function completeJobs(jobs) {
   const required=['plan','Preflight, unit and legacy Playwright','Vite Playwright and CSP','Trofia - integral'];
+  if(!Array.isArray(jobs))return false;
+  required.push(...require('./ci-independent-jobs.cjs').expected(jobs));
   const draft=['Draft - preflight and unit tests (partial)','Draft - affected Playwright specs (partial)',
     'Main - verified title integration','Main - verified integration'];
   return Array.isArray(jobs) && new Set(jobs.map(j=>j.name)).size===jobs.length &&

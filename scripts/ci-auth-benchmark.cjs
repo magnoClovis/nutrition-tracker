@@ -12,7 +12,7 @@ async function benchmark(source, run = require('./ci-auth-lanes.cjs').parallel) 
     assert.equal(result.common, 4);
     assert.ok([result.wallMs,result.setupMs].every(Number.isSafeInteger) &&
       result.wallMs > result.setupMs && result.setupMs >= 0);
-    assert.ok(evidence?.ids?.length===4&&new Set(evidence.ids).size===4);
+    assert.ok(evidence?.restored===true && evidence.ids?.length===4&&new Set(evidence.ids).size===4);
     if(setting==='baseline'){
       assert.equal(evidence.overlapMs,0);
       reference=evidence.ids.slice();
@@ -36,7 +36,7 @@ if (require.main === module) {
   const full=process.argv[2]==='full';
   let overlap;
   const measure=full?require('./ci-auth-lanes.cjs').parallel(null,process.env,undefined,undefined,
-    evidence=>{overlap=evidence.overlapMs;}):benchmark(process.env);
+    evidence=>{assert.equal(evidence.restored,true);overlap=evidence.overlapMs;}):benchmark(process.env);
   measure.then(results => {
     if(full){
       assert.ok(Number.isSafeInteger(overlap)&&overlap>0&&overlap<=results.wallMs-results.setupMs);

@@ -117,6 +117,36 @@ contractTest("shows exact provisional coverage details without calling the score
   assert.doesNotMatch(copy, /healthy|unhealthy/i);
 });
 
+contractTest("groups nutrients only for identical counts and scope", GaResultCard => {
+  const card = GaResultCard({
+    result,
+    index: 0,
+    activeLog: {},
+    goals: { protein: 100, kcal: 2000 },
+    lang: "en",
+    isMobileView: false,
+    evaluateMealItems: () => ({
+      valid: true,
+      score: 3.4,
+      coverage: 0.75,
+      confidence: "medium",
+      provisional: true,
+      provisionalReasons: [{ nutrient: "fiber", scope: "candidate", missingItemCount: 1, totalItemCount: 2 },
+        { nutrient: "salt", scope: "candidate", missingItemCount: 1, totalItemCount: 2 },
+        { nutrient: "protein", scope: "consumed", missingItemCount: 1, totalItemCount: 2 },
+        { nutrient: "fat", scope: "candidate", missingItemCount: 2, totalItemCount: 2 }]
+    }),
+    getMealScoreBrief: () => "Contextual summary",
+    getMealScoreEvaluationText: () => "4 of 6",
+    onAdd: () => {}
+  });
+  const copy = textContent(card);
+  assert.match(copy, /Fiber, Salt: data is missing for 1 of 2 foods in this meal/);
+  assert.match(copy, /Protein: data is missing for 1 of 2 earlier entries today/);
+  assert.match(copy, /Fat: data is missing for 2 of 2 foods in this meal/);
+  assert.equal(copy.match(/data is missing/g).length, 3);
+});
+
 contractTest("preserves zero-goal fallbacks, absent fit, and delegates add", GaResultCard => {
   let added;
   const card = GaResultCard({

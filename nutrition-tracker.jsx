@@ -455,6 +455,7 @@ const {
   MetricsScreen
 } = window.MetricsScreenModule.createMetricsScreen({
   React,
+  DateField,
   pickLang,
   formatDateDMY,
   BodyMetricChart,
@@ -470,6 +471,7 @@ const {
   DiaryScreen
 } = window.DiaryScreenModule.createDiaryScreen({
   React,
+  TemporalField,
   pickLang,
   sortLocaleForLang,
   localeForLang,
@@ -826,7 +828,10 @@ function App() {
   }, [checking, profileChecking, authed, pendingEmail, requiredProfile, profileLoadError, lang]);
 
   // Keep the static loading layer on screen while auth/profile checks run.
+  const shortcut = window.TrofiaShortcutHost?.useFirstVisit(React, lang,
+    checking || profileChecking, Boolean(pendingEmail || requiredProfile || profileLoadError));
   if (checking || profileChecking) return null;
+  if (shortcut) return shortcut;
   if (pendingEmail) return React.createElement(VerifyEmailScreen, {
     email: pendingEmail,
     initialResult: verificationResult,

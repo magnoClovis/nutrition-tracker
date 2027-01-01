@@ -23,28 +23,21 @@ const {
 // A test timeout also exhausts its finally block. Playwright tears this
 // fixture down in the teardown budget, while the authenticated context lives.
 const test = base.extend({
-  mealFixture: async ({ page, context }, use) => {
-    let restore;
-    try {
-      await use(callback => { restore = callback; });
-    } finally {
-      if (restore) {
-        if (!page.isClosed()) await page.close();
-        const cleanup = await context.newPage();
-        try {
-          const { installCiAppCheckForTarget } = require('./app-check-fixture');
-          await installCiAppCheckForTarget(cleanup);
-          await interceptOptionalExternalApis(cleanup);
-          await openApp(cleanup);
-          await waitForSession(cleanup);
-          // Let hydration finish its delayed pantry save before restoring shared records.
-          await cleanup.waitForTimeout(1000);
-          await restore(cleanup);
-        } finally {
-          await cleanup.close();
-        }
+  mealFixture: async ({ page, context, browser, baseURL, storageState }, use) => {
+    await require('./meal-cleanup.cjs').isolateCleanup({
+      browser, context, baseURL, storageState, use,
+      email: require('./test-credentials').email,
+      closePage: async () => { if (!page.isClosed()) await page.close(); },
+      prepare: async cleanup => {
+        await require('./app-check-fixture').installCiAppCheckForTarget(cleanup);
+        await interceptOptionalExternalApis(cleanup);
+        const errors = await openApp(cleanup);
+        await waitForSession(cleanup);
+        // Let hydration finish its delayed pantry save before restoring shared records.
+        await cleanup.waitForTimeout(1000);
+        await expectNoCriticalErrors(errors);
       }
-    }
+    });
   },
 });
 
@@ -59,8 +52,11 @@ test.describe('authenticated critical data flows', () => {
 
   async function readStorage(page, key) {
     return page.evaluate(async (storageKey) => {
+      if (!window.fbIsLoggedIn?.()) throw Error('Storage snapshot requires a session');
       const result = await window.storage.get(storageKey);
-      return result && result.value !== undefined ? { exists: true, value: result.value } : { exists: false, value: null };
+      if (!window.fbIsLoggedIn?.() || (result !== null && result?.value === undefined))
+        throw Error('Storage snapshot unavailable');
+      return result === null ? { exists: false, value: null } : { exists: true, value: result.value };
     }, key);
   }
 
@@ -147,12 +143,19 @@ test.describe('authenticated critical data flows', () => {
 
   async function readDailyLog(page, date) {
     return page.evaluate(async civilDate => {
+      if (!window.fbIsLoggedIn?.()) throw Error('Diary snapshot requires a session');
+      let log;
       if (typeof window.storage.readDailyStateCompatible === 'function') {
         const state = await window.storage.readDailyStateCompatible(civilDate);
-        return state?.log || {};
+        log = state?.log;
+      } else {
+        const result = await window.storage.get(`log_v2_${civilDate}`);
+        log = result === null ? {} : JSON.parse(result.value);
       }
-      const result = await window.storage.get(`log_v2_${civilDate}`);
-      return JSON.parse(result?.value || '{}');
+      if (!window.fbIsLoggedIn?.() || !log || typeof log !== 'object' ||
+          Array.isArray(log) || !Object.values(log).every(Array.isArray))
+        throw Error('Diary snapshot unavailable');
+      return log;
     }, date);
   }
 
@@ -179,7 +182,7 @@ test.describe('authenticated critical data flows', () => {
     const keys = ['pantry_v2', 'language', ...['main', 'diario', 'adicionar', 'despensa', 'semana', 'metricas']
       .map(type => `tutorialSeen_${type}`)];
     const snapshots = await Promise.all(keys.map(key => readStorage(page, key)));
-    register(async cleanup => {
+    await register(async cleanup => {
       await restoreFixtureActions([
         ...keys.map((key, index) => async () => {
           const before = snapshots[index];
@@ -188,19 +191,18 @@ test.describe('authenticated critical data flows', () => {
         }),
         () => replaceDailyLog(cleanup, date, previousLog),
       ]);
-      await cleanup.reload({ waitUntil: 'domcontentloaded' });
-      await waitForSession(cleanup);
+    }, async cleanup => {
       const { isDeepStrictEqual } = require('node:util');
       const restored = await Promise.all(keys.map(key => readStorage(cleanup, key)));
       const failed = keys.filter((key, index) => !isDeepStrictEqual(restored[index], snapshots[index]));
       if (!isDeepStrictEqual(await readDailyLog(cleanup, date), previousLog)) failed.push('diary');
       if (failed.length) throw new Error('authenticated-meal-restore-mismatch:' + failed.join(','));
     });
-    if (language && beforeReload) {
-      // The fixture reload below applies the language and template together.
+    if (language) {
+      // Apply the fixture, language and optional template in a single reload.
       await page.evaluate(lang => localStorage.setItem('appLang', lang), language);
       await writeStorage(page, 'language', language);
-    } else if (language) await setAppLanguage(page, language);
+    }
     await replaceDailyLog(page, date, {});
     await replaceStorage(page, 'pantry_v2', JSON.stringify([food]));
     await Promise.all(keys.slice(2).map(key => writeStorage(page, key, 'true')));
@@ -218,13 +220,10 @@ test.describe('authenticated critical data flows', () => {
 
   async function addPantryFoodToStagedMeal(page, foodName, quantity) {
     const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
-    const foodSearch = stagedMeal.locator([
-      'input[placeholder*="Pesquisar alimento"]:visible',
-      'input[placeholder*="Search food"]:visible',
-      'input[placeholder*="Buscar alimento"]:visible'
-    ].join(', '));
-    await foodSearch.fill(foodName);
-    await stagedMeal.getByText(foodName, { exact: true }).last().click();
+    const tray = stagedMeal.locator('[data-search-tray]');
+    await tray.getByRole('searchbox').fill(foodName);
+    const row = tray.locator('.tray-row').filter({has: page.getByText(foodName, {exact:true})}).last();
+    await row.locator('.tray-toggle').click();
     const resultSheet = page.locator('[data-meal-result-overlay="true"][data-meal-result-source="saved-food"]');
     await expect(resultSheet).toBeVisible();
     await resultSheet.locator('#meal-result-total-grams-trigger').click();
@@ -242,7 +241,7 @@ test.describe('authenticated critical data flows', () => {
     await expect(stagedMeal.locator('[data-tray-review]')).toBeVisible();
   }
 
-  async function openStagedMeal(page, route = 'manual') {
+  async function openStagedMeal(page, route = 'manual', destination) {
     await dismissTutorialIfVisible(page);
     await expect(page.locator('[data-tutorial-overlay="true"]:visible')).toHaveCount(0);
     const addButton = page.locator('[data-tutorial="open-log-sheet"]:visible').first();
@@ -252,6 +251,10 @@ test.describe('authenticated critical data flows', () => {
     await addButton.evaluate(button => button.click());
     const createMenu = page.locator('[data-diary-create-menu]:visible');
     await expect(createMenu).toBeVisible();
+    if (destination) {
+      await createMenu.locator('#log-destination-trigger').click();
+      await page.getByRole('option', {name: destination, exact: true}).click();
+    }
     await createMenu.locator(`[data-create-menu-option="${route}"]`).click();
     await expect(page.locator('[data-app-main="adicionar"]:visible')).toBeVisible();
   }
@@ -295,8 +298,6 @@ test.describe('authenticated critical data flows', () => {
         typeof window.fbIsLoggedIn === 'function'
         && window.fbIsLoggedIn()
       ));
-      await setAppLanguage(page, 'pt');
-
       // Keep the backup fixture away from the actively hydrated civil day.
       // The app autosaves today's note, which can otherwise race this direct
       // Firestore setup on slower authenticated runners.
@@ -309,17 +310,26 @@ test.describe('authenticated critical data flows', () => {
       const fixtureDate = new Date(Date.UTC(1900, 0, 1 + fixtureDay)).toISOString().slice(0, 10);
       const noteKey = `notes_${fixtureDate}`;
       const previousNote = await readStorage(page, noteKey);
+      const previousLanguage = await readStorage(page, 'language');
       const originalMarker = `backup-e2e-${Date.now()}`;
       const changedMarker = `${originalMarker}-changed`;
 
       let exporting = false;
-      mealFixture(async cleanup => {
-        await restoreStorage(cleanup, noteKey, previousNote);
-        if (!require('node:util').isDeepStrictEqual(await readStorage(cleanup, noteKey), previousNote))
-          throw Error('backup-note-restore-mismatch');
+      await mealFixture(async cleanup => {
+        await restoreFixtureActions([
+          () => restoreStorage(cleanup, noteKey, previousNote),
+          () => restoreStorage(cleanup, 'language', previousLanguage),
+        ]);
+      }, async cleanup => {
+        const {isDeepStrictEqual} = require('node:util');
+        if (!isDeepStrictEqual(await readStorage(cleanup, noteKey), previousNote) ||
+            !isDeepStrictEqual(await readStorage(cleanup, 'language'), previousLanguage))
+          throw Error('backup-snapshot-mismatch');
+      }, () => {
         if (exporting && testInfo.status === 'timedOut' && !errors.length)
           testInfo.annotations.push({type:'backup-export-timeout-restored'});
       });
+      await setAppLanguage(page, 'pt');
       await replaceStorage(page, noteKey, originalMarker);
       await page.reload({ waitUntil: 'domcontentloaded' });
       await expect(page.locator('#loading')).toHaveCount(0, { timeout: 15000 });
@@ -361,11 +371,13 @@ test.describe('authenticated critical data flows', () => {
     const before = await readStorage(page, key);
     const marker = 'RV36-' + Date.now();
     const food = {id:marker, name:marker+' A', unit:'g', kcal100:200, protein100:10};
-    await prepareMeal(page, restore => mealFixture(async cleanup => {
+    await prepareMeal(page, (restore, confirm) => mealFixture(async cleanup => {
       await restoreFixtureActions([
         () => restoreStorage(cleanup, key, before),
         () => restore(cleanup),
       ]);
+    }, async cleanup => {
+      await confirm(cleanup);
       if (!require('node:util').isDeepStrictEqual(await readStorage(cleanup,key), before))
         throw new Error('authenticated-meal-restore-mismatch:mealTemplates');
     }), date, food, 'pt', () => replaceStorage(page,key,JSON.stringify([{id:marker,name:marker,items:[
@@ -462,7 +474,7 @@ test.describe('authenticated critical data flows', () => {
       localStorage.setItem('appThemePreference', value);
     }, editTheme);
     await prepareMeal(page, mealFixture, today, fixture, 'pt');
-    await openStagedMeal(page);
+    await openStagedMeal(page, 'manual', 'Café da manhã');
     await addPantryFoodToStagedMeal(page, fixture.name, 100);
     const stagedMeal = page.locator('[data-app-main="adicionar"]:visible');
     await stagedMeal.getByRole('button', { name: /Avaliar refeição/i }).click();
@@ -657,11 +669,11 @@ test.describe('authenticated critical data flows', () => {
       localStorage.setItem('appThemePolicyVersion', '2');
       localStorage.setItem('appThemePreference', value);
     }, theme);
-    await prepareMeal(page, mealFixture, today, fixture);
+    await prepareMeal(page, mealFixture, today, fixture, languageMatrix[0].language);
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     setCriticalErrorPhase(errors, 'meal-assessment');
     for (const copy of languageMatrix) {
-      await setAppLanguage(page, copy.language);
+      if (copy !== languageMatrix[0]) await setAppLanguage(page, copy.language);
       await openStagedMeal(page);
       await addPantryFoodToStagedMeal(page, fixture.name, 100);
 

@@ -106,10 +106,10 @@ function compare(left,right,count,inspect=()=>{},control=false){
 }
 // Crosswalk the reporter identity with the compact duration identity. Never
 // join on titles alone: themes, projects and anonymous groups can repeat.
-function prioritize(list,review,legacy,vite){
+function assertionIndex(list){
   const {rows,globalErrors}=require('./ci-smoke-report.cjs').analyze(list);
   check(!globalErrors&&rows.every(row=>!row.outcomes.length));
-  const index=new Map(),seen=new Set();
+  const index=new Map();
   let cursor=0;
   function visit(s,parents=[]){
     const path=[...parents,s.title].filter(Boolean);
@@ -119,11 +119,34 @@ function prioritize(list,review,legacy,vite){
       check(['desktop-chromium','mobile-chromium'].includes(p));
       const id=hash([p,[spec.file,spec.line,spec.column],['',p,...path,spec.title]]);
       check(!index.has(id));
-      index.set(id,{id:row.id,file:spec.file});
+      index.set(id,{id:row.id,file:spec.file,line:spec.line,project:p,title:spec.title});
     }
     for(const child of s.suites||[])visit(child,path);
   }
   list.suites.forEach(s=>visit(s));
+  return index;
+}
+// Diagnostic only. Reviewed skips are not equivalent assertions.
+function auditMinimum(list,minimum,legacy,vite,locations=require('./ci-auth-parity.cjs').locations()){
+  const index=assertionIndex(list),subset=assertionIndex(minimum);
+  for(const [id,row] of subset)check(index.get(id)?.id===row.id);
+  const exceptions=new Set();
+  for(const [key,value] of locations)if(value.reason)
+    for(const project of ['desktop-chromium','mobile-chromium'])exceptions.add(project+':'+key);
+  let retained=0,reviewed=0,outside=0;
+  const summary=compare(legacy,vite,index.size,(id,kind)=>{
+    const row=index.get(id);
+    check(row);
+    const key=row.file+':'+row.line;
+    if(kind==='different'&&subset.has(id))retained++;
+    else if(kind==='unverified'&&locations.get(key)?.title===row.title&&
+        exceptions.delete(row.project+':'+key))reviewed++;
+    else if(kind!=='matched')outside++;
+  },true);
+  return {...summary,retained,reviewed,outside,unconfirmed:exceptions.size};
+}
+function prioritize(list,review,legacy,vite){
+  const index=assertionIndex(list),seen=new Set();
   const kinds=new Map();
   compare(legacy,vite,index.size,(id,kind)=>{
     const row=index.get(id);
@@ -145,4 +168,25 @@ function prioritize(list,review,legacy,vite){
   }
   return {groups:[...groups.values()].sort((a,b)=>b.caseMs-a.caseMs),retire:false};
 }
-module.exports={sample,compare,marker,prioritize,pollSample};
+// Diagnostic only. Compare the same IDs in both trees, not just totals.
+function cohort(pr,main,count){
+  const index=(pair,control)=>{
+    const kinds=new Map();
+    compare(pair[0],pair[1],count,(id,kind)=>kinds.set(id,kind),control);
+    return kinds;
+  };
+  const before=index(pr,false),after=index(main,false);
+  const beforeControl=index(pr,true),afterControl=index(main,true);
+  const result={matched:0,different:0,pollMatched:0,pollDifferent:0,unverified:0,changed:0,retire:false};
+  for(const [id,kind] of before){
+    check(after.has(id));
+    const controlled=beforeControl.get(id);
+    if(kind!==after.get(id)||controlled!==afterControl.get(id))result.changed++;
+    else if(kind!=='unverified')result[kind]++;
+    else if(controlled==='matched')result.pollMatched++;
+    else if(controlled==='different')result.pollDifferent++;
+    else result.unverified++;
+  }
+  return result;
+}
+module.exports={sample,compare,marker,prioritize,pollSample,cohort,auditMinimum};

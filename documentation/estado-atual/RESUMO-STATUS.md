@@ -2,6 +2,8 @@
 
 ### [AUTH-EMAIL-1221] - Verificação após login e cadastro
 
+01/01/2027 — Chat: Trofia-Principal. Reconciliação de f25c1d2d com 4f38783c: preservadas as duas origens no resumo e histórico. Passaram 142 verificações focadas e 26 de contrato de armazenamento, build Vite (16 arquivos) e preflight sem avisos. Recorte público com Firebase simulado: 4/4 clássico e 4/4 Vite. Ainda sem prova de entrega, integração remota ou distribuição.
+
 29/12/2026 — Reconciliação local de bddc71c sobre 30d706e. Preservados os dois históricos nos conflitos de inserção; sem conflito de código. Conferidos envio explícito, restauração neutra, erro do provedor, reenvio sem cadastro e bloqueio de acesso em login-screen, verify-email-screen, app.js, src/App.jsx, adaptadores REST/SDK e consumidores de teste. Passaram 88/88 unitários de login, verificação, entrada, perfil e recuperação; preflight sem avisos. O aceite do pedido não comprova chegada à caixa postal. Revalidar os fluxos simulados nos dois carregadores após a integração com #415; pendentes CI, prova de recebimento/link em caixa controlada e distribuição Web/Android. Nenhuma mensagem real enviada.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
@@ -11,6 +13,308 @@
 - **O que se planeja fazer:** solicitar verificação no login explícito pendente, distinguir aceitação de erro, proteger contra envios duplicados e testar os dois carregadores. Sem alteração de infraestrutura.
 - **Recursos/arquivos principais envolvidos:** login-screen.js, verify-email-screen.js, hosts legado e Vite, Firebase Auth.
 - **O que foi feito:** login explícito pendente solicita o link; sessão restaurada não envia. Reenvio isolado do perfil, com mensagens de aceitação, limitação e erro. 1.685/1.685 unitários (46 de login/verificação), 4/4 Playwright legado e 4/4 Vite (desktop e mobile, Firebase simulado), build Vite com 16 arquivos permitidos e preflight sem avisos. CI, distribuição e entrega real pendentes.
+
+### [W00] - Planejamento do Trofia para Wear OS
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 01/01/2027.
+- **Data de conclusão:** 01/01/2027.
+- **Propósito:** organizar um complemento do Android para registros rápidos, sem criar um bloqueio para Web ou celular.
+- **O que se planeja fazer:** documentar W01–W10 e seus critérios antes de qualquer implementação.
+- **Recursos/arquivos principais envolvidos:** [roteiro](WEAR_OS_ROADMAP.md), [arquitetura](WEAR_OS_ARQUITETURA.md), [funcionalidades](WEAR_OS_FUNCIONALIDADES.md), [validação](WEAR_OS_VALIDACAO.md) e [painel](WEAR_OS_STATUS.md).
+- **O que foi feito:** plano separado das 39 posições gerais, com água como primeiro fluxo completo. Só documentação; W01–W10 dependem de autorização de desenvolvimento.
+- **Alinhamento:** planejamento integrado no #427 (64b70f8a). Preflights do PR e da main aprovados, sem prova de produto. As dez etapas técnicas permanecem não iniciadas.
+
+### [W01] - Wear OS: Viabilidade e decisões
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Validar a experiência mais útil antes de assumir custos de uma nova plataforma.
+- **O que se planeja fazer:** Inventariar o fluxo de água e o ciclo de sessão. Mapear o que funciona com celular bloqueado, processo encerrado, app interrompido à força ou sem conexão. Definir o limite aceitável para a sincronização.
+- **Recursos/arquivos principais envolvidos:** Diário, C14, C26-B e ciclo de vida Android.
+
+### [W02] - Wear OS: Interface circular e base nativa
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Garantir que um registro rápido não exija navegar pelo aplicativo inteiro.
+- **O que se planeja fazer:** Prototipar cartão e tela de água, simular confirmação, erro e desfazer. Aprovar as telas antes de criar o módulo nativo isolado e a navegação mínima.
+- **Recursos/arquivos principais envolvidos:** Compose for Wear OS, recursos visuais e Gradle propostos.
+
+### [W03] - Wear OS: Vínculo seguro com o Android
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Associar o relógio à sessão correta sem copiar credenciais.
+- **O que se planeja fazer:** Negociar versões e capacidades, vincular a instalação após confirmação no celular, reconhecer indisponibilidade e revogar o vínculo ao trocar de conta.
+- **Recursos/arquivos principais envolvidos:** Data Layer, sessão Android e contrato de vínculo propostos.
+
+### [W04] - Wear OS: Fila offline e reconciliação
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Não perder nem duplicar registros após uma desconexão.
+- **O que se planeja fazer:** Persistir uma operação por toque, confirmar por identificador, distinguir recebimento de gravação e reconciliar desfazer, conflitos, horários e mudanças de dia.
+- **Recursos/arquivos principais envolvidos:** Fila local proposta, DailyEntryModel e persistência diária.
+
+### [W05] - Wear OS: Hidratação e desfazer
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Entregar o primeiro fluxo completo que vale usar no pulso.
+- **O que se planeja fazer:** Registrar água por três volumes favoritos ou quantidade ajustável, mostrar progresso, confirmar localmente e desfazer só o último lançamento próprio.
+- **Recursos/arquivos principais envolvidos:** Água, meta e volumes do Diário; cartão de hidratação em protótipo.
+
+### [W06] - Wear OS: Resumo nutricional
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Permitir uma consulta em segundos, sem replicar cálculos no relógio.
+- **O que se planeja fazer:** Exibir calorias, proteínas, carboidratos, gorduras e água com metas, data e última sincronização; distinguir valor ausente de zero.
+- **Recursos/arquivos principais envolvidos:** Totais do Diário, metas e resumo local proposto.
+
+### [W07] - Wear OS: Cartões, mostrador e lembretes
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Usar o Trofia sem procurar o aplicativo na lista do relógio.
+- **O que se planeja fazer:** Disponibilizar cartões de água e nutrição, indicador opcional no mostrador e ações seguras nos lembretes. Finalizar a validação da primeira versão.
+- **Recursos/arquivos principais envolvidos:** Tiles, complicações, C26-B e validação física.
+
+### [W08] - Wear OS: Atalhos personalizados
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Poupar digitação de registros frequentes com escolhas já cadastradas.
+- **O que se planeja fazer:** Entregar em ordem: suplementos, favoritos e refeições predefinidas, depois peso. Revisar quantidade, unidade, horário e destino antes de salvar.
+- **Recursos/arquivos principais envolvidos:** Despensa, modelos, histórico de peso e preferências do celular.
+
+### [W09] - Wear OS: Descrição alimentar por voz
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Reduzir o esforço de registrar uma refeição não predefinida.
+- **O que se planeja fazer:** Avaliar reconhecimento de fala, revisão do texto e estimativa pelo serviço existente no celular. Exigir confirmação da composição antes do registro.
+- **Recursos/arquivos principais envolvidos:** Reconhecimento de fala a avaliar, descrição de pratos e controles C14.
+
+### [W10] - Wear OS: Saúde e atividade
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Integrar outras fontes sem contar duas vezes o mesmo evento.
+- **O que se planeja fazer:** Avaliar Health Connect no celular, inclusive dados disponibilizados pelo Samsung Health. Começar por leitura autorizada e mapear origem, revogação e deduplicação.
+- **Recursos/arquivos principais envolvidos:** C18, Health Connect, fontes Samsung e N08.
+
+### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
+
+- **Resultado #425 (01/01/2027) — Chat: Trofia-Principal.** Após recusas de identidade em 770e393 e falha de restauração em 88510b7, a proteção dos seis fluxos em 2778b85 prepara um escritor antes das mutações e confirma o estado em outra sessão. Autorizado o reuso da conta primária descartável. Sem prova de recuperação histórica. Recortes autenticados verdes: 12 cenários por ambiente, além das preparações.
+- **Integração:** CI 53149098320 integral aprovada, merge 0891e5a. A main 53160348196 reutilizou a prova do PR em 3 min 03 s sem repetir as duas baterias. Pages 53160705871 verde. Tempo decorrido: 41 h 08 min 37 s. Minutos de CI do PR: 255 min 12 s (leve: 1 min 24 s; pesado: 253 min 48 s).
+
+**Etapas anteriores (situação em cada data):**
+
+- **31/12 — após RV-40:** integração local de 5a257f3; inventários e simulação de C8 conferidos. Prioridade da janela autenticada para C26-B #329; FAST segue isolado, sem envio ou ativação nessa etapa.
+
+- **31/12 — C8 local:** reprodução do #421 com os registros das três tentativas selecionou integração curta, não economia observada. O run 52967993450 já iniciado não muda. Pendentes recorte D2, prova remota do pacote e conferência pós-merge.
+
+- **C8 ampliado (31/12, em andamento):** rastrear jobs preservados em reexecuções do mesmo run, validar origem, ambiente e inventário, permitir integração curta em mudanças técnicas com dupla integral e testemunhas independentes preservadas da base. Planejados testes de recusa, reprodução sanitizada do #421 e validação remota. Sem desligar Pages, alterar o gate inicial ou concorrer com RV-40.
+
+- **31/12 — atualização E8:** agendamento 52953709263 verde em 19 s, recent em verify-jobs sem exceção; dispensou a bateria redundante e não publicou Pages. Comprovado o ramo de validação recente, não a execução por prazo vencido.
+
+- **31/12 — candidato local:** 234/234 contratos, preflight sem avisos. D2 confere dois dias antes da escrita, usa o leitor inicial para restaurar e verifica em nova sessão. C8 cobre CSS com telas conhecidas; D4 inclui adaptador do Diário isolado; D5 confere metadados e sinais específicos; E5 recusa mistura de origens no ensaio sintético. Sem secundária, sem prova autenticada da alteração e sem fechamento remoto. E8 ainda sem run de 31/12 na consulta.
+
+- **Plano ampliado em 31/12:** em andamento B5 (preservar os dois dias, preparar a restauração antes de escrever e confirmar em contexto independente), C8 (reuso em lotes de apresentação), D4/D5 (mínimo e auditoria de diferenças), E5 (isolamento offline, sem secundária). E8 aguarda evidência agendada. Integração e prova remota ainda não iniciadas.
+- **Coordenação Android (31/12):** solicitada à UIUX a confirmação do escopo final de interação e usabilidade. Planejados integração verde dessas alterações, sincronização de #329, um único candidato AAB com os dois conjuntos e prova física da C26-B antes do merge de notificações. Sem build nesta etapa.
+
+- **Complemento B5 (31/12, em andamento):** contador de recusas explícitas adicionado localmente, 228/228 contratos offline e preflight verdes, sem mudança dos gates. Após o bloqueio no Diário desktop de #421 (52860259374), o usuário autorizou reutilizar a primária sem garantia de recuperação dos dois dias. Janela devolvida à UIUX para prova isolada; restauração histórica não comprovada.
+
+- **Complemento planejado (30/12):** reconhecer lotes visuais com entradas pareadas na revisão e na main, somente com prova integral dupla da mesma árvore e sem reduzir o primeiro gate. Validar regressões e exclusões localmente e depois no remoto.
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 30/12/2026.
+- **Data de conclusão:** 01/01/2027.
+- **Propósito:** reduzir espera sem sacrificar os fluxos específicos do carregador clássico.
+- **O que se planeja fazer:** restringir o draft de CSS a recorte público, paralelizar trabalhos sem conta, proteger os ramos de IA no mínimo, ampliar a seleção delimitada e validar inventário, contratos e retornos à integral antes de integração.
+- **Recursos/arquivos principais envolvidos:** ci-incremental, ci-focused, ci-legacy-minimum, ci-main-integration, testes de CI e documentação operacional.
+- **O que foi feito:** seleção pública sem conta para drafts de título/cor e CSS delimitados, dois workers totais, mínimo com 27 entradas para incluir os seis cenários de transporte nas duas telas. 227/227 contratos e build local verdes. Piloto de quatro workers rejeitado.
+- **Contraprova:** após 115/116 na base, #421 corrigido em 014dd43 com os oito arquivos técnicos FAST passou 2/2 na abertura móvel clássica e 116/116 no recorte público simultâneo.
+- **Alinhamento:** positivo para este lote. A integração curta foi observada; a secundária segue inativa e o mínimo clássico não substitui a matriz completa em mudanças de infraestrutura.
+
+### [CI-OPT-1230] - Redução do legado, reuso e isolamento autenticado
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 30/12/2026.
+- **Data de conclusão:** 30/12/2026.
+- **Pós-merge:** 30/12/2026 — #422 integrado em 3e55858. Main 52810104030 verde em 93 min 24 s (legado 211 aprovados e 10 pulos, Vite 221/221, CSP, sem repetições internas), preflight 52810104077, Pages 52826300600 e advisory 52826300636 verdes. Reuso recusado por escopo de infraestrutura. PR/main sem divergências detectadas: 198 coincidências e 22 sem prova no clássico, 220 coincidências no Vite. Entre ambientes: 188 diretas, 12 adicionais no controle de espera, 10 divergentes e 10 sem prova. Não autoriza retirar todo o legado nem ativar a secundária.
+- **Alinhamento:** pacote integrado; impacto operacional ainda não medido. Permanecem 47/53, sem fechar itens por simulação.
+- **Propósito:** evitar validações redundantes sem perder cobertura.
+- **O que se planeja fazer:** D4/D5: identificar mais alterações elegíveis ao legado mínimo mantendo Vite integral; C8: permitir reuso verificável de árvores equivalentes em mais recortes; E5: preparar isolamento e evidências para paralelismo sem acessar a secundária. Depois testar controles negativos, revisar consumidores e medir em CI coordenada.
+- **Recursos/arquivos principais envolvidos:** scripts de seleção, integração e sessões; testes de contrato, documentação CI-OPT.
+- **O que foi feito:** #422 integrado em 3e55858, 225/225 locais, preflight 52792836298 e CI integral 52792836194 verdes. Auditoria de 52741085420 encontrou as dez divergências no mínimo e as dez lacunas nos pulos revisados. Reuso ampliado sob prova e identidade de sessão unificada. Sem ativação da secundária, retirada integral ou economia confirmada.
+
+### [CI-OPT-PARALELO] - Verificações em paralelo fora da conta
+
+- **30/12/2026 — #415:** integrado em 1486913, árvore b557411 idêntica ao candidato e58f183. Preflight 52724899319 e integral 52724899359 verdes: legado 211 aprovados e 10 pulos, Vite 221/221 e CSP; sem repetição interna. Functions e unitários/Worker simultâneos por 82 s, sem prova de economia líquida. Métricas do pacote único desde d38cf78 (quatro execuções pesadas e três leves, não somar entre subfatias). O PR de infraestrutura não exerceu a matriz mínima nem a segunda conta.
+- **Pós-merge:** main 52741085420 (211 + 10 pulos no clássico, 221/221 no Vite e CSP, sem repetições internas), preflight 52741085542 e Pages 52756327305 aprovados. Fora das métricas do PR. A análise 52756327310 confirmou a mesma coorte entre PR e main: 188 coincidências diretas, 12 adicionais no controle de espera, 10 divergências e 10 sem prova entre ambientes. Nenhum caso mudou de grupo. Não autoriza retirar todo o legado nem comprova reuso, recuperação B5 ou paralelismo entre contas.
+
+- **30/12/2026 — #415:** logout mobile clássico autenticado 2/2 em 47,8 s com preparação (e24e319, lease 52724215475 encerrado); #419 só documentação, integrado em 802e96a. Corrigida descoberta mínima via CLI: exportar pattern antes de prepare evita retorno indevido à integral por dependência circular. Conferidos consumidores em ci-smoke-observation, workflow e testes. Recorte CI e workflows 210/210 incluindo processo real. Resultado remoto abaixo. Sem uso da conta secundária.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** 31 h 17 min 10 s
+- **Minutos de CI:** 320 min 12 s (leve: 1 min 21 s; pesado: 318 min 51 s)
+- **Propósito:** liberar o recurso autenticado durante testes independentes.
+- **O que se planeja fazer:** separação e contratos preparados localmente; validar no GitHub e comparar tempo de fila, duração e minutos de execução antes de concluir. E5 autenticada em frente QA distinta, sem ativação neste pacote.
+- **Recursos/arquivos principais envolvidos:** CI, Playwright, comparador de integração, calendário, governança e documentação.
+- **O que foi feito:** checks (preflight, unitários e Worker) e emulators (Functions) dependem apenas do plano no modo integral. Executores distintos sem segredos de conta nem fila autenticada; ambos obrigatórios antes do legado e Vite/CSP. O nome histórico do job legado foi preservado para compatibilidade. Busca por nomes, outcomes, needs e gates em scripts, workflows e testes identificou e atualizou resumo, evidência de merge, reuso pós-merge, cadência, CI incremental e testes de contrato. Orçamento de navegador continua baseado nas etapas Playwright. Duas expectativas antigas corrigidas para exigir os novos pré-requisitos. 1.961 unitários aprovados, zero pulos; preflight sem avisos. Não mede economia remota nem habilita duas contas. Sem alteração em Web, Android, iOS ou serviços.
+
+### [CI-OPT-LEGADO-MIN] - Vite integral e legado por risco
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Tempo decorrido:** 31 h 17 min 10 s
+- **Minutos de CI:** 320 min 12 s (leve: 1 min 21 s; pesado: 318 min 51 s)
+- **Propósito:** evitar duplicação sem perder os contratos do carregador clássico.
+- **O que se planeja fazer:** seleção, cadência, evidência de integração e regressões preparadas localmente; sincronizar após #415 e janela UIUX, validar no GitHub e medir antes de fechar D4/D5.
+- **Recursos/arquivos principais envolvidos:** CI, Playwright, comparador de integração, calendário, governança e documentação.
+- **O que foi feito:** candidato local sobre d38cf78 (#415), sem alterar o PR. Descoberta real de 15 entradas clássicas e 221 Vite, verificador exercitado com resultados simulados, 1.960 unitários verdes, preflight sem avisos. Sem ensaio autenticado deste pacote ou economia medida.
+- **Revisão de 29/12/2026 após contraprova QA:** o primeiro mínimo de 15 não cobria a saída. Agora são 17 entradas (inclui logout desktop e mobile) e 221 Vite. Descoberta dos dois inventários completos e do recorte antes da reserva, sem credenciais. A validação de B5 exige causa permitida e consumo do comprovante no mesmo job, até quatro recuperações; nenhuma recuperação conta como resultado limpo para reuso. Conferidos consumidores em ci-integrated-review, ci-main-integration, ci-smoke-observation, cadência, workflow e controles de sessão. 33 testes focados verdes após ajustar o prefixo do título no teste; Chromium sintético confirmou 219 sem repetição e duas recuperações, recusando 403, limpeza e asserção, e mantendo reincidência vermelha. Sem prova de ganho remoto.
+- **Contrato candidato:** título R1, Métricas e Despensa delimitadas ou CSS no contrato revisado, primeira tentativa e ambos os diffs elegíveis. Diário, I4-B e TemporalField mantêm validação dupla por diferenças de transporte de IA (legacyDish versus HTTP). Ambos os jobs continuam obrigatórios; o mínimo não substitui Vite integral e CSP. Regenerar IDs e amostras de asserção na mesma árvore após alterações de linhas. Recortes de draft não aprovam merge.
+
+### [CI-OPT-COORTE] - Conferência das asserções por cenário
+
+29/12/2026 — Candidato local 593e5af reuniu o diagnóstico de logout e as proteções do QA. Inventários conferidos, 208/208 testes de CI/workflows e preflight sem avisos. Complemento offline em ci-session-logout.cjs: Chromium com login inicial, formulário oculto, login durante interrupção simulada e preservação do erro original sem login (4/4). Controles de sessão e mínimo clássico: 9/9, incluindo duração do backup, rejeição de projeto indevido e falta de restauração. O workflow seleciona a prova junto com a matriz de sessão. Sem autenticação real, sem alegar causa da falha de restauração e sem alteração do aplicativo.
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** distinguir divergências estáveis entre ambientes de mudanças de cenário entre PR e main, sem dispensar gates.
+- **O que se planeja fazer:** comparação por identidade e validação sintética/histórica concluídas localmente; conferência no advisory remoto não iniciada.
+- **Recursos/arquivos principais envolvidos:** ci-assertion-parity, ci-integrated-review e testes unitários.
+- **O que foi feito:** o advisory 52442295147 classificou 188/10/22; o controle separado chegou a 200/10/10. Contagens iguais não demonstram que os mesmos casos mudaram.
+
+29/12/2026 — Complemento em andamento: identificar divergências D4/D5 e registrar a decisão B5 por cenário sem revelar dados, mantendo as condições de permissão. Conferir com controles locais; validação remota ainda não iniciada.
+
+29/12/2026 — #415 em 6174138 sobre 30d706e: CI 52461629059 verde (legado 211 + 10 pulos, Vite 221 e CSP). Na revisão 52475530000, legado 210 + 10 pulos + 1 falha, Vite não executado. O artefato 18128710007 mostra o formulário público antes da ação de sair, na busca de Configurações (app.smoke.spec.js:317). Apenas ci-authenticated-scope na tentativa inicial, sem prova de falha transitória; repetição bloqueada. Não comprova defeito no logout, nem a origem da perda ou ausência da sessão. Diagnóstico local restrito à entrada do logout: distinguir login público antes/durante a abertura de Configurações, sem relogar, ler valores, ampliar retry ou alterar limites. Três simulações Chromium isoladas passaram (login inicial, formulário oculto com menu válido, login durante espera). Pendente recorte autenticado coordenado e gate remoto.
+
+29/12/2026 — Cruzamento local dos 220 IDs de asserção da main 52429556964 com descoberta sem login (sem delta em tests/smoke desde 2871493): ChoiceField:35 (2), ProfileChoiceField:127 (4) e TemporalFieldDate:121 (4). São ramos explícitos de carregador e perfil, não os dez pulos do inventário ci-auth-parity. B5: códigos de decisão por ID opaco, sem texto da falha, sem mudar os critérios de retry ou o limite de quatro. Conferidos auth-retry, ci-session-resume, ci-retry-controls e ci-session-controls; preservado o marcador de permissão. Primeira validação sem dependências não encontrou playwright-core; com NODE_PATH local de mesmo lockfile, 184/184 unitários ci-* verdes. E8: o único agendamento visível continua 52287715894; jobs pulados salvo plan, sem causa comprovada para review.
+
+29/12/2026 — Etapa em andamento: reduzir duplicação de Jornada e ChoiceField de Métricas apenas em draft com ambas as fontes revisadas, manter Vite completo e restaurar legado em qualquer divergência. Conferir seletores, descoberta e validação integral antes de promover.
+
+29/12/2026 — Nos logs #413 e main, oito casos de Jornada e ChoiceField de Métricas têm posições de asserção coincidentes em ambos os ambientes. Revisão das chamadas de tema, idioma, navegação e seletores sem ramificação de runtime nessas specs. Busca por legacySubset e mixed: ci-incremental, ci-focused, ci-auth-lanes e testes. Recorte local de metrics-screen.js em draft, descoberta com preparação: legado 61 → 53; Vite 65 preservados. Sem economia em tempo medida. Somente fontes com digest revisado (CRLF normalizado); mudanças exigem reavaliação. Desktop Diário preservado por contexto e escritas próprias. B5: Chromium sintético com 219 casos limpos sem repetição e dois recuperados; bloqueios por 403, limpeza e asserção sem permissão, reincidência permanece vermelha. Códigos conferidos nos cinco controles. Corrigido ambiente local de descoberta com CLI da própria instalação e dependência Worker instalada offline após ERR_MODULE_NOT_FOUND. 1.957/1.957 unitários, preflight sem avisos. Falta CI remota; sem alterar gate integral.
+
+29/12/2026 — Busca de integrationAssertions, assertionCohort e pollControl em scripts, testes e workflows: saída consultiva e testes, sem consumidor de publicação. 13/13 unitários focados em base 9b6b293. Reanálise local dos logs de #413 (52417621442) e main (52429556964): mesmos 188 casos com posições coincidentes, 10 divergentes, 12 coincidentes apenas no controle de tentativas internas e 10 sem prova. Zero mudanças de classe entre PR e main. Nos dois runs, os marcadores de lacuna identificam 12 poll-attempt com controle e 10 skipped sem controle. A classificação não prova igualdade de valores nem justifica remover a suíte. Sem alteração em runtime, gates ou permissões.
+
+### [ATALHO-WEB-A] - Pesquisa dos cinco navegadores
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** 30/12/2026.
+- **Propósito:** Distinguir atalhos de instalação, incluindo caminhos via Safari.
+- **O que se planeja fazer:** Conferir Safari, Chrome, Edge, Firefox e Opera com Nativo.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-B] - Elegibilidade e primeira visita
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** 30/12/2026.
+- **Propósito:** Restringir ao navegador no iPhone, sem depender de login.
+- **O que se planeja fazer:** Definir precedências e persistência local com QA.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-C] - Desenho R3
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** 29/12/2026.
+- **Propósito:** Apresentar passo 1, Pular, sequência e troca de navegador.
+- **O que se planeja fazer:** Revisar as pranchas da UIUX.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-D] - Ilustrações e traduções
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** 29/12/2026.
+- **Propósito:** Representar menus reais, temas claro e escuro, PT/EN/ES.
+- **O que se planeja fazer:** Preparar os quadros dos cinco caminhos.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-E] - Apresentação para aprovação
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** 29/12/2026.
+- **Propósito:** Confirmar direção visual com o usuário.
+- **O que se planeja fazer:** Apresentar prévias ao usuário.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-F] - Refinamentos visuais
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** 29/12/2026.
+- **Propósito:** Ampliar ilustrações e simplificar linguagem.
+- **O que se planeja fazer:** Comparar R2/R3 com UIUX.
+- **Recursos/arquivos principais envolvidos:** matriz Nativo e pranchas UIUX, externas ao repositório.
+- **O que foi feito:** R3 aprovada pelo usuário em 29/12; comprovação física pendente.
+
+### [ATALHO-WEB-G] - Detecção, persistência e rotas protegidas
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** 30/12/2026.
+- **Propósito:** Preservar verificação, cadastro, recuperação e sessões; marcador local sem conta.
+- **O que se planeja fazer:** Adicionar lógica isolada e testes.
+- **O que foi feito:** marcador na primeira exibição, filtragem de plataforma e exclusão de links transitórios.
+- **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
+
+### [ATALHO-WEB-H] - Integração ao login, configurações e abertura
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** 30/12/2026.
+- **Propósito:** Integrar nos carregadores Vite e clássico sem interferir nos demais tutoriais.
+- **O que se planeja fazer:** Conectar guia R3 e acessos manuais.
+- **O que foi feito:** conectado ao login e à entrada Vite e clássica. Corrigido o acesso ausente em Configurações, com prova de reabertura e retorno de foco em sessão simulada. Publicado no #417.
+- **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
+
+### [ATALHO-WEB-I] - Validação de consumidores e acessibilidade
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Validar telefones e exclusões, traduções, recuperação e reabertura.
+- **O que se planeja fazer:** Executar recortes, conferir consumidores e lacunas físicas.
+- **O que foi feito:** 80/80 unitários e percurso em Chromium nos dois carregadores. Após 52586121939, recorte autenticado clássico 2/2; em 52666596698 legado verde e Vite 208/221. Ajuste do leitor IndexedDB: 20/20 unitários e 15/15 no recorte Vite autenticado (30/12). Não comprova recuperação dos dados anteriores, menu real no iPhone ou acessibilidade no aparelho. CI final verde; prova física pendente.
+- **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
+
+### [ATALHO-WEB-J] - Integração, publicação e documentação
+
+- **Status:** concluído — **Chat:** Trofia-Principal.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** 30/12/2026.
+- **Propósito:** Conferir CI integrada, Pages, registros e pendências de prova física.
+- **O que se planeja fazer:** Reunir evidências e métricas sem dispensar gates.
+- **O que foi feito:** #417 integrado em a4002c8, main 52708995372 e Pages 52723393061 verdes. HTTP 200 para página e bundle com o guia. Prova física em ATALHO-WEB-I. Tempo decorrido: 14 h 47 min 30 s; Minutos de CI: 310 min 31 s (leve: 1 min 20 s; pesado: 309 min 11 s).
+- **Recursos/arquivos principais envolvidos:** shortcut-eligibility.js, shortcut-guide.js, app.js, src/App.jsx, testes e guia ATALHO-WEB.md.
 
 ### [RV-39.01] - Suplementos sem sobreposição
 
@@ -4122,3 +4426,129 @@ Na Semana, os commits `5565f35`, `63b99a2` e `a2d0cc4` registram a implementaç�
 - **O que se planeja fazer:** acompanhar uma recuperação real e confirmar isolamento, evidência e duração. Não declarar B5 encerrado por simulação.
 - **Recursos/arquivos principais envolvidos:** auth-retry.cjs, app-check-fixture.js, authenticated-flows, ci-session-resume, ci-retry-local e controles offline.
 - **O que foi feito:** o reporter confere prazo dinâmico, assinatura, primeira página, erros e encerramento da fixture. Uma repetição por caso, até quatro por job. Chromium offline: 219 limpos + 2 recuperados (flaky), 0 inesperados. Erro 403 simulado, limpeza, asserção e segunda falha continuaram bloqueantes. 1.946 unitários verdes, 185 focados na primeira etapa. Prova separada em processos Playwright: 219 preservados, 2 repetidos, sem aprovação. Sem alteração do produto.
+
+### CI-OPT-E5-ISOLAMENTO - Aptidão e restauração das duas contas
+
+- **Status:** em andamento — **Chat:** Trofia-QA.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** impedir escrita do piloto sem prova de isolamento e restauração das duas contas.
+- **O que se planeja fazer:** investigar 52347965376, implementar bloqueio e verificação antes e depois do piloto, testar sinteticamente e propor distribuição entre PRs ao Principal. Sem ativação ou acesso real.
+- **Recursos/arquivos principais envolvidos:** scripts/ci-auth-lanes.cjs, scripts/ci-auth-benchmark.cjs, testes unitários, CI_OPT_POLITICAS.md e histórico QA.
+- **O que foi feito:** diagnóstico, leitor local de provas assinadas e retorno serial em ci-focused.js com 71 testes sintéticos verdes. Piloto inativo, sem emissor nem prova real da restauração. Integração e gates pendentes. Ver [histórico QA](../historico/2026-12-29-trofia-qa.md).
+- **Complemento aprovado em 29/12/2026:** preparar leitor real de evidência independente com referência confiável, preservar execução serial primária quando faltar prova antes do início e recusar benchmark explícito. Em andamento, apenas testes sintéticos, sem alterar workflows.
+
+### [RV-39.03] - Saídas da câmera
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Diferenciar voltar às opções e sair do reconhecimento sem modificar a captura.
+- **O que se planeja fazer:** Conferir o contrato de saídas da câmera no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** image-meal-screen.js, testes de câmera e fixture visual.
+- **O que foi feito:** O X encerra o reconhecimento e a seta retorna à etapa anterior. A busca por data-camera-close identificou os consumidores de foco, rótulo e toque. Atualizados os rótulos PT/EN/ES e a prova do ícone. Não houve disparo real.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.04] - Nota provisória
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Agrupar nutrientes com a mesma lacuna, origem e contagem.
+- **O que se planeja fazer:** Conferir o contrato de nota provisória no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** ga-result-card.js e testes de sugestão.
+- **O que foi feito:** No cartão de sugestões, agrupar apenas motivos com mesma origem, numerador e denominador. Os testes preservam o caso unitário e distinguem refeição de registros anteriores. Em Chromium, três nutrientes geraram uma justificativa.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.05] - Legibilidade
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar cortes nos exemplos de nome e ampliar a leitura da fórmula calórica.
+- **O que se planeja fazer:** Conferir o contrato de legibilidade no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** i18n.js, one-ui.css, body-metrics-charts.js.
+- **O que foi feito:** A linha expandida mostra o nome inteiro, a fórmula usa 15 px, e o gráfico identifica o último valor quando o ponto selecionado é outro. Verificados 75 kg selecionados e 74 kg no último ponto. Busca por foodNamePh identificou pantry-screen.js. Exemplos de 75/74/71 px em PT/EN/ES na medição isolada a 14 px, sem corte do nome da auditoria em uma linha flexível de 220 px.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.06] - Abertura Android
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Verificar o primeiro quadro e evitar exibir a marca antes da estabilização.
+- **O que se planeja fazer:** Conferir o contrato de abertura android no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** index.html, tests/fixtures/index.legacy.html e testes de entrada e abertura.
+- **O que foi feito:** Proteção Android antes da primeira pintura, hashes CSP recalculados. Uma versão intermediária atrasou a marca no desktop em um quadro e foi substituída. A base inicial tinha 72 scripts externos. Com o tutorial do iPhone, a simulação combinada conserva 75 externos e inclui a proteção Android entre os 77 scripts totais. Na simulação final de insets em ambos os carregadores, primeira marca Android aos 200–217 ms, desvio vertical absoluto abaixo de 0,001 px. Desktop no quadro inicial.
+- **30/12/2026 — revisão local após ad4995b.** A CI 52827693340 passou antes desta correção. Em simulação do código de ambas as entradas com o primeiro quadro atrasado 320 ms, o limite de 300 ms desde o início do carregamento liberava a marca antes da primeira medição estável (amostra visível em 16,7 ms com desvio de 9,6 px). O orçamento de 300 ms agora começa na primeira medição e pode terminar mais tarde em relação ao início da página. Mantidos 100 ms de estabilidade, mínimo de 900 ms e asserção de 70 ms. Simulação corrigida em 200 ms sem desvio. Hash CSP atualizado. Unitários 24/24, build Vite e recorte público de initial-loading.visual.spec.js:110 com um worker, 4/4 clássico e 4/4 Vite em Chromium móvel e desktop nos dois temas. Sem prova física ou CI do novo ajuste.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.07] - Seletores do Diário e peso
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Usar os controles locais de hora e data nos fluxos auditados, preservando teclado, limites e cancelamento.
+- **O que se planeja fazer:** Conferir o contrato de seletores do diário e peso no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, metrics-screen.js, temporal-field.js, controlador, entradas Web e legado, CSS e I4-B.
+- **O que foi feito:** Horários do menu, refeição, água e suplemento e calendário de pesagem usam o idioma do app. Busca por time, date, showPicker, createDiaryScreen e createMetricsScreen cobriu entradas, testes, fixtures e scripts. Migrados mocks, espelho JSX e o preenchimento do I4-B mantendo 12:35 e a asserção de persistência. Escape e Voltar simulado preservaram a janela pai, dia futuro desabilitado. Nenhum título de cenário mudou.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+### [RV-39.08] - Peso atípico
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 29/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Avaliar uma confirmação contextual reversível sem bloquear pesos válidos.
+- **O que se planeja fazer:** Conferir o contrato de peso atípico no Chromium em ambos os temas e revisar consumidores.
+- **Recursos/arquivos principais envolvidos:** metrics-screen.js e testes de pesagem.
+- **O que foi feito:** Proteção de digitação experimental para diferença de um fator de dez ou mais frente ao último peso ou ao original em edição. A primeira ação pede revisão, a segunda aceita. Alterar o rascunho invalida a confirmação. Sem novo limite clínico ou mudança de persistência. Verificados 75 para 1 kg, revisão após editar e gravação normal de 74,5 kg em simulação.
+- **Alinhamento:** implementação local. Persistência do horário e destino confirmada no I4-B. Faltam CI integrada e conferência física. Impacto potencial na navegação em Android.
+
+**Evidência compartilhada RV-39.03 a RV-39.08, 29/12/2026.** Na base 30d706e com alterações locais, preflight sem avisos e 475/475 testes unitários selecionados. Corrigidos os consumidores de rótulos da câmera e a contagem de scripts da fixture antes do resultado final. Chromium isolado com componentes reais e dados simulados em Pixel 5 e desktop 1366 px, temas claro e escuro, 64 capturas locais em rv39-local. Comparação visual com 6a-camera-idle, 04-log-supplement-dose, 05-add-sheet e 08-log-sheet-weight. Não comprova igualdade integral de telas, câmera física ou dados remotos. Web e Android compartilham os componentes. Sem alvo iOS específico neste recorte. Naquela etapa, sem uso da conta compartilhada ou CI.
+
+**Validação de RV-39.03 a RV-39.08 em 30/12/2026.** Pacote isolado sobre 2d8e834, sem C26-B. Preflight sem avisos, 300/300 unitários em oito arquivos e build Vite aprovado. No recorte autenticado de i4b-add-sheet.visual.spec.js:219, a preparação e as provas em desktop e celular passaram (3/3 em 130,345 s, sem saltos nem instabilidade). A nova sessão manteve o destino e o horário 12:35. Reserva 52774576205 encerrada. A contagem da fixture legada passou a 77 scripts, 75 externos, preservando o tutorial e a proteção inicial do Android. A prova de peso em aparelho e a CI integral continuam pendentes.
+
+### [RV-40.01] - Menu do Diário
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Garantir ícones legíveis e uma saída identificável.
+- **O que se planeja fazer:** Aplicar o esboço aprovado, SVGs próprios, idioma, chave de tema e grupos.
+- **Recursos/arquivos principais envolvidos:** app-header-navigation.js, one-ui.css, nutrition-tracker-controller.js.
+- **O que foi feito:** Aplicados os dez ícones SVG do esboço, subtítulo do idioma e chave acessível. Corrigidos separadores e visibilidade da saída em 320 × 640. Componente real em app-header-navigation.js.
+
+### [RV-40.02] - Origem dos alimentos
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Explicitar a origem de cada busca.
+- **O que se planeja fazer:** Identificar busca na despensa, leitura de código de barras, descrição de refeição e filtros Minha despensa, Refeições salvas e Base online.
+- **Recursos/arquivos principais envolvidos:** diary-screen.js, add-screen.js, meal-result-sheet.js.
+- **O que foi feito:** Atualizados os três atalhos em diary-screen.js, filtros, busca contextual e identificação da origem no painel de porção. Consulta externa continua explícita. A tradução é local aos componentes.
+
+### [RV-40.03] - Quantidade antes de incluir
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar adições acidentais e incrementos de dez unidades.
+- **O que se planeja fazer:** Abrir pelo +, tornar o nome informativo, confirmar, editar ou retirar a seleção e variar unidades de uma em uma.
+- **Recursos/arquivos principais envolvidos:** add-screen.js, meal-result-sheet.js, nutrition-tracker-controller.js, testes I4-B.
+- **O que foi feito:** O nome é informativo. O botão abre a porção, confirma ou edita por ID, permite retirar e preserva a busca. Unidades variam em 1, g e ml em 10. Ajustados NumericField e fluxo autenticado. I4-B preserva 12:35 e usa o contexto original para restaurar, com verificação independente e bloqueio em erro de leitura.
+
+### [RV-40.04] - Refeição pelo horário
+
+- **Status:** em andamento — **Chat:** Trofia-UIUX.
+- **Data de início:** 31/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** Evitar o café da manhã como padrão fixo.
+- **O que se planeja fazer:** Sugerir pelo horário local ou escolhido até escolha manual. Preservar edição, origem e rascunho. Sem horários personalizáveis.
+- **Recursos/arquivos principais envolvidos:** nutrition-tracker-controller.js, add-screen.js.
+- **O que foi feito:** Definidos os inícios locais 05h00, 11h30, 16h00, 19h00 e 22h30 para café, almoço, café da tarde, jantar e ceia. Antes das 05h00 vale ceia. Escolha manual prevalece inclusive na descrição e na revisão.
+
+**Validação local RV-40 em 31/12/2026.** Trabalho separado sobre 014dd43 (#421), main 9999819. Busca em testes, auxiliares e scripts por tray-name, tray-toggle, placeholder, openStagedMeal, data-create-menu-option, onMealChange e menu-settings. Consumidores atualizados em i4-create-menu, numeric-field, authenticated-flows, manual-meal-result e i4b-add-sheet, sem alterar títulos, limites ou legacyDish. 317 testes unitários selecionados aprovados. Chromium com componentes reais e dados simulados em 320, 390 e 1366 px, claro e escuro, menu PT, busca e registro PT/EN/ES. Após ajuste da altura, seis conferências do menu. Sincronização com a main d1d5295, de árvore idêntica à 014dd43. Build Vite e preparação do mínimo legado com verificação dos digests aprovados. Recorte Vite autenticado no Chromium desktop e móvel com 22/23 em 571,491 s. I4-B passou nos quatro casos, incluindo repetição e persistência de Almoço às 12:35 em nova sessão nas duas larguras. A leitura inicial falha de forma explícita se indisponível. A sessão de restauração fica pronta antes de escrever e a conferência independente confirmou a reposição dos dados iniciais.
+
+O único erro foi a ambiguidade de Cancelar no teclado móvel e no fechamento da porção em numeric-field.visual.spec.js. O teste agora busca a ação dentro do teclado e confirma que ele fechou. Nova preparação e cenário PT/EN/ES nas duas larguras aprovados, 3/3 em 93,062 s, sem pulos nem instabilidade. Reservas encerradas e portas livres. Web e Android compartilham a interface, sem alteração nativa iOS. Pendentes CI integral, integração e conferência física do candidato conjunto com C26-B.
