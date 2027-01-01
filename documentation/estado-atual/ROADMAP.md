@@ -1,4 +1,4 @@
-> **Cópia documental — conteúdo misto.** Fonte: `/ROADMAP.md`, sincronizada nesta atualização documental em 29/12/2026. Itens marcados como **Concluído** já estão implementados; itens **Parcial** podem estar em andamento ou conservar trabalho residual; itens **Não iniciado** e todo o grupo B não concluído são planejamento. O original da raiz continua sendo a fonte operacional.
+> **Cópia documental — conteúdo misto.** Fonte: `/ROADMAP.md`, sincronizada nesta atualização documental em 01/01/2027. Itens marcados como **Concluído** já estão implementados; itens **Parcial** podem estar em andamento ou conservar trabalho residual; itens **Não iniciado** e todo o grupo B não concluído são planejamento. O original da raiz continua sendo a fonte operacional.
 
 # Roadmap consolidado do Trofia
 
@@ -13,6 +13,10 @@ A sequência está dividida em dois grupos: **A — indispensável para lançame
 Frente transversal, sem renumerar as 39 posições. A [organização em nove frentes](ORGANIZACAO_DESENVOLVIMENTO.md) separa coordenação, produto e integrações. Restam duas transferências de ambiente. O trabalho de QA prioriza verificações independentes em paralelo e reuso comprovado; a [política de CI](CI_OPT_POLITICAS.md) distingue o piloto local da operação validada.
 
 Android e Web mantêm prioridade. Nativo pode estudar a portabilidade para iOS em paralelo; a implementação da C12 continua no grupo B após C15. Segurança e Monetização atuam sob demanda, sem antecipar alterações externas ou cobrança.
+
+## Wear OS — planejamento complementar de 01/01/2027
+
+O [roteiro do relógio](WEAR_OS_ROADMAP.md) organiza W01–W10 em uma sequência própria, sem alterar as 39 posições nem condicionar o lançamento Android/Web. Primeiro fluxo: registrar água offline e desfazer. Ações em lembretes dependem de C26-B e integrações de saúde de C18; C12 e C27 não são pré-requisitos para hidratação. Apenas a documentação foi autorizada. Ver [estado por etapa](WEAR_OS_STATUS.md).
 
 ## Gate concluído — G01
 

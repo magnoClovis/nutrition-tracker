@@ -1,5 +1,105 @@
 # Resumo de status do Trofia
 
+### [W00] - Planejamento do Trofia para Wear OS
+
+- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 01/01/2027.
+- **Data de conclusão:** não concluído.
+- **Propósito:** organizar um complemento do Android para registros rápidos, sem criar um bloqueio para Web ou celular.
+- **O que se planeja fazer:** documentar W01–W10 e seus critérios antes de qualquer implementação.
+- **Recursos/arquivos principais envolvidos:** [roteiro](WEAR_OS_ROADMAP.md), [arquitetura](WEAR_OS_ARQUITETURA.md), [funcionalidades](WEAR_OS_FUNCIONALIDADES.md), [validação](WEAR_OS_VALIDACAO.md) e [painel](WEAR_OS_STATUS.md).
+- **O que foi feito:** plano separado das 39 posições gerais, com água como primeiro fluxo completo. Só documentação; W01–W10 dependem de autorização de desenvolvimento.
+
+### [W01] - Wear OS: Viabilidade e decisões
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Validar a experiência mais útil antes de assumir custos de uma nova plataforma.
+- **O que se planeja fazer:** Inventariar o fluxo de água e o ciclo de sessão. Mapear o que funciona com celular bloqueado, processo encerrado, app interrompido à força ou sem conexão. Definir o limite aceitável para a sincronização.
+- **Recursos/arquivos principais envolvidos:** Diário, C14, C26-B e ciclo de vida Android.
+
+### [W02] - Wear OS: Interface circular e base nativa
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Garantir que um registro rápido não exija navegar pelo aplicativo inteiro.
+- **O que se planeja fazer:** Prototipar cartão e tela de água, simular confirmação, erro e desfazer. Aprovar as telas antes de criar o módulo nativo isolado e a navegação mínima.
+- **Recursos/arquivos principais envolvidos:** Compose for Wear OS, recursos visuais e Gradle propostos.
+
+### [W03] - Wear OS: Vínculo seguro com o Android
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Associar o relógio à sessão correta sem copiar credenciais.
+- **O que se planeja fazer:** Negociar versões e capacidades, vincular a instalação após confirmação no celular, reconhecer indisponibilidade e revogar o vínculo ao trocar de conta.
+- **Recursos/arquivos principais envolvidos:** Data Layer, sessão Android e contrato de vínculo propostos.
+
+### [W04] - Wear OS: Fila offline e reconciliação
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Não perder nem duplicar registros após uma desconexão.
+- **O que se planeja fazer:** Persistir uma operação por toque, confirmar por identificador, distinguir recebimento de gravação e reconciliar desfazer, conflitos, horários e mudanças de dia.
+- **Recursos/arquivos principais envolvidos:** Fila local proposta, DailyEntryModel e persistência diária.
+
+### [W05] - Wear OS: Hidratação e desfazer
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Entregar o primeiro fluxo completo que vale usar no pulso.
+- **O que se planeja fazer:** Registrar água por três volumes favoritos ou quantidade ajustável, mostrar progresso, confirmar localmente e desfazer só o último lançamento próprio.
+- **Recursos/arquivos principais envolvidos:** Água, meta e volumes do Diário; cartão de hidratação em protótipo.
+
+### [W06] - Wear OS: Resumo nutricional
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Permitir uma consulta em segundos, sem replicar cálculos no relógio.
+- **O que se planeja fazer:** Exibir calorias, proteínas, carboidratos, gorduras e água com metas, data e última sincronização; distinguir valor ausente de zero.
+- **Recursos/arquivos principais envolvidos:** Totais do Diário, metas e resumo local proposto.
+
+### [W07] - Wear OS: Cartões, mostrador e lembretes
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Usar o Trofia sem procurar o aplicativo na lista do relógio.
+- **O que se planeja fazer:** Disponibilizar cartões de água e nutrição, indicador opcional no mostrador e ações seguras nos lembretes. Finalizar a validação da primeira versão.
+- **Recursos/arquivos principais envolvidos:** Tiles, complicações, C26-B e validação física.
+
+### [W08] - Wear OS: Atalhos personalizados
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Poupar digitação de registros frequentes com escolhas já cadastradas.
+- **O que se planeja fazer:** Entregar em ordem: suplementos, favoritos e refeições predefinidas, depois peso. Revisar quantidade, unidade, horário e destino antes de salvar.
+- **Recursos/arquivos principais envolvidos:** Despensa, modelos, histórico de peso e preferências do celular.
+
+### [W09] - Wear OS: Descrição alimentar por voz
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Reduzir o esforço de registrar uma refeição não predefinida.
+- **O que se planeja fazer:** Avaliar reconhecimento de fala, revisão do texto e estimativa pelo serviço existente no celular. Exigir confirmação da composição antes do registro.
+- **Recursos/arquivos principais envolvidos:** Reconhecimento de fala a avaliar, descrição de pratos e controles C14.
+
+### [W10] - Wear OS: Saúde e atividade
+
+- **Status:** não iniciado — **Chat:** Trofia-Principal (coordenação).
+- **Data de início:** não iniciado.
+- **Data de conclusão:** não iniciado.
+- **Propósito:** Integrar outras fontes sem contar duas vezes o mesmo evento.
+- **O que se planeja fazer:** Avaliar Health Connect no celular, inclusive dados disponibilizados pelo Samsung Health. Começar por leitura autorizada e mapear origem, revogação e deduplicação.
+- **Recursos/arquivos principais envolvidos:** C18, Health Connect, fontes Samsung e N08.
+
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
 - **Resultado #425 (01/01/2027) — Chat: Trofia-Principal.** Após recusas de identidade em 770e393 e falha de restauração em 88510b7, a proteção dos seis fluxos em 2778b85 prepara um escritor antes das mutações e confirma o estado em outra sessão. Autorizado o reuso da conta primária descartável. Sem prova de recuperação histórica. Recortes autenticados verdes: 12 cenários por ambiente, além das preparações.
