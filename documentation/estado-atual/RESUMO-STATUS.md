@@ -1336,15 +1336,52 @@ Análise local: `node scripts/ci-smoke-report.cjs <relatório.json>` separa proj
 - **Recursos/arquivos principais envolvidos:** toast de conquista, CSS de safe area, áudio, `@capacitor/haptics`, Android e testes PT/EN/ES.
 - **O que foi feito:** o PR #354 (`4cfa5f4`, merge `a2e52c9`) entregou marcador de safe area, transição mais curta e card com dimensão controlada; áudio de ~0,36 s/ganho 0,14; e Haptics Android com fallback web silencioso, preservando fila, textos e regras de metas. Preflight do PR passou em 35 s e CI em 1 h 44 min 21 s; a main confirmou preflight em 28 s e CI verde na segunda tentativa, após uma falha transitória no backup mobile sem relação demonstrada com a fatia. Falta somente a prova física no próximo AAB conjunto. Detalhes em [`C26_A_TOAST_INTERNO_AUDITORIA.md`](C26_A_TOAST_INTERNO_AUDITORIA.md).
 
-### [C26-B] - Lembretes locais
+### [C26-B-MSG] - Variação dos lembretes locais
+
+31/12/2026 — Resultado local: único conflito no contrato de hooks conciliado sem alterar o produto. 320/320 focados sem pulos e build Vite verificado. Aguardando a janela do #424 para validar o novo SHA do #329.
+
+31/12/2026 — #329 em andamento, Chat: Trofia-Principal. Prioridade antes de FAST: conciliar o candidato 02e74a8 com 5a257f3 (#421 e #424), conferir os consumidores e validar a árvore conjunta. Não iniciados: CI do novo SHA e geração pela UIUX de uma única AAB após aprovação técnica. Prova física via Play antes do merge definitivo. Sem novas categorias.
+
+30/12/2026 — #329: integração local de #417 e #415 em 0d52ac7. Recorte 161/161 (lembretes, controlador, painel, entrada e descoberta do legado mínimo), preflight sem avisos e diff limpo. Sincronização posterior com 2d8e834 (#420) exclusivamente documental. Mantidas categorias originais e prova física pendente. Validar o novo SHA no GitHub antes de coordenar com UIUX um único candidato de teste via Play; sem build Android nesta etapa.
+
+29/12/2026 — #329: CI 52226968690 aprovada em af8092f (legado 211 aprovados e 10 pulos, Vite 221/221, CSP verde). Em 8ed69ee local: 154/154 focados, preflight sem avisos e build Vite verificado (859 módulos, 17 arquivos). Após integrar a main 2871493 em 9d5e3c0, 1.979/1.979 unitários aprovados. A CI anterior não certifica esta integração. Faltam CI do novo candidato e prova física dos lembretes no Galaxy via Play.
+
+29/12/2026 — C26-B-MSG em andamento: validar a recuperação de rotação inconsistente sem repetir a última frase; sem novas categorias.
+
+29/12/2026 — 1.980/1.980 unitários verdes após correção. Simulação de b931264 com #412 c22870e indicou conflito apenas em RESUMO-STATUS; reconferir após integração real. Um único candidato de prova com UIUX, sem build nesta etapa.
+
+Falha reproduzida com uma lista restante contendo a última frase sorteada. A rotação rejeita a lista incoerente sem invalidar o horário já salvo. Conferidos snapshot e consumo no runtime; 20/20 testes de lembretes e preflight sem avisos na base 9b6b293. Não comprova entrega física nem CI do novo candidato.
+
+28/12/2026 — Catálogo e rotação preservados em 53e3cd9. Integração local com d03ab4c (#402): único conflito no contador de hooks do controlador. Preservados testes RV e de notificações; 167 estados, 46 efeitos e 36 refs (dois efeitos e duas refs novos). Falha inicial do teste de câmera na dependência instalada sem o patch atualizado da main; npm run postinstall reaplicou o patch oficial 8.0.1 apenas nesta cópia. 1.959 unitários aprovados sem pulos, build Vite verificado (17 arquivos, aviso de tamanho), preflight sem avisos. Faltam CI do candidato e prova física Android. Sem alteração de serviços.
+
+28/12/2026 — Retomada autorizada do #329: preservar o lote local, integrar a main com CI incremental, validar os consumidores e submeter o candidato integrado. Busca por localReminderRuntime, buildLocalReminderPlan, REMINDER_COPY e createReminderRotation em src, tests e scripts: entrada, adaptador, modelo, rotação e dois testes unitários. 34/34 aprovações antes da integração; sem prova física ou CI do novo candidato.
+
+- 26/12/2026 — Corrigidos três casos reproduzidos antes da mudança: preservar aviso pendente ainda válido a menos de 45 minutos sem criar um novo nesse intervalo, remover avisos próprios na troca direta de conta e rejeitar horário em array. Preferências da conta carregadas antes da reconciliação; sorteio único por horário também dentro do mesmo cálculo. 1.703/1.703 unitários, preflight sem avisos e build Vite (17 arquivos) aprovados; sem commit, CI ou prova física.
+
+- **26/12 — em andamento local:** validar recálculo na janela de 45 minutos, preservação de avisos válidos, troca direta de conta e recuperação de preferências malformadas. Sem categorias novas, sincronização ou mudança visual.
 
 - **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Data de início:** 26/12/2026.
+- **Data de conclusão:** não concluído.
+- **Propósito:** reduzir repetição sem aumentar o número de avisos.
+- **O que se planeja fazer:** catálogo PT/EN/ES de 30 frases por situação, sorteio sem reposição ao agendar e estabilidade no recálculo. Apenas hidratação e acompanhamento diário.
+- **O que foi feito:** catálogo, rotação e validação local implementados. 28/12/2026 — #329 conciliado com 4b20527 (#403, apenas documentação) após f07fb66. Gradle offline não encontrou artefatos Kotlin 2.0.21 no cache; execução normal de :app:processDebugResources e :app:processReleaseMainManifest aprovada em 44 s. Manifestos mesclados debug e release com POST_NOTIFICATIONS, sem permissão de alarme exato. Sem APK distribuído, prova física ou publicação. CI integral do candidato obrigatória.
+- **Recursos/arquivos principais envolvidos:** modelo e adaptador local-reminder, catálogo, armazenamento local e testes.
+
+### [C26-B] - Lembretes locais
+
+- **Status:** em andamento — Tarefa 0 mesclada; implementação Android em validação — **Chat:** Trofia-Principal.
 - **Data de início:** 11/10/2026 (auditoria).
 - **Data de conclusão:** não concluído.
 - **Propósito:** oferecer lembretes úteis de água e acompanhamento diário com o app fechado antes do lançamento público.
-- **O que se planeja fazer:** implementar consentimento, preferências, janela ativa/silenciosa, agendamento local contextual, cancelamento/reagendamento e navegação ao tocar.
+- **O que se planeja fazer:** em sequência, implementar (1) modelo puro de horários/déficit, (2) adaptador Android/manifesto sem alarme exato, (3) coordenação por conta, hidratação e ciclo de vida, (4) preferências PT/EN/ES e navegação ao toque, (5) testes locais/CI e prova física no Android distribuído; sem web push/backend.
 - **Recursos/arquivos principais envolvidos:** `@capacitor/local-notifications`, metas e registros locais, idioma/fuso, preferências, Android, Data Safety e testes físicos.
-- **O que foi feito:** A auditoria #328 entrou na main (`e17c5e7`). O #329 (`a523181`) contém lembretes Android opcionais; o candidato local `a7f019c` integra `2e30fcf`. Não está na main. Faltam CI do candidato integrado e prova física.
+- **O que foi feito:** A auditoria #328 entrou na main (`e17c5e7`). O #329 (`a523181`) contém lembretes Android opcionais. Não está na main.
+- **18/12/2026:** integração local com a main `5e4bdf5` validada por 1.672 unitários, build Vite e preflight. O CI anterior falhou na repetição de refeição I4-B; a nova base ainda requer CI autenticada e prova física.
+- **20/12/2026 — C26-B:** o adaptador compara também o destino do toque, a inexatidão e a ausência de repetição. Se o plugin mantiver lembretes próprios pendentes após cancelamento, a operação sinaliza erro. 1.674/1.674 unitários e build Vite aprovados localmente; CI do candidato e prova física pendentes.
+- **21/12/2026 — sincronização:** após `a7f019c` (base `2e30fcf`), `1bcadef` integrou `cd97e61` (1.691 unitários, build Vite e preflight locais verdes). Reconciliação local com `a0d15f7` em `0030845`; falha de repetição e desfazer não comprova defeito no agendador. Faltam CI do candidato e prova física.
+- **21/12/2026 — C26-B:** o modelo não converte volumes vazios ou não numéricos em déficit confirmado. O adaptador verifica se os avisos próprios exibidos sumiram após a remoção, sem bloquear a saída da conta. Dois testes reproduziram as falhas com dados sintéticos e plugin simulado antes da correção. Depois: 121 testes focados e 1.693 unitários verdes, build Vite verificado (17 arquivos). CI integrada e prova Android pendentes.
+- **21/12/2026 — check-ins:** após persistência de refeição no Diário de hoje, o controlador repassa apenas presença de registros para adaptar a mensagem de meio/fim do dia em PT/EN/ES. Não estima metas nem envia dados nutricionais ao plugin. Sem confirmação, na manhã e amanhã, texto genérico. Mantido horizonte hoje/amanhã; sem reabertura não há renovação indefinida. Teste de personalização falhou antes e passou depois; contratos UMD/ESM, 1.694 unitários e build Vite (17 arquivos) verdes. Prova Android e CI pendentes.
 
 ### [C26-C] - Push e backend de notificações
 

@@ -25,9 +25,14 @@ function matches(pattern, source = appSource) {
   return [...source.matchAll(pattern)];
 }
 
+test('account preferences are resolved before reconciling native reminders', () => {
+  const guard = appSource.indexOf('reminderConfig?.uid !== reminderAccountId) return undefined');
+  assert.ok(guard > 0 && guard < appSource.indexOf('localReminderRuntime.reconcile({'));
+});
+
 test('preserves the App hook and helper-function contract', () => {
-  assert.equal(matches(/React\.useState\(/g).length, 17);
-  assert.equal(matches(/React\.useEffect\(/g).length, 5);
+  assert.equal(matches(/React\.useState\(/g).length, 22);
+  assert.equal(matches(/React\.useEffect\(/g).length, 8);
 
   assert.deepEqual(
     matches(/(?:async\s+)?function\s+(toggleLang|toggleDark|handleLogout|checkRequiredProfile|checkVisualUpdateNotice|afterAuthenticated)\s*\(/g)

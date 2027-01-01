@@ -44,8 +44,8 @@ contractTest("keeps the complete hook protocol inside NutritionTracker", createN
   const source = NutritionTracker.toString();
 
   assert.equal((source.match(/\buseState\s*\(/g) || []).length, 167); // RV-33 keeps the nutrient draft in the sheet.
-  assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 44);
-  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 35); // RV-40 keeps explicit meal choices across time changes.
+  assert.equal((source.match(/\buseEffect\s*\(/g) || []).length, 46); // C26-B: hydration and notification destination.
+  assert.equal((source.match(/\buseRef\s*\(/g) || []).length, 37); // RV-40 explicit meal choice plus both C26-B reminder refs.
 });
 
 contractTest("updates only the selected nutrient against the latest preferences", createControllerModule => {
@@ -139,6 +139,18 @@ contractTest("cuts aggregate daily autosaves only when granular persistence is a
   assert.match(source, /dailyEntryPersistence\.persist\("supplement", TODAY, suppLog\)/);
   assert.match(source, /if \(dailyEntryPersistence\.granular\)[\s\S]*?else \{[\s\S]*?scheduleSave\("log_v2_"/);
   assert.match(source, /dailyEntryPersistence\.persist\("meal", viewDate, nextLog\)/);
+});
+
+contractTest('publishes reminder water snapshots only after hydration or successful persistence', createNutritionTrackerController => {
+  const {NutritionTracker} = createController(createNutritionTrackerController);
+  const source = NutritionTracker.toString();
+  assert.match(source, /waterReminderHydratedRef\.current = false/);
+  assert.match(source, /waterReminderHydratedRef\.current = loadedResults\[6\]\.ok && loadedResults\[8\]\.ok/);
+  assert.match(source, /dailyEntryPersistence\.persist\("water", TODAY, waterIntake\)\s*\.then\(/);
+  assert.match(source, /onReminderWaterState\(reminderWaterSnapshotRef\.current\)/);
+  assert.match(source, /persist\("meal", TODAY, log\)\s*\.then\(\(\) => confirmReminderMeals\(TODAY, log\)\)/);
+  assert.match(source, /if \(key === 'log_v2_' \+ TODAY\) confirmReminderMeals\(TODAY, log\)/);
+  assert.match(source, /snapshot\.date !== date/);
 });
 
 contractTest("routes historical screens and reports through grouped cache-first loaders", createNutritionTrackerController => {
@@ -1077,7 +1089,9 @@ contractTest("keeps every render-scoped factory argument and current-render clos
         "setTimer: (callback, delay) => setTimeout(callback, delay)",
         "clearTimer: handle => clearTimeout(handle)",
         "timersByKey: saveTimeout.current",
-        "onPersisted: key => hydratedStorageKeysRef.current.add(key)"
+        "onPersisted: key => {",
+        "hydratedStorageKeysRef.current.add(key)",
+        "onReminderWaterState(reminderWaterSnapshotRef.current)"
       ]
     }
   ];
