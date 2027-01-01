@@ -2,17 +2,17 @@
 
 ### [W00] - Planejamento do Trofia para Wear OS
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 01/01/2027.
-- **Data de conclusão:** não concluído.
-- **Tempo decorrido:** pendente de merge
-- **Minutos de CI:** 0 min; não iniciado
+- **Data de conclusão:** 01/01/2027.
+- **Tempo decorrido:** 1 min 01 s
+- **Minutos de CI:** 0 min 31 s (leve: 31 s; pesado: 0 s)
 - **Propósito:** planejar o uso complementar no pulso sem alterar o lançamento gratuito do celular e da Web.
 - **O que se planeja fazer:** documentar ordem, decisões, riscos, responsáveis, esforço, critérios e evidências futuras de W01–W10. A autorização não cobre implementação.
 - **Recursos/arquivos principais envolvidos:** [roteiro](../estado-atual/WEAR_OS_ROADMAP.md), [arquitetura](../estado-atual/WEAR_OS_ARQUITETURA.md), [funcionalidades](../estado-atual/WEAR_OS_FUNCIONALIDADES.md), [validação](../estado-atual/WEAR_OS_VALIDACAO.md), [painel](../estado-atual/WEAR_OS_STATUS.md), resumo e roadmap geral com cópia controlada.
 - **O que foi feito:** conferidos módulo Android, volumes do Diário, geração de IDs, persistência de entradas, vínculo com C14 e estado do #329. O plano prioriza água offline, desfazer e resumo antes de atalhos, voz e C18. Distingue notificações espelhadas de ações confirmadas e exige prova física no Galaxy Watch 7. A busca por Wear OS, W01–W10 e WEAR_OS nos índices e planos não apontou outra sequência vigente. Não há migração de consumidores técnicos, nova dependência, alteração de app, CI ou uso de aparelho. Validação restrita à documentação.
-- **Alinhamento:** plano documental preparado; conclusão sujeita à integração. Implementação não iniciada.
-- **PRs/commits relacionados:** base 70e1a124; #329 (21c86ea) consultado como referência de C26-B fora da main.
+- **Alinhamento:** entregue o escopo exclusivamente documental. Conferidos 55 links locais, cópia do roadmap e dez etapas nas quatro listas. Nenhuma implementação iniciada.
+- **PRs/commits relacionados:** #427 sobre 70e1a124, de 09536c0a (16:48:29 UTC) ao merge 64b70f8a (16:49:30 UTC), árvore 21170c82 preservada em 01/01/2027. Preflight 53168454944 verde na primeira tentativa. Fora do total do PR, preflight da main 53168561910 verde em 26 s. Sem bateria integral. #329 (21c86ea) consultado como referência de C26-B fora da main.
 
 ### [CI-OPT-FAST] - Recortes de apresentação, paralelismo público e proteção do Diário
 
