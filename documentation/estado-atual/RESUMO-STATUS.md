@@ -2,13 +2,14 @@
 
 ### [W00] - Planejamento do Trofia para Wear OS
 
-- **Status:** em andamento — **Chat:** Trofia-Principal.
+- **Status:** concluído — **Chat:** Trofia-Principal.
 - **Data de início:** 01/01/2027.
-- **Data de conclusão:** não concluído.
+- **Data de conclusão:** 01/01/2027.
 - **Propósito:** organizar um complemento do Android para registros rápidos, sem criar um bloqueio para Web ou celular.
 - **O que se planeja fazer:** documentar W01–W10 e seus critérios antes de qualquer implementação.
 - **Recursos/arquivos principais envolvidos:** [roteiro](WEAR_OS_ROADMAP.md), [arquitetura](WEAR_OS_ARQUITETURA.md), [funcionalidades](WEAR_OS_FUNCIONALIDADES.md), [validação](WEAR_OS_VALIDACAO.md) e [painel](WEAR_OS_STATUS.md).
 - **O que foi feito:** plano separado das 39 posições gerais, com água como primeiro fluxo completo. Só documentação; W01–W10 dependem de autorização de desenvolvimento.
+- **Alinhamento:** planejamento integrado no #427 (64b70f8a). Preflights do PR e da main aprovados, sem prova de produto. As dez etapas técnicas permanecem não iniciadas.
 
 ### [W01] - Wear OS: Viabilidade e decisões
 
